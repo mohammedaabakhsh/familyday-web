@@ -48,6 +48,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
         <div><dt><BedDouble aria-hidden="true" />الأسرّة</dt><dd>{cabin.quickFacts.beds}</dd></div>
         <div><dt><Waves aria-hidden="true" />المسبح الخاص</dt><dd><bdi dir="ltr">{cabin.quickFacts.poolDimensions}</bdi> م{cabin.quickFacts.poolJacuzzi && <> مع جاكوزي</>}</dd></div>
       </dl>}
+    {cabin.id === 1 && <a className="cabin-source-link" href="https://familydaystay.com/dome-tour/?from=details&cabin=1" target="_blank" rel="noopener noreferrer">جولة داخل الكوخ<ChevronLeft size={17} /></a>}
     {cabin.combinedNote && <aside className="cabin-combined-note"><strong>حجز الكوخين معا</strong><p>{cabin.combinedNote}</p></aside>}
     <Accordion type="multiple" className="detail-accordion">
       <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : "المنطقة الداخلية"}</span></AccordionTrigger>
@@ -66,7 +67,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
         </AccordionContent></AccordionItem>}
       <AccordionItem value="information"><AccordionTrigger><span><Clock3 size={21} />{isResort ? "معلومات الإقامة" : "معلومات الإقامة والسياسات"}</span></AccordionTrigger>
         <AccordionContent><div className="stay-times"><span>الدخول<strong>4 مساء</strong></span><span>الخروج<strong>{checkoutLabel}</strong></span></div>
-          {isResort ? <p className="detail-note"><Waves size={17} />مسابح الأكواخ مخصصة للكبار، ويسمح للأطفال باستخدامها تحت إشراف ذويهم طوال الوقت</p> :
+          {isResort ? <p className="detail-note"><Waves size={17} />{cabin.id === 1 ? "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت" : "مسابح الأكواخ مخصصة للكبار، ويسمح للأطفال باستخدامها تحت إشراف ذويهم طوال الوقت"}</p> :
             <button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18} /></button>}
         </AccordionContent></AccordionItem>
     </Accordion>
