@@ -131,6 +131,18 @@ small {
 .comparison-selects { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .comparison-selects select { min-width:0; border:1px solid var(--border); border-radius:10px; padding:8px; font:inherit; }
 .comparison-table { table-layout:fixed; font-size:.8rem; overflow-wrap:anywhere; }
+[data-slot=dialog-content].guide-comparison-dialog { width:min(96vw,780px); max-width:780px; max-height:92dvh; overflow:auto; padding:22px; }
+.guide-comparison-dialog .comparison-table { text-align:center; }
+.guide-comparison-dialog .comparison-label-col { width:27%; }
+.guide-comparison-dialog .comparison-table th,.guide-comparison-dialog .comparison-table td { padding:10px 5px; font-size:.875rem; line-height:1.55; vertical-align:middle; overflow-wrap:normal; }
+.guide-comparison-dialog .comparison-table tbody th { text-align:right; }
+.guide-comparison-dialog .compare-line { display:block; }
+.guide-comparison-dialog .compare-line + .compare-line { margin-top:3px; }
+@media(max-width:480px) {
+ .guide-comparison-dialog[data-slot=dialog-content] { width:96vw; padding:15px; gap:10px; }
+ .guide-comparison-dialog .comparison-table th,.guide-comparison-dialog .comparison-table td { padding:9px 3px; font-size:.81rem; }
+ .guide-comparison-dialog .comparison-selects select { font-size:.85rem; padding:7px; }
+}
 .service-request { display:flex; justify-content:center; align-items:center; text-decoration:none; margin-top:12px; }
 .addons-page-title { color:var(--primary); margin:14px 0; font-size:1.25rem; font-weight:700; }
 .policy-preview summary { cursor:pointer; font-weight:700; color:var(--primary); }

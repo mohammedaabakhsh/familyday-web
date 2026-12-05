@@ -18,6 +18,20 @@ export function Exploration({ title, url, secondary = false }: {title: string; u
 }
 
 const resort = cabins.filter(c=>c.property === "resort");
+type Cabin = typeof resort[number];
+function poolComparison(c:Cabin) {
+ const pool=c.outdoor.find(t=>t.includes("مسبح خاص"))??"";
+ const dimensions=pool.match(/(\d+\s*×\s*\d+)\s*م/);
+ const depth=pool.match(/عمق\s*(\d+)\s*سم/);
+ return <><span className="compare-line">{dimensions?<><bdi dir="ltr">{dimensions[1]}</bdi> م</>:"مسبح خاص"}</span>{depth&&<span className="compare-line">عمق {depth[1]} سم</span>}</>;
+}
+function compareSpecials(c:Cabin) {
+ const pool=c.outdoor.find(t=>t.includes("مسبح خاص"))??"";
+ const features=[...c.indoor,...c.outdoor].filter(t=>!t.includes("مسبح خاص")&&/بانيو|جاكوزي|سرير تشميس داخل/.test(t));
+ if(pool.includes("جاكوزي"))features.push("جاكوزي داخل المسبح");
+ if(c.combinedNote)features.push(c.id===3?"باب داخلي للربط مع كوخ رويال":"باب داخلي للربط مع الكوخ الكلاسيكي");
+ return features.length?features.map(t=><span key={t} className="compare-line">{t}</span>):"—";
+}
 export function CabinMap({onSelect}: {onSelect:(id:string)=>void}) {
  const [open,setOpen]=useState(false);
  const [selected,setSelected]=useState<number|null>(null);
@@ -38,10 +52,20 @@ export function CabinComparison() {
  const rows=ids.map(id=>resort.find(c=>c.id===id)!);
  return <Dialog>
   <DialogTrigger asChild><button className="text-button" type="button"><Rows3 size={17}/>مقارنة الأكواخ</button></DialogTrigger>
-  <DialogContent dir="rtl" className="fd-dialog guide-map-dialog" showCloseButton={false}>
+  <DialogContent dir="rtl" className="fd-dialog guide-comparison-dialog" showCloseButton={false}>
    <DialogClose asChild><button className="dialog-close icon-button" aria-label="إغلاق"><ChevronLeft/></button></DialogClose><DialogTitle>مقارنة الأكواخ</DialogTitle><DialogDescription>اختر كوخين للمقارنة.</DialogDescription>
    <div className="comparison-selects">{ids.map((id,i)=><select aria-label={`الكوخ ${i+1}`} key={i} value={id} onChange={e=>setIds(old=>old.map((v,index)=>index===i?Number(e.target.value):v))}>{resort.map(c=><option key={c.id} value={c.id} disabled={ids[1-i]===c.id}>{c.name}</option>)}</select>)}</div>
-   <table className="guide-pricing-table comparison-table"><thead><tr><th>المواصفة</th>{rows.map(c=><th key={c.id}>{c.name}</th>)}</tr></thead><tbody>{[["السعة",...rows.map(c=>c.capacity)],["غرف النوم",...rows.map(c=>c.rooms)],["الحمامات",...rows.map(c=>c.bathrooms)],["البانيو",...rows.map(c=>c.bathSummary||"—")],["المسبح",...rows.map(c=>c.outdoor.find(t=>t.includes("مسبح خاص"))||"—")]].map((r,i)=><tr key={i}>{r.map((v,j)=>j===0?<th key={j}>{v}</th>:<td key={j}>{v}</td>)}</tr>)}</tbody></table>
+   <table className="guide-pricing-table comparison-table"><colgroup><col className="comparison-label-col"/><col/><col/></colgroup><thead><tr><th scope="col">المواصفات</th>{rows.map(c=><th scope="col" key={c.id}>{c.name}</th>)}</tr></thead><tbody>{[
+    {title:"سعة الضيوف",read:(c:Cabin)=>c.capacity===2?"حتى ضيفين":`حتى ${c.capacity} ${c.capacity<=10?"ضيوف":"ضيفًا"}`},
+    {title:"لمن يناسب",read:(c:Cabin)=>c.suitable.replace(/^مناسب\s+/,"")},
+    {title:"غرف النوم",read:(c:Cabin)=>c.rooms===1?"غرفة واحدة":"غرفتان"},
+    {title:"الأسرّة",read:(c:Cabin)=><><span className="compare-line">سرير مزدوج</span>{c.indoor.some(t=>t.includes("سريرين مفردين"))&&<span className="compare-line">سريران مفردان</span>}</>},
+    {title:"الصالة الداخلية",read:(c:Cabin)=>c.indoor.some(t=>t.includes("مدمجة"))?"مدمجة مع غرفة النوم":c.indoor.some(t=>t.includes("صالة داخلية"))?"متوفرة":"غير متوفرة"},
+    {title:"طاولة الطعام",read:(c:Cabin)=>c.indoor.some(t=>t.includes("طاولة طعام"))?"متوفرة":"غير متوفرة"},
+    {title:"الحمامات",read:(c:Cabin)=>c.bathrooms===1?"حمام واحد":"حمامان"},
+    {title:"المسبح",read:poolComparison},
+    {title:"مميزات خاصة",read:compareSpecials},
+   ].map(row=><tr key={row.title}><th scope="row">{row.title}</th>{rows.map(c=><td key={c.id}>{row.read(c)}</td>)}</tr>)}</tbody></table>
   </DialogContent>
  </Dialog>;
 }
