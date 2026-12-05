@@ -1,7 +1,8 @@
 "use client";
 
-import { Armchair, BedDouble, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, UtensilsCrossed, Waves } from "lucide-react";
+import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, UtensilsCrossed, Waves } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import cabinData from "./cabins.json";
 import { getProperty } from "./property-catalog";
 import { VenueMapLink } from "./venue-locations";
@@ -41,6 +42,11 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
       </>}
     </div>
     {isResort && <p className="description">{cabin.description}</p>}
+    {cabin.id === 1 ? <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
+      <div><dt><UsersRound aria-hidden="true" />سعة الضيوف</dt><dd>{guests(cabin.capacity)}</dd></div>
+      <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>غرفة واحدة</dd></div>
+      <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>حمام واحد</dd></div>
+    </dl> : <>
     {isResort && cabin.quickFacts &&
       <dl className="cabin-summary-facts">
         <div><dt><UsersRound aria-hidden="true" />السعة</dt><dd>{guests(cabin.capacity)}</dd></div>
@@ -48,7 +54,18 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
         <div><dt><BedDouble aria-hidden="true" />الأسرّة</dt><dd>{cabin.quickFacts.beds}</dd></div>
         <div><dt><Waves aria-hidden="true" />المسبح الخاص</dt><dd><bdi dir="ltr">{cabin.quickFacts.poolDimensions}</bdi> م{cabin.quickFacts.poolJacuzzi && <> مع جاكوزي</>}</dd></div>
       </dl>}
-    {cabin.id === 1 && <a className="cabin-source-link" href="https://familydaystay.com/dome-tour/?from=details&cabin=1" target="_blank" rel="noopener noreferrer">جولة داخل الكوخ<ChevronLeft size={17} /></a>}
+    </>}
+    {cabin.id === 1 && <Dialog>
+      <DialogTrigger asChild><button type="button" className="primary" style={{display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, width:"100%", marginTop:16}}><Map size={22} aria-hidden="true"/><span>استكشفوا مرافق بيت الدوم من الداخل</span><ChevronLeft size={20} aria-hidden="true"/></button></DialogTrigger>
+      <DialogContent showCloseButton={false} dir="rtl" style={{width:"100vw", maxWidth:"100vw", height:"100dvh", maxHeight:"100dvh", padding:0, border:0, borderRadius:0, gap:0, display:"flex", flexDirection:"column", background:"#071a26", color:"#f1f7f8", overflow:"hidden"}}>
+        <header style={{display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"max(16px, env(safe-area-inset-top)) 16px 16px"}}>
+          <DialogTitle>استكشفوا مرافق بيت الدوم من الداخل</DialogTitle>
+          <DialogClose asChild><button type="button" style={{border:"1px solid #6dced2", color:"#a1dce0", borderRadius:12, padding:"8px 12px", whiteSpace:"nowrap"}}>رجوع</button></DialogClose>
+        </header>
+        <DialogDescription className="sr-only">جولة تفاعلية داخل بيت الدوم، يمكنك العودة لإكمال الحجز.</DialogDescription>
+        <iframe title="جولة داخل بيت الدوم 1" src="https://familydaystay.com/site/visuals/dome-tour/?from=details&cabin=1" sandbox="allow-scripts allow-same-origin" style={{width:"100%", flex:1, minHeight:0, border:0, display:"block"}} />
+      </DialogContent>
+    </Dialog>}
     {cabin.combinedNote && <aside className="cabin-combined-note"><strong>حجز الكوخين معا</strong><p>{cabin.combinedNote}</p></aside>}
     <Accordion type="multiple" className="detail-accordion">
       <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : "المنطقة الداخلية"}</span></AccordionTrigger>
