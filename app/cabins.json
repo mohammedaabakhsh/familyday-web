@@ -2,20 +2,24 @@
   {
     "id": 1,
     "name": "بيت الدوم 1",
-    "quickFacts": {"beds": "سرير مزدوج", "poolDimensions": "7 × 4", "poolJacuzzi": true},
+    "quickFacts": {
+      "beds": "سرير مزدوج",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": true
+    },
     "property": "resort",
-    "description": "تجمع القبة غرفة النوم والصالة في مساحة واحدة، والبانيو داخل غرفة النوم",
+    "description": "إقامة هادئة للأزواج داخل قبة بتصميم مختلف تجمع غرفة النوم والصالة في مساحة واحدة مع بانيو داخلي وجاكوزي في المسبح الخاص",
     "suitable": "مناسب للأزواج",
     "capacity": 2,
     "rooms": 1,
     "bathrooms": 1,
     "bathSummary": "بانيو داخلي",
     "indoor": [
-      "سرير مزدوج",
+      "غرفة النوم الرئيسية بسرير مزدوج",
       "صالة داخلية مدمجة مع غرفة النوم",
       "بانيو داخلي بغرفة النوم",
-      "ركن مطبخ",
-      "حمام خاص داخل غرفة النوم"
+      "ركن المطبخ",
+      "حمام خاص داخل غرفة النوم الرئيسية"
     ],
     "outdoor": [
       "جلسة خارجية",
@@ -38,13 +42,19 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/dome_1.webp",
-      "/assets/dome_5.webp",
-      "/assets/dome_7.webp"
+      "https://familydaystay.com/imgs/dome_6.webp",
+      "https://familydaystay.com/imgs/dome_1.webp",
+      "https://familydaystay.com/imgs/dome_2.webp",
+      "https://familydaystay.com/imgs/dome_3.webp",
+      "https://familydaystay.com/imgs/dome_4.webp",
+      "https://familydaystay.com/imgs/dome_5.webp",
+      "https://familydaystay.com/imgs/dome_7.webp",
+      "https://familydaystay.com/imgs/dome_8.webp"
     ]
   },
   {
