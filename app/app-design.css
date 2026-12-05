@@ -2804,6 +2804,21 @@ small {
 .view-home .home-venue-meta { margin-bottom:18px; }
 .notification-empty { text-align:center; display:grid; justify-items:center; gap:12px; padding:18px 10px 8px; color:var(--brand-light); }
 .notification-empty p { color:var(--muted-foreground); }
+.result-room-filters,.inventory .section-filters { margin:0 0 12px; }
+.availability-summary { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:0 0 14px; font-size:.86rem; color:var(--muted-foreground); }
+.availability-summary .available-count { color:#18724f; font-weight:700; }
+.availability-summary .unavailable-count { color:#a23d43; font-weight:700; }
+.card-matching-offers { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; }
+.card-matching-offers span { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; color:#126b74; background:#e7f7f8; border-radius:8px; font-size:.75rem; font-weight:700; }
+.matching-offer-panel { margin:0 0 14px; border:1px solid #cbe7ea; border-radius:13px; padding:12px; background:#f6fcfc; color:var(--primary); }
+.matching-offer-panel>p { font-size:.8rem; margin:3px 0 8px; }
+.matching-offer-option { display:flex; width:100%; align-items:center; text-align:right; gap:8px; color:var(--primary); padding:9px 7px; border-top:1px solid #d9e9eb; }
+.matching-offer-option>span { display:grid; flex:1; }
+.matching-offer-option small { color:var(--muted-foreground); font-size:.78rem; }
+.booking-in-progress .sticky-action { bottom:0; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
+.booking-in-progress .view-addons,.booking-in-progress .view-review { padding-bottom:calc(115px + env(safe-area-inset-bottom)); }
+.review-sticky-action .primary { min-width:0; }
+.review-confirm-note { margin:18px 0; text-align:center; }
 @media(min-width:700px) {
   .app-header.home-header { padding:10px 28px 32px; }
   .home-brand-row { min-height:88px; }

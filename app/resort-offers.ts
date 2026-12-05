@@ -29,6 +29,12 @@ export function getOfferIssue(offer: ResortOffer | null, from: string, to: strin
  return null;
 }
 
+// A matching offer is a suggestion, not a change to the guest's selected rate or checkout time.
+export function matchingResortOffers(from: string, to: string, cabinId: string) {
+ if (!resortUnitIds.has(cabinId) || !from || !to || to <= from) return [];
+ return RESORT_OFFERS.filter(offer => !getOfferIssue(offer, from, to));
+}
+
 export const normalizeExtensionHours = (hours: number) => Number.isFinite(hours) ? Math.max(0, Math.min(8, Math.floor(hours))) : 0;
 export function offerCheckoutLabel(offer: ResortOffer | null, hours = 0) {
  if (!offer?.shortStay) return "12 ظهرًا";

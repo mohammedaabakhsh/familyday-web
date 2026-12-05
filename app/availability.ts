@@ -13,6 +13,12 @@ export function getStayAvailability(id: string, result: AvailabilityResult): Sta
  return result.stays.find(stay => stay.id === id)?.status ?? "unknown";
 }
 
+export function summarizeAvailability(ids: string[], result: AvailabilityResult) {
+ const counts = { available: 0, unavailable: 0, unknown: 0 };
+ for (const id of ids) counts[getStayAvailability(id, result)]++;
+ return counts;
+}
+
 // Night-level calendar for one cabin. Dates are local Jeddah YYYY-MM-DD.
 // A booked departure date can be valid: loadAvailability checks [arrival, departure).
 export type CabinCalendarResult = {

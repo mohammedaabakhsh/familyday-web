@@ -15,6 +15,14 @@ try {
   const { readBookingDraft } = await vite.ssrLoadModule("/app/booking-draft.ts");
   const { getResortPrice, getNightlyRate } = await vite.ssrLoadModule("/app/resort-pricing.ts");
   const { stayQuote, sectionAvailability } = await vite.ssrLoadModule("/app/stay-pricing.ts");
+  const { summarizeAvailability } = await vite.ssrLoadModule("/app/availability.ts");
+  const { matchingResortOffers } = await vite.ssrLoadModule("/app/resort-offers.ts");
+  assert.deepEqual(summarizeAvailability(["1","2","3"],{connection:"connected",stays:[{id:"1",status:"available"},{id:"2",status:"unavailable"}]}),{available:1,unavailable:1,unknown:1});
+  assert.deepEqual(summarizeAvailability(["1","2"],{connection:"not_configured",stays:[]}),{available:0,unavailable:0,unknown:2});
+  assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-07","1").map(o=>o.id),["ten-hours","midweek"]);
+  assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-08","1").map(o=>o.id),["midweek"]);
+  assert.deepEqual(matchingResortOffers("2026-12-11","2026-12-12","1"),[]);
+  assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-07","20"),[]);
   const rates = { firstSectionNightly: 400, secondSectionNightly: 450, bothSectionsNightly: 700, firstOfferNight: "2027-01-01", lastOfferNight: "2027-01-02" };
   assert.deepEqual(stayQuote("both","2026-12-31","2027-01-04",rates),{original:3400,savings:300,amount:3100});
   assert.equal(stayQuote("both","2027-01-03","2027-01-04",rates).amount,850);
