@@ -7,6 +7,7 @@ import reference from "./guide-reference.json";
 import cabinData from "./cabins.json";
 import { getProperty } from "./property-catalog";
 import { VenueMapLink } from "./venue-locations";
+import { chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } from "./chalet-data";
 
 type Cabin = typeof cabinData[number];
 const guests = (value: number) => value === 2 ? "حتى ضيفين" : `حتى ${value} ${value <= 10 ? "ضيوف" : "ضيفًا"}`;
@@ -24,6 +25,8 @@ type Props = {
 
 export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checkoutLabel = "12 ظهرًا" }: Props) {
   const isResort = cabin.property === "resort";
+  const isChalet = cabin.property === "chalet";
+  const detailed = isResort || isChalet;
   const place = getProperty(cabin.property)!;
   // Resort records contain the complete outdoor list in the source's display order.
   const outside = cabin.pool ? [
@@ -35,24 +38,29 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
   return <div className="detail-body cabin-complete-details">
     <div className="cabin-title">
       <VenueMapLink place={place} />
-      {isResort ?
+      {detailed ?
         <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
       : <>
         <h1>{cabin.name}</h1>
         <p>{cabin.suitable} · {guests(cabin.capacity)}</p>
       </>}
     </div>
-    {isResort && <p className="description">{cabin.description}</p>}
-    {isResort && <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
+    {detailed && <p className="description">{cabin.description}</p>}
+    {detailed && <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
       <div><dt><UsersRound aria-hidden="true" />سعة الضيوف</dt><dd>{guests(cabin.capacity)}</dd></div>
       <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>{cabin.rooms===1?"غرفة واحدة":"غرفتان"}</dd></div>
-      <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":"حمامان"}</dd></div>
+      <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
     </dl>}
     {isResort && cabin.tourUrl && <Exploration title={`استكشفوا مرافق ${cabin.name.replace(/ [12]$/,'')} من الداخل`} url={cabin.tourUrl}/>}
+    {isChalet && cabin.tourUrl && <Exploration title="جولة داخل الشاليه" url={cabin.tourUrl}/>}
     {cabin.combinedNote && <aside className="cabin-combined-note"><strong>حجز الكوخين معا</strong><p>{cabin.combinedNote}</p></aside>}
     <Accordion type="multiple" className="detail-accordion">
-      <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : "المنطقة الداخلية"}</span></AccordionTrigger>
-        <AccordionContent><FeatureList items={cabin.indoor} /></AccordionContent></AccordionItem>
+      {isChalet ? <>
+        <AccordionItem value="ground-floor"><AccordionTrigger><span><Home size={21} />الدور الأرضي</span></AccordionTrigger><AccordionContent><FeatureList items={chaletGroundFloor}/></AccordionContent></AccordionItem>
+        <AccordionItem value="upper-floor"><AccordionTrigger><span><BedDouble size={21} />الدور العلوي</span></AccordionTrigger><AccordionContent><FeatureList items={chaletUpperFloor}/></AccordionContent></AccordionItem>
+        <AccordionItem value="independent-majlis"><AccordionTrigger><span><Armchair size={21} />المجلس المستقل</span></AccordionTrigger><AccordionContent><FeatureList items={chaletIndependentMajlis}/></AccordionContent></AccordionItem>
+      </> : <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : "المنطقة الداخلية"}</span></AccordionTrigger>
+        <AccordionContent><FeatureList items={cabin.indoor} /></AccordionContent></AccordionItem>}
       <AccordionItem value="outdoor"><AccordionTrigger><span><Armchair size={21} />المنطقة الخارجية والمسبح</span></AccordionTrigger>
         <AccordionContent><FeatureList items={outside} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
       <AccordionItem value="kitchen"><AccordionTrigger><span><ChefHat size={21} />تجهيزات المطبخ</span></AccordionTrigger>
@@ -67,7 +75,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
         </AccordionContent></AccordionItem>}
       <AccordionItem value="information"><AccordionTrigger><span><Clock3 size={21} />{isResort ? "معلومات الإقامة" : "معلومات الإقامة والسياسات"}</span></AccordionTrigger>
         <AccordionContent><div className="stay-times"><span>الدخول<strong>4 مساء</strong></span><span>الخروج<strong>{checkoutLabel}</strong></span></div>
-          {isResort ? <>{cabin.stayNotes?.map(note=><p key={note} className="detail-note"><Waves size={17}/>{note}</p>)}<button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18}/></button></> :
+          {detailed ? <>{cabin.stayNotes?.map(note=><p key={note} className="detail-note"><Waves size={17}/>{note}</p>)}<button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18}/></button></> :
             <button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18} /></button>}
         </AccordionContent></AccordionItem>
     </Accordion>

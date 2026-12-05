@@ -120,6 +120,16 @@ try {
   assert.equal(recovered.from, "2026-11-22");
 
   const cabins = JSON.parse(readFileSync("app/cabins.json", "utf8")).filter(c => c.property === "resort");
+  const { chalet, chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } = await vite.ssrLoadModule("/app/chalet-data.ts");
+  assert.deepEqual([chalet.capacity, chalet.rooms, chalet.bathrooms], [15, 2, 3]);
+  assert.equal(chalet.images.length, 18);
+  assert.equal(chalet.images.length, chalet.imageLabels.length);
+  assert.ok(chalet.images.every(image => image.startsWith("https://familydaystay.com/imgs/chalet_")));
+  assert.ok(chalet.outdoor.includes("مسبح أطفال بعمق 60 سم"));
+  assert.ok(chaletGroundFloor.some(item => item.includes("سريرين مفردين")));
+  assert.ok(chaletUpperFloor.some(item => item.includes("سرير مزدوج")));
+  assert.ok(chaletIndependentMajlis.includes("مدخل خاص"));
+  assert.equal(getAllowedAddons("chalet", "chalet").length, 0);
   assert.deepEqual(cabins.map(c => c.id), [1,12,2,3,4,13,5,6,7,8,10,9]);
   for (const unit of cabins) {
     assert.ok(!unit.description.includes(unit.suitable), unit.name);
