@@ -15,6 +15,6 @@ export default function ResortOfferCards({onChoose, selected, cabinId, informati
   <p className="offer-scope">يشمل جميع أكواخ المنتجع</p>
   {offer.shortStay && <p className="offer-extension-info">تحب تطوّل إقامتك؟ التمديد بـ40 ريالًا للساعة حتى 10 صباحًا، حسب التوفر.</p>}
   <details open={informational ? true : undefined} className="resort-offer-terms"><summary>التفاصيل والشروط</summary><ul>{offer.terms.map(term => <li key={term}>{term}</li>)}</ul></details>
-  {!informational && onChoose && <button className="primary" onClick={() => onChoose(offer.id)}>{selected === offer.id ? "تعديل موعد العرض" : "اختيار العرض"}</button>}
+  {onChoose && <button className="primary" onClick={() => onChoose(offer.id)}>{selected === offer.id ? "تعديل موعد العرض" : "اختيار العرض"}</button>}
  </article>)}</div>;
 }

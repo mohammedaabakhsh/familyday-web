@@ -1,3 +1,5 @@
+import reference from "./guide-reference.json";
+
 export type Property = {
   id: string;
   kind: "resort" | "resthouse" | "chalet";
@@ -24,27 +26,27 @@ export const PROPERTIES: Property[] = [
   {
     id: "resort", kind: "resort", name: "منتجع يوم العائلة", shortName: "المنتجع", typeLabel: "منتجع",
     description: "أكواخ بمسابح خاصة للأزواج والعائلات",
-    branch: "فرع خليج سلمان", location: "جدة · خليج سلمان", image: "/assets/dome_1.webp",
+    branch: "خليج سلمان", location: "جدة · خليج سلمان", image: reference.destinations.resort,
     browseLabel: "استعرض الأكواخ", unitsLabel: "الأكواخ", chooseLabel: "اختر الكوخ المناسب لك",
     roomFilters: true, mapUrl: "https://maps.app.goo.gl/FLmawLadNaa3uYpJ8?g_st=ic",
   },
   {
-    id: "resort-obhur", kind: "resort", name: "منتجع يوم العائلة · أبحر", shortName: "المنتجع", typeLabel: "منتجع",
-    description: "قريبا الافتتاح", branch: "فرع أبحر", location: "جدة · أبحر", image: "",
+    id: "resort-obhur", kind: "resort", name: "منتجع يوم العائلة · أبحر", shortName: "منتجع أبحر", typeLabel: "منتجع",
+    description: "قريبا الافتتاح", branch: "أبحر", location: "جدة · أبحر", image: "",
     browseLabel: "استعرض الأكواخ", unitsLabel: "الأكواخ", chooseLabel: "اختر الكوخ المناسب لك",
     roomFilters: true, mapUrl: "", comingSoon: true, disabled: true,
   },
   {
     id: "stay", kind: "resthouse", name: "استراحة يوم العائلة", shortName: "الاستراحة", typeLabel: "استراحة",
     description: "للعائلات والتجمعات · حتى 70 ضيف لكل قسم",
-    branch: "فرع خليج سلمان", location: "جدة · خليج سلمان", image: "/assets/sec1_1.webp",
+    branch: "خليج سلمان", location: "جدة · خليج سلمان", image: reference.destinations.stay,
     browseLabel: "استعرض الأقسام", unitsLabel: "أقسام الاستراحة", chooseLabel: "اختر القسم المناسب لك",
     roomFilters: false, mapUrl: "https://maps.app.goo.gl/i7BhZbfkRLyV68eFA?g_st=ic",
   },
   {
     id: "chalet", kind: "chalet", name: "شاليه يوم العائلة", shortName: "الشاليه", typeLabel: "شاليه",
     description: "وجهة جديدة تنضم إلى يوم العائلة",
-    branch: "فرع المروج", location: "جدة · المروج", image: "", browseLabel: "اكتشف الوجهة", unitsLabel: "الشاليه",
+    branch: "حي المروج", location: "جدة · المروج", image: reference.destinations.chalet, browseLabel: "اكتشف الوجهة", unitsLabel: "الشاليه",
     chooseLabel: "احجز إقامتك", roomFilters: false, mapUrl: "https://maps.app.goo.gl/np6uD3XvCQTCr4ff7",
   },
 ];

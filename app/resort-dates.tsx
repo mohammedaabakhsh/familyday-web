@@ -18,6 +18,7 @@ const parseDate = (s: string) => new Date(`${s}T12:00:00`);
 const today = () => parseDate(new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()));
 const dateLabel = (d?: Date) => d ? d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", {day:"numeric",month:"short"}) : "اختر اليوم";
 const emptyCalendar: CabinCalendarResult = { connection:"not_configured", days:[] };
+const resolveOffer = (id?: string|null, cabinId?: string) => cabinId ? getResortOffer(id,cabinId) : RESORT_OFFERS.find(plan=>plan.id===id)??null;
 type Props = { open: boolean; cabinId?: string; cabinName?: string; from: string; to: string; offerId?: ResortOfferId | null; extensionHours?: number; initialField?: DateField; confirmLabel?: string; onClose?: () => void; onConfirm: (from: string, to: string, offerId: ResortOfferId | null, extensionHours: number) => void };
 
 export default function ResortDates({open,cabinId,cabinName,from,to,offerId = null,extensionHours = 0,initialField,confirmLabel,onClose,onConfirm}: Props) {
@@ -28,10 +29,10 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
  const [extraHours,setExtraHours] = useState(extensionHours);
  const [calendar,setCalendar] = useState<{key:string; result:CabinCalendarResult} | null>(null);
  const [check,setCheck] = useState<{key:string; result:AvailabilityResult} | null>(null);
- const offer = getResortOffer(draftOfferId,cabinId);
+ const offer = resolveOffer(draftOfferId,cabinId);
  useEffect(() => {
   if (!open) return;
-  const initialOffer = getResortOffer(offerId,cabinId);
+  const initialOffer = resolveOffer(offerId,cabinId);
   setDraftOfferId(initialOffer?.id ?? null);
   setExtraHours(initialOffer?.shortStay ? normalizeExtensionHours(extensionHours) : 0);
   setRange(initialOffer?.shortStay ? from && isOfferDay(parseDate(from)) ? {from:parseDate(from),to:parseDate(nextStayDate(from))} : undefined : from && to ? {from:parseDate(from),to:parseDate(to)} : undefined);
@@ -40,7 +41,7 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
   setCheck(null);
  }, [open,from,to,cabinId,offerId,extensionHours,initialField]);
  function selectOffer(id: string) {
-  const next = getResortOffer(id, cabinId);
+  const next = resolveOffer(id, cabinId);
   setDraftOfferId(next?.id ?? null);
   setExtraHours(0);
   setEditing(null);
@@ -85,7 +86,7 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
   if (!open || !complete || offerIssue) return;
   const controller = new AbortController();
   const departureTime = offer?.shortStay ? `${String(2+extraHours).padStart(2,"0")}:00` : "12:00";
-  loadAvailability({arrival,departure,...(cabinId ? {cabinId,arrivalTime:"16:00",departureTime} : {})},controller.signal).then(result => { if (!controller.signal.aborted) setCheck({key:checkKey,result}); }).catch(() => { if (!controller.signal.aborted) setCheck({key:checkKey,result:{connection:"error",stays:[]}}); });
+  loadAvailability({arrival,departure,...(cabinId ? {cabinId} : {}),arrivalTime:"16:00",departureTime},controller.signal).then(result => { if (!controller.signal.aborted) setCheck({key:checkKey,result}); }).catch(() => { if (!controller.signal.aborted) setCheck({key:checkKey,result:{connection:"error",stays:[]}}); });
   return () => controller.abort();
  }, [open,complete,arrival,departure,checkKey,offerIssue,cabinId,offer?.shortStay,extraHours]);
  const result = check?.key === checkKey ? check.result : null;
@@ -105,7 +106,7 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
  const title = cabinName ? `مواعيد ${cabinName}` : "اختر موعد إقامتك";
  const content = <>
   <div className={cabinId ? "cabin-date-form" : "sheet-scroll"}>
-   {cabinId && <div className="calendar-rate-choice">
+   {(cabinId || offer) && <div className="calendar-rate-choice">
     <label htmlFor="resort-rate-plan"><Tag size={16}/>نوع الإقامة</label>
     <select id="resort-rate-plan" value={offer?.id ?? ""} onChange={event => selectOffer(event.target.value)}>
      <option value="">الإقامة بالسعر الأساسي</option>

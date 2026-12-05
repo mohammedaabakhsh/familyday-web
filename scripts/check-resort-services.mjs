@@ -105,20 +105,19 @@ try {
   assert.equal(recovered.from, "2026-11-22");
 
   const cabins = JSON.parse(readFileSync("app/cabins.json", "utf8")).filter(c => c.property === "resort");
-  assert.deepEqual(cabins.map(c => c.id), [1,12,2,3,4,13,5,6,7,8,9,10]);
+  assert.deepEqual(cabins.map(c => c.id), [1,12,2,3,4,13,5,6,7,8,10,9]);
   for (const unit of cabins) {
     assert.ok(!unit.description.includes(unit.suitable), unit.name);
-    if (unit.id === 1) {
-      assert.ok(unit.stayFeatures.includes("غرفة سائق خارجية متاحة حسب التوفر"), unit.name);
-      assert.ok(unit.indoor.includes("غرفة النوم الرئيسية بسرير مزدوج"), unit.name);
-    } else assert.ok(!unit.stayFeatures.some(feature => feature.includes("سائق")), unit.name);
-    if (unit.rooms === 1 && unit.id !== 1) assert.ok(unit.indoor.includes("سرير مزدوج"), unit.name);
-    else if (unit.rooms === 2) assert.ok(unit.indoor.includes("سريران مفردان في الغرفة الثانية"), unit.name);
+    assert.ok(unit.stayFeatures.includes("غرفة سائق خارجية متاحة حسب التوفر"), unit.name);
+    assert.ok(unit.indoor.includes("غرفة النوم الرئيسية بسرير مزدوج"), unit.name);
+    if (unit.rooms === 2) assert.ok(unit.indoor.includes("غرفة النوم الثانية بسريرين مفردين"), unit.name);
     assert.equal(unit.outdoor.at(-1), "شواية", unit.name);
     assert.ok(unit.outdoor.some(fact => fact.includes("140 سم")), unit.name);
     assert.ok(unit.indoor.some(fact => fact.includes("حمام")), unit.name);
-    if (unit.id === 1) assert.deepEqual(unit.images, [6, 1, 2, 3, 4, 5, 7, 8].map(i => `https://familydaystay.com/imgs/dome_${i}.webp`), unit.name);
-    else assert.ok(unit.images.every(path => existsSync("public" + path)), unit.name);
+    assert.ok(unit.images.length >= 8 && unit.images.every(path => path.startsWith("https://familydaystay.com/imgs/")), unit.name);
+    assert.equal(unit.images.length, unit.imageLabels.length, unit.name);
+    assert.ok(unit.imageLabels.every(Boolean), unit.name);
+    assert.ok(unit.tourUrl.startsWith("https://familydaystay.com/site/visuals/"), unit.name);
     assert.equal(Boolean(unit.combinedNote), [3,9].includes(unit.id));
     if ([1,12].includes(unit.id)) assert.ok(unit.indoor.includes("صالة داخلية مدمجة مع غرفة النوم"));
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Armchair, Coffee, Flower2, Gamepad2, ShoppingBasket, UtensilsCrossed } from "lucide-react";
+import { Armchair, Coffee, Flower2, Projector, ShoppingBasket, UtensilsCrossed } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import AddonItem from "./addon-item";
 import BarbecueAddon from "./barbecue-addon";
@@ -12,12 +12,12 @@ import { addonQuantity, changeAddon, includedUnits, normalizeAddons, type AddonS
 import { getAllowedAddons, type BookingAddon } from "./booking-addons";
 
 const groups = [
-  { id: "hospitality", title: "الضيافة", icon: Coffee, hint: "السعودية، الاسترخاء، العائلية" },
+  { id: "hospitality", title: "باقات الضيافة", icon: Coffee, hint: "السعودية، الاسترخاء، العائلية" },
   { id: "decor", title: "تنسيقات المناسبات", icon: Flower2, hint: "صور الباقات وتفاصيل التجهيز" },
-  { id: "essentials", title: "مستلزمات الإقامة والشواء", icon: ShoppingBasket, hint: "حافظة الثلج، المناشف وبوكسات الشواء" },
-  { id: "fun", title: "الألعاب والسينما", icon: Gamepad2, hint: "بوكس الألعاب وجلسة السينما" },
+  { id: "dining", title: "تجهيز طاولة الطعام", icon: UtensilsCrossed, hint: "عدد الضيوف وتجهيز الطاولة" },
   { id: "seating", title: "الجلسات الخارجية", icon: Armchair, hint: "اختر الجلسة وعدد الأشخاص" },
-  { id: "dining", title: "طاولات الطعام", icon: UtensilsCrossed, hint: "عدد الضيوف وتجهيز الطاولة" },
+  { id: "fun", title: "السينما", icon: Projector, hint: "اختر وقت جلسة السينما" },
+  { id: "essentials", title: "الطلبات الإضافية", icon: ShoppingBasket, hint: "حافظة الثلج، المناشف ومستلزمات الإقامة" },
 ] as const;
 
 const catalog = getAllowedAddons("resort");
@@ -44,8 +44,8 @@ export default function ResortAddons({ selection, onChange }: { selection: Addon
   return (
     <Accordion type="single" collapsible value={openGroup} onValueChange={setOpenGroup} className="resort-extras">
       {groups.map(group => {
-        const items = catalog.filter(item => item.group === group.id);
-        const chosen = selected.filter(item => item.group === group.id);
+        const items = catalog.filter(item => item.group === group.id && (group.id!=="fun" || item.variantGroup==="cinema") && item.variantGroup!=="bbq");
+        const chosen = selected.filter(item => items.some(entry=>entry.id===item.id));
         const variantGroups = [...new Set(items.flatMap(item => item.variantGroup ? [item.variantGroup] : []))];
         return (
           <AccordionItem key={group.id} value={group.id}>

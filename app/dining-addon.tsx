@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AddonOption } from "./addon-item";
 import type { BookingAddon } from "./booking-addons";
+import guide from "./guest-service-guide.json";
 
 type Props = { options: BookingAddon[]; selectedId?: string; onChoose: (addon: BookingAddon) => void };
 
@@ -13,6 +14,7 @@ export default function DiningAddon({ options, selectedId, onChoose }: Props) {
   const setups = options.filter(item => item.capacity === people);
   const details = setups.find(item => item.details.length)?.details;
   return <div className="dining-picker">
+    <img className="guide-section-photo" src={guide.diningImage} alt="تجهيز طاولة الطعام" loading="lazy"/>
     <fieldset className="dining-count"><legend>عدد الضيوف</legend><div>
       {capacities.map(count => <button key={count} type="button" aria-pressed={people === count}
         className={people === count ? "selected" : ""} onClick={() => setPeople(count)}>{count}</button>)}

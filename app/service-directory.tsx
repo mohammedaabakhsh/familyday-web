@@ -7,6 +7,7 @@ import { PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
 import serviceCatalog from "./resort-service-catalog.json";
 import { PROPERTIES } from "./property-catalog";
+import reference from "./guide-reference.json";
 
 const { games, cinema } = serviceCatalog.leisure;
 const currency = (price: number) => price.toLocaleString("ar-SA-u-nu-latn") + " ر.س";
@@ -17,8 +18,8 @@ const seating = resort.filter(item => item.variantGroup === "outdoor");
 const dining = resort.filter(item => item.variantGroup === "dining");
 const venues = PROPERTIES.filter(place => !place.disabled);
 
-function Section({ title, subtitle, icon: Icon, children }: {
-  title: string; subtitle?: string; icon: LucideIcon; children: ReactNode;
+function Section({ title, subtitle, icon: Icon, children, request = false }: {
+  title: string; subtitle?: string; icon: LucideIcon; children: ReactNode; request?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return <details className="guide-section" name="venue-service-categories" onToggle={event => setOpen(event.currentTarget.open)}>
@@ -27,7 +28,7 @@ function Section({ title, subtitle, icon: Icon, children }: {
       <span className="guide-section-label"><strong>{title}</strong>{subtitle && <small>{subtitle}</small>}</span>
       <ChevronDown className="guide-chevron" size={18} />
     </summary>
-    {open && <div className="guide-content">{children}</div>}
+    {open && <div className="guide-content">{children}{request && <a className="primary service-request" href={`https://wa.me/${reference.phones.resort.replace(/\D/g,'')}?text=${encodeURIComponent(`السلام عليكم، أرغب في الاستفسار عن ${title} في منتجع يوم العائلة.`)}`} target="_blank" rel="noopener noreferrer">اطلب الخدمة عبر واتساب</a>}</div>}
   </details>;
 }
 
@@ -91,11 +92,11 @@ function Leisure({ chalet = false }: {chalet?: boolean}) {
   const box = byId.get("games-box")!;
   const table = byId.get("games-table")!;
   return <>
-    <Section title="الألعاب المائية" subtitle={guide.water.size + " ألعاب للكبار والصغار · " + currency(guide.water.price)} icon={Waves}>
+    <Section request={!chalet} title="الألعاب المائية" subtitle={guide.water.size + " ألعاب للكبار والصغار · " + currency(guide.water.price)} icon={Waves}>
       <p>تشمل الباقة {guide.water.size} ألعاب مائية، ويمكن توزيعها بين الكبار والصغار</p>
       {guide.water.notes.map(note => <p className="guide-text" key={note}>{note}</p>)}
     </Section>
-    <Section title="الألعاب الترفيهية" subtitle={chalet ? box.title + " · " + currency(box.price!) : "بوكس ألعاب أو طاولة مع البوكس"} icon={Gamepad2}>
+    <Section request={!chalet} title="الألعاب الترفيهية" subtitle={chalet ? box.title + " · " + currency(box.price!) : "بوكس ألعاب أو طاولة مع البوكس"} icon={Gamepad2}>
       <img className="guide-section-photo" src={games.image} alt="الألعاب الجماعية المشمولة في البوكس" loading="lazy" />
       <div className="guide-simple-item"><strong>{box.title}</strong><span className="guide-price">{currency(box.price!)}</span></div>
       {!chalet && <div className="guide-simple-item"><div><strong>{table.title}</strong><small>{table.description}</small></div><span className="guide-price">{currency(table.price!)}</span></div>}
@@ -108,33 +109,33 @@ function Leisure({ chalet = false }: {chalet?: boolean}) {
 function ResortGuide() {
   const cake = byId.get("seating-cake")!;
   return <>
-    <Section title="تنسيقات المناسبات" subtitle="من الورد إلى تجهيز الاحتفال، ويفضل ترتيب الباقة قبل الوصول" icon={Flower2}>
+    <Section request title="التنسيقات" subtitle="من الورد إلى تجهيز الاحتفال، ويفضل ترتيب الباقة قبل الوصول" icon={Flower2}>
       <Note>{guide.notes.coordination}</Note>
       {decor.map(item => <Item key={item.id} item={item} />)}
     </Section>
-    <Section title="الجلسات الخارجية" subtitle="جلسات لشخصين وحتى 12 شخصا" icon={Armchair}>
+    <Section request title="الجلسات الخارجية" subtitle="جلسات لشخصين وحتى 12 شخصا" icon={Armchair}>
       <Note>{guide.notes.seating}</Note>
       {seating.map(item => <Item key={item.id} item={item} />)}
       <Item item={cake} />
     </Section>
-    <Section title="طاولات الطعام" subtitle="تجهيزات من 6 إلى 32 ضيفا" icon={Utensils}><DiningTable /></Section>
-    <Section title="جلسة السينما" subtitle={cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price)} icon={Projector}>
+    <Section request title="تجهيز طاولة الطعام" subtitle="تجهيزات من 6 إلى 32 ضيفا" icon={Utensils}><DiningTable /></Section>
+    <Section request title="جلسة السينما" subtitle={cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price)} icon={Projector}>
       <Note>{cinema.notes[0]}</Note>
       <img className="guide-section-photo" src={cinema.image} alt="جلسة السينما الخارجية في المنتجع" loading="lazy" />
       <ul className="guide-bullets">{cinema.contents.map(text => <li key={text}>{text}</li>)}</ul>
       {cinema.notes.slice(1).map(note => <p className="guide-text" key={note}>{note}</p>)}
     </Section>
-    <Section title="الضيافة" subtitle="الضيافة السعودية، ضيافة الاسترخاء والضيافة العائلية" icon={Coffee}>
+    <Section request title="باقات الضيافة" subtitle="الضيافة السعودية، ضيافة الاسترخاء والضيافة العائلية" icon={Coffee}>
       {resort.filter(item => item.group === "hospitality").map(item => <Item key={item.id} item={item} />)}
     </Section>
-    <Section title="المطعم وبوكسات الشواء" subtitle={guide.restaurantHours} icon={Utensils}>
+    <Section request title="المطعم وبوكسات الشواء" subtitle={guide.restaurantHours} icon={Utensils}>
       <RestaurantMenu /><p className="guide-text">{guide.notes.barbecue}</p>
     </Section>
     <Leisure />
-    <Section title="مستلزمات الإقامة" subtitle="حافظة الثلج، المناشف والطلبات الإضافية" icon={Package}>
+    <Section request title="الطلبات الإضافية" subtitle="حافظة الثلج، المناشف والطلبات الإضافية" icon={Package}>
       {resort.filter(item => item.group === "essentials" && !item.variantGroup).map(item => <Item key={item.id} item={item} />)}
     </Section>
-    <Section title="غرفة السائق" subtitle="حسب التوفر" icon={BedSingle}><Note>{guide.notes.driver}</Note></Section>
+    <Section request title="غرفة السائق" subtitle="حسب التوفر" icon={BedSingle}><Note>{guide.notes.driver}</Note></Section>
   </>;
 }
 

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, Copy, MapPin, Navigation, Share2 } from "lucide-react";
+import { ChevronLeft, Copy, MapPin, Navigation, Share2, Phone, MessageCircle } from "lucide-react";
 import { PROPERTIES, type Property } from "./property-catalog";
+import reference from "./guide-reference.json";
 
 export function VenueMapLink({ place }: { place: Property }) {
   if (!place.mapUrl) return null;
@@ -12,6 +13,7 @@ export function VenueMapLink({ place }: { place: Property }) {
 }
 
 function LocationCard({ place }: { place: Property }) {
+  const phone = reference.phones[place.id as keyof typeof reference.phones];
   const [feedback, setFeedback] = useState<"copied" | "link" | null>(null);
   async function share() {
     setFeedback(null);
@@ -32,13 +34,14 @@ function LocationCard({ place }: { place: Property }) {
       <a href={place.mapUrl} target="_blank" rel="noopener noreferrer"><Navigation size={17} />فتح الخريطة</a>
       <button type="button" onClick={share}><Share2 size={17} />مشاركة الموقع</button>
     </div>
+    {phone && <div className="location-actions contact-actions"><a href={`tel:${phone}`}><Phone size={17}/><bdi>{phone}</bdi></a><a href={`https://wa.me/${phone.replace(/\D/g,"")}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/>واتساب</a></div>}
     {feedback === "copied" && <p role="status" className="location-feedback"><Copy size={15} />تم نسخ رابط الموقع</p>}
     {feedback === "link" && <label className="location-feedback">رابط الموقع<input dir="ltr" readOnly value={place.mapUrl} onFocus={event => event.currentTarget.select()} /></label>}
   </article>;
 }
 
 export default function VenueLocations() {
-  return <section className="venue-locations" aria-label="مواقع يوم العائلة">
+  return <section className="venue-locations" aria-label="وجهات يوم العائلة">
     {PROPERTIES.filter(place => !place.disabled && place.mapUrl).map(place => <LocationCard key={place.id} place={place} />)}
   </section>;
 }

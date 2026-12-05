@@ -1,5 +1,5 @@
 {
-  "restaurantHours": "من 9 صباحًا إلى 1 بعد منتصف الليل",
+  "restaurantHours": "أوقات العمل: من 9 صباحًا إلى 1 بعد منتصف الليل",
   "menu": [
     {
       "title": "ساندويتشات",
@@ -175,7 +175,7 @@
           "price": 5
         },
         {
-          "name": "ثلج",
+          "name": "كيس ثلج",
           "price": 7
         }
       ]
@@ -230,7 +230,7 @@
     "size": 3,
     "price": 50,
     "notes": [
-      "يرجى المحافظة على الألعاب وإعادتها بحالتها الأصلية"
+      "يُرجى المحافظة على الألعاب وإعادتها بحالتها الأصلية."
     ]
   },
   "notes": {
@@ -254,5 +254,5 @@
       "priceLabel": "برسوم إضافية"
     }
   ],
-  "diningImage": "/assets/tawilat_1.webp"
+  "diningImage": "https://familydaystay.com/imgs/tawilat_1.webp?v=20261110-natural-photos-v1"
 }

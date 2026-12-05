@@ -8,7 +8,7 @@
       "poolJacuzzi": true
     },
     "property": "resort",
-    "description": "إقامة هادئة للأزواج داخل قبة بتصميم مختلف تجمع غرفة النوم والصالة في مساحة واحدة مع بانيو داخلي وجاكوزي في المسبح الخاص",
+    "description": "إقامة هادئة للأزواج داخل قبة بتصميم مختلف\nتجمع غرفة النوم والصالة في مساحة واحدة مع بانيو داخلي وجاكوزي في المسبح الخاص",
     "suitable": "مناسب للأزواج",
     "capacity": 2,
     "rooms": 1,
@@ -55,25 +55,43 @@
       "https://familydaystay.com/imgs/dome_5.webp",
       "https://familydaystay.com/imgs/dome_7.webp",
       "https://familydaystay.com/imgs/dome_8.webp"
+    ],
+    "imageLabels": [
+      "غرفة النوم والصالة",
+      "الجلسة الخارجية",
+      "الدوم والمسبح",
+      "المسبح وكراسي التشميس",
+      "المنطقة الخارجية والمسبح",
+      "المسبح",
+      "غرفة النوم",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/dome-tour/?from=details&cabin=1",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 12,
     "name": "بيت الدوم 2",
-    "quickFacts": {"beds": "سرير مزدوج", "poolDimensions": "7 × 4", "poolJacuzzi": true},
+    "quickFacts": {
+      "beds": "سرير مزدوج",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": true
+    },
     "property": "resort",
-    "description": "تجمع القبة غرفة النوم والصالة في مساحة واحدة، والبانيو داخل غرفة النوم",
+    "description": "إقامة هادئة للأزواج داخل قبة بتصميم مختلف\nتجمع غرفة النوم والصالة في مساحة واحدة مع بانيو داخلي وجاكوزي في المسبح الخاص",
     "suitable": "مناسب للأزواج",
     "capacity": 2,
     "rooms": 1,
     "bathrooms": 1,
     "bathSummary": "بانيو داخلي",
     "indoor": [
-      "سرير مزدوج",
+      "غرفة النوم الرئيسية بسرير مزدوج",
       "صالة داخلية مدمجة مع غرفة النوم",
       "بانيو داخلي بغرفة النوم",
-      "ركن مطبخ",
-      "حمام خاص داخل غرفة النوم"
+      "ركن المطبخ",
+      "حمام خاص داخل غرفة النوم الرئيسية"
     ],
     "outdoor": [
       "جلسة خارجية",
@@ -96,33 +114,56 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/dome_6.webp",
-      "/assets/dome_1.webp",
-      "/assets/dome_5.webp",
-      "/assets/dome_7.webp"
+      "https://familydaystay.com/imgs/dome_7.webp",
+      "https://familydaystay.com/imgs/dome_6.webp",
+      "https://familydaystay.com/imgs/dome_1.webp",
+      "https://familydaystay.com/imgs/dome_2.webp",
+      "https://familydaystay.com/imgs/dome_3.webp",
+      "https://familydaystay.com/imgs/dome_4.webp",
+      "https://familydaystay.com/imgs/dome_5.webp",
+      "https://familydaystay.com/imgs/dome_8.webp"
+    ],
+    "imageLabels": [
+      "غرفة النوم",
+      "غرفة النوم والصالة",
+      "الجلسة الخارجية",
+      "الدوم والمسبح",
+      "المسبح وكراسي التشميس",
+      "المنطقة الخارجية والمسبح",
+      "المسبح",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/dome-tour/?from=details&cabin=12",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 2,
     "name": "الكوخ الهرمي",
-    "quickFacts": {"beds": "سرير مزدوج", "poolDimensions": "4 × 4", "poolJacuzzi": false},
+    "quickFacts": {
+      "beds": "سرير مزدوج",
+      "poolDimensions": "4 × 4",
+      "poolJacuzzi": false
+    },
     "property": "resort",
-    "description": "كوخ خشبي بتصميم هرمي مع بانيو خارجي بخصوصية كاملة",
+    "description": "إقامة للأزواج بطابع خشبي وتصميم هرمي مميز\nمع مسبح خاص وبانيو خارجي بخصوصية كاملة",
     "suitable": "مناسب للأزواج",
     "capacity": 2,
     "rooms": 1,
     "bathrooms": 1,
     "bathSummary": "بانيو خارجي",
     "indoor": [
-      "سرير مزدوج",
+      "غرفة النوم الرئيسية بسرير مزدوج",
       "صالة داخلية",
-      "ركن مطبخ",
+      "ركن المطبخ",
       "طاولة طعام",
-      "حمام خاص داخل غرفة النوم"
+      "حمام خاص داخل غرفة النوم الرئيسية"
     ],
     "outdoor": [
       "بانيو خارجي بخصوصية كاملة",
@@ -145,32 +186,56 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/harami_1.webp",
-      "/assets/harami_5.webp",
-      "/assets/harami_7.webp"
+      "https://familydaystay.com/imgs/harami_3.webp",
+      "https://familydaystay.com/imgs/harami_1.webp",
+      "https://familydaystay.com/imgs/harami_2.webp",
+      "https://familydaystay.com/imgs/harami_4.webp",
+      "https://familydaystay.com/imgs/harami_5.webp",
+      "https://familydaystay.com/imgs/harami_6.webp",
+      "https://familydaystay.com/imgs/harami_7.webp",
+      "https://familydaystay.com/imgs/harami_8.webp"
+    ],
+    "imageLabels": [
+      "المنطقة الخارجية والمسبح",
+      "الجلسة الخارجية",
+      "واجهة الكوخ",
+      "الجلسة الخارجية",
+      "الصالة الداخلية وطاولة الطعام",
+      "ركن المطبخ",
+      "غرفة النوم",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/pyramid-tour/?from=details&v=map-return-20261028-v3",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 3,
     "name": "الكوخ الكلاسيكي",
-    "quickFacts": {"beds": "سرير مزدوج", "poolDimensions": "7 × 4", "poolJacuzzi": false},
+    "quickFacts": {
+      "beds": "سرير مزدوج",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": false
+    },
     "property": "resort",
-    "description": "صالة داخلية واسعة لجمعتكم",
+    "description": "صالة داخلية واسعة بأجواء كلاسيكية هادئة\nلجمعات الأهل والأصدقاء وأوقات تستمتعون بها معًا",
     "suitable": "مناسب للعائلات",
     "capacity": 15,
     "rooms": 1,
     "bathrooms": 1,
     "bathSummary": "",
     "indoor": [
-      "سرير مزدوج",
+      "غرفة النوم الرئيسية بسرير مزدوج",
       "صالة داخلية",
-      "ركن مطبخ",
+      "ركن المطبخ",
       "طاولة طعام",
-      "حمام خاص داخل غرفة النوم"
+      "حمام خاص داخل غرفة النوم الرئيسية"
     ],
     "outdoor": [
       "جلسات خارجية",
@@ -192,33 +257,57 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "يمكن ربط كوخ رويال والكوخ الكلاسيكي عبر باب داخلي عند حجزهما معًا، بسعة إجمالية تصل إلى 35 ضيفًا.",
     "images": [
-      "/assets/classic_1.webp",
-      "/assets/classic_5.webp",
-      "/assets/classic_7.webp"
+      "https://familydaystay.com/imgs/classic_5.webp",
+      "https://familydaystay.com/imgs/classic_1.webp",
+      "https://familydaystay.com/imgs/classic_2.webp",
+      "https://familydaystay.com/imgs/classic_3.webp",
+      "https://familydaystay.com/imgs/classic_4.webp",
+      "https://familydaystay.com/imgs/classic_6.webp",
+      "https://familydaystay.com/imgs/classic_7.webp",
+      "https://familydaystay.com/imgs/classic_8.webp"
+    ],
+    "imageLabels": [
+      "الصالة الداخلية الواسعة",
+      "المسبح وكراسي التشميس",
+      "واجهة الكوخ والمسبح",
+      "الجلسة الخارجية",
+      "المنطقة الخارجية",
+      "الصالة الداخلية",
+      "غرفة النوم",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/classic-tour/?from=details&cabin=3",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 4,
     "name": "البيت اليوناني 1",
-    "quickFacts": {"beds": "مزدوج + سريران مفردان", "poolDimensions": "7 × 4", "poolJacuzzi": false},
+    "quickFacts": {
+      "beds": "مزدوج + سريران مفردان",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": false
+    },
     "property": "resort",
-    "description": "طابع يوناني يجمع اللمسات التراثية والبساطة الحديثة",
+    "description": "طابع يوناني يجمع اللمسات التراثية والبساطة الحديثة\nلإقامة هادئة ولحظات عائلية تستمتعون بها معًا",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
     "bathSummary": "",
     "indoor": [
-      "سرير مزدوج في الغرفة الرئيسية",
-      "سريران مفردان في الغرفة الثانية",
+      "غرفة النوم الرئيسية بسرير مزدوج",
+      "غرفة النوم الثانية بسريرين مفردين",
       "صالة داخلية",
-      "ركن مطبخ",
+      "ركن المطبخ",
       "طاولة طعام",
-      "حمام خاص داخل الغرفة الرئيسية وحمام مشترك"
+      "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
     ],
     "outdoor": [
       "جلسات خارجية",
@@ -240,33 +329,59 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/greek_1.webp",
-      "/assets/greek_5.webp",
-      "/assets/greek_7.webp"
+      "https://familydaystay.com/imgs/greek_2.webp",
+      "https://familydaystay.com/imgs/greek_1.webp",
+      "https://familydaystay.com/imgs/greek_3.webp",
+      "https://familydaystay.com/imgs/greek_4.webp",
+      "https://familydaystay.com/imgs/greek_5.webp",
+      "https://familydaystay.com/imgs/greek_6.webp",
+      "https://familydaystay.com/imgs/greek_7.webp",
+      "https://familydaystay.com/imgs/greek_8.webp",
+      "https://familydaystay.com/imgs/greek_9.webp"
+    ],
+    "imageLabels": [
+      "واجهة الكوخ",
+      "المسبح",
+      "واجهة الكوخ والمسبح",
+      "المنطقة الخارجية",
+      "الجلسة الخارجية",
+      "الصالة الداخلية",
+      "غرفة النوم الرئيسية",
+      "غرفة النوم الثانية",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/greek-tour/?from=details&cabin=4",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 13,
     "name": "البيت اليوناني 2",
-    "quickFacts": {"beds": "مزدوج + سريران مفردان", "poolDimensions": "7 × 4", "poolJacuzzi": false},
+    "quickFacts": {
+      "beds": "مزدوج + سريران مفردان",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": false
+    },
     "property": "resort",
-    "description": "طابع يوناني يجمع اللمسات التراثية والبساطة الحديثة",
+    "description": "طابع يوناني يجمع اللمسات التراثية والبساطة الحديثة\nلإقامة هادئة ولحظات عائلية تستمتعون بها معًا",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
     "bathSummary": "",
     "indoor": [
-      "سرير مزدوج في الغرفة الرئيسية",
-      "سريران مفردان في الغرفة الثانية",
+      "غرفة النوم الرئيسية بسرير مزدوج",
+      "غرفة النوم الثانية بسريرين مفردين",
       "صالة داخلية",
-      "ركن مطبخ",
+      "ركن المطبخ",
       "طاولة طعام",
-      "حمام خاص داخل الغرفة الرئيسية وحمام مشترك"
+      "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
     ],
     "outdoor": [
       "جلسات خارجية",
@@ -288,34 +403,59 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/greek_6.webp",
-      "/assets/greek_1.webp",
-      "/assets/greek_5.webp",
-      "/assets/greek_7.webp"
+      "https://familydaystay.com/imgs/greek_6.webp",
+      "https://familydaystay.com/imgs/greek_1.webp",
+      "https://familydaystay.com/imgs/greek_2.webp",
+      "https://familydaystay.com/imgs/greek_3.webp",
+      "https://familydaystay.com/imgs/greek_4.webp",
+      "https://familydaystay.com/imgs/greek_5.webp",
+      "https://familydaystay.com/imgs/greek_7.webp",
+      "https://familydaystay.com/imgs/greek_8.webp",
+      "https://familydaystay.com/imgs/greek_9.webp"
+    ],
+    "imageLabels": [
+      "الصالة الداخلية",
+      "المسبح",
+      "واجهة الكوخ",
+      "واجهة الكوخ والمسبح",
+      "المنطقة الخارجية",
+      "الجلسة الخارجية",
+      "غرفة النوم الرئيسية",
+      "غرفة النوم الثانية",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/greek-tour/?from=details&cabin=13",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 5,
     "name": "كوخ بالم بيتش",
-    "quickFacts": {"beds": "مزدوج + سريران مفردان", "poolDimensions": "7 × 4", "poolJacuzzi": false},
+    "quickFacts": {
+      "beds": "مزدوج + سريران مفردان",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": false
+    },
     "property": "resort",
-    "description": "أجواء بطابع أفريقي تجمع الخشب والبامبو والقش",
+    "description": "طابع أفريقي يجمع الخشب والبامبو والقش\nلإقامة عائلية بأجواء مختلفة وتفاصيل مستوحاة من الطبيعة",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
     "bathSummary": "",
     "indoor": [
-      "سرير مزدوج في الغرفة الرئيسية",
-      "سريران مفردان في الغرفة الثانية",
+      "غرفة النوم الرئيسية بسرير مزدوج",
+      "غرفة النوم الثانية بسريرين مفردين",
       "صالة داخلية",
-      "ركن مطبخ",
+      "ركن المطبخ",
       "طاولة طعام",
-      "حمام خاص داخل الغرفة الرئيسية وحمام مشترك"
+      "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
     ],
     "outdoor": [
       "جلسات خارجية",
@@ -337,33 +477,59 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/palm_1.webp",
-      "/assets/palm_5.webp",
-      "/assets/palm_7.webp"
+      "https://familydaystay.com/imgs/palm_3.webp",
+      "https://familydaystay.com/imgs/palm_1.webp",
+      "https://familydaystay.com/imgs/palm_2.webp",
+      "https://familydaystay.com/imgs/palm_4.webp",
+      "https://familydaystay.com/imgs/palm_5.webp",
+      "https://familydaystay.com/imgs/palm_6.webp",
+      "https://familydaystay.com/imgs/palm_7.webp",
+      "https://familydaystay.com/imgs/palm_8.webp",
+      "https://familydaystay.com/imgs/palm_9.webp"
+    ],
+    "imageLabels": [
+      "المنطقة الخارجية والمسبح",
+      "الجلسة الخارجية والمسبح",
+      "واجهة الكوخ والمسبح",
+      "المنطقة الخارجية",
+      "الأرجوحة الخارجية",
+      "الصالة الداخلية وطاولة الطعام",
+      "غرفة النوم الرئيسية",
+      "غرفة النوم الثانية",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/palm-tour/?from=details&cabin=5",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 6,
     "name": "الكوخ البوهيمي",
-    "quickFacts": {"beds": "مزدوج + سريران مفردان", "poolDimensions": "7 × 4", "poolJacuzzi": false},
+    "quickFacts": {
+      "beds": "مزدوج + سريران مفردان",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": false
+    },
     "property": "resort",
-    "description": "طابع بوهيمي بسيط بلمسات مستوحاة من الطبيعة",
+    "description": "طابع بوهيمي بسيط بلمسات مستوحاة من الطبيعة\nلأوقات عائلية هادئة تجمع الراحة والاسترخاء",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
     "bathSummary": "",
     "indoor": [
-      "سرير مزدوج في الغرفة الرئيسية",
-      "سريران مفردان في الغرفة الثانية",
+      "غرفة النوم الرئيسية بسرير مزدوج",
+      "غرفة النوم الثانية بسريرين مفردين",
       "صالة داخلية",
-      "ركن مطبخ",
+      "ركن المطبخ",
       "طاولة طعام",
-      "حمام خاص داخل الغرفة الرئيسية وحمام مشترك"
+      "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
     ],
     "outdoor": [
       "جلسات خارجية",
@@ -385,33 +551,59 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/boho_1.webp",
-      "/assets/boho_5.webp",
-      "/assets/boho_7.webp"
+      "https://familydaystay.com/imgs/boho_3.webp",
+      "https://familydaystay.com/imgs/boho_1.webp",
+      "https://familydaystay.com/imgs/boho_2.webp",
+      "https://familydaystay.com/imgs/boho_4.webp",
+      "https://familydaystay.com/imgs/boho_5.webp",
+      "https://familydaystay.com/imgs/boho_6.webp",
+      "https://familydaystay.com/imgs/boho_7.webp",
+      "https://familydaystay.com/imgs/boho_8.webp",
+      "https://familydaystay.com/imgs/boho_9.webp"
+    ],
+    "imageLabels": [
+      "المنطقة الخارجية والمسبح",
+      "الجلسة الخارجية والمسبح",
+      "واجهة الكوخ والمسبح",
+      "الجلسة الخارجية",
+      "الصالة الداخلية وطاولة الطعام",
+      "طاولة الطعام وركن المطبخ",
+      "غرفة النوم الرئيسية",
+      "غرفة النوم الثانية",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/bohemian-tour/?from=details&cabin=6",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 7,
     "name": "الكوخ الفرنسي",
-    "quickFacts": {"beds": "مزدوج + سريران مفردان", "poolDimensions": "7 × 4", "poolJacuzzi": false},
+    "quickFacts": {
+      "beds": "مزدوج + سريران مفردان",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": false
+    },
     "property": "resort",
-    "description": "كوخ خشبي بطابع فرنسي",
+    "description": "طابع فرنسي بلمسات أنيقة وأجواء مريحة\nلتغيير أجوائكم وقضاء يوم مختلف مع العائلة",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
     "bathSummary": "",
     "indoor": [
-      "سرير مزدوج في الغرفة الرئيسية",
-      "سريران مفردان في الغرفة الثانية",
+      "غرفة النوم الرئيسية بسرير مزدوج",
+      "غرفة النوم الثانية بسريرين مفردين",
       "صالة داخلية",
-      "ركن مطبخ",
+      "ركن المطبخ",
       "طاولة طعام",
-      "حمام خاص داخل الغرفة الرئيسية وحمام مشترك"
+      "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
     ],
     "outdoor": [
       "جلسات خارجية",
@@ -433,33 +625,59 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/french_1.webp",
-      "/assets/french_5.webp",
-      "/assets/french_7.webp"
+      "https://familydaystay.com/imgs/french_1.webp",
+      "https://familydaystay.com/imgs/french_2.webp",
+      "https://familydaystay.com/imgs/french_3.webp",
+      "https://familydaystay.com/imgs/french_4.webp",
+      "https://familydaystay.com/imgs/french_5.webp",
+      "https://familydaystay.com/imgs/french_6.webp",
+      "https://familydaystay.com/imgs/french_7.webp",
+      "https://familydaystay.com/imgs/french_8.webp",
+      "https://familydaystay.com/imgs/french_9.webp"
+    ],
+    "imageLabels": [
+      "واجهة الكوخ والحديقة",
+      "المنطقة الخارجية والمسبح",
+      "واجهة الكوخ",
+      "الجلسة الخارجية",
+      "الصالة الداخلية",
+      "الصالة الداخلية",
+      "غرفة النوم الرئيسية",
+      "غرفة النوم الثانية",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/french-tour/?from=details&cabin=7",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 8,
     "name": "الكوخ الريفي",
-    "quickFacts": {"beds": "مزدوج + سريران مفردان", "poolDimensions": "7 × 4", "poolJacuzzi": false},
+    "quickFacts": {
+      "beds": "مزدوج + سريران مفردان",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": false
+    },
     "property": "resort",
-    "description": "أجواء ريفية مستوحاة من الطراز الأوروبي",
+    "description": "أجواء ريفية مستوحاة من الطراز الأوروبي\nلمن يحبّون بساطة الريف ودفء أجوائه",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
     "bathSummary": "",
     "indoor": [
-      "سرير مزدوج في الغرفة الرئيسية",
-      "سريران مفردان في الغرفة الثانية",
+      "غرفة النوم الرئيسية بسرير مزدوج",
+      "غرفة النوم الثانية بسريرين مفردين",
       "صالة داخلية",
-      "ركن مطبخ",
+      "ركن المطبخ",
       "طاولة طعام",
-      "حمام خاص داخل الغرفة الرئيسية وحمام مشترك"
+      "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
     ],
     "outdoor": [
       "جلسات خارجية",
@@ -481,82 +699,60 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/rural_1.webp",
-      "/assets/rural_5.webp",
-      "/assets/rural_7.webp"
-    ]
-  },
-  {
-    "id": 9,
-    "name": "كوخ رويال",
-    "quickFacts": {"beds": "مزدوج + سريران مفردان", "poolDimensions": "7 × 4", "poolJacuzzi": false},
-    "property": "resort",
-    "description": "أكبر أكواخ المنتجع، بطابع ريفي",
-    "suitable": "مناسب للعائلات",
-    "capacity": 20,
-    "rooms": 2,
-    "bathrooms": 2,
-    "bathSummary": "",
-    "indoor": [
-      "سرير مزدوج في الغرفة الرئيسية",
-      "سريران مفردان في الغرفة الثانية",
-      "صالة داخلية",
-      "ركن مطبخ",
-      "طاولة طعام",
-      "حمام خاص داخل الغرفة الرئيسية وحمام مشترك"
+      "https://familydaystay.com/imgs/rural_1.webp",
+      "https://familydaystay.com/imgs/rural_2.webp",
+      "https://familydaystay.com/imgs/rural_3.webp",
+      "https://familydaystay.com/imgs/rural_4.webp",
+      "https://familydaystay.com/imgs/rural_5.webp",
+      "https://familydaystay.com/imgs/rural_6.webp",
+      "https://familydaystay.com/imgs/rural_7.webp",
+      "https://familydaystay.com/imgs/rural_8.webp",
+      "https://familydaystay.com/imgs/rural_9.webp"
     ],
-    "outdoor": [
-      "جلسات خارجية",
-      "مسبح خاص للكبار بمقاس 7 × 4 م وعمق 140 سم.",
-      "كراسي تشميس",
-      "دش خارجي",
-      "شواية"
+    "imageLabels": [
+      "واجهة الكوخ",
+      "واجهة الكوخ والمسبح",
+      "المنطقة الخارجية والمسبح",
+      "الجلسة الخارجية",
+      "الصالة الداخلية",
+      "الصالة الداخلية",
+      "غرفة النوم الرئيسية",
+      "غرفة النوم الثانية",
+      "الحمام"
     ],
-    "kitchen": [
-      "موقد كهربائي",
-      "ميكروويف",
-      "ثلاجة",
-      "غلاية",
-      "ماكينة قهوة",
-      "أدوات مطبخ أساسية",
-      "ميني بار"
-    ],
-    "kitchenNote": "الميني بار: مشروبات وسناكس برسوم إضافية.",
-    "stayFeatures": [
-      "واي فاي مجاني",
-      "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
-    ],
-    "combinedNote": "يمكن ربط كوخ رويال والكوخ الكلاسيكي عبر باب داخلي عند حجزهما معًا، بسعة إجمالية تصل إلى 35 ضيفًا.",
-    "images": [
-      "/assets/royal_1.webp",
-      "/assets/royal_5.webp",
-      "/assets/royal_7.webp"
+    "tourUrl": "https://familydaystay.com/site/visuals/rustic-tour/?from=details&cabin=8",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
     "id": 10,
     "name": "البيت البانورامي",
-    "quickFacts": {"beds": "مزدوج + سريران مفردان", "poolDimensions": "7 × 4", "poolJacuzzi": false},
+    "quickFacts": {
+      "beds": "مزدوج + سريران مفردان",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": false
+    },
     "property": "resort",
-    "description": "واجهات زجاجية تطل على حديقة خاصة، وبانيو مع جاكوزي داخل غرفة النوم",
+    "description": "واجهات زجاجية بانورامية تطل على حديقتكم الخاصة\nوبانيو مع جاكوزي داخل غرفة النوم لإقامة عائلية مريحة",
     "suitable": "مناسب للعائلات",
     "capacity": 15,
     "rooms": 2,
     "bathrooms": 2,
     "bathSummary": "جاكوزي داخلي",
     "indoor": [
-      "سرير مزدوج في الغرفة الرئيسية",
-      "سريران مفردان في الغرفة الثانية",
+      "غرفة النوم الرئيسية بسرير مزدوج",
+      "غرفة النوم الثانية بسريرين مفردين",
       "بانيو مع جاكوزي بغرفة النوم",
       "صالة داخلية",
-      "ركن مطبخ",
+      "ركن المطبخ",
       "طاولة طعام",
-      "حمام خاص داخل الغرفة الرئيسية وحمام مشترك"
+      "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
     ],
     "outdoor": [
       "جلسات خارجية",
@@ -578,13 +774,111 @@
     "stayFeatures": [
       "واي فاي مجاني",
       "تلفزيون ذكي",
-      "سماعات داخلية (ساوند بار)"
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
     ],
     "combinedNote": "",
     "images": [
-      "/assets/panorama_1.webp",
-      "/assets/panorama_5.webp",
-      "/assets/panorama_7.webp"
+      "https://familydaystay.com/imgs/panorama_2.webp",
+      "https://familydaystay.com/imgs/panorama_1.webp",
+      "https://familydaystay.com/imgs/panorama_3.webp",
+      "https://familydaystay.com/imgs/panorama_4.webp",
+      "https://familydaystay.com/imgs/panorama_5.webp",
+      "https://familydaystay.com/imgs/panorama_6.webp",
+      "https://familydaystay.com/imgs/panorama_7.webp",
+      "https://familydaystay.com/imgs/panorama_8.webp",
+      "https://familydaystay.com/imgs/panorama_9.webp",
+      "https://familydaystay.com/imgs/panorama_10.webp"
+    ],
+    "imageLabels": [
+      "الواجهة الزجاجية والمسبح",
+      "المسبح",
+      "الجلسة الخارجية",
+      "الصالة الداخلية",
+      "طاولة الطعام",
+      "ركن المطبخ",
+      "غرفة النوم",
+      "غرفة النوم والبانيو الداخلي",
+      "مغاسل الحمام",
+      "دش الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/panoramic-tour/?from=details&cabin=10",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "كوخ رويال",
+    "quickFacts": {
+      "beds": "مزدوج + سريران مفردان",
+      "poolDimensions": "7 × 4",
+      "poolJacuzzi": false
+    },
+    "property": "resort",
+    "description": "أكبر أكواخ المنتجع بطابع خشبي أنيق\nومساحات واسعة تجمع الأهل والأصدقاء بكل راحة",
+    "suitable": "مناسب للعائلات",
+    "capacity": 20,
+    "rooms": 2,
+    "bathrooms": 2,
+    "bathSummary": "",
+    "indoor": [
+      "غرفة النوم الرئيسية بسرير مزدوج",
+      "غرفة النوم الثانية بسريرين مفردين",
+      "صالة داخلية",
+      "ركن المطبخ",
+      "طاولة طعام",
+      "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
+    ],
+    "outdoor": [
+      "جلسات خارجية",
+      "مسبح خاص للكبار بمقاس 7 × 4 م وعمق 140 سم.",
+      "كراسي تشميس",
+      "دش خارجي",
+      "شواية"
+    ],
+    "kitchen": [
+      "موقد كهربائي",
+      "ميكروويف",
+      "ثلاجة",
+      "غلاية",
+      "ماكينة قهوة",
+      "أدوات مطبخ أساسية",
+      "ميني بار"
+    ],
+    "kitchenNote": "الميني بار: مشروبات وسناكس برسوم إضافية.",
+    "stayFeatures": [
+      "واي فاي مجاني",
+      "تلفزيون ذكي",
+      "سماعات داخلية (ساوند بار)",
+      "غرفة سائق خارجية متاحة حسب التوفر"
+    ],
+    "combinedNote": "يمكن ربط كوخ رويال والكوخ الكلاسيكي عبر باب داخلي عند حجزهما معًا، بسعة إجمالية تصل إلى 35 ضيفًا.",
+    "images": [
+      "https://familydaystay.com/imgs/royal_6.webp",
+      "https://familydaystay.com/imgs/royal_1.webp",
+      "https://familydaystay.com/imgs/royal_2.webp",
+      "https://familydaystay.com/imgs/royal_3.webp",
+      "https://familydaystay.com/imgs/royal_4.webp",
+      "https://familydaystay.com/imgs/royal_5.webp",
+      "https://familydaystay.com/imgs/royal_7.webp",
+      "https://familydaystay.com/imgs/royal_8.webp",
+      "https://familydaystay.com/imgs/royal_9.webp"
+    ],
+    "imageLabels": [
+      "الصالة الداخلية الواسعة",
+      "الجلسة الخارجية",
+      "واجهة الكوخ والجلسة الخارجية",
+      "الحديقة الخاصة",
+      "المسبح والحديقة الخاصة",
+      "كراسي التشميس",
+      "غرفة النوم الرئيسية",
+      "غرفة النوم الثانية",
+      "الحمام"
+    ],
+    "tourUrl": "https://familydaystay.com/site/visuals/royal-tour/?from=details&cabin=9",
+    "stayNotes": [
+      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
   },
   {
