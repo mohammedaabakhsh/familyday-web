@@ -28,6 +28,13 @@ try {
   assert.equal(stayQuote("both","2027-01-03","2027-01-04",rates).amount,850);
   assert.equal(stayQuote("20","2027-01-01","2027-01-02",rates).amount,400);
   assert.equal(stayQuote("both","2027-01-01","2027-01-02",{...rates,firstSectionNightly:null}),null);
+  for (const [id, rate] of [["20",500],["21",500],["both",1000],["chalet",800]]) {
+    assert.equal(getNightlyRate(id),rate);
+    const price = getResortPrice("2026-12-06","2026-12-08",[],{},{cabinId:id,offerId:"midweek"});
+    assert.equal(price.total,rate*2);
+    assert.equal(price.offer,null);
+    assert.equal(price.preview,true);
+  }
   for (const [first,second,expected] of [["available","available","available"],["available","unknown","unknown"],["unknown","unavailable","unavailable"]]) {
     assert.equal(sectionAvailability("both",{connection:"connected",stays:[{id:"20",status:first},{id:"21",status:second}]}),expected);
   }

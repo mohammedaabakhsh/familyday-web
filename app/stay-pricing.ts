@@ -20,13 +20,20 @@ function validRate(value: number | null): value is number {
   return value !== null && Number.isFinite(value) && value > 0;
 }
 
+// Presentation-only rates, pending confirmation before enabling booking.
+export function getOtherNightlyRate(id: string, rates: StayRates = settings): number | null {
+  if (id === "chalet") return 800;
+  if (id === "20") return rates.firstSectionNightly;
+  if (id === "21") return rates.secondSectionNightly;
+  if (id === "both" && validRate(rates.firstSectionNightly) && validRate(rates.secondSectionNightly)) return rates.firstSectionNightly + rates.secondSectionNightly;
+  return null;
+}
+
 export function stayQuote(id: string, from: string, to: string, rates: StayRates = settings) {
   const arrival = dateNumber(from), departure = dateNumber(to);
   const nights = departure - arrival;
   if (!(nights > 0)) return null;
-  const first = rates.firstSectionNightly, second = rates.secondSectionNightly;
-  const base = id === "20" ? first : id === "21" ? second :
-    id === "both" && validRate(first) && validRate(second) ? first + second : null;
+  const base = getOtherNightlyRate(id, rates);
   if (!validRate(base)) return null;
   const original = Math.round(base * nights * 100) / 100;
   const special = rates.bothSectionsNightly;

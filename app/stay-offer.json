@@ -1,6 +1,6 @@
 {
-  "firstSectionNightly": null,
-  "secondSectionNightly": null,
+  "firstSectionNightly": 500,
+  "secondSectionNightly": 500,
   "bothSectionsNightly": null,
   "firstOfferNight": "",
   "lastOfferNight": ""

@@ -1,24 +1,26 @@
 import { getNightlyRate, nightCountLabel, type ResortPrice } from "./resort-pricing";
 import { Tag, Clock3 } from "lucide-react";
+import { getOtherNightlyRate } from "./stay-pricing";
 
 const number = (value: number) => new Intl.NumberFormat("ar-SA-u-nu-latn").format(value);
 
 export function NightlyPrice({cabinId}: {cabinId?: string}) {
  const rate = getNightlyRate(cabinId);
  if (rate === null) return <span className="nightly-price"><small>سعر الإقامة قيد التحديد</small></span>;
- return <span className="nightly-price"><strong>{number(rate)} <span>ر.س</span></strong><small>/ ليلة</small></span>;
+ return <span className="nightly-price"><strong>{number(rate)} <span>ر.س</span></strong><small>/ ليلة{cabinId && getOtherNightlyRate(cabinId) !== null ? " · تجريبي" : ""}</small></span>;
 }
 
 export function ResortPriceSummary({ price }: { price: ResortPrice }) {
  const partial = price.unpriced.length > 0;
  return <section className="resort-price-summary" aria-label="ملخص السعر">
-  <div className="price-summary-heading"><span>ملخص السعر</span></div>
+  <div className="price-summary-heading"><span>ملخص السعر{price.preview ? " التجريبي" : ""}</span></div>
   {price.offer && <div className="applied-resort-offer"><Tag size={19}/><div><strong>{price.offer.title}</strong>
    <small>{price.baseStayAmount === null ? `خصم ${number(price.offer.discount)}٪ على الإقامة` : `وفّرت ${number(price.savings)} ر.س على الإقامة`}</small></div></div>}
   <dl className="price-breakdown">
    <div><dt>{price.offer?.shortStay ? "سعر الإقامة الأساسي" : "الإقامة · " + nightCountLabel(price.nights)}</dt>
     <dd>{price.baseStayAmount === null ? "سعر الإقامة قيد التحديد" : number(price.baseStayAmount) + " ر.س"}</dd></div>
    {price.offer && price.baseStayAmount !== null && <div className="offer-saving"><dt>خصم {number(price.offer.discount)}٪</dt><dd>−{number(price.savings)} ر.س</dd></div>}
+   {!price.offer && price.savings > 0 && <div className="offer-saving"><dt>خصم حجز القسمين</dt><dd>−{number(price.savings)} ر.س</dd></div>}
    {price.extensionHours > 0 && <div><dt>تمديد {number(price.extensionHours)} {price.extensionHours === 1 ? "ساعة" : "ساعات"}</dt><dd>{number(price.extensionAmount)} ر.س</dd></div>}
    <div><dt>{partial ? "الإضافات المسعّرة" : "الإضافات"}</dt><dd>{price.hasExtras ? partial && price.extrasAmount === 0 ? "بانتظار التسعير" : number(price.extrasAmount) + " ر.س" : "دون إضافات"}</dd></div>
    <div className="price-total"><dt>{partial ? "المجموع الجزئي" : "الإجمالي"}</dt>
@@ -34,7 +36,7 @@ export function ResortPriceAction({ price, cabinId, offerPreview }: {
 }) {
  const amount = price ? price.stayAmount : (offerPreview?.amount ?? getNightlyRate(cabinId));
  return <div className="booking-price-action">
-  <small>{price ? "سعر الإقامة" : offerPreview?.label ?? "سعر الليلة"}{price?.offer && <span className="sticky-offer-title">{price.offer.shortStay ? "10 ساعات" : "وسط الأسبوع"}</span>}</small>
+  <small>{price ? "سعر الإقامة" : offerPreview?.label ?? "سعر الليلة"}{cabinId && getOtherNightlyRate(cabinId) !== null ? " · تجريبي" : ""}{price?.offer && <span className="sticky-offer-title">{price.offer.shortStay ? "10 ساعات" : "وسط الأسبوع"}</span>}</small>
   <strong>{amount === null ? "قيد التحديد" : <>{number(amount)} <span>ر.س</span></>}</strong>
  </div>;
 }
