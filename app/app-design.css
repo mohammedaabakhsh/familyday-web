@@ -617,6 +617,18 @@ small {
   background: #f7f9fa;
   border-radius: 10px;
 }
+.booking-cancel-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+.booking-cancel-button {
+  min-height: 40px;
+  padding: 4px 0;
+  color: #a82d36;
+  font-size: .875rem;
+  text-decoration: none;
+}
 .flow-progress {
   display: flex;
   justify-content: center;
