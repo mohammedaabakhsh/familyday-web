@@ -2875,3 +2875,14 @@ small {
 .stay-bundle > span { flex: 1; }
 .stay-bundle small { margin-top: 3px; }
 .stay-total p { margin: 6px 0; }
+
+/* Resume an unfinished booking from Home */
+.resume-booking { display:grid; grid-template-columns:64px 1fr; gap:10px 12px; align-items:center; margin:0 0 14px; padding:12px; border:1px solid var(--border); border-radius:15px; background:var(--secondary); }
+.resume-booking > img, .resume-booking > .summary-placeholder { width:64px; height:64px; border-radius:10px; object-fit:cover; }
+.resume-booking-text { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.resume-booking-text small { color:var(--brand-text); font-weight:700; font-size:.8125rem; }
+.resume-booking-text strong { color:var(--primary); font-size:1.0625rem; }
+.resume-booking-text span { color:var(--muted-foreground); font-size:.875rem; }
+.resume-booking-actions { grid-column:1 / -1; display:flex; align-items:center; gap:14px; }
+.resume-booking-actions .primary { width:auto; flex:1; min-height:44px; padding:8px 16px; }
+.resume-booking-actions .booking-cancel-button { flex:none; }

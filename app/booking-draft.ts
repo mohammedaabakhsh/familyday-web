@@ -14,6 +14,6 @@ export function readBookingDraft(raw:string|null,today:string,now=Date.now()) {
     Array.isArray(d.addons) ? d.addons : [], d.addonQuantities ?? {}, "resort"
   );
   const offer=dates&&d.offerCabinId===d.selectedKey?getResortOffer(d.resortOfferId,d.selectedKey):null;
-  return {selectedKey:d.selectedKey as string,from:dates?d.from as string:"",to:dates?d.to as string:"",addons,addonQuantities:quantities,offerCabinId:offer?d.selectedKey as string:null,resortOfferId:offer?.id??null,resortExtensionHours:offer?.shortStay?normalizeExtensionHours(d.resortExtensionHours):0};
+  return {selectedKey:d.selectedKey as string,from:dates?d.from as string:"",to:dates?d.to as string:"",addons,addonQuantities:quantities,offerCabinId:offer?d.selectedKey as string:null,resortOfferId:offer?.id??null,resortExtensionHours:offer?.shortStay?normalizeExtensionHours(d.resortExtensionHours):0,started:d.started===true};
  }catch{return null;}
 }
