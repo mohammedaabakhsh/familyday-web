@@ -96,15 +96,14 @@ function Leisure({ chalet = false }: {chalet?: boolean}) {
   const box = byId.get("games-box")!;
   const table = byId.get("games-table")!;
   return <>
-    <Section title="الألعاب المائية" subtitle={chalet ? guide.water.size + " ألعاب للكبار والصغار · " + currency(guide.water.price) : "باقة ألعاب مائية · " + currency(guide.water.price)} icon={Waves}>
-      <p>{chalet ? `تشمل الباقة ${guide.water.size} ألعاب مائية، ويمكن توزيعها بين الكبار والصغار` : `تشمل ${guide.water.size} ألعاب مائية للكبار والأطفال، حسب اختيارك`}</p>
-      {chalet && guide.water.notes.map(note => <p className="guide-text" key={note}>{note}</p>)}
+    <Section title="الألعاب المائية" subtitle={"باقة ألعاب مائية · " + currency(guide.water.price)} icon={Waves}>
+      <p>تشمل {guide.water.size} ألعاب مائية للكبار والأطفال، حسب اختيارك</p>
     </Section>
-    <Section title="الألعاب الترفيهية" subtitle={chalet ? box.title + " · " + currency(box.price!) : "بوكس ألعاب أو طاولة مع البوكس"} icon={Gamepad2}>
+    <Section title="الألعاب الترفيهية" subtitle={chalet ? undefined : "بوكس ألعاب أو طاولة مع البوكس"} icon={Gamepad2}>
       <img className="guide-section-photo" src={games.image} alt="الألعاب الجماعية المشمولة في البوكس" loading="lazy" />
       <div className="guide-simple-item"><strong>{box.title}</strong><span className="guide-price">{currency(box.price!)}</span></div>
       {!chalet && <div className="guide-simple-item"><div><strong>{table.title}</strong><small>{table.description}</small></div><span className="guide-price">{currency(table.price!)}</span></div>}
-      {chalet ? <><p className="guide-text">{games.contents.join("، ")}</p>{games.notes.map(note => <p className="guide-text" key={note}>{note}</p>)}</> : <><h4 className="guide-dining-inclusions-title">الألعاب المشمولة في الباقتين</h4><ul className="guide-dining-inclusions">{games.contents.map(game => <li key={game}>{game}</li>)}</ul></>}
+      <h4 className="guide-dining-inclusions-title">{chalet ? "الألعاب المشمولة في البوكس" : "الألعاب المشمولة في الباقتين"}</h4><ul className="guide-dining-inclusions">{games.contents.map(game => <li key={game}>{game}</li>)}</ul>
     </Section>
   </>;
 }
