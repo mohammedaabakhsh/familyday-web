@@ -1,11 +1,11 @@
 export type ResortStep = "cabin" | "dates" | "addons" | "review";
-export type Screen = ResortStep | "home" | "availability" | "favorites" | "offers" | "bookings" | "account" | "services" | "locations";
+export type Screen = ResortStep | "home" | "availability" | "favorites" | "offers" | "bookings" | "account" | "account-info" | "services" | "locations";
 export type DateReturn = "cabin" | "review";
 export type DateField = "arrival" | "departure";
 export type Route = { screen: Screen; id?: string; resume?: DateReturn; field?: DateField };
 
 const names: ReadonlySet<string> = new Set<Screen>([
-  "home", "availability", "cabin", "dates", "addons", "review", "favorites", "offers", "bookings", "account", "services", "locations",
+  "home", "availability", "cabin", "dates", "addons", "review", "favorites", "offers", "bookings", "account", "account-info", "services", "locations",
 ]);
 
 export function readRoute(hash: string, field?: unknown): Route {

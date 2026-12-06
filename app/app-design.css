@@ -1243,25 +1243,47 @@ small {
   background: #eff5f8;
   border-color: var(--primary);
 }
-.account-intro {
-  margin-top: 30px;
-}
-.account-menu {
-  max-width: 550px;
-  margin: 36px auto;
-}
-.account-menu button {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  width: 100%;
-  padding: 20px 2px;
-  border-bottom: 1px solid var(--border);
-}
-.account-menu button>svg:last-child {
-  margin-right: auto;
-  width: 18px;
-}
+.view-account { background:#f4f6f7; padding-top:0; }
+.account-page { max-width:630px; margin:auto; }
+.account-welcome { display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-radius:0 0 18px 18px; margin:0 -4px 24px; padding:16px 16px 21px; color:#fff; background:var(--primary); }
+.account-avatar { display:grid; place-items:center; width:57px; height:57px; flex-shrink:0; border-radius:50%; background:#ffffff17; color:#fff; border:1px solid #ffffff36; }
+.account-welcome>div { flex:1; min-width:0; }
+.account-welcome h2 { font-size:1.15rem; color:#fff; }
+.account-welcome p { font-size:.82rem; color:#dcebed; margin-top:3px; }
+.account-sign-in { border-radius:10px; background:var(--brand-light); color:var(--primary); min-height:44px; padding:8px 12px; font-weight:750; font-size:.9rem; }
+.account-group { margin:0 0 22px; }
+.account-group h2,.account-social h2 { font-size:1.05rem; color:var(--primary); margin:0 2px 10px; }
+.account-group-card { background:#fff; border:1px solid var(--border); border-radius:13px; overflow:hidden; }
+.account-group-card button { display:flex; align-items:center; width:100%; min-height:57px; padding:12px 15px; gap:12px; text-align:right; border-bottom:1px solid var(--border); }
+.account-group-card button:last-child { border-bottom:0; }
+.account-group-card button>svg:first-child { color:var(--brand-text); }
+.account-group-card button>span { flex:1; font-weight:550; }
+.account-group-card button>svg:last-child { color:#75848e; }
+.account-group-card button:hover { background:#f6f9fa; }
+.account-group-card button:focus-visible { outline-offset:-3px; }
+.account-social { margin-top:6px; }
+.account-social>div { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.account-social a { display:flex; align-items:center; justify-content:center; gap:9px; border-radius:12px; background:#fff; border:1px solid var(--border); min-height:54px; color:var(--brand-text); text-decoration:none; font-weight:650; }
+.account-info-page { max-width:630px; margin:18px auto; }
+.account-faq-tabs { margin-bottom:13px; }
+.account-faq-search { display:flex; align-items:center; gap:9px; border:1px solid var(--border); border-radius:11px; padding:0 13px; margin-bottom:14px; color:var(--brand-text); }
+.account-faq-search input { flex:1; min-width:0; padding:12px 0; color:var(--primary); outline:none; }
+.account-faq-list { border:1px solid var(--border); border-radius:13px; padding:0 14px; }
+.account-faq-list [data-slot=accordion-trigger] { font-size:.98rem; text-align:right; line-height:1.6; }
+.account-faq-list [data-slot=accordion-content] p { line-height:1.8; }
+.account-no-faq { text-align:center; padding:20px; }
+.account-contact-action { margin-top:18px; }
+.account-info-card { border:1px solid var(--border); border-radius:14px; padding:18px; display:grid; gap:16px; }
+.account-info-card h3 { color:var(--primary); font-size:.97rem; margin-bottom:4px; }
+.account-info-card p { line-height:1.85; font-size:.95rem; }
+.account-about-logo { max-width:160px; justify-self:center; background:var(--primary); border-radius:12px; }
+.loyalty-info { text-align:center; }
+.loyalty-info>svg { justify-self:center; color:var(--brand-text); }
+.loyalty-stamps { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.loyalty-stamps span { border:1px dashed var(--brand-text); color:var(--primary); border-radius:12px; display:grid; place-items:center; padding:12px 4px; font-size:1.35rem; font-weight:700; }
+.loyalty-stamps span:last-child { background:#e8f7f8; }
+.loyalty-stamps small { font-size:.8rem; }
+@media(max-width:480px) { .account-welcome { margin-inline:-14px; border-radius:0 0 16px 16px; } .account-sign-in { width:100%; } }
 .date-sheet {
   max-width: 540px!important;
   width: 100%;

@@ -43,6 +43,8 @@ try {
     assert.deepEqual(readRoute(routeHash("dates", "1", resume), "departure"), { screen: "dates", id: "1", resume, field: "departure" });
   }
   assert.equal(readRoute("#dates/1/other", "invalid").resume, undefined);
+  assert.deepEqual(readRoute(routeHash("account-info", "faq")), { screen: "account-info", id: "faq" });
+  assert.ok(!isBookingStep("account-info"));
   assert.equal(readRoute("#dates/1", "invalid").field, undefined);
   assert.deepEqual(readRoute("#addons/12"), { screen: "addons", id: "12" });
   assert.ok(isBookingStep("dates"));
