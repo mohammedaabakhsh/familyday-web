@@ -1278,7 +1278,30 @@ small {
 .account-info-card { border:1px solid var(--border); border-radius:14px; padding:18px; display:grid; gap:16px; }
 .account-info-card h3 { color:var(--primary); font-size:.97rem; margin-bottom:4px; }
 .account-info-card p { line-height:1.85; font-size:.95rem; }
-.account-about-logo { max-width:160px; justify-self:center; background:var(--primary); border-radius:12px; }
+.account-about-logo { width:140px; max-width:100%; height:auto; justify-self:center; background:transparent; border-radius:0; }
+.account-about-brand { display:grid; place-items:center; padding:26px 0 32px; }
+.account-simple-rows { margin:16px 0; }
+.account-simple-rows button { min-height:60px; }
+.account-simple-rows small,.account-toggle-row small { display:block; color:#68777e; font-size:.84rem; font-weight:400; margin-top:4px; }
+.account-fields,.account-preferences,.account-review-list { display:grid; gap:16px; }
+.account-fields label { display:grid; gap:8px; font-weight:600; }
+.account-fields input { border:1px solid var(--border); border-radius:10px; padding:14px; width:100%; min-width:0; background:white; }
+.account-toggle-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px; border-bottom:1px solid var(--border); }
+.account-toggle-row:last-child { border-bottom:0; }
+.account-toggle-row input { appearance:none; flex-shrink:0; width:44px; height:26px; border-radius:20px; background:#aeb8bd; position:relative; cursor:pointer; transition:background .15s; }
+.account-toggle-row input:before { content:""; position:absolute; width:20px; height:20px; background:white; border-radius:50%; top:3px; right:3px; transition:transform .15s; }
+.account-toggle-row input:checked { background:var(--brand-text); }
+.account-toggle-row input:checked:before { transform:translateX(-18px); }
+.account-toggle-row input:disabled { opacity:.65; cursor:default; }
+.account-logout { width:100%; color:#b52929; display:flex; align-items:center; justify-content:center; gap:8px; }
+.venue-review-link { display:flex; align-items:center; gap:8px; color:var(--brand-text); text-decoration:none; padding:12px 0 2px; }
+.venue-review-link svg:last-child { margin-inline-start:auto; }
+.account-review-list a { display:flex; align-items:center; justify-content:center; gap:8px; }
+.booking-example { margin:16px 0; }
+.booking-example>small { color:#65747b; }
+.booking-example-title,.booking-example-dates { display:flex; gap:16px; justify-content:space-between; align-items:center; }
+.booking-example-title span { color:var(--brand-text); font-weight:600; }
+.booking-example-dates span { flex:1; display:grid; gap:4px; }
 .loyalty-info { text-align:center; }
 .loyalty-info>svg { justify-self:center; color:var(--brand-text); }
 .loyalty-stamps { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
@@ -2954,12 +2977,12 @@ small {
 .support-intro p {font-size:14px;margin:7px 0 21px;color:#68777e;}
 .support-faq {padding:9px 18px;min-height:44px;border-radius:999px;background:#147d89;color:#fff;font-size:14px;font-weight:500;}
 .support-contacts {padding:0 0 3px;border-bottom:4px solid #eef1f2;}
-.support-contacts a {display:flex;align-items:center;gap:14px;text-decoration:none;color:#20262a;padding:20px 3px;border-bottom:1px solid #e7eaec;min-height:76px;}
-.support-contacts a:last-child {border-bottom:0;}
-.support-contacts a>span {flex:1;min-width:0;display:grid;gap:2px;}
+.support-contacts a,.support-contacts button {display:flex;align-items:center;gap:14px;text-decoration:none;color:#20262a;padding:20px 3px;border-bottom:1px solid #e7eaec;min-height:76px;width:100%;text-align:right;}
+.support-contacts a:last-child,.support-contacts button:last-child {border-bottom:0;}
+.support-contacts a>span,.support-contacts button>span {flex:1;min-width:0;display:grid;gap:2px;}
 .support-contacts strong {font-size:16px;font-weight:500;}
 .support-contacts small {font-size:13px;color:#68777e;line-height:1.5;}
-.support-contacts a>svg:last-child {color:#9ca7ae;}
+.support-contacts a>svg:last-child,.support-contacts button>svg:last-child {color:#9ca7ae;}
 .support-social {padding:23px 0;text-align:center;}
 .support-social h2 {font-size:17px;font-weight:600;}
 .support-social>div {display:flex;justify-content:center;gap:27px;margin-top:14px;}

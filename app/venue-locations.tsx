@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, Copy, MapPin, Navigation, Share2, Phone, MessageCircle } from "lucide-react";
+import { ChevronLeft, Copy, MapPin, Navigation, Share2, Phone, MessageCircle, Star } from "lucide-react";
 import { PROPERTIES, type Property } from "./property-catalog";
 import reference from "./guide-reference.json";
+export const REVIEW_LINKS: Record<string,string> = {
+  resort:"https://search.google.com/local/writereview?placeid=ChIJkfXGX69nwRURYJSW6ifyHqY",
+  stay:"https://search.google.com/local/writereview?placeid=ChIJ9cqaFpNnwRURFlcvpptWW_4",
+  chalet:"https://search.google.com/local/writereview?placeid=ChIJBx9eaoVnwRURtljowMtrzV4",
+};
 
 export function VenueMapLink({ place }: { place: Property }) {
   if (!place.mapUrl) return null;
@@ -35,6 +40,7 @@ function LocationCard({ place }: { place: Property }) {
       <button type="button" onClick={share}><Share2 size={17} />مشاركة الموقع</button>
     </div>
     {phone && <div className="location-actions contact-actions"><a href={`tel:${phone}`}><Phone size={17}/><bdi>{phone}</bdi></a><a href={`https://wa.me/${phone.replace(/\D/g,"")}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/>واتساب</a></div>}
+    <a className="venue-review-link" href={REVIEW_LINKS[place.id]} target="_blank" rel="noopener noreferrer"><Star size={17}/> قيّم تجربتك على Google <ChevronLeft size={15}/></a>
     {feedback === "copied" && <p role="status" className="location-feedback"><Copy size={15} />تم نسخ رابط الموقع</p>}
     {feedback === "link" && <label className="location-feedback">رابط الموقع<input dir="ltr" readOnly value={place.mapUrl} onFocus={event => event.currentTarget.select()} /></label>}
   </article>;
