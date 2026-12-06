@@ -19,7 +19,7 @@ const venues = PROPERTIES.filter(place => !place.disabled);
 const ServiceSelection = createContext<{ selected: string | null; select: (title: string | null) => void }>({ selected: null, select: () => {} });
 
 function Section({ title, subtitle, icon: Icon, children }: {
-  title: string; subtitle?: string; icon: LucideIcon; children: ReactNode;
+  title: string; subtitle?: ReactNode; icon: LucideIcon; children: ReactNode;
 }) {
   const { selected, select } = useContext(ServiceSelection);
   if (selected === null) return <button type="button" className="guide-service-row" onClick={() => select(title)}>
@@ -159,9 +159,8 @@ export default function ServiceDirectory({ venue, onVenueChange }: {venue: strin
     <section key={place.id} aria-label={"خدمات "+place.shortName}>
       <ServiceSelection.Provider value={{selected,select}}><div className={selected===null?"guide-service-list":"guide-service-selected"}>
       {place.id === "resort" ? <ResortGuide /> : place.id === "chalet" ? <Leisure chalet /> : guide.restHouse.map(item =>
-        <Section key={item.id} title={item.title} subtitle={item.priceLabel} icon={item.id === "inflatable-slide" ? Waves : ConciergeBell}>
+        <Section key={item.id} title={item.title} subtitle={<><span className="guide-price">{item.priceLabel}</span><br/>{item.description}</>} icon={item.id === "inflatable-slide" ? Waves : ConciergeBell}>
           {item.image && <img className="guide-section-photo" src={item.image} alt={item.title + " في القسم الثاني"} loading="lazy" />}
-          <p>{item.description}</p>
         </Section>)}</div></ServiceSelection.Provider>
     </section>
   </div>;
