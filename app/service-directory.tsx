@@ -161,7 +161,7 @@ export default function ServiceDirectory({ venue, onVenueChange }: {venue: strin
   return <div className="service-directory">
     <div className="guide-venues" role="group" aria-label="وجهة الخدمات">{venues.map(entry =>
       <button type="button" key={entry.id} aria-pressed={entry.id === place.id} onClick={() => {setSelection({venue:entry.id,title:null});onVenueChange(entry.id);}}>
-        <small>خدمات</small><strong>{entry.shortName}</strong>
+        <small>خدمات</small><strong>{entry.shortName}</strong><small className="guide-venue-branch">فرع {entry.branch.replace(/^حي\s+/,"")}</small>
       </button>)}</div>
     {selected===null&&<p className="guide-booking-hint">استعرض خدماتنا وأضف ما يناسبك أثناء الحجز</p>}
     <section key={place.id} aria-label={"خدمات "+place.shortName}>

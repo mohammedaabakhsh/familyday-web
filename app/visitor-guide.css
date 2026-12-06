@@ -5,7 +5,7 @@
 }
 .guide-venues {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(90px,1fr));
   gap: 3px;
   padding: 4px;
   background: var(--secondary);
@@ -13,7 +13,7 @@
   border-radius: 16px;
 }
 .guide-venues button {
-  min-height: 64px;
+  min-height: 80px;
   border-radius: 12px;
   color: var(--muted-foreground);
   padding: 6px 2px;
@@ -25,6 +25,7 @@
 .guide-venues strong, .guide-venues small { display: block; }
 .guide-venues small { font-size: .82rem; line-height:1.4; }
 .guide-venues strong {font-size:.98rem;line-height:1.5;}
+.guide-venues .guide-venue-branch {font-size:.73rem;line-height:1.5;margin-top:3px;white-space:normal;}
 .guide-booking-hint {margin:16px 0 20px;color:var(--brand-text);font-size:.9rem;line-height:1.7;text-align:center;}
 .service-directory h2 {
   margin: 26px 0 12px;
