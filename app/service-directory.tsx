@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { Armchair, BedSingle, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Coffee, ConciergeBell, Flower2, Gamepad2, Package, Projector, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { Armchair, BedSingle, ChevronDown, ChevronLeft, ChevronRight, Coffee, ConciergeBell, Flower2, Gamepad2, Package, Projector, Utensils, Waves, type LucideIcon } from "lucide-react";
 import { BOOKING_ADDONS, type BookingAddon } from "./booking-addons";
 import { PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
@@ -40,10 +40,6 @@ function ServiceGroup({ title, children }: {title:string;children:ReactNode}) {
     <h3>{title}</h3>
     <div className="guide-service-group-rows">{children}</div>
   </section>;
-}
-
-function Note({ children }: {children: ReactNode}) {
-  return <p className="guide-note"><CalendarDays size={17} />{children}</p>;
 }
 
 function Item({ item }: { item: BookingAddon }) {
@@ -130,10 +126,8 @@ function ResortGuide() {
     </Section>
     <Section title="تجهيز طاولة الطعام" subtitle="تجهيزات من 6 إلى 32 ضيفا" icon={Utensils}><DiningTable /></Section>
     <Section title="جلسة السينما" subtitle={cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price)} icon={Projector}>
-      <Note>يرجى الالتزام بموعد بداية الجلسة</Note>
       <img className="guide-section-photo" src={cinema.image} alt="جلسة السينما الخارجية في المنتجع" loading="lazy" />
       <ul className="guide-bullets">{cinema.contents.map(text => <li key={text}>{text}</li>)}</ul>
-      {cinema.notes.slice(1).map(note => <p className="guide-text" key={note}>{note}</p>)}
     </Section>
     </ServiceGroup>
     <ServiceGroup title="الضيافة والمطعم">
