@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { Armchair, BedSingle, ChevronDown, ChevronLeft, ChevronRight, Coffee, ConciergeBell, Flower2, Gamepad2, Package, Projector, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { BedSingle, ChevronDown, ChevronLeft, ChevronRight, ConciergeBell, Utensils } from "lucide-react";
 import { BOOKING_ADDONS, type BookingAddon } from "./booking-addons";
 import { PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
@@ -18,8 +18,27 @@ const dining = resort.filter(item => item.variantGroup === "dining");
 const venues = PROPERTIES.filter(place => !place.disabled);
 const ServiceSelection = createContext<{ selected: string | null; select: (title: string | null) => void }>({ selected: null, select: () => {} });
 
+type ServiceIconProps = {size?: number; "aria-hidden"?: boolean};
+type ServiceIcon = (props: ServiceIconProps) => ReactNode;
+
+function serviceIcon(drawing: ReactNode): ServiceIcon {
+  return function Icon({size=24, "aria-hidden": hidden}: ServiceIconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden={hidden}>{drawing}</svg>;
+  };
+}
+
+const CelebrationIcon = serviceIcon(<><rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v8h14v-8M12 9v12M12 9H8a3 3 0 1 1 3-3l1 3ZM12 9h4a3 3 0 1 0-3-3l-1 3Z"/></>);
+const OutdoorSeatingIcon = serviceIcon(<><path d="M3 8c1.8-3.5 5.2-5 9-5s7.2 1.5 9 5H3Zm9 0v6M7 14h10M8 14v7m8-7v7M2 17h4m-3 0v4m15-4h4m-1 0v4"/></>);
+const DiningTableIcon = serviceIcon(<><rect x="5" y="6" width="14" height="5" rx="1"/><path d="M7 11v10m10-10v10M2 12v5h4m-4 0v4m20-9v5h-4m4 0v4"/></>);
+const CinemaScreenIcon = serviceIcon(<><rect x="3" y="3" width="18" height="14" rx="1.5"/><path d="m10 7 5 3-5 3V7Zm2 10v4m-5 0h10"/></>);
+const DallahIcon = serviceIcon(<><path d="M10 4h5m-2.5-2v2M9 6h7l-1 3c3 2 4 4.5 3 8-.7 2.5-2.5 4-5.5 4S7 19 7 16c0-2 1-4 3-7L9 6Z"/><path d="M8 12c-2-.3-4-2.3-6-5l1.5 7c.5 2 2 3 4 3m10-7c4-2 5 2 4 4-.5 1.3-1.6 2-3 2"/></>);
+const SwimRingIcon = serviceIcon(<><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.5 5.5 3.7 3.7m5.6 5.6 3.7 3.7m0-13-3.7 3.7m-5.6 5.6-3.7 3.7"/></>);
+const DiceIcon = serviceIcon(<><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 7.5h.01m9 0h.01m-4.5 4.5h.01m-4.5 4.5h.01m9 0h.01" strokeWidth="3"/></>);
+const SuppliesIcon = serviceIcon(<><path d="M5 8h14l2 13H3L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 14h6m-3-3v6"/></>);
+const InflatableSlideIcon = serviceIcon(<><path d="M2 21h20M4 21V7a2 2 0 0 1 2-2h5v4c0 3 2 5 5 8l3 4M4 9h4m-4 4h4m-4 4h4M8 5V3h3v2M11 5h3v4c0 2 2 5 4 7l3 3v2"/><path d="M8 21V9"/></>);
+
 function Section({ title, subtitle, icon: Icon, children }: {
-  title: string; subtitle?: ReactNode; icon: LucideIcon; children: ReactNode;
+  title: string; subtitle?: ReactNode; icon: ServiceIcon; children: ReactNode;
 }) {
   const { selected, select } = useContext(ServiceSelection);
   if (selected === null) return <button type="button" className="guide-service-row" onClick={() => select(title)}>
@@ -96,10 +115,10 @@ function Leisure({ chalet = false }: {chalet?: boolean}) {
   const box = byId.get("games-box")!;
   const table = byId.get("games-table")!;
   return <>
-    <Section title="الألعاب المائية" subtitle={"باقة ألعاب مائية · " + currency(guide.water.price)} icon={Waves}>
+    <Section title="الألعاب المائية" subtitle={"باقة ألعاب مائية · " + currency(guide.water.price)} icon={SwimRingIcon}>
       <p>تشمل {guide.water.size} ألعاب مائية للكبار والأطفال، حسب اختيارك</p>
     </Section>
-    <Section title="الألعاب الترفيهية" subtitle={chalet ? undefined : "بوكس ألعاب أو طاولة مع البوكس"} icon={Gamepad2}>
+    <Section title="الألعاب الترفيهية" subtitle={chalet ? undefined : "بوكس ألعاب أو طاولة مع البوكس"} icon={DiceIcon}>
       <img className="guide-section-photo" src={games.image} alt="الألعاب الجماعية المشمولة في البوكس" loading="lazy" />
       <div className="guide-simple-item"><strong>{box.title}</strong><span className="guide-price">{currency(box.price!)}</span></div>
       {!chalet && <div className="guide-simple-item"><div><strong>{table.title}</strong><small>{table.description}</small></div><span className="guide-price">{currency(table.price!)}</span></div>}
@@ -112,22 +131,22 @@ function ResortGuide() {
   const cake = byId.get("seating-cake")!;
   return <>
     <ServiceGroup title="التنسيقات والجلسات">
-    <Section title="التنسيقات" icon={Flower2}>
+    <Section title="التنسيقات" icon={CelebrationIcon}>
       {decor.map(item => <Item key={item.id} item={item} />)}
     </Section>
-    <Section title="الجلسات الخارجية" subtitle="جلسات لشخصين وحتى 12 شخصا" icon={Armchair}>
+    <Section title="الجلسات الخارجية" subtitle="جلسات لشخصين وحتى 12 شخصا" icon={OutdoorSeatingIcon}>
       {seating.map(item => <Item key={item.id} item={item} />)}
       <h4 className="guide-optional-title">اختياري</h4>
       <Item item={cake} />
     </Section>
-    <Section title="تجهيز طاولة الطعام" subtitle="تجهيزات من 6 إلى 32 ضيفا" icon={Utensils}><DiningTable /></Section>
-    <Section title="جلسة السينما" subtitle={cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price)} icon={Projector}>
+    <Section title="تجهيز طاولة الطعام" subtitle="تجهيزات من 6 إلى 32 ضيفا" icon={DiningTableIcon}><DiningTable /></Section>
+    <Section title="جلسة السينما" subtitle={cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price)} icon={CinemaScreenIcon}>
       <img className="guide-section-photo" src={cinema.image} alt="جلسة السينما الخارجية في المنتجع" loading="lazy" />
       <ul className="guide-bullets">{cinema.contents.map(text => <li key={text}>{text}</li>)}</ul>
     </Section>
     </ServiceGroup>
     <ServiceGroup title="الضيافة والمطعم">
-    <Section title="باقات الضيافة" icon={Coffee}>
+    <Section title="باقات الضيافة" icon={DallahIcon}>
       {resort.filter(item => item.group === "hospitality").map(item => <Item key={item.id} item={item} />)}
     </Section>
     <Section title="المطعم" subtitle={guide.restaurantHours} icon={Utensils}>
@@ -136,7 +155,7 @@ function ResortGuide() {
     </ServiceGroup>
     <ServiceGroup title="خدمات الإقامة والترفيه">
     <Leisure />
-    <Section title="الطلبات الإضافية" icon={Package}>
+    <Section title="الطلبات الإضافية" icon={SuppliesIcon}>
       {resort.filter(item => item.group === "essentials" && !item.variantGroup).map(item => <Item key={item.id} item={{...item, description:undefined}} />)}
     </Section>
     <Section title="غرفة السائق" icon={BedSingle}><p>تتوفر غرفة للسائق حسب التوفر</p></Section>
@@ -158,7 +177,7 @@ export default function ServiceDirectory({ venue, onVenueChange }: {venue: strin
     <section key={place.id} aria-label={"خدمات "+place.shortName}>
       <ServiceSelection.Provider value={{selected,select}}><div className={selected===null?"guide-service-list":"guide-service-selected"}>
       {place.id === "resort" ? <ResortGuide /> : place.id === "chalet" ? <Leisure chalet /> : guide.restHouse.map(item =>
-        <Section key={item.id} title={item.title} subtitle={<><span className="guide-price">{item.priceLabel}</span><br/>{item.description}</>} icon={item.id === "inflatable-slide" ? Waves : ConciergeBell}>
+        <Section key={item.id} title={item.title} subtitle={<><span className="guide-price">{item.priceLabel}</span><br/>{item.description}</>} icon={item.id === "inflatable-slide" ? InflatableSlideIcon : ConciergeBell}>
           {item.image && <img className="guide-section-photo" src={item.image} alt={item.title + " في القسم الثاني"} loading="lazy" />}
         </Section>)}</div></ServiceSelection.Provider>
     </section>
