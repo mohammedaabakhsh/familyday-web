@@ -137,7 +137,7 @@ small {
 .guide-map button { position:absolute; transform:translate(-50%,-50%); font-size:clamp(8px,2.1vw,13px); font-weight:700; color:white; background:#133548e8; border:1px solid #fff; border-radius:7px; padding:3px 5px; white-space:nowrap; line-height:1.2; }
 .guide-map button.selected { background:#19A7B7; outline:2px solid white; z-index:2; }
 .map-selected { display:flex; align-items:center; gap:10px; padding:10px; background:var(--secondary); border-radius:12px; }
-.map-selected img { width:64px; height:64px; border-radius:8px; object-fit:cover; }
+.map-selected img { width:64px; height:64px; border-radius:8px; object-fit:contain; }
 .map-selected div { flex:1; display:grid; }
 .map-selected .primary { width:auto; padding:8px 12px; }
 .comparison-selects { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -465,13 +465,13 @@ small {
   position: relative;
   width: 100%;
   flex-shrink: 0;
-  aspect-ratio: 1.85;
   overflow: hidden;
 }
 .stay-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  background:transparent;
 }
 .favorite-button {
   position: absolute;
@@ -744,10 +744,10 @@ small {
   width: 100%;
 }
 .gallery-photo>img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.12;
-  object-fit: cover;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  background:transparent;
 }
 .gallery-nav {
   position: absolute;
@@ -809,9 +809,10 @@ small {
   opacity: 1;
 }
 .gallery-thumbs img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:transparent;
 }
 .specifications {
   margin-top: 24px;
@@ -1052,7 +1053,7 @@ small {
 .selection-summary>img,.summary-placeholder {
   width: 82px;
   height: 82px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 11px;
   flex-shrink: 0;
 }
@@ -1468,11 +1469,11 @@ small {
   overflow: auto;
 }
 .full-photo {
-  width: 100%;
-  max-height: 69dvh;
-  object-fit: contain;
-  border-radius: 12px;
-  background: #f5f6f8;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  border-radius:12px;
+  background:transparent;
 }
 .photo-controls {
   display: flex;
@@ -1541,9 +1542,6 @@ small {
     grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 24px;
   }
-  .stay-image {
-    aspect-ratio: 1.65;
-  }
   .bottom-nav {
     border: 1px solid var(--border);
     border-radius: 20px 20px 0 0;
@@ -1563,9 +1561,6 @@ small {
     width:100%;
     position: sticky;
     top: 115px;
-  }
-  .gallery-photo>img {
-    aspect-ratio: .94;
   }
   .specifications {
     margin-top: 0;
@@ -2378,7 +2373,7 @@ small {
 .resort-offers-intro>img {
   width: 104px;
   height: 104px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 15px;
 }
 .resort-offers-intro small {
@@ -2623,15 +2618,14 @@ small {
   box-shadow: 0 0 0 1px var(--primary);
 }
 .seating-photo {
-  position: relative;
-  background: #e9efed;
-  aspect-ratio: 16/10;
-  overflow: hidden;
+  position:relative;
+  background:transparent;
+  overflow:hidden;
 }
 .seating-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width:100%;
+  height:auto;
+  object-fit:contain;
 }
 .seating-photo>span {
   position: absolute;
@@ -2866,7 +2860,7 @@ small {
 .service-counter output { min-width: 1.5em; text-align: center; }
 .package-note { color: var(--muted-foreground); }
 .package-photos { margin: 2px 0 10px; max-width: 36rem; }
-.package-photos img { display: block; width: 100%; height: clamp(12rem, 58vw, 19rem); object-fit: contain; border-radius: 12px; background: var(--secondary); }
+.package-photos img { display:block; width:100%; height:auto; object-fit:contain; border-radius:12px; background:transparent; }
 .package-photos figcaption { display: flex; align-items: center; justify-content: center; gap: 16px; padding-top: 4px; color: var(--primary); }
 .package-photos button { display: grid; place-items: center; min-width: 42px; min-height: 42px; }
 .package-photos button:disabled { opacity: .3; }
@@ -2877,7 +2871,7 @@ small {
 
 .service-item-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .package-thumbnail { flex: 0 0 auto; border-radius: 10px; overflow: hidden; }
-.package-thumbnail img { display: block; width: clamp(3.25rem, 14vw, 4.125rem); aspect-ratio: 1; height: auto; object-fit: cover; }
+.package-thumbnail img { display:block; width:clamp(3.25rem, 14vw, 4.125rem); aspect-ratio:1; height:auto; object-fit:contain; background:transparent; }
 
 .sticky-action .primary:only-child { flex: 1; max-width: none; width: 100%; }
 
@@ -2993,5 +2987,5 @@ small {
 .support-social>div {display:flex;justify-content:center;gap:27px;margin-top:14px;}
 .support-social a {display:grid;place-items:center;width:48px;height:48px;background:none;border:none;text-decoration:none;}
 
-.seating-capacity-line {display:block;white-space:nowrap;color:var(--primary);font-size:.9rem;font-weight:600;margin:3px 0;}
+.seating-capacity-line {display:block;white-space:nowrap;color:var(--brand-text);font-size:.9rem;font-weight:600;margin:3px 0;}
 .seating-cake .seating-optional-label {display:block;margin:0 0 4px;font-weight:600;color:var(--muted-foreground);}

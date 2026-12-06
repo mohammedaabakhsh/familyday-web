@@ -99,8 +99,8 @@
   padding: 10px 0;
   color: var(--primary);
 }
-.guide-thumb { flex-shrink: 0; width: 55px; height: 55px; border-radius: 9px; object-fit: cover; }
-.guide-item-name .guide-seating-capacity {display:block;white-space:nowrap;color:var(--primary);font-size:.9rem;font-weight:600;margin-top:2px;}
+.guide-thumb { flex-shrink:0; width:55px; height:55px; border-radius:9px; object-fit:contain; background:transparent; }
+.guide-item-name .guide-seating-capacity {display:block;white-space:nowrap;color:var(--brand-text);font-size:.9rem;font-weight:600;margin-top:2px;}
 .guide-optional-title {font-size:.88rem;font-weight:600;color:var(--muted-foreground);margin:17px 0 4px;}
 .guide-price { margin-inline-start: auto; color: var(--brand-text); font-size: .94rem; font-weight: 700; white-space: nowrap; }
 .guide-item > summary > .guide-chevron { margin-inline-start: 0; }
@@ -111,7 +111,7 @@
 .guide-item-body ul, .guide-bullets { list-style: disc; padding-inline-start: 1.3em; }
 .guide-item-body li, .guide-bullets li { padding-block: 2px; }
 .guide-item-body .package-photos, .guide-section-photo { width: 100%; max-width: 33rem; margin: 5px auto 14px; }
-.guide-section-photo { max-height: 285px; object-fit: contain; border-radius: 12px; background: var(--secondary); }
+.guide-section-photo { display:block; height:auto; max-height:none; object-fit:contain; border-radius:12px; background:transparent; }
 .guide-pricing-table { width: 100%; text-align: right; border-collapse: collapse; color: var(--primary); }
 .guide-pricing-table caption { text-align: start; padding-bottom: 7px; font-weight: 700; }
 .guide-pricing-table th, .guide-pricing-table td { padding: 9px 5px; border-bottom: 1px solid var(--border); font-size: .91rem; }
