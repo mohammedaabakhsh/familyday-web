@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { Armchair, BedSingle, CalendarDays, ChevronDown, ChevronRight, Coffee, ConciergeBell, Flower2, Gamepad2, Package, Projector, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { Armchair, BedSingle, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Coffee, ConciergeBell, Flower2, Gamepad2, Package, Projector, Utensils, Waves, type LucideIcon } from "lucide-react";
 import { BOOKING_ADDONS, type BookingAddon } from "./booking-addons";
 import { PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
@@ -23,8 +23,8 @@ function Section({ title, subtitle, icon: Icon, children, request = false }: {
   title: string; subtitle?: string; icon: LucideIcon; children: ReactNode; request?: boolean;
 }) {
   const { selected, select } = useContext(ServiceSelection);
-  if (selected === null) return <button type="button" className="guide-service-tile" onClick={() => select(title)}>
-    <Icon size={29} aria-hidden="true" /><strong>{title}</strong>
+  if (selected === null) return <button type="button" className="guide-service-row" onClick={() => select(title)}>
+    <Icon size={23} aria-hidden="true" /><strong>{title}</strong><ChevronLeft size={18} aria-hidden="true"/>
   </button>;
   if (selected !== title) return null;
   return <div className="guide-service-detail">
@@ -152,7 +152,7 @@ export default function ServiceDirectory({ venue, onVenueChange }: {venue: strin
         <strong>{entry.shortName}</strong><small>{entry.branch}</small>
       </button>)}</div>
     <section key={place.id} aria-labelledby="guide-title"><h2 id="guide-title">خدمات {place.shortName}</h2>
-      <ServiceSelection.Provider value={{selected,select}}><div className={selected===null?"guide-service-grid":"guide-service-selected"}>
+      <ServiceSelection.Provider value={{selected,select}}><div className={selected===null?"guide-service-list":"guide-service-selected"}>
       {place.id === "resort" ? <ResortGuide /> : place.id === "chalet" ? <Leisure chalet /> : guide.restHouse.map(item =>
         <Section key={item.id} title={item.title} subtitle={item.priceLabel} icon={item.id === "inflatable-slide" ? Waves : ConciergeBell}>
           {item.image && <img className="guide-section-photo" src={item.image} alt={item.title + " في القسم الثاني"} loading="lazy" />}
