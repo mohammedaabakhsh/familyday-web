@@ -34,7 +34,7 @@ const CinemaScreenIcon = serviceIcon(<><rect x="3" y="3" width="18" height="14" 
 const DallahIcon = serviceIcon(<><path d="M10 4h5m-2.5-2v2M9 6h7l-1 3c3 2 4 4.5 3 8-.7 2.5-2.5 4-5.5 4S7 19 7 16c0-2 1-4 3-7L9 6Z"/><path d="M8 12c-2-.3-4-2.3-6-5l1.5 7c.5 2 2 3 4 3m10-7c4-2 5 2 4 4-.5 1.3-1.6 2-3 2"/></>);
 const SwimRingIcon = serviceIcon(<><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.5 5.5 3.7 3.7m5.6 5.6 3.7 3.7m0-13-3.7 3.7m-5.6 5.6-3.7 3.7"/></>);
 const DiceIcon = serviceIcon(<><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 7.5h.01m9 0h.01m-4.5 4.5h.01m-4.5 4.5h.01m9 0h.01" strokeWidth="3"/></>);
-const SuppliesIcon = serviceIcon(<><path d="M5 8h14l2 13H3L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 14h6m-3-3v6"/></>);
+const SuppliesIcon = serviceIcon(<><path d="m8 3 4 3 4-3 4 3 3 6-4 2-2-4v11H7V10l-2 4-4-2 3-6 4-3Z"/><path d="m8 3 5 10m3-10-5 10M7 13h10m-5 0-2 4m2-4 2 4"/></>);
 const InflatableSlideIcon = serviceIcon(<><path d="M2 21h20M4 21V7a2 2 0 0 1 2-2h5v4c0 3 2 5 5 8l3 4M4 9h4m-4 4h4m-4 4h4M8 5V3h3v2M11 5h3v4c0 2 2 5 4 7l3 3v2"/><path d="M8 21V9"/></>);
 
 function Section({ title, subtitle, icon: Icon, children }: {
