@@ -66,10 +66,8 @@ function RestaurantMenu() {
   const [category, setCategory] = useState(guide.menu[0].title);
   const current = guide.menu.find(group => group.title === category)!;
   return <>
-    <div className="menu-category"><label htmlFor="guide-menu-category">فئة القائمة</label>
-      <select id="guide-menu-category" value={category} onChange={event => setCategory(event.target.value)}>
-        {guide.menu.map(group => <option key={group.title}>{group.title}</option>)}
-      </select>
+    <div className="restaurant-menu-categories" role="group" aria-label="فئات قائمة المطعم">
+      {guide.menu.map(group => <button type="button" key={group.title} aria-pressed={category===group.title} onClick={()=>setCategory(group.title)}>{group.title}</button>)}
     </div>
     <ul className="guide-menu-list" aria-label={current.title}>{current.items.map(item => {
       const price = "price" in item ? item.price : byId.get(item.bookingId)?.price;
@@ -134,7 +132,7 @@ function ResortGuide() {
     <Section title="باقات الضيافة" icon={Coffee}>
       {resort.filter(item => item.group === "hospitality").map(item => <Item key={item.id} item={item} />)}
     </Section>
-    <Section title="المطعم وبوكسات الشواء" subtitle={guide.restaurantHours} icon={Utensils}>
+    <Section title="المطعم" subtitle={guide.restaurantHours} icon={Utensils}>
       <RestaurantMenu /><p className="guide-text">{guide.notes.barbecue}</p>
     </Section>
     </ServiceGroup>

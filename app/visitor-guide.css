@@ -144,3 +144,8 @@
 .guide-dining-inclusions-title {font-size:.98rem;font-weight:700;color:var(--primary);margin:20px 0 10px;}
 .guide-dining-inclusions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;list-style:none;padding:0;margin:0 0 12px;}
 .guide-dining-inclusions li {display:flex;align-items:center;justify-content:center;text-align:center;min-height:58px;padding:8px 4px;border:1px solid var(--border);border-radius:9px;font-size:.78rem;line-height:1.5;color:var(--primary);background:#fff;overflow-wrap:break-word;}
+
+.restaurant-menu-categories {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px;}
+.restaurant-menu-categories button {min-height:46px;padding:9px 4px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--primary);font-size:.86rem;font-weight:600;line-height:1.4;text-align:center;}
+.restaurant-menu-categories button[aria-pressed="true"] {background:var(--primary);border-color:var(--primary);color:#fff;}
+.restaurant-menu-categories button:focus-visible {outline:2px solid var(--brand-text);outline-offset:2px;}
