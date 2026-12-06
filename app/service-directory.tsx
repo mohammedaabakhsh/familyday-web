@@ -18,7 +18,7 @@ const dining = resort.filter(item => item.variantGroup === "dining");
 const venues = PROPERTIES.filter(place => !place.disabled);
 const ServiceSelection = createContext<{ selected: string | null; select: (title: string | null) => void }>({ selected: null, select: () => {} });
 
-type ServiceIconProps = {size?: number; "aria-hidden"?: boolean};
+type ServiceIconProps = {size?: number; "aria-hidden"?: boolean | "true" | "false"};
 type ServiceIcon = (props: ServiceIconProps) => ReactNode;
 
 function serviceIcon(drawing: ReactNode): ServiceIcon {
