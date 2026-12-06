@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Armchair, BedSingle, CalendarDays, ChevronDown, Coffee, ConciergeBell, Flower2, Gamepad2, Package, Projector, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { Armchair, BedSingle, CalendarDays, ChevronDown, ChevronRight, Coffee, ConciergeBell, Flower2, Gamepad2, Package, Projector, Utensils, Waves, type LucideIcon } from "lucide-react";
 import { BOOKING_ADDONS, type BookingAddon } from "./booking-addons";
 import { PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
@@ -17,19 +17,21 @@ const decor = resort.filter(item => item.group === "decor");
 const seating = resort.filter(item => item.variantGroup === "outdoor");
 const dining = resort.filter(item => item.variantGroup === "dining");
 const venues = PROPERTIES.filter(place => !place.disabled);
+const ServiceSelection = createContext<{ selected: string | null; select: (title: string | null) => void }>({ selected: null, select: () => {} });
 
 function Section({ title, subtitle, icon: Icon, children, request = false }: {
   title: string; subtitle?: string; icon: LucideIcon; children: ReactNode; request?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  return <details className="guide-section" name="venue-service-categories" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>
-      <Icon className="guide-category-icon" size={23} />
-      <span className="guide-section-label"><strong>{title}</strong>{subtitle && <small>{subtitle}</small>}</span>
-      <ChevronDown className="guide-chevron" size={18} />
-    </summary>
-    {open && <div className="guide-content">{children}{request && <a className="primary service-request" href={`https://wa.me/${reference.phones.resort.replace(/\D/g,'')}?text=${encodeURIComponent(`السلام عليكم، أرغب في الاستفسار عن ${title} في منتجع يوم العائلة.`)}`} target="_blank" rel="noopener noreferrer">اطلب الخدمة عبر واتساب</a>}</div>}
-  </details>;
+  const { selected, select } = useContext(ServiceSelection);
+  if (selected === null) return <button type="button" className="guide-service-tile" onClick={() => select(title)}>
+    <Icon size={29} aria-hidden="true" /><strong>{title}</strong>
+  </button>;
+  if (selected !== title) return null;
+  return <div className="guide-service-detail">
+    <button type="button" className="guide-service-back" onClick={() => select(null)}><ChevronRight size={19}/>جميع الخدمات</button>
+    <div className="guide-service-title"><Icon size={26} aria-hidden="true"/><div><h3>{title}</h3>{subtitle && <p>{subtitle}</p>}</div></div>
+    <div className="guide-content">{children}{request && <a className="primary service-request" href={`https://wa.me/${reference.phones.resort.replace(/\D/g,'')}?text=${encodeURIComponent(`السلام عليكم، أرغب في الاستفسار عن ${title} في منتجع يوم العائلة.`)}`} target="_blank" rel="noopener noreferrer">اطلب الخدمة عبر واتساب</a>}</div>
+  </div>;
 }
 
 function Note({ children }: {children: ReactNode}) {
@@ -109,7 +111,7 @@ function Leisure({ chalet = false }: {chalet?: boolean}) {
 function ResortGuide() {
   const cake = byId.get("seating-cake")!;
   return <>
-    <Section request title="التنسيقات" subtitle="من الورد إلى تجهيز الاحتفال، ويفضل ترتيب الباقة قبل الوصول" icon={Flower2}>
+    <Section request title="التنسيقات" icon={Flower2}>
       <Note>{guide.notes.coordination}</Note>
       {decor.map(item => <Item key={item.id} item={item} />)}
     </Section>
@@ -141,17 +143,21 @@ function ResortGuide() {
 
 export default function ServiceDirectory({ venue, onVenueChange }: {venue: string; onVenueChange: (venue: string) => void}) {
   const place = venues.find(entry => entry.id === venue) ?? venues[0];
+  const [selection,setSelection]=useState<{venue:string;title:string|null}>({venue:place.id,title:null});
+  const selected=selection.venue===place.id?selection.title:null;
+  const select=(title:string|null)=>setSelection({venue:place.id,title});
   return <div className="service-directory">
     <div className="guide-venues" role="group" aria-label="وجهة الخدمات">{venues.map(entry =>
-      <button type="button" key={entry.id} aria-pressed={entry.id === place.id} onClick={() => onVenueChange(entry.id)}>
+      <button type="button" key={entry.id} aria-pressed={entry.id === place.id} onClick={() => {setSelection({venue:entry.id,title:null});onVenueChange(entry.id);}}>
         <strong>{entry.shortName}</strong><small>{entry.branch}</small>
       </button>)}</div>
     <section key={place.id} aria-labelledby="guide-title"><h2 id="guide-title">خدمات {place.shortName}</h2>
+      <ServiceSelection.Provider value={{selected,select}}><div className={selected===null?"guide-service-grid":"guide-service-selected"}>
       {place.id === "resort" ? <ResortGuide /> : place.id === "chalet" ? <Leisure chalet /> : guide.restHouse.map(item =>
         <Section key={item.id} title={item.title} subtitle={item.priceLabel} icon={item.id === "inflatable-slide" ? Waves : ConciergeBell}>
           {item.image && <img className="guide-section-photo" src={item.image} alt={item.title + " في القسم الثاني"} loading="lazy" />}
           <p>{item.description}</p>
-        </Section>)}
+        </Section>)}</div></ServiceSelection.Provider>
     </section>
   </div>;
 }
