@@ -95,6 +95,9 @@ small {
 .app-header :is(.icon-button,.back-button) { color:#fff; }
 .app-header :is(.icon-button,.back-button):hover { background:rgba(255,255,255,.12); }
 .app-header button:focus-visible { outline-color:#fff; outline-offset:2px; }
+.app-header:not(.home-header) { display:grid; grid-template-columns:88px minmax(0,1fr) 88px; gap:4px; }
+.app-header:not(.home-header) h1 { min-width:0; overflow-wrap:anywhere; }
+.header-actions { display:flex; justify-content:flex-end; align-items:center; }
 .brand-wordmark {
   display: flex;
   align-items: center;
@@ -450,13 +453,16 @@ small {
   min-width: 0;
 }
 .stay-open {
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   text-align: right;
   height: 100%;
 }
 .stay-image {
   position: relative;
+  width: 100%;
+  flex-shrink: 0;
   aspect-ratio: 1.85;
   overflow: hidden;
 }
@@ -486,7 +492,19 @@ small {
 }
 .stay-info {
   padding: 12px 14px 11px;
+  width:100%;
+  flex:1;
+  display:flex;
+  flex-direction:column;
 }
+.stay-card .stay-heading h3 { font-size:1.1rem; line-height:1.45; }
+.card-highlight { color:var(--muted-foreground); font-size:.9rem; line-height:1.6; margin:9px 0 12px; }
+.stay-card .stay-price { margin-top:auto; }
+.card-offer-price { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.card-offer-price del { color:var(--muted-foreground); font-size:.88rem; }
+.card-offer-price strong { color:#147d89; font-size:1.25rem; }
+.card-offer-price strong span { font-size:.85rem; }
+.card-short-price { display:block; margin-top:5px; font-size:.8rem; color:var(--brand-text); }
 .stay-heading {
   display: flex;
   align-items: center;
@@ -712,6 +730,9 @@ small {
 .cabin-date-step > .primary { margin-block: 8px; }
 .hero-gallery {
   position: relative;
+  width:100%;
+  max-width:100%;
+  min-width:0;
   border-radius: 20px;
   overflow: hidden;
   background: var(--secondary);
@@ -722,6 +743,7 @@ small {
 }
 .gallery-photo>img {
   width: 100%;
+  height: auto;
   aspect-ratio: 1.12;
   object-fit: cover;
 }
@@ -761,9 +783,13 @@ small {
 }
 .gallery-thumbs {
   display: flex;
+  width:100%;
+  max-width:100%;
+  min-width:0;
   gap: 8px;
   margin-top: 10px;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
   padding: 2px;
   scrollbar-width: thin;
 }
@@ -787,7 +813,9 @@ small {
 }
 .specifications {
   margin-top: 24px;
+  min-width:0;
 }
+.detail-layout,.gallery-block { min-width:0; max-width:100%; }
 .date-summary {
   width: 100%;
   padding: 14px;
@@ -1475,11 +1503,12 @@ small {
   }
   .detail-layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
     gap: 34px;
     align-items: start;
   }
   .gallery-block {
+    width:100%;
     position: sticky;
     top: 115px;
   }
@@ -2830,7 +2859,13 @@ small {
 :is(.view-home,.view-availability) .home-search-card { position:relative; z-index:1; margin:-14px 0 12px; max-width:none; padding:16px; border:2px solid var(--brand-light); border-radius:15px; background:#fff; box-shadow:0 8px 24px #13354812; }
 .search-results-title { margin-top:18px; }
 .view-availability .search-destination-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
-.search-destination-filters button { min-width:0; padding-inline:4px; white-space:nowrap; }
+.search-destination-filters button { min-width:0; padding-inline:4px; white-space:normal; font-size:clamp(.76rem,3.2vw,.94rem); }
+.search-result-count { font-size:.8em; }
+.search-date-sticky { position:sticky; top:env(safe-area-inset-top,0px); z-index:25; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 12px; border:1px solid var(--border); border-radius:12px; background:#fff; box-shadow:0 3px 10px #1335480c; color:var(--primary); font-size:.85rem; }
+.search-date-sticky>span { display:flex; align-items:center; gap:6px; min-width:0; }
+.search-date-sticky svg { color:var(--brand-light); }
+.search-date-sticky button { flex-shrink:0; font-size:.8rem; }
+.booking-history-tabs { margin:14px 0 22px; }
 .home-search-card .date-fields button { background:#fff; border-color:var(--border); }
 .home-search-card .home-search-button { margin-top:14px; background:var(--brand-light); border-color:var(--brand-light); color:var(--primary); }
 .home-search-card .home-search-button:hover { background:#38b4c1; }
