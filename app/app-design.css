@@ -2942,3 +2942,24 @@ small {
 .stay-bundle > span { flex: 1; }
 .stay-bundle small { margin-top: 3px; }
 .stay-total p { margin: 6px 0; }
+
+/* Trial native Arabic typography, scoped only to the support page. */
+.app-shell:has(.support-page) {font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Arial",sans-serif;}
+.app-shell:has(.support-page) .app-header h1 {font-size:17px;font-weight:600;}
+.view-account-info:has(.support-page) {padding-top:0; padding-bottom:32px;}
+.support-page {max-width:630px;margin:0 auto;color:#161b20;font-size:15px;line-height:1.65;}
+.support-intro {padding:24px 0 23px;border-bottom:4px solid #eef1f2;}
+.support-intro h2 {font-size:19px;font-weight:600;line-height:1.55;}
+.support-intro p {font-size:14px;margin:7px 0 21px;color:#68777e;}
+.support-faq {padding:9px 18px;min-height:44px;border-radius:999px;background:#147d89;color:#fff;font-size:14px;font-weight:500;}
+.support-contacts {padding:0 0 3px;border-bottom:4px solid #eef1f2;}
+.support-contacts a {display:flex;align-items:center;gap:14px;text-decoration:none;color:#20262a;padding:20px 3px;border-bottom:1px solid #e7eaec;min-height:76px;}
+.support-contacts a:last-child {border-bottom:0;}
+.support-contacts a>span {flex:1;min-width:0;display:grid;gap:2px;}
+.support-contacts strong {font-size:16px;font-weight:500;}
+.support-contacts small {font-size:13px;color:#68777e;line-height:1.5;}
+.support-contacts a>svg:last-child {color:#9ca7ae;}
+.support-social {padding:23px 0;text-align:center;}
+.support-social h2 {font-size:17px;font-weight:600;}
+.support-social>div {display:flex;justify-content:center;gap:27px;margin-top:14px;}
+.support-social a {display:grid;place-items:center;width:48px;height:48px;background:none;border:none;text-decoration:none;}
