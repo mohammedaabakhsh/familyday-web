@@ -2840,7 +2840,7 @@ small {
 .matching-offer-option>span { display:grid; flex:1; }
 .matching-offer-option small { color:var(--muted-foreground); font-size:.78rem; }
 .booking-in-progress .sticky-action { bottom:0; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
-.booking-in-progress .view-addons,.booking-in-progress .view-review { padding-bottom:calc(115px + env(safe-area-inset-bottom)); }
+.booking-in-progress .view-cabin,.booking-in-progress .view-addons,.booking-in-progress .view-review { padding-bottom:calc(115px + env(safe-area-inset-bottom)); }
 .review-sticky-action .primary { min-width:0; }
 .review-confirm-note { margin:18px 0; text-align:center; }
 @media(min-width:700px) {

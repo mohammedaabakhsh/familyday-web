@@ -99,7 +99,7 @@ export default function Experience() {
  const selectedPlace = getProperty(selectionProperty(selectedKey))!;
  const selectedName = selectionName(selectedKey);
  const hasDates = !!from && !!to && to > from;
- const bookingInProgress = route.screen === "dates" || route.screen === "addons" || route.screen === "review";
+ const bookingInProgress = isBookingStep(route.screen);
 
  const bothPrice = stayQuote("both", from, to);
  const images = units.flatMap(c => c.images);
