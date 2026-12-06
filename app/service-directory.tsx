@@ -49,9 +49,10 @@ function Note({ children }: {children: ReactNode}) {
 function Item({ item }: { item: BookingAddon }) {
   const [open, setOpen] = useState(false);
   const thumb = item.photos?.[0] ?? item.image;
+  const seatingTitle = item.variantGroup === "outdoor" ? item.title.split(" · ") : [item.title];
   const summary = <>
     {thumb && <img className="guide-thumb" src={thumb} alt="" width={64} height={64} loading="lazy" />}
-    <span className="guide-item-name"><strong>{item.title}</strong>{item.description && <small>{item.description}</small>}</span>
+    <span className="guide-item-name"><strong>{seatingTitle[0]}</strong>{seatingTitle[1] && <small className="guide-seating-capacity">{seatingTitle[1]}</small>}{item.description && <small>{item.description}</small>}</span>
     {item.price !== undefined && <span className="guide-price">{currency(item.price)}</span>}
   </>;
   if (!thumb && !item.note && !item.details.length) return <div className="guide-simple-item">{summary}</div>;
@@ -125,6 +126,7 @@ function ResortGuide() {
     </Section>
     <Section title="الجلسات الخارجية" subtitle="جلسات لشخصين وحتى 12 شخصا" icon={Armchair}>
       {seating.map(item => <Item key={item.id} item={item} />)}
+      <h4 className="guide-optional-title">اختياري</h4>
       <Item item={cake} />
     </Section>
     <Section title="تجهيز طاولة الطعام" subtitle="تجهيزات من 6 إلى 32 ضيفا" icon={Utensils}><DiningTable /></Section>

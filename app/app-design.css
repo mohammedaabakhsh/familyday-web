@@ -2992,3 +2992,6 @@ small {
 .support-social h2 {font-size:17px;font-weight:600;}
 .support-social>div {display:flex;justify-content:center;gap:27px;margin-top:14px;}
 .support-social a {display:grid;place-items:center;width:48px;height:48px;background:none;border:none;text-decoration:none;}
+
+.seating-capacity-line {display:block;white-space:nowrap;color:var(--primary);font-size:.9rem;font-weight:600;margin:3px 0;}
+.seating-cake .seating-optional-label {display:block;margin:0 0 4px;font-weight:600;color:var(--muted-foreground);}

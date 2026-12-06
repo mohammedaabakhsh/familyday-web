@@ -100,6 +100,8 @@
   color: var(--primary);
 }
 .guide-thumb { flex-shrink: 0; width: 55px; height: 55px; border-radius: 9px; object-fit: cover; }
+.guide-item-name .guide-seating-capacity {display:block;white-space:nowrap;color:var(--primary);font-size:.9rem;font-weight:600;margin-top:2px;}
+.guide-optional-title {font-size:.88rem;font-weight:600;color:var(--muted-foreground);margin:17px 0 4px;}
 .guide-price { margin-inline-start: auto; color: var(--brand-text); font-size: .94rem; font-weight: 700; white-space: nowrap; }
 .guide-item > summary > .guide-chevron { margin-inline-start: 0; }
 .guide-note { display: flex; align-items: baseline; gap: 8px; margin-block: 1px 13px; font-size: .94rem; }
