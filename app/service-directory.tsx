@@ -96,16 +96,15 @@ function Leisure({ chalet = false }: {chalet?: boolean}) {
   const box = byId.get("games-box")!;
   const table = byId.get("games-table")!;
   return <>
-    <Section title="الألعاب المائية" subtitle={guide.water.size + " ألعاب للكبار والصغار · " + currency(guide.water.price)} icon={Waves}>
-      <p>تشمل الباقة {guide.water.size} ألعاب مائية، ويمكن توزيعها بين الكبار والصغار</p>
-      {guide.water.notes.map(note => <p className="guide-text" key={note}>{note}</p>)}
+    <Section title="الألعاب المائية" subtitle={chalet ? guide.water.size + " ألعاب للكبار والصغار · " + currency(guide.water.price) : "باقة ألعاب مائية · " + currency(guide.water.price)} icon={Waves}>
+      <p>{chalet ? `تشمل الباقة ${guide.water.size} ألعاب مائية، ويمكن توزيعها بين الكبار والصغار` : `تشمل ${guide.water.size} ألعاب مائية للكبار والأطفال، حسب اختيارك`}</p>
+      {chalet && guide.water.notes.map(note => <p className="guide-text" key={note}>{note}</p>)}
     </Section>
     <Section title="الألعاب الترفيهية" subtitle={chalet ? box.title + " · " + currency(box.price!) : "بوكس ألعاب أو طاولة مع البوكس"} icon={Gamepad2}>
       <img className="guide-section-photo" src={games.image} alt="الألعاب الجماعية المشمولة في البوكس" loading="lazy" />
       <div className="guide-simple-item"><strong>{box.title}</strong><span className="guide-price">{currency(box.price!)}</span></div>
       {!chalet && <div className="guide-simple-item"><div><strong>{table.title}</strong><small>{table.description}</small></div><span className="guide-price">{currency(table.price!)}</span></div>}
-      <p className="guide-text">{games.contents.join("، ")}</p>
-      {games.notes.map(note => <p className="guide-text" key={note}>{note}</p>)}
+      {chalet ? <><p className="guide-text">{games.contents.join("، ")}</p>{games.notes.map(note => <p className="guide-text" key={note}>{note}</p>)}</> : <><h4 className="guide-dining-inclusions-title">الألعاب المشمولة في الباقتين</h4><ul className="guide-dining-inclusions">{games.contents.map(game => <li key={game}>{game}</li>)}</ul></>}
     </Section>
   </>;
 }
@@ -138,10 +137,10 @@ function ResortGuide() {
     </ServiceGroup>
     <ServiceGroup title="خدمات الإقامة والترفيه">
     <Leisure />
-    <Section title="الطلبات الإضافية" subtitle="حافظة الثلج، المناشف والطلبات الإضافية" icon={Package}>
-      {resort.filter(item => item.group === "essentials" && !item.variantGroup).map(item => <Item key={item.id} item={item} />)}
+    <Section title="الطلبات الإضافية" icon={Package}>
+      {resort.filter(item => item.group === "essentials" && !item.variantGroup).map(item => <Item key={item.id} item={{...item, description:undefined}} />)}
     </Section>
-    <Section title="غرفة السائق" subtitle="حسب التوفر" icon={BedSingle}><p>تتوفر غرفة للسائق حسب التوفر</p></Section>
+    <Section title="غرفة السائق" icon={BedSingle}><p>تتوفر غرفة للسائق حسب التوفر</p></Section>
     </ServiceGroup>
   </>;
 }
