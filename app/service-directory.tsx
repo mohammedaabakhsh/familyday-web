@@ -94,7 +94,7 @@ function DiningTable() {
       <thead><tr><th scope="col">عدد الضيوف</th><th scope="col">طاولات وكراسي</th><th scope="col">مع التنسيق</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.id}><th scope="row">{row.capacity}</th><td>{currency(row.price!)}</td>
         <td>{currency(dining.find(item => item.capacity === row.capacity && item.id.endsWith("-decorated"))!.price!)}</td></tr>)}</tbody>
-    </table><p className="guide-text">يشمل التنسيق {inclusions.join("، ")}</p>
+    </table><h4 className="guide-dining-inclusions-title">يشمل التنسيق</h4><ul className="guide-dining-inclusions">{inclusions.map(item => <li key={item}>{item}</li>)}</ul>
   </>;
 }
 
