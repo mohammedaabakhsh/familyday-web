@@ -39,8 +39,8 @@ export const chalet: typeof cabins[number] = {
   kitchenNote: "",
   stayFeatures: ["تلفزيون ذكي في الصالة وغرفة النوم الرئيسية والمجلس المستقل", "مسبح خاص محجوب عن الأنظار من الخارج"],
   combinedNote: "",
-  images: [2, 1, ...Array.from({length: 16}, (_, i) => i + 3)].map(id => `https://familydaystay.com/imgs/chalet_${id}.webp?v=20261110-natural-photos-v1`),
-  imageLabels: ["مسبح الأطفال", "المسبح والمنطقة الخارجية", "زحليقة المسبح", "الدش الخارجي", "الصالة الداخلية", "الصالة الداخلية", "الصالة الداخلية", "طاولة الطعام", "غرفة ألعاب الأطفال", "غرفة ألعاب الأطفال", "مدخل الغرف والدرج", "غرفة النوم الرئيسية", "غرفة النوم الرئيسية", "حمام غرفة النوم الرئيسية", "غرفة النوم الثانية", "المطبخ", "الحمام المشترك", "المجلس المستقل"],
-  tourUrl: "https://familydaystay.com/site/visuals/chalet-map/?from=chalet-details",
+  images: ["/assets/imgs/chalet_2.webp", "/assets/imgs/chalet_1.webp"],
+  imageLabels: ["مسبح الأطفال", "المسبح والمنطقة الخارجية"],
+  tourUrl: "/assets/site/visuals/chalet-map/index.html?from=chalet-details",
   stayNotes: ["يتسع الشاليه لـ15 ضيفا، ويمكن استقبال حتى 25 ضيفا برسوم إضافية.", "يرجى إشراف الأهل على الأطفال في المسبح طوال الوقت."],
 };

@@ -124,9 +124,22 @@ try {
   const cabins = JSON.parse(readFileSync("app/cabins.json", "utf8")).filter(c => c.property === "resort");
   const { chalet, chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } = await vite.ssrLoadModule("/app/chalet-data.ts");
   assert.deepEqual([chalet.capacity, chalet.rooms, chalet.bathrooms], [15, 2, 3]);
-  assert.equal(chalet.images.length, 18);
+  assert.equal(chalet.images.length, 2);
   assert.equal(chalet.images.length, chalet.imageLabels.length);
-  assert.ok(chalet.images.every(image => image.startsWith("https://familydaystay.com/imgs/chalet_")));
+  assert.ok(chalet.images.every(image => image.startsWith("/assets/imgs/chalet_") && existsSync("public" + image)));
+  assert.ok(existsSync("public" + chalet.tourUrl.split("?")[0]));
+  for (const file of ["cabins.json", "chalet-data.ts", "guide-reference.json", "guest-service-guide.json", "resort-service-catalog.json"]) {
+    const source = readFileSync("app/" + file, "utf8");
+    assert.ok(!source.includes("familydaystay.com"), file + " must not load the guide site");
+    for (const [, asset] of source.matchAll(/"(\/assets\/[^"?\s]+)(?:\?[^"\s]*)?"/g)) assert.ok(existsSync("public" + asset), asset);
+  }
+  const packages = JSON.parse(readFileSync("app/resort-service-catalog.json", "utf8"));
+  function checkPhotos(value) {
+    if (!value || typeof value !== "object") return;
+    if (Array.isArray(value.photos)) assert.ok(value.photos.length <= 2);
+    Object.values(value).forEach(checkPhotos);
+  }
+  checkPhotos(packages);
   assert.ok(chalet.outdoor.includes("مسبح أطفال بعمق 60 سم"));
   assert.ok(chaletGroundFloor.some(item => item.includes("سريرين مفردين")));
   assert.ok(chaletUpperFloor.some(item => item.includes("سرير مزدوج")));
@@ -141,10 +154,10 @@ try {
     assert.equal(unit.outdoor.at(-1), "شواية", unit.name);
     assert.ok(unit.outdoor.some(fact => fact.includes("140 سم")), unit.name);
     assert.ok(unit.indoor.some(fact => fact.includes("حمام")), unit.name);
-    assert.ok(unit.images.length >= 8 && unit.images.every(path => path.startsWith("https://familydaystay.com/imgs/")), unit.name);
+    assert.ok(unit.images.length === 2 && unit.images.every(path => path.startsWith("/assets/imgs/") && existsSync("public" + path)), unit.name);
     assert.equal(unit.images.length, unit.imageLabels.length, unit.name);
     assert.ok(unit.imageLabels.every(Boolean), unit.name);
-    assert.ok(unit.tourUrl.startsWith("https://familydaystay.com/site/visuals/"), unit.name);
+    assert.ok(unit.tourUrl.startsWith("/assets/site/visuals/") && existsSync("public" + unit.tourUrl.split("?")[0]), unit.name);
     assert.equal(Boolean(unit.combinedNote), [3,9].includes(unit.id));
     if ([1,12].includes(unit.id)) assert.ok(unit.indoor.includes("صالة داخلية مدمجة مع غرفة النوم"));
   }

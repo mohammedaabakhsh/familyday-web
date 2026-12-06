@@ -65,9 +65,8 @@
         "بطاقة إهداء تناسب مناسبتكم"
       ],
       "photos": [
-        "https://familydaystay.com/imgs/coordination/rose/front-a-v4.webp",
-        "https://familydaystay.com/imgs/coordination/rose/wood-heart-v4.webp",
-        "https://familydaystay.com/imgs/coordination/rose/angle-h-v4.webp"
+        "/assets/imgs/coordination/rose/front-a-v4.webp",
+        "/assets/imgs/coordination/rose/wood-heart-v4.webp"
       ]
     },
     {
@@ -88,11 +87,8 @@
         "towels": 2
       },
       "photos": [
-        "https://familydaystay.com/imgs/coordination/premium-rose/02-dome-v2.webp",
-        "https://familydaystay.com/imgs/coordination/premium-rose/01-bath-v2.webp",
-        "https://familydaystay.com/imgs/coordination/premium-rose/03-bed-no-candles-v2.webp",
-        "https://familydaystay.com/imgs/coordination/premium-rose/04-anniversary-v2.webp",
-        "https://familydaystay.com/imgs/coordination/premium-rose/05-birthday-v2.webp"
+        "/assets/imgs/coordination/premium-rose/02-dome-v2.webp",
+        "/assets/imgs/coordination/premium-rose/01-bath-v2.webp"
       ]
     },
     {
@@ -119,11 +115,8 @@
         "games-box": 1
       },
       "photos": [
-        "https://familydaystay.com/imgs/coordination/moments/02-bath-no-juice-v2.webp",
-        "https://familydaystay.com/imgs/coordination/moments/03-candles-v2.webp",
-        "https://familydaystay.com/imgs/coordination/moments/01-shady-v2.webp",
-        "https://familydaystay.com/imgs/coordination/moments/04-pale-balloons-v2.webp",
-        "https://familydaystay.com/imgs/coordination/moments/05-love-v2.webp"
+        "/assets/imgs/coordination/moments/02-bath-no-juice-v2.webp",
+        "/assets/imgs/coordination/moments/03-candles-v2.webp"
       ]
     },
     {
@@ -152,12 +145,8 @@
         "games-box": 1
       },
       "photos": [
-        "https://familydaystay.com/imgs/coordination/complete/10-v3.webp",
-        "https://familydaystay.com/imgs/coordination/celebration/01-lounge-v1.webp",
-        "https://familydaystay.com/imgs/coordination/celebration/02-anniversary-v1.webp",
-        "https://familydaystay.com/imgs/coordination/celebration/03-bath-room-v1.webp",
-        "https://familydaystay.com/imgs/coordination/celebration/04-purple-v1.webp",
-        "https://familydaystay.com/imgs/coordination/celebration/05-soha-v1.webp"
+        "/assets/imgs/coordination/complete/10-v3.webp",
+        "/assets/imgs/coordination/celebration/01-lounge-v1.webp"
       ]
     },
     {
@@ -195,12 +184,8 @@
         "games-box": 1
       },
       "photos": [
-        "https://familydaystay.com/imgs/coordination/vip/01-yellow-bed-v2.webp",
-        "https://familydaystay.com/imgs/coordination/vip/02-yellow-heart-v2.webp",
-        "https://familydaystay.com/imgs/coordination/vip/04-dome-celebration-v2.webp",
-        "https://familydaystay.com/imgs/coordination/vip/04-silver-balloons-v3.webp",
-        "https://familydaystay.com/imgs/coordination/vip/05-purple-bath-v2.webp",
-        "https://familydaystay.com/imgs/coordination/vip/06-bouquet-v2.webp"
+        "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp",
+        "/assets/imgs/coordination/vip/02-yellow-heart-v2.webp"
       ]
     },
     {
@@ -251,16 +236,8 @@
         "games-box": 1
       },
       "photos": [
-        "https://familydaystay.com/imgs/coordination/complete/01-v3.webp",
-        "https://familydaystay.com/imgs/coordination/complete/04-v3.webp",
-        "https://familydaystay.com/imgs/coordination/complete/12-v3.webp",
-        "https://familydaystay.com/imgs/coordination/vip/03-birthday-lounge-v2.webp",
-        "https://familydaystay.com/imgs/coordination/complete/08-v3.webp",
-        "https://familydaystay.com/imgs/coordination/complete/06-v3.webp",
-        "https://familydaystay.com/imgs/coordination/complete/07-v3.webp",
-        "https://familydaystay.com/imgs/coordination/complete/05-v3.webp",
-        "https://familydaystay.com/imgs/coordination/complete/13-lighting-v4.webp",
-        "https://familydaystay.com/imgs/coordination/complete/09-v3.webp"
+        "/assets/imgs/coordination/complete/01-v3.webp",
+        "/assets/imgs/coordination/complete/04-v3.webp"
       ]
     }
   ],
@@ -310,7 +287,7 @@
       "notes": [
         "يُرجى المحافظة على الألعاب وإعادتها بحالتها الأصلية."
       ],
-      "image": "https://familydaystay.com/imgs/tarfihi_1.webp?v=20261110-natural-photos-v1"
+      "image": "/assets/imgs/tarfihi_1.webp"
     },
     "cinema": {
       "price": 150,
@@ -326,7 +303,7 @@
         "يُرجى المحافظة على الشاشة وجهاز العرض.",
         "أبلغنا فورًا عند هبوب رياح قوية."
       ],
-      "image": "https://familydaystay.com/imgs/coordination/complete/13-lighting-v4.webp"
+      "image": "/assets/imgs/coordination/complete/13-lighting-v4.webp"
     }
   }
 }

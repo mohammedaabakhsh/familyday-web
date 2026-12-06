@@ -1,0 +1,20 @@
+:root{color-scheme:dark}html,body{background:#071a26!important;color:#f1f7f8;font-family:Tajawal,Arial,sans-serif}body{margin:0}#ov{background:transparent!important}.tour-page{background:transparent!important}.dt-title,.cm-heading h2{color:#f1f7f8!important}.dt-label,.cm-marker{border-color:#3a7280!important;background:#102b39!important;color:#d7ecef!important;box-shadow:none!important}.dt-label[aria-pressed=true],.cm-marker[aria-pressed=true]{background:#20606c!important;border-color:#6dced2!important;color:#fff!important}.dt-card,.cm-detail-chip,.cm-primary-card{background:#123440!important;border:1px solid #35636f!important;border-radius:12px!important;box-shadow:none!important}.dt-cards .dt-card strong{color:#f1f7f8!important}.dt-heading{padding-top:10px!important}.tour-back{border:1px solid #35636f!important;color:#a1dce0!important;background:#102b39!important}.cm-dialog{background:#071a26!important;border:0!important;border-radius:0!important;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important}.cm-panel,.cm-map-side,.cm-workspace{background:transparent!important}.fd-exploration-share{border-color:#35636f!important;background:#102b39!important;color:#a1dce0!important}.dt-heading .dt-heading-copy{min-width:0}.cm-dialog::backdrop{background:#071a26}.dt-tour{padding-bottom:20px!important}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.tour-back,.fd-exploration-share,.cm-close{display:none!important}.dt-heading{display:flex!important;justify-content:flex-start!important}.dt-heading-copy{flex:1}.dt-title{text-align:right!important}.tour-page{padding-inline:6px!important}.cm-heading{width:100%}
+html body #ov .dt-heading a.tour-back,html body #ov .dt-heading .fd-exploration-share,html body #fd-chalet-map .cm-close,html body #fd-chalet-map .fd-exploration-share{display:none!important}
+/* Full-screen explorations use the parent's single compact heading. */
+html body #ov .dt-heading,html body #fd-chalet-map .cm-header,html body #fd-map-dialog .fd-map-header{display:none!important}.tour-page{padding-top:0!important}#ov .dt-tour{margin-top:0!important;padding-top:4px!important;padding-bottom:8px!important}.tour-page{padding-bottom:0!important}.fd-map-dialog{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important}#fd-map-dialog .fd-map-workspace{flex:1;min-height:0}#fd-map-dialog::backdrop{background:#071a26}
+/* Keep the stage in its original grid row when the duplicate heading is hidden. */
+@media(max-width:599px){
+ html body #ov .dt-tour{grid-template-rows:0 minmax(280px,1fr) max-content max-content!important;gap:10px!important;min-height:580px!important}
+ html body #ov .dt-tour>.dt-stage{grid-row:2!important}
+ html body #ov .dt-tour>.dt-details{grid-row:3!important}
+ html body #ov .dt-tour>.dt-occupancy,html body #ov .dt-tour>.dt-tour-footer{grid-row:4!important}
+}
+/* Map summaries omit facts already shown below and keep connection sentences separate. */
+#fd-map-card .fd-map-description{white-space:pre-line}
+/* The parent title sits directly above the room controls; remove their extra top inset. */
+@media(max-width:599px){html body #ov .dt-tour>.dt-stage{padding-top:0!important}}
+
+/* Let resort drawings share the parent's page background without a separate canvas. */
+html.resort-visual,html.resort-visual body{background:transparent!important}
+html.resort-visual #fd-map-dialog,html.resort-visual #fd-map-dialog::backdrop{background:transparent!important}

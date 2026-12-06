@@ -1,10 +1,10 @@
 {
   "sourceRevision": "cea5fb81ae44ebc99e3897a02716a03fdb41b41f",
-  "logo": "https://familydaystay.com/site/brand/logo-original.png",
+  "logo": "/assets/site/brand/logo-original.png",
   "destinations": {
-    "resort": "https://familydaystay.com/imgs/panorama_2.webp",
-    "stay": "https://familydaystay.com/imgs/sec1_1.webp",
-    "chalet": "https://familydaystay.com/imgs/chalet_2.webp?v=20261110-natural-photos-v1"
+    "resort": "/assets/imgs/panorama_2.webp",
+    "stay": "/assets/imgs/sec1_1.webp",
+    "chalet": "/assets/imgs/chalet_2.webp"
   },
   "phones": {
     "resort": "+966556156693",
@@ -19,7 +19,7 @@
     "checkedAt": "2026-12-05T11:54:19.660065+00:00"
   },
   "map": {
-    "image": "https://familydaystay.com/imgs/resort-map-v7-clear-road.lossless.webp",
+    "image": "/assets/imgs/resort-map-v7-clear-road.lossless.webp",
     "locations": [
       {
         "cabinId": 2,

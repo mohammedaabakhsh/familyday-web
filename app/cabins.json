@@ -47,26 +47,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/dome_6.webp",
-      "https://familydaystay.com/imgs/dome_1.webp",
-      "https://familydaystay.com/imgs/dome_2.webp",
-      "https://familydaystay.com/imgs/dome_3.webp",
-      "https://familydaystay.com/imgs/dome_4.webp",
-      "https://familydaystay.com/imgs/dome_5.webp",
-      "https://familydaystay.com/imgs/dome_7.webp",
-      "https://familydaystay.com/imgs/dome_8.webp"
+      "/assets/imgs/dome_6.webp",
+      "/assets/imgs/dome_1.webp"
     ],
     "imageLabels": [
       "غرفة النوم والصالة",
-      "الجلسة الخارجية",
-      "الدوم والمسبح",
-      "المسبح وكراسي التشميس",
-      "المنطقة الخارجية والمسبح",
-      "المسبح",
-      "غرفة النوم",
-      "الحمام"
+      "الجلسة الخارجية"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/dome-tour/?from=details&cabin=1",
+    "tourUrl": "/assets/site/visuals/dome-tour/index.html?from=details&cabin=1",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -119,26 +107,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/dome_7.webp",
-      "https://familydaystay.com/imgs/dome_6.webp",
-      "https://familydaystay.com/imgs/dome_1.webp",
-      "https://familydaystay.com/imgs/dome_2.webp",
-      "https://familydaystay.com/imgs/dome_3.webp",
-      "https://familydaystay.com/imgs/dome_4.webp",
-      "https://familydaystay.com/imgs/dome_5.webp",
-      "https://familydaystay.com/imgs/dome_8.webp"
+      "/assets/imgs/dome_7.webp",
+      "/assets/imgs/dome_6.webp"
     ],
     "imageLabels": [
       "غرفة النوم",
-      "غرفة النوم والصالة",
-      "الجلسة الخارجية",
-      "الدوم والمسبح",
-      "المسبح وكراسي التشميس",
-      "المنطقة الخارجية والمسبح",
-      "المسبح",
-      "الحمام"
+      "غرفة النوم والصالة"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/dome-tour/?from=details&cabin=12",
+    "tourUrl": "/assets/site/visuals/dome-tour/index.html?from=details&cabin=12",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -191,26 +167,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/harami_3.webp",
-      "https://familydaystay.com/imgs/harami_1.webp",
-      "https://familydaystay.com/imgs/harami_2.webp",
-      "https://familydaystay.com/imgs/harami_4.webp",
-      "https://familydaystay.com/imgs/harami_5.webp",
-      "https://familydaystay.com/imgs/harami_6.webp",
-      "https://familydaystay.com/imgs/harami_7.webp",
-      "https://familydaystay.com/imgs/harami_8.webp"
+      "/assets/imgs/harami_3.webp",
+      "/assets/imgs/harami_1.webp"
     ],
     "imageLabels": [
       "المنطقة الخارجية والمسبح",
-      "الجلسة الخارجية",
-      "واجهة الكوخ",
-      "الجلسة الخارجية",
-      "الصالة الداخلية وطاولة الطعام",
-      "ركن المطبخ",
-      "غرفة النوم",
-      "الحمام"
+      "الجلسة الخارجية"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/pyramid-tour/?from=details&v=map-return-20261028-v3",
+    "tourUrl": "/assets/site/visuals/pyramid-tour/index.html?from=details&v=map-return-20261028-v3",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -262,26 +226,14 @@
     ],
     "combinedNote": "يمكن ربط كوخ رويال والكوخ الكلاسيكي عبر باب داخلي عند حجزهما معًا، بسعة إجمالية تصل إلى 35 ضيفًا.",
     "images": [
-      "https://familydaystay.com/imgs/classic_5.webp",
-      "https://familydaystay.com/imgs/classic_1.webp",
-      "https://familydaystay.com/imgs/classic_2.webp",
-      "https://familydaystay.com/imgs/classic_3.webp",
-      "https://familydaystay.com/imgs/classic_4.webp",
-      "https://familydaystay.com/imgs/classic_6.webp",
-      "https://familydaystay.com/imgs/classic_7.webp",
-      "https://familydaystay.com/imgs/classic_8.webp"
+      "/assets/imgs/classic_5.webp",
+      "/assets/imgs/classic_1.webp"
     ],
     "imageLabels": [
       "الصالة الداخلية الواسعة",
-      "المسبح وكراسي التشميس",
-      "واجهة الكوخ والمسبح",
-      "الجلسة الخارجية",
-      "المنطقة الخارجية",
-      "الصالة الداخلية",
-      "غرفة النوم",
-      "الحمام"
+      "المسبح وكراسي التشميس"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/classic-tour/?from=details&cabin=3",
+    "tourUrl": "/assets/site/visuals/classic-tour/index.html?from=details&cabin=3",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -334,28 +286,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/greek_2.webp",
-      "https://familydaystay.com/imgs/greek_1.webp",
-      "https://familydaystay.com/imgs/greek_3.webp",
-      "https://familydaystay.com/imgs/greek_4.webp",
-      "https://familydaystay.com/imgs/greek_5.webp",
-      "https://familydaystay.com/imgs/greek_6.webp",
-      "https://familydaystay.com/imgs/greek_7.webp",
-      "https://familydaystay.com/imgs/greek_8.webp",
-      "https://familydaystay.com/imgs/greek_9.webp"
+      "/assets/imgs/greek_2.webp",
+      "/assets/imgs/greek_1.webp"
     ],
     "imageLabels": [
       "واجهة الكوخ",
-      "المسبح",
-      "واجهة الكوخ والمسبح",
-      "المنطقة الخارجية",
-      "الجلسة الخارجية",
-      "الصالة الداخلية",
-      "غرفة النوم الرئيسية",
-      "غرفة النوم الثانية",
-      "الحمام"
+      "المسبح"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/greek-tour/?from=details&cabin=4",
+    "tourUrl": "/assets/site/visuals/greek-tour/index.html?from=details&cabin=4",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -408,28 +346,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/greek_6.webp",
-      "https://familydaystay.com/imgs/greek_1.webp",
-      "https://familydaystay.com/imgs/greek_2.webp",
-      "https://familydaystay.com/imgs/greek_3.webp",
-      "https://familydaystay.com/imgs/greek_4.webp",
-      "https://familydaystay.com/imgs/greek_5.webp",
-      "https://familydaystay.com/imgs/greek_7.webp",
-      "https://familydaystay.com/imgs/greek_8.webp",
-      "https://familydaystay.com/imgs/greek_9.webp"
+      "/assets/imgs/greek_6.webp",
+      "/assets/imgs/greek_1.webp"
     ],
     "imageLabels": [
       "الصالة الداخلية",
-      "المسبح",
-      "واجهة الكوخ",
-      "واجهة الكوخ والمسبح",
-      "المنطقة الخارجية",
-      "الجلسة الخارجية",
-      "غرفة النوم الرئيسية",
-      "غرفة النوم الثانية",
-      "الحمام"
+      "المسبح"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/greek-tour/?from=details&cabin=13",
+    "tourUrl": "/assets/site/visuals/greek-tour/index.html?from=details&cabin=13",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -482,28 +406,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/palm_3.webp",
-      "https://familydaystay.com/imgs/palm_1.webp",
-      "https://familydaystay.com/imgs/palm_2.webp",
-      "https://familydaystay.com/imgs/palm_4.webp",
-      "https://familydaystay.com/imgs/palm_5.webp",
-      "https://familydaystay.com/imgs/palm_6.webp",
-      "https://familydaystay.com/imgs/palm_7.webp",
-      "https://familydaystay.com/imgs/palm_8.webp",
-      "https://familydaystay.com/imgs/palm_9.webp"
+      "/assets/imgs/palm_3.webp",
+      "/assets/imgs/palm_1.webp"
     ],
     "imageLabels": [
       "المنطقة الخارجية والمسبح",
-      "الجلسة الخارجية والمسبح",
-      "واجهة الكوخ والمسبح",
-      "المنطقة الخارجية",
-      "الأرجوحة الخارجية",
-      "الصالة الداخلية وطاولة الطعام",
-      "غرفة النوم الرئيسية",
-      "غرفة النوم الثانية",
-      "الحمام"
+      "الجلسة الخارجية والمسبح"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/palm-tour/?from=details&cabin=5",
+    "tourUrl": "/assets/site/visuals/palm-tour/index.html?from=details&cabin=5",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -556,28 +466,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/boho_3.webp",
-      "https://familydaystay.com/imgs/boho_1.webp",
-      "https://familydaystay.com/imgs/boho_2.webp",
-      "https://familydaystay.com/imgs/boho_4.webp",
-      "https://familydaystay.com/imgs/boho_5.webp",
-      "https://familydaystay.com/imgs/boho_6.webp",
-      "https://familydaystay.com/imgs/boho_7.webp",
-      "https://familydaystay.com/imgs/boho_8.webp",
-      "https://familydaystay.com/imgs/boho_9.webp"
+      "/assets/imgs/boho_3.webp",
+      "/assets/imgs/boho_1.webp"
     ],
     "imageLabels": [
       "المنطقة الخارجية والمسبح",
-      "الجلسة الخارجية والمسبح",
-      "واجهة الكوخ والمسبح",
-      "الجلسة الخارجية",
-      "الصالة الداخلية وطاولة الطعام",
-      "طاولة الطعام وركن المطبخ",
-      "غرفة النوم الرئيسية",
-      "غرفة النوم الثانية",
-      "الحمام"
+      "الجلسة الخارجية والمسبح"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/bohemian-tour/?from=details&cabin=6",
+    "tourUrl": "/assets/site/visuals/bohemian-tour/index.html?from=details&cabin=6",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -630,28 +526,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/french_1.webp",
-      "https://familydaystay.com/imgs/french_2.webp",
-      "https://familydaystay.com/imgs/french_3.webp",
-      "https://familydaystay.com/imgs/french_4.webp",
-      "https://familydaystay.com/imgs/french_5.webp",
-      "https://familydaystay.com/imgs/french_6.webp",
-      "https://familydaystay.com/imgs/french_7.webp",
-      "https://familydaystay.com/imgs/french_8.webp",
-      "https://familydaystay.com/imgs/french_9.webp"
+      "/assets/imgs/french_1.webp",
+      "/assets/imgs/french_2.webp"
     ],
     "imageLabels": [
       "واجهة الكوخ والحديقة",
-      "المنطقة الخارجية والمسبح",
-      "واجهة الكوخ",
-      "الجلسة الخارجية",
-      "الصالة الداخلية",
-      "الصالة الداخلية",
-      "غرفة النوم الرئيسية",
-      "غرفة النوم الثانية",
-      "الحمام"
+      "المنطقة الخارجية والمسبح"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/french-tour/?from=details&cabin=7",
+    "tourUrl": "/assets/site/visuals/french-tour/index.html?from=details&cabin=7",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -704,28 +586,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/rural_1.webp",
-      "https://familydaystay.com/imgs/rural_2.webp",
-      "https://familydaystay.com/imgs/rural_3.webp",
-      "https://familydaystay.com/imgs/rural_4.webp",
-      "https://familydaystay.com/imgs/rural_5.webp",
-      "https://familydaystay.com/imgs/rural_6.webp",
-      "https://familydaystay.com/imgs/rural_7.webp",
-      "https://familydaystay.com/imgs/rural_8.webp",
-      "https://familydaystay.com/imgs/rural_9.webp"
+      "/assets/imgs/rural_1.webp",
+      "/assets/imgs/rural_2.webp"
     ],
     "imageLabels": [
       "واجهة الكوخ",
-      "واجهة الكوخ والمسبح",
-      "المنطقة الخارجية والمسبح",
-      "الجلسة الخارجية",
-      "الصالة الداخلية",
-      "الصالة الداخلية",
-      "غرفة النوم الرئيسية",
-      "غرفة النوم الثانية",
-      "الحمام"
+      "واجهة الكوخ والمسبح"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/rustic-tour/?from=details&cabin=8",
+    "tourUrl": "/assets/site/visuals/rustic-tour/index.html?from=details&cabin=8",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -779,30 +647,14 @@
     ],
     "combinedNote": "",
     "images": [
-      "https://familydaystay.com/imgs/panorama_2.webp",
-      "https://familydaystay.com/imgs/panorama_1.webp",
-      "https://familydaystay.com/imgs/panorama_3.webp",
-      "https://familydaystay.com/imgs/panorama_4.webp",
-      "https://familydaystay.com/imgs/panorama_5.webp",
-      "https://familydaystay.com/imgs/panorama_6.webp",
-      "https://familydaystay.com/imgs/panorama_7.webp",
-      "https://familydaystay.com/imgs/panorama_8.webp",
-      "https://familydaystay.com/imgs/panorama_9.webp",
-      "https://familydaystay.com/imgs/panorama_10.webp"
+      "/assets/imgs/panorama_2.webp",
+      "/assets/imgs/panorama_1.webp"
     ],
     "imageLabels": [
       "الواجهة الزجاجية والمسبح",
-      "المسبح",
-      "الجلسة الخارجية",
-      "الصالة الداخلية",
-      "طاولة الطعام",
-      "ركن المطبخ",
-      "غرفة النوم",
-      "غرفة النوم والبانيو الداخلي",
-      "مغاسل الحمام",
-      "دش الحمام"
+      "المسبح"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/panoramic-tour/?from=details&cabin=10",
+    "tourUrl": "/assets/site/visuals/panoramic-tour/index.html?from=details&cabin=10",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -855,28 +707,14 @@
     ],
     "combinedNote": "يمكن ربط كوخ رويال والكوخ الكلاسيكي عبر باب داخلي عند حجزهما معًا، بسعة إجمالية تصل إلى 35 ضيفًا.",
     "images": [
-      "https://familydaystay.com/imgs/royal_6.webp",
-      "https://familydaystay.com/imgs/royal_1.webp",
-      "https://familydaystay.com/imgs/royal_2.webp",
-      "https://familydaystay.com/imgs/royal_3.webp",
-      "https://familydaystay.com/imgs/royal_4.webp",
-      "https://familydaystay.com/imgs/royal_5.webp",
-      "https://familydaystay.com/imgs/royal_7.webp",
-      "https://familydaystay.com/imgs/royal_8.webp",
-      "https://familydaystay.com/imgs/royal_9.webp"
+      "/assets/imgs/royal_6.webp",
+      "/assets/imgs/royal_1.webp"
     ],
     "imageLabels": [
       "الصالة الداخلية الواسعة",
-      "الجلسة الخارجية",
-      "واجهة الكوخ والجلسة الخارجية",
-      "الحديقة الخاصة",
-      "المسبح والحديقة الخاصة",
-      "كراسي التشميس",
-      "غرفة النوم الرئيسية",
-      "غرفة النوم الثانية",
-      "الحمام"
+      "الجلسة الخارجية"
     ],
-    "tourUrl": "https://familydaystay.com/site/visuals/royal-tour/?from=details&cabin=9",
+    "tourUrl": "/assets/site/visuals/royal-tour/index.html?from=details&cabin=9",
     "stayNotes": [
       "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
     ]
@@ -904,8 +742,7 @@
     "pool": "مسبح للكبار 4×8 م ومسبح للأطفال 2×6 م",
     "images": [
       "/assets/sec1_1.webp",
-      "/assets/sec1_2.webp",
-      "/assets/sec1_3.webp"
+      "/assets/sec1_2.webp"
     ],
     "bathrooms": 3,
     "kitchen": [
@@ -958,8 +795,7 @@
     "pool": "مسبح للكبار 4×8 م",
     "images": [
       "/assets/sec2_1.webp",
-      "/assets/sec2_2.webp",
-      "/assets/sec2_3.webp"
+      "/assets/sec2_2.webp"
     ],
     "bathrooms": 3,
     "kitchen": [
