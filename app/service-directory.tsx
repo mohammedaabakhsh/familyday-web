@@ -48,14 +48,13 @@ function Note({ children }: {children: ReactNode}) {
 
 function Item({ item }: { item: BookingAddon }) {
   const [open, setOpen] = useState(false);
-  const thumb = item.photos?.[0] ?? item.image;
+  const hasPhoto = Boolean(item.photos?.length || item.image);
   const seatingTitle = item.variantGroup === "outdoor" ? item.title.split(" · ") : [item.title];
   const summary = <>
-    {thumb && <img className="guide-thumb" src={thumb} alt="" width={64} height={64} loading="lazy" />}
     <span className="guide-item-name"><strong>{seatingTitle[0]}</strong>{seatingTitle[1] && <small className="guide-seating-capacity">{seatingTitle[1]}</small>}{item.description && <small>{item.description}</small>}</span>
     {item.price !== undefined && <span className="guide-price">{currency(item.price)}</span>}
   </>;
-  if (!thumb && !item.note && !item.details.length) return <div className="guide-simple-item">{summary}</div>;
+  if (!hasPhoto && !item.note && !item.details.length) return <div className="guide-simple-item">{summary}</div>;
   return <details className="guide-item" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{summary}<ChevronDown className="guide-chevron" size={15} /></summary>
     {open && <div className="guide-item-body">
