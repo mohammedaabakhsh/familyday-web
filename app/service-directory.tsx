@@ -34,6 +34,16 @@ function Section({ title, subtitle, icon: Icon, children, request = false }: {
   </div>;
 }
 
+function ServiceGroup({ title, note, children }: {title:string;note:string;children:ReactNode}) {
+  const { selected } = useContext(ServiceSelection);
+  if (selected !== null) return <>{children}</>;
+  return <section className="guide-service-group">
+    <h3>{title}</h3>
+    <div className="guide-service-group-rows">{children}</div>
+    <p className="guide-service-group-note"><CalendarDays size={15} aria-hidden="true"/>{note}</p>
+  </section>;
+}
+
 function Note({ children }: {children: ReactNode}) {
   return <p className="guide-note"><CalendarDays size={17} />{children}</p>;
 }
@@ -111,6 +121,12 @@ function Leisure({ chalet = false }: {chalet?: boolean}) {
 function ResortGuide() {
   const cake = byId.get("seating-cake")!;
   return <>
+    <ServiceGroup title="المطعم" note="يمكنك الطلب أثناء الإقامة">
+    <Section title="المطعم وبوكسات الشواء" subtitle={guide.restaurantHours} icon={Utensils}>
+      <RestaurantMenu /><p className="guide-text">{guide.notes.barbecue}</p>
+    </Section>
+    </ServiceGroup>
+    <ServiceGroup title="التنسيقات والجلسات" note="يرجى الطلب مسبقا لإتاحة الوقت الكافي لتجهيز طلبكم">
     <Section request title="التنسيقات" icon={Flower2}>
       <Note>{guide.notes.coordination}</Note>
       {decor.map(item => <Item key={item.id} item={item} />)}
@@ -127,17 +143,17 @@ function ResortGuide() {
       <ul className="guide-bullets">{cinema.contents.map(text => <li key={text}>{text}</li>)}</ul>
       {cinema.notes.slice(1).map(note => <p className="guide-text" key={note}>{note}</p>)}
     </Section>
+    </ServiceGroup>
+    <ServiceGroup title="خدمات الإقامة" note="يمكنك طلب هذه الخدمات أثناء الحجز أو خلال الإقامة، حسب التوفر">
     <Section request title="باقات الضيافة" subtitle="الضيافة السعودية، ضيافة الاسترخاء والضيافة العائلية" icon={Coffee}>
       {resort.filter(item => item.group === "hospitality").map(item => <Item key={item.id} item={item} />)}
     </Section>
-    <Section request title="المطعم وبوكسات الشواء" subtitle={guide.restaurantHours} icon={Utensils}>
-      <RestaurantMenu /><p className="guide-text">{guide.notes.barbecue}</p>
-    </Section>
-    <Leisure />
     <Section request title="الطلبات الإضافية" subtitle="حافظة الثلج، المناشف والطلبات الإضافية" icon={Package}>
       {resort.filter(item => item.group === "essentials" && !item.variantGroup).map(item => <Item key={item.id} item={item} />)}
     </Section>
+    <Leisure />
     <Section request title="غرفة السائق" subtitle="حسب التوفر" icon={BedSingle}><Note>{guide.notes.driver}</Note></Section>
+    </ServiceGroup>
   </>;
 }
 

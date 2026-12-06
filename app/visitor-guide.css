@@ -32,6 +32,12 @@
 .guide-service-list {
   border-top:1px solid var(--border);
 }
+.guide-service-group {margin:0 0 24px;}
+.guide-service-group h3 {font-size:.98rem;font-weight:700;color:var(--primary);margin:12px 4px 9px;}
+.guide-service-group-rows {border-top:1px solid var(--border);}
+.guide-service-group-note {display:flex;align-items:flex-start;gap:7px;margin:10px 4px 0;font-size:.83rem;line-height:1.65;color:var(--muted-foreground);}
+.guide-service-group-note svg {flex-shrink:0;margin-top:3px;color:var(--brand-text);}
+.guide-service-list:has(.guide-service-group) {border-top:0;}
 .guide-service-row {
   display:flex;
   align-items:center;
