@@ -6,14 +6,14 @@ export const metadata: Metadata = {
   title: "يوم العائلة | إقامتك الخاصة",
   description: "اكتشف وجهات يوم العائلة واختر إقامتك والضيافة المناسبة لك.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "يوم العائلة" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "يوم العائلة" },
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
   },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#133548" };
 
 export default function RootLayout({
   children,
