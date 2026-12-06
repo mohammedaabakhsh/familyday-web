@@ -7,7 +7,6 @@ import { PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
 import serviceCatalog from "./resort-service-catalog.json";
 import { PROPERTIES } from "./property-catalog";
-import reference from "./guide-reference.json";
 
 const { games, cinema } = serviceCatalog.leisure;
 const currency = (price: number) => price.toLocaleString("ar-SA-u-nu-latn") + " ر.س";
@@ -19,8 +18,8 @@ const dining = resort.filter(item => item.variantGroup === "dining");
 const venues = PROPERTIES.filter(place => !place.disabled);
 const ServiceSelection = createContext<{ selected: string | null; select: (title: string | null) => void }>({ selected: null, select: () => {} });
 
-function Section({ title, subtitle, icon: Icon, children, request = false }: {
-  title: string; subtitle?: string; icon: LucideIcon; children: ReactNode; request?: boolean;
+function Section({ title, subtitle, icon: Icon, children }: {
+  title: string; subtitle?: string; icon: LucideIcon; children: ReactNode;
 }) {
   const { selected, select } = useContext(ServiceSelection);
   if (selected === null) return <button type="button" className="guide-service-row" onClick={() => select(title)}>
@@ -30,17 +29,16 @@ function Section({ title, subtitle, icon: Icon, children, request = false }: {
   return <div className="guide-service-detail">
     <button type="button" className="guide-service-back" onClick={() => select(null)}><ChevronRight size={19}/>جميع الخدمات</button>
     <div className="guide-service-title"><Icon size={26} aria-hidden="true"/><div><h3>{title}</h3>{subtitle && <p>{subtitle}</p>}</div></div>
-    <div className="guide-content">{children}{request && <a className="primary service-request" href={`https://wa.me/${reference.phones.resort.replace(/\D/g,'')}?text=${encodeURIComponent(`السلام عليكم، أرغب في الاستفسار عن ${title} في منتجع يوم العائلة.`)}`} target="_blank" rel="noopener noreferrer">اطلب الخدمة عبر واتساب</a>}</div>
+    <div className="guide-content">{children}</div>
   </div>;
 }
 
-function ServiceGroup({ title, note, children }: {title:string;note:string;children:ReactNode}) {
+function ServiceGroup({ title, children }: {title:string;children:ReactNode}) {
   const { selected } = useContext(ServiceSelection);
   if (selected !== null) return <>{children}</>;
   return <section className="guide-service-group">
     <h3>{title}</h3>
     <div className="guide-service-group-rows">{children}</div>
-    <p className="guide-service-group-note"><CalendarDays size={15} aria-hidden="true"/>{note}</p>
   </section>;
 }
 
@@ -104,11 +102,11 @@ function Leisure({ chalet = false }: {chalet?: boolean}) {
   const box = byId.get("games-box")!;
   const table = byId.get("games-table")!;
   return <>
-    <Section request={!chalet} title="الألعاب المائية" subtitle={guide.water.size + " ألعاب للكبار والصغار · " + currency(guide.water.price)} icon={Waves}>
+    <Section title="الألعاب المائية" subtitle={guide.water.size + " ألعاب للكبار والصغار · " + currency(guide.water.price)} icon={Waves}>
       <p>تشمل الباقة {guide.water.size} ألعاب مائية، ويمكن توزيعها بين الكبار والصغار</p>
       {guide.water.notes.map(note => <p className="guide-text" key={note}>{note}</p>)}
     </Section>
-    <Section request={!chalet} title="الألعاب الترفيهية" subtitle={chalet ? box.title + " · " + currency(box.price!) : "بوكس ألعاب أو طاولة مع البوكس"} icon={Gamepad2}>
+    <Section title="الألعاب الترفيهية" subtitle={chalet ? box.title + " · " + currency(box.price!) : "بوكس ألعاب أو طاولة مع البوكس"} icon={Gamepad2}>
       <img className="guide-section-photo" src={games.image} alt="الألعاب الجماعية المشمولة في البوكس" loading="lazy" />
       <div className="guide-simple-item"><strong>{box.title}</strong><span className="guide-price">{currency(box.price!)}</span></div>
       {!chalet && <div className="guide-simple-item"><div><strong>{table.title}</strong><small>{table.description}</small></div><span className="guide-price">{currency(table.price!)}</span></div>}
@@ -121,38 +119,36 @@ function Leisure({ chalet = false }: {chalet?: boolean}) {
 function ResortGuide() {
   const cake = byId.get("seating-cake")!;
   return <>
-    <ServiceGroup title="المطعم" note="يمكنك الطلب أثناء الإقامة">
-    <Section title="المطعم وبوكسات الشواء" subtitle={guide.restaurantHours} icon={Utensils}>
-      <RestaurantMenu /><p className="guide-text">{guide.notes.barbecue}</p>
-    </Section>
-    </ServiceGroup>
-    <ServiceGroup title="التنسيقات والجلسات" note="يرجى الطلب مسبقا لإتاحة الوقت الكافي لتجهيز طلبكم">
-    <Section request title="التنسيقات" icon={Flower2}>
-      <Note>{guide.notes.coordination}</Note>
+    <ServiceGroup title="التنسيقات والجلسات">
+    <Section title="التنسيقات" icon={Flower2}>
       {decor.map(item => <Item key={item.id} item={item} />)}
     </Section>
-    <Section request title="الجلسات الخارجية" subtitle="جلسات لشخصين وحتى 12 شخصا" icon={Armchair}>
-      <Note>{guide.notes.seating}</Note>
+    <Section title="الجلسات الخارجية" subtitle="جلسات لشخصين وحتى 12 شخصا" icon={Armchair}>
       {seating.map(item => <Item key={item.id} item={item} />)}
       <Item item={cake} />
     </Section>
-    <Section request title="تجهيز طاولة الطعام" subtitle="تجهيزات من 6 إلى 32 ضيفا" icon={Utensils}><DiningTable /></Section>
-    <Section request title="جلسة السينما" subtitle={cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price)} icon={Projector}>
-      <Note>{cinema.notes[0]}</Note>
+    <Section title="تجهيز طاولة الطعام" subtitle="تجهيزات من 6 إلى 32 ضيفا" icon={Utensils}><DiningTable /></Section>
+    <Section title="جلسة السينما" subtitle={cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price)} icon={Projector}>
+      <Note>يرجى الالتزام بموعد بداية الجلسة</Note>
       <img className="guide-section-photo" src={cinema.image} alt="جلسة السينما الخارجية في المنتجع" loading="lazy" />
       <ul className="guide-bullets">{cinema.contents.map(text => <li key={text}>{text}</li>)}</ul>
       {cinema.notes.slice(1).map(note => <p className="guide-text" key={note}>{note}</p>)}
     </Section>
     </ServiceGroup>
-    <ServiceGroup title="خدمات الإقامة" note="يمكنك طلب هذه الخدمات أثناء الحجز أو خلال الإقامة، حسب التوفر">
-    <Section request title="باقات الضيافة" subtitle="الضيافة السعودية، ضيافة الاسترخاء والضيافة العائلية" icon={Coffee}>
+    <ServiceGroup title="الضيافة والمطعم">
+    <Section title="باقات الضيافة" subtitle="الضيافة السعودية، ضيافة الاسترخاء والضيافة العائلية" icon={Coffee}>
       {resort.filter(item => item.group === "hospitality").map(item => <Item key={item.id} item={item} />)}
     </Section>
-    <Section request title="الطلبات الإضافية" subtitle="حافظة الثلج، المناشف والطلبات الإضافية" icon={Package}>
+    <Section title="المطعم وبوكسات الشواء" subtitle={guide.restaurantHours} icon={Utensils}>
+      <RestaurantMenu /><p className="guide-text">{guide.notes.barbecue}</p>
+    </Section>
+    </ServiceGroup>
+    <ServiceGroup title="خدمات الإقامة والترفيه">
+    <Leisure />
+    <Section title="الطلبات الإضافية" subtitle="حافظة الثلج، المناشف والطلبات الإضافية" icon={Package}>
       {resort.filter(item => item.group === "essentials" && !item.variantGroup).map(item => <Item key={item.id} item={item} />)}
     </Section>
-    <Leisure />
-    <Section request title="غرفة السائق" subtitle="حسب التوفر" icon={BedSingle}><Note>{guide.notes.driver}</Note></Section>
+    <Section title="غرفة السائق" subtitle="حسب التوفر" icon={BedSingle}><p>تتوفر غرفة للسائق حسب التوفر</p></Section>
     </ServiceGroup>
   </>;
 }
@@ -165,9 +161,10 @@ export default function ServiceDirectory({ venue, onVenueChange }: {venue: strin
   return <div className="service-directory">
     <div className="guide-venues" role="group" aria-label="وجهة الخدمات">{venues.map(entry =>
       <button type="button" key={entry.id} aria-pressed={entry.id === place.id} onClick={() => {setSelection({venue:entry.id,title:null});onVenueChange(entry.id);}}>
-        <strong>{entry.shortName}</strong><small>{entry.branch}</small>
+        <small>خدمات</small><strong>{entry.shortName}</strong>
       </button>)}</div>
-    <section key={place.id} aria-labelledby="guide-title"><h2 id="guide-title">خدمات {place.shortName}</h2>
+    {selected===null&&<p className="guide-booking-hint">استعرض خدماتنا وأضف ما يناسبك أثناء الحجز</p>}
+    <section key={place.id} aria-label={"خدمات "+place.shortName}>
       <ServiceSelection.Provider value={{selected,select}}><div className={selected===null?"guide-service-list":"guide-service-selected"}>
       {place.id === "resort" ? <ResortGuide /> : place.id === "chalet" ? <Leisure chalet /> : guide.restHouse.map(item =>
         <Section key={item.id} title={item.title} subtitle={item.priceLabel} icon={item.id === "inflatable-slide" ? Waves : ConciergeBell}>
