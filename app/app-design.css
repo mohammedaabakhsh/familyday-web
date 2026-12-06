@@ -1268,6 +1268,8 @@ small {
 .account-social a { display:flex; align-items:center; justify-content:center; gap:9px; border-radius:12px; background:#fff; border:1px solid var(--border); min-height:54px; color:var(--brand-text); text-decoration:none; font-weight:650; }
 .account-info-page { max-width:630px; margin:18px auto; }
 .account-faq-tabs { margin-bottom:13px; }
+.account-faq-categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:14px; }
+.account-faq-categories button { min-height:46px; white-space:normal; }
 .account-faq-search { display:flex; align-items:center; gap:9px; border:1px solid var(--border); border-radius:11px; padding:0 13px; margin-bottom:14px; color:var(--brand-text); }
 .account-faq-search input { flex:1; min-width:0; padding:12px 0; color:var(--primary); outline:none; }
 .account-faq-list { border:1px solid var(--border); border-radius:13px; padding:0 14px; }
@@ -1286,6 +1288,9 @@ small {
 .account-fields,.account-preferences,.account-review-list { display:grid; gap:16px; }
 .account-fields label { display:grid; gap:8px; font-weight:600; }
 .account-fields input { border:1px solid var(--border); border-radius:10px; padding:14px; width:100%; min-width:0; background:white; }
+.account-gender { border:0; padding:0; margin:0; min-width:0; }
+.account-gender legend { font-weight:600; margin-bottom:8px; }
+.account-gender-options { display:grid; grid-template-columns:1fr 1fr; }
 .account-toggle-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px; border-bottom:1px solid var(--border); }
 .account-toggle-row:last-child { border-bottom:0; }
 .account-toggle-row input { appearance:none; flex-shrink:0; width:44px; height:26px; border-radius:20px; background:#aeb8bd; position:relative; cursor:pointer; transition:background .15s; }

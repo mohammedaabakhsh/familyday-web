@@ -92,7 +92,7 @@ export default function Experience() {
  const [dateNext, setDateNext] = useState<Route | null>(null);
  const [calendarProperty, setCalendarProperty] = useState("all");
  const [dialog, setDialog] = useState<"policy" | "notifications" | null>(null);
- const [accountSession,setAccountSession]=useState<AccountSession>({name:"",phone:"",email:"",signedIn:false});
+ const [accountSession,setAccountSession]=useState<AccountSession>({name:"",phone:"",email:"",gender:"",signedIn:false});
  const [bookingTab,setBookingTab] = useState<"upcoming"|"past"|"cancelled">("upcoming");
  const [inventory, setInventory] = useState<{ key: string; result: AvailabilityResult } | null>(null);
  const touch = useRef<number | null>(null);
@@ -429,7 +429,7 @@ export default function Experience() {
   </section> : <div className="empty-state"><Tag size={40}/><h2>لا توجد عروض لهذه الوجهة</h2><p>تظهر هنا عروض {current.shortName} عند توفرها.</p><button className="secondary" onClick={() => navigate("home", property)}>استعرض {current.unitsLabel}</button></div>}</>}
  {route.screen === "bookings" && <><div className="filter-row booking-history-tabs" role="group" aria-label="حجوزاتي">{([{id:"upcoming",label:"القادمة"},{id:"past",label:"السابقة"},{id:"cancelled",label:"الملغاة"}] as const).map(item=><button key={item.id} className={bookingTab===item.id?"active":""} aria-pressed={bookingTab===item.id} onClick={()=>setBookingTab(item.id)}>{item.label}</button>)}</div>{!accountSession.signedIn&&<div className="empty-state"><CalendarDays size={42}/><h1>{bookingTab==="upcoming"?"لا توجد حجوزات قادمة":bookingTab==="past"?"لا توجد حجوزات سابقة":"لا توجد حجوزات ملغاة"}</h1><p>{bookingTab==="upcoming"?"تظهر هنا حجوزاتك القادمة.":bookingTab==="past"?"تظهر هنا إقاماتك السابقة.":"تظهر هنا الحجوزات التي تم إلغاؤها."}</p>{bookingTab==="upcoming"&&<button className="primary" onClick={() => navigate("home", property)}>استعرض الأماكن</button>}</div>}</>}
  {route.screen === "bookings" && accountSession.signedIn && <BookingExample key={bookingTab} tab={bookingTab}/>}
- {route.screen === "account" && <AccountMenu session={accountSession} onLogout={()=>setAccountSession({name:"",phone:"",email:"",signedIn:false})} onInfo={id=>navigate("account-info",id)} onBookings={()=>navigate("bookings")} onFavorites={()=>navigate("favorites")} onHelp={()=>navigate("account-info","help")}/>}
+ {route.screen === "account" && <AccountMenu session={accountSession} onLogout={()=>setAccountSession({name:"",phone:"",email:"",gender:"",signedIn:false})} onInfo={id=>navigate("account-info",id)} onBookings={()=>navigate("bookings")} onFavorites={()=>navigate("favorites")} onHelp={()=>navigate("account-info","help")}/>}
  {route.screen === "account-info" && <AccountInfo key={route.id} id={route.id} initialVenue={property} session={accountSession} onSession={setAccountSession} onDone={()=>navigate("account")} onInfo={id=>navigate("account-info",id)} onLocations={()=>openDirectory("locations")} onHelp={()=>navigate("account-info","help")} onBrowse={()=>navigate("home",property)} onFaq={()=>navigate("account-info","faq")}/>}
  </main>{!bookingInProgress && !(route.screen==="account-info"&&route.id==="help") && <nav className="bottom-nav" aria-label="التنقل الرئيسي">{NAV.map(item => <button key={item.id} aria-current={activeTab === item.id ? "page" : undefined} className={activeTab === item.id ? "active" : ""} onClick={() => {
   if (item.id === "services" || item.id === "locations") openDirectory(item.id, item.id === "services" ? property : undefined);
