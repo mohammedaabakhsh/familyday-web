@@ -173,6 +173,7 @@ try {
   assert.equal(getAllowedAddons("stay", "20").length, 0);
   assert.deepEqual(getAllowedAddons("stay", "21"), getAllowedAddons("stay", "both"));
   assert.equal(getAllowedAddons("stay", "21")[0].id, "water-game");
+  assert.equal(getAllowedAddons("stay", "21")[0].price, 450);
   const guide = JSON.parse(readFileSync("app/guest-service-guide.json", "utf8"));
   assert.ok(guide.notes.driver.includes("حسب التوفر"));
   const menu = guide.menu.flatMap(group => group.items);

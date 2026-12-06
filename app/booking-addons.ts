@@ -30,7 +30,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
   ...serviceCatalog.essentials.map((item): BookingAddon => ({
     ...item, property: "resort", group: "essentials", quantity: true,
   })),
- { id: "water-game", property: "stay", group: "water", title: "الزحليقة الهوائية الكبيرة", description: "تتوفر في القسم الثاني من الاستراحة برسوم إضافية", details: [] },
+ { id: "water-game", property: "stay", group: "water", title: "الزحليقة الهوائية الكبيرة", price: 450, description: "متوفرة في القسم الثاني", details: [] },
  {"id": "romantic", "property": "resort", "group": "seating", "title": "جلسة بإطار مثلث · شخصان", "price": 300, "description": "طاولة وكرسيان داخل إطار مثلث، مع تنسيق بالورد والشموع", "details": [], "capacity": 2, "image": "/assets/jalsat_1.webp", "variantGroup": "outdoor"},
  {"id": "tent", "property": "resort", "group": "seating", "title": "الخيمة الهرمية · شخصان", "price": 300, "description": "خيمة هرمية تضم طاولة صغيرة وجلسة أرضية مع تنسيق بالورد والشموع", "details": [], "capacity": 2, "image": "/assets/jalsat_2.webp", "variantGroup": "outdoor"},
  {"id": "floor-table", "property": "resort", "group": "seating", "title": "جلسة أرضية · 4 أشخاص", "price": 200, "description": "جلسة أرضية مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع", "details": [], "capacity": 4, "image": "/assets/jalsat_3.webp", "variantGroup": "outdoor"},

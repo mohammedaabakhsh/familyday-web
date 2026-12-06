@@ -243,15 +243,9 @@
     {
       "id": "inflatable-slide",
       "title": "الزحليقة الهوائية الكبيرة",
-      "description": "متوفرة في القسم الثاني بالدور العلوي",
-      "priceLabel": "برسوم إضافية",
+      "description": "متوفرة في القسم الثاني",
+      "priceLabel": "450 ر.س",
       "image": "/assets/stay-slide.webp"
-    },
-    {
-      "id": "grilling-supplies",
-      "title": "الفحم وأدوات الشواء",
-      "description": "تتوفر شواية في كل قسم، والفحم وأدوات الشواء برسوم إضافية",
-      "priceLabel": "برسوم إضافية"
     }
   ],
   "diningImage": "/assets/imgs/tawilat_1.webp"
