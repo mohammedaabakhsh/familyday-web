@@ -2819,8 +2819,11 @@ small {
 .home-destination-tabs button:not(:disabled):hover { background:rgba(255,255,255,.09); }
 .home-destination-tabs button:disabled { opacity:.65; }
 .home-header button:focus-visible { outline-color:white; outline-offset:2px; }
-.view-home { padding-top:0; }
-.view-home .home-search-card { position:relative; z-index:1; margin:-14px 0 12px; max-width:none; padding:16px; border:2px solid var(--brand-light); border-radius:15px; background:#fff; box-shadow:0 8px 24px #13354812; }
+.view-home,.view-availability { padding-top:0; }
+:is(.view-home,.view-availability) .home-search-card { position:relative; z-index:1; margin:-14px 0 12px; max-width:none; padding:16px; border:2px solid var(--brand-light); border-radius:15px; background:#fff; box-shadow:0 8px 24px #13354812; }
+.search-results-title { margin-top:18px; }
+.view-availability .search-destination-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.search-destination-filters button { min-width:0; padding-inline:4px; white-space:nowrap; }
 .home-search-card .date-fields button { background:#fff; border-color:var(--border); }
 .home-search-card .home-search-button { margin-top:14px; background:var(--brand-light); border-color:var(--brand-light); color:var(--primary); }
 .home-search-card .home-search-button:hover { background:#38b4c1; }
@@ -2849,7 +2852,7 @@ small {
   .home-destination-tabs { max-width:680px; margin:3px auto 0; gap:10px; }
   .home-destination-tabs button { flex-direction:row; gap:9px; min-height:52px; font-size:1rem; border-radius:30px; }
   .home-destination-tabs button span { align-items:flex-start; }
-  .view-home .home-search-card { padding:20px; }
+  :is(.view-home,.view-availability) .home-search-card { padding:20px; }
 }
 .cabin-booking-price { flex: 1; min-width: 0; }
 .cabin-booking-dates { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; font-size: .8rem; }
