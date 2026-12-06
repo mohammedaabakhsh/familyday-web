@@ -131,7 +131,7 @@ function ResortGuide() {
     </Section>
     </ServiceGroup>
     <ServiceGroup title="الضيافة والمطعم">
-    <Section title="باقات الضيافة" subtitle="الضيافة السعودية، ضيافة الاسترخاء والضيافة العائلية" icon={Coffee}>
+    <Section title="باقات الضيافة" icon={Coffee}>
       {resort.filter(item => item.group === "hospitality").map(item => <Item key={item.id} item={item} />)}
     </Section>
     <Section title="المطعم وبوكسات الشواء" subtitle={guide.restaurantHours} icon={Utensils}>
