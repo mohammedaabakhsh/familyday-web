@@ -21,10 +21,10 @@ type Offer = {
 type Props = {
  selectedId?: string; onDetails: (id: string) => void;
  onResortChoose: (id: ResortOfferId) => void;
- stayOffer?: {price:string; from?:string; to?:string}; onStayChoose: () => void; onChaletChoose: () => void;
+ onChaletChoose: () => void;
 };
 
-export default function OffersShowcase({ selectedId, onDetails, onResortChoose, stayOffer, onStayChoose, onChaletChoose }: Props) {
+export default function OffersShowcase({ selectedId, onDetails, onResortChoose, onChaletChoose }: Props) {
  const [venue,setVenue] = useState<Venue>(selectedId === "stay-both" ? "stay" : selectedId === "chalet-preview" ? "chalet" : "resort");
  const offers: Offer[] = RESORT_OFFERS.map(offer => ({
   id: offer.id, venue:"resort", title: offer.title, category: "المنتجع · خليج سلمان",
@@ -32,12 +32,6 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
   headline: `خصم ${offer.discount}٪`, daysLabel: offer.daysLabel,
   example: (()=>{const rate=getNightlyRate("1");return rate===null?undefined:`بيت الدوم 1: ${rate} ر.س قبل الخصم، ${Math.round(rate*(1-offer.discount/100))} ر.س بعد الخصم`;})(), terms: offer.terms, choose: () => onResortChoose(offer.id),
  }));
- if (stayOffer) offers.push({
-  id:"stay-both", venue:"stay", title:"عرض حجز القسمين معًا", category:"الاستراحة · خليج سلمان",
-  image:reference.destinations.stay, headline:"خصم 25٪", daysLabel:"عند حجز القسمين معًا",
-  example: getNightlyRate("both")===null?undefined:`القسمان معًا: ${getNightlyRate("both")} ر.س قبل الخصم، ${stayOffer.price} ر.س بعد الخصم`,
-  terms:[`سعر القسمين بعد الخصم ${stayOffer.price} ر.س لليلة.`,...(stayOffer.from && stayOffer.to ? [`من ${stayOffer.from} إلى ${stayOffer.to}`] : []),"الخصم عند حجز القسم الأول والثاني لنفس الموعد.","لا يشمل الخصم الخدمات الإضافية."], choose:onStayChoose,
- });
  offers.push({
   id:"chalet-preview", venue:"chalet", title:"إقامة عائلية مميزة", category:"الشاليه · المروج",
   image:reference.destinations.chalet, headline:"خصم 15٪", choose:onChaletChoose,
