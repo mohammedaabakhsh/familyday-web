@@ -125,6 +125,7 @@ export default function Experience() {
  const activeAddons = selectedServices.map(item => item.id);
  const covered = includedUnits(selectedServices, addonQuantities);
  const extrasSubtotal = selectedServices.reduce((sum, item) => sum + (addonLinePrice(item, addonQuantities, covered) ?? 0), 0);
+ const panoramicPilot = selectedKey === "10";
  const selectedOffer = getResortOffer(offerCabinId === selectedKey ? resortOfferId : null,selectedKey);
  const priceContext = {cabinId:selectedKey,offerId:selectedOffer?.id,extensionHours:resortExtensionHours};
  const resortBasePrice = getResortPrice(from,to,[],{},priceContext);
@@ -278,7 +279,7 @@ export default function Experience() {
    return;
   }
   if (selectedPlace.id === "resort") {
-   if (!canSkipDate || !selectedOffer) {
+   if (panoramicPilot || !canSkipDate || !selectedOffer) {
     navigate("dates", selectedKey);
     return;
    }
@@ -379,7 +380,7 @@ export default function Experience() {
  const summary = <section className="selection-summary">{selected ? <img src={selected.images[0]} alt=""/> : <span className="summary-placeholder"><Home/></span>}<div><small>{selectedPlace.shortName} · {selectedPlace.branch}</small><h2>{selectedName}</h2>{route.screen === "review" && selectedPlace.id==="resort" && <button className="text-button" onClick={()=>{editingCabin.current=true;setBrowseOffer(selectedOffer?.id??null);setBrowseExtension(resortExtensionHours);navigate("home","resort");}}>تعديل الكوخ</button>}{route.screen === "addons" && <button onClick={() => openDates()} aria-label="تعديل موعد الإقامة"><CalendarDays size={16}/>{hasDates ? `${label(from)} — ${label(to)}` : "تحديد موعد الإقامة"}</button>}</div></section>;
  function progress(step: number) {
   if (selectedPlace.id === "resort" && isBookingStep(route.screen)) {
-   return <ResortBookingSteps current={route.screen} dateSelected={canSkipDate} onSelect={selectResortStep}/>;
+   return <ResortBookingSteps current={route.screen} dateSelected={canSkipDate && !(panoramicPilot && route.screen === "cabin")} onSelect={selectResortStep}/>;
   }
   return <ol className="flow-progress" aria-label="خطوات الاختيار">{(hasAddonStep ? ["المكان والموعد", "الإضافات", "المراجعة"] : ["المكان والموعد", "المراجعة"]).map((item, i) => <li key={item} className={i <= step ? "active" : ""} aria-current={i === step ? "step" : undefined}><span>{i < step ? <Check size={14}/> : n(i + 1)}</span>{item}</li>)}</ol>;
  }
@@ -430,22 +431,23 @@ export default function Experience() {
  {route.screen === "cabin" && <>{progress(0)}{selectedPlace.id==="resort" && <nav className="cabin-neighbors" aria-label="التنقل بين الأكواخ"><button className="secondary" disabled={!previousCabin} onClick={()=>previousCabin&&moveCabin(String(previousCabin.id))}><ChevronRight size={18}/><span>الكوخ السابق{previousCabin&&<small>{previousCabin.name}</small>}</span></button><button className="secondary" disabled={!nextCabin} onClick={()=>nextCabin&&moveCabin(String(nextCabin.id))}><span>الكوخ التالي{nextCabin&&<small>{nextCabin.name}</small>}</span><ChevronLeft size={18}/></button></nav>}{images.length > 0 ? <div className="detail-layout"><div className="gallery-block"><div className="hero-gallery" onTouchStart={e => { touch.current = e.touches[0].clientX; }} onTouchEnd={e => { if (touch.current !== null) { const delta = e.changedTouches[0].clientX - touch.current; if (Math.abs(delta) > 45) moveGallery(delta > 0 ? 1 : -1); touch.current = null; } }}><div className="gallery-photo"><img src={images[gallery] ?? images[0]} alt={imageLabels[gallery]||selectedName}/></div><button className="gallery-nav previous" disabled={gallery === 0} onClick={() => moveGallery(-1)} aria-label="الصورة السابقة"><ChevronRight/></button><button className="gallery-nav next" disabled={gallery === images.length - 1} onClick={() => moveGallery(1)} aria-label="الصورة التالية"><ChevronLeft/></button><span className="gallery-count">{n(gallery + 1)} / {n(images.length)}</span><button className="favorite-button" aria-label="حفظ الإقامة في المفضلة" aria-pressed={favorites.includes(selectedKey)} onClick={() => toggleFavorite(selectedKey)}><Heart fill={favorites.includes(selectedKey) ? "currentColor" : "none"}/></button></div><div className="gallery-thumbs">{images.map((src, i) => <button key={src} aria-label={imageLabels[i]||"الصورة " + n(i + 1)} aria-pressed={gallery === i} onClick={() => setGallery(i)}><img src={src} alt=""/></button>)}</div></div><div className="specifications">
    {hasDates && selectedPlace.id !== "resort" && <button className="date-summary" onClick={() => openDates()}><CalendarDays size={19}/><span>{label(from)} — {label(to)}</span><small>تعديل</small></button>}
    {selectedKey === "both" && hasDates && combinedStatus !== "unknown" && <p className="detail-note" role="status">{stayBlocked ? "القسمان غير متاحين معًا لهذا الموعد" : "القسمان متاحان لنفس الموعد"}</p>}
-   {matchingOffers.length>0 && <section className="matching-offer-panel"><strong>عروض مناسبة لموعدك</strong><p>اختر العرض الذي يناسب مدة إقامتك</p>{matchingOffers.map(o=>{const quote=getResortPrice(from,to,[],{},{cabinId:selectedKey,offerId:o.id});return <button key={o.id} type="button" className="matching-offer-option" onClick={()=>chooseMatchingOffer(o.id)}><Tag size={18}/><span><strong>{o.title} · خصم {o.discount}٪</strong><small>{o.timeLabel}{quote?.stayAmount!=null?` · ${n(quote.stayAmount)} ر.س`:""}</small></span><ChevronLeft size={17}/></button>})}</section>}
+   {!panoramicPilot && matchingOffers.length>0 && <section className="matching-offer-panel"><strong>عروض مناسبة لموعدك</strong><p>اختر العرض الذي يناسب مدة إقامتك</p>{matchingOffers.map(o=>{const quote=getResortPrice(from,to,[],{},{cabinId:selectedKey,offerId:o.id});return <button key={o.id} type="button" className="matching-offer-option" onClick={()=>chooseMatchingOffer(o.id)}><Tag size={18}/><span><strong>{o.title} · خصم {o.discount}٪</strong><small>{o.timeLabel}{quote?.stayAmount!=null?` · ${n(quote.stayAmount)} ر.س`:""}</small></span><ChevronLeft size={17}/></button>})}</section>}
    {selectedKey==="both" ? <div className="combined-section-details">{units.map(c=><details key={c.id}><summary>{c.name}<ChevronLeft size={18}/></summary><CabinDetails cabin={c} onPolicy={()=>setDialog("policy")} onBrowseServices={()=>openDirectory("services",c.property)}/></details>)}</div> : units.map(c => <CabinDetails key={c.id} cabin={c} onPolicy={() => setDialog("policy")}
-     checkoutLabel={c.property === "resort" ? resortBasePrice?.checkoutLabel : undefined}
+     checkoutLabel={c.property === "resort" && !panoramicPilot ? resortBasePrice?.checkoutLabel : undefined}
+     simplified={panoramicPilot}
      onBrowseServices={() => openDirectory("services", c.property)} />)}
-  </div></div> : <><div className="hero-gallery"><div className="gallery-photo"><img src={reference.destinations.chalet} alt="شاليه يوم العائلة"/></div></div><div className="chalet-details"><span className="eyebrow">حي المروج</span><h1>الشاليه</h1><VenueMapLink place={selectedPlace}/>{dates}</div></>}<div className={"sticky-action " + "resort-sticky-action"}><div className="cabin-booking-price">
+  </div></div> : <><div className="hero-gallery"><div className="gallery-photo"><img src={reference.destinations.chalet} alt="شاليه يوم العائلة"/></div></div><div className="chalet-details"><span className="eyebrow">حي المروج</span><h1>الشاليه</h1><VenueMapLink place={selectedPlace}/>{dates}</div></>}<div className={"sticky-action " + "resort-sticky-action"}>{!panoramicPilot && <div className="cabin-booking-price">
     <ResortPriceAction cabinId={selectedKey} price={resortBasePrice}/>
     {hasDates && <button type="button" className="text-button cabin-booking-dates" aria-label="تعديل موعد الإقامة" onClick={() => openDates()}>
      <CalendarDays size={14}/>{label(from)} – {label(to)}
     </button>}
-   </div><button className="primary" onClick={chooseStay}>{stayBlocked ? "اختيار موعد آخر" : resortBasePrice?.offerIssue ? "عدّل موعد العرض" : getStayAvailability(selectedKey, availability) === "unavailable" ? "اختر موعدا آخر"  : "احجز الآن"}</button></div></>}
+   </div>}<button className="primary" onClick={chooseStay}>{panoramicPilot ? "التالي" : stayBlocked ? "اختيار موعد آخر" : resortBasePrice?.offerIssue ? "عدّل موعد العرض" : getStayAvailability(selectedKey, availability) === "unavailable" ? "اختر موعدا آخر"  : "احجز الآن"}</button></div></>}
 
  {route.screen === "dates" && selectedPlace.id === "resort" && <>
   {progress(1)}
-  <ResortDates key={selectedKey} open cabinId={selectedKey} cabinName={selectedName} from={from} to={to}
+  <ResortDates key={selectedKey} open cabinId={selectedKey} cabinName={selectedName} simplified={panoramicPilot} from={from} to={to}
    offerId={pendingOffer??selectedOffer?.id} extensionHours={pendingOffer?0:resortExtensionHours} initialField={route.field}
-   confirmLabel={route.resume === "review" ? "حفظ الموعد والعودة للمراجعة" : route.resume === "cabin" ? "حفظ الموعد" : "المتابعة للإضافات"}
+   confirmLabel={route.resume === "review" ? "حفظ الموعد والعودة للمراجعة" : route.resume === "cabin" ? "حفظ الموعد" : panoramicPilot ? "التالي" : "المتابعة للإضافات"}
    onConfirm={confirmCabinDates}/>
  </>}
 
@@ -471,8 +473,8 @@ export default function Experience() {
  </>}
 
  {route.screen === "review" && <>{progress(hasAddonStep ? 2 : 1)}<div className="page-intro"><h1>راجع اختياراتك</h1><p>{hasAddonStep ? "المكان والموعد والإضافات في مكان واحد" : "المكان والموعد في مكان واحد"}</p></div>{summary}<div className="review-grid"><section className="review-panel"><div className="section-heading"><h2>الموعد</h2>
-    {selectedPlace.id === "resort" && <button className="text-button" onClick={() => openDates()}>{selectedOffer ? "تعديل عرض الإقامة" : "اختيار عرض للإقامة"}</button>}
-   </div>{dates}{!selectedOffer && matchingOffers.map(o=>{const quote=getResortPrice(from,to,[],{},{cabinId:selectedKey,offerId:o.id});return quote && quote.savings>0 ? <button type="button" key={o.id} className="review-offer-suggestion" onClick={()=>{if(o.shortStay){setPendingOffer(o.id);navigate("dates",selectedKey,{resume:"review"});}else{setOfferCabinId(selectedKey);setResortOfferId(o.id);setResortExtensionHours(0);}}}><Tag size={18}/><span>يمكنك توفير {n(quote.savings)} ر.س مع {o.title}</span><ChevronLeft size={18}/></button>:null;})}{selected && <div className="review-spec"><UsersRound size={20}/>{selectedKey === "both" ? "حتى 70 ضيف لكل قسم" : capacity(selected.capacity)}</div>}</section>{hasAddonStep && <section className="review-panel"><div className="section-heading"><h2>إضافاتك</h2><button className="text-button" onClick={() => navigate("addons", selectedKey)}>تعديل الإضافات</button></div>{activeAddons.length ? <ul className="addon-list">{selectedServices.map(item => {
+    {selectedPlace.id === "resort" && <button className="text-button" onClick={() => openDates()}>{panoramicPilot ? "تعديل الموعد والعروض" : selectedOffer ? "تعديل عرض الإقامة" : "اختيار عرض للإقامة"}</button>}
+   </div>{dates}{!panoramicPilot && !selectedOffer && matchingOffers.map(o=>{const quote=getResortPrice(from,to,[],{},{cabinId:selectedKey,offerId:o.id});return quote && quote.savings>0 ? <button type="button" key={o.id} className="review-offer-suggestion" onClick={()=>{if(o.shortStay){setPendingOffer(o.id);navigate("dates",selectedKey,{resume:"review"});}else{setOfferCabinId(selectedKey);setResortOfferId(o.id);setResortExtensionHours(0);}}}><Tag size={18}/><span>يمكنك توفير {n(quote.savings)} ر.س مع {o.title}</span><ChevronLeft size={18}/></button>:null;})}{selected && <div className="review-spec"><UsersRound size={20}/>{selectedKey === "both" ? "حتى 70 ضيف لكل قسم" : capacity(selected.capacity)}</div>}</section>{hasAddonStep && <section className="review-panel"><div className="section-heading"><h2>إضافاتك</h2><button className="text-button" onClick={() => navigate("addons", selectedKey)}>تعديل الإضافات</button></div>{activeAddons.length ? <ul className="addon-list">{selectedServices.map(item => {
  const quantity = addonQuantity(item, addonQuantities);
  const price = addonLinePrice(item, addonQuantities, covered);
  return <li key={item.id}><Check size={17}/><span>{item.title}{quantity > 1 && " × " + n(quantity)}</span>{price !== undefined && <span className="addon-review-price">{price === 0 ? "مشمول في الباقة" : n(price) + " ر.س"}</span>}<button type="button" className="review-remove" aria-label={"حذف " + item.title} onClick={() => setExtras(previous => changeAddon(previous, item, 0))}>حذف</button></li>;

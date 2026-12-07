@@ -20,10 +20,10 @@ function FeatureList({ items }: { items: string[] }) {
 }
 
 type Props = {
-  cabin: Cabin; onPolicy: () => void; onBrowseServices: () => void; checkoutLabel?: string;
+  cabin: Cabin; onPolicy: () => void; onBrowseServices: () => void; checkoutLabel?: string; simplified?: boolean;
 };
 
-export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checkoutLabel = "12 ظهرًا" }: Props) {
+export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checkoutLabel = "12 ظهرًا", simplified = false }: Props) {
   const isResort = cabin.property === "resort";
   const isChalet = cabin.property === "chalet";
   const detailed = isResort || isChalet;
@@ -62,8 +62,8 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
       <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>{cabin.rooms===1?"غرفة واحدة":"غرفتان"}</dd></div>
       <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
     </dl>}
-    {isResort && highlights.length > 0 && <section className="cabin-highlights" aria-label="أبرز المميزات"><h2>أبرز المميزات</h2><ul>{highlights.map(feature => <li key={feature}><Check size={16}/>{feature}</li>)}</ul></section>}
-    {isResort && cabin.tourUrl && <Exploration secondary title={`استكشفوا مرافق ${cabin.name.replace(/ [12]$/,'')} من الداخل`} url={cabin.tourUrl}/>}
+    {isResort && !simplified && highlights.length > 0 && <section className="cabin-highlights" aria-label="أبرز المميزات"><h2>أبرز المميزات</h2><ul>{highlights.map(feature => <li key={feature}><Check size={16}/>{feature}</li>)}</ul></section>}
+    {isResort && !simplified && cabin.tourUrl && <Exploration secondary title={`استكشفوا مرافق ${cabin.name.replace(/ [12]$/,'')} من الداخل`} url={cabin.tourUrl}/>}
     {isChalet && cabin.tourUrl && <Exploration secondary title="جولة داخل الشاليه" url={cabin.tourUrl}/>}
     {cabin.combinedNote && <aside className="cabin-combined-note"><strong>حجز الكوخين معا</strong><p>{cabin.combinedNote}</p></aside>}
     <Accordion type="multiple" className="detail-accordion">
@@ -91,6 +91,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
             <button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18} /></button>}
         </AccordionContent></AccordionItem>
     </Accordion>
+    {isResort && simplified && cabin.tourUrl && <Exploration secondary title="جولة داخل الكوخ" url={cabin.tourUrl}/>}
     {isResort && <><p className="detail-note">{reference.garden.description}</p><Exploration secondary title="استكشف الحديقة المشتركة" url={reference.garden.tour}/></>}
   </div>;
 }

@@ -3098,3 +3098,13 @@ small {
 .fd-calendar .calendar-weekend:not([data-selected="true"]) .rdp-day_button:not(:disabled) { background:#f2f5f7; }
 .fd-calendar .calendar-discount-day:not([data-selected="true"]) .calendar-day-price { color:#087d88; }
 .fd-calendar .rdp-today[data-selected="true"] .rdp-day_button { outline:none; }
+
+/* Panoramic cabin pilot only */
+.pilot-offers { display:grid; gap:8px; margin:12px 0; }
+.pilot-offers-toggle { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; }
+.pilot-offers-toggle small { color:var(--brand-text); }
+.pilot-offers-content { border:1px solid var(--border); border-radius:10px; padding:12px; display:grid; gap:12px; }
+.pilot-offers-content>div+div { border-top:1px solid var(--border); padding-top:12px; }
+.pilot-offers-content p { margin:5px 0; font-size:.85rem; }
+.pilot-offers-content .secondary { width:100%; margin-top:6px; }
+.pilot-saving { background:#edf8f6; color:#126b74; padding:10px; border-radius:8px; font-weight:600; }
