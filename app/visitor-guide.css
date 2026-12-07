@@ -124,13 +124,21 @@
 .venue-map-link, .location-actions a, .location-actions button, .location-feedback { display: inline-flex; align-items: center; gap: 7px; }
 .venue-map-link { min-height: 44px; margin: 4px 0; color: var(--brand-text); font-weight: 600; font-size: .94rem; }
 .venue-map-link:hover, .location-actions a:hover, .location-actions button:hover { text-decoration: underline; }
-.venue-locations { display: grid; gap: 15px; margin-block: 10px; }
-.venue-location { padding: 19px; border: 1px solid var(--border); border-radius: 16px; }
-.location-title { display: flex; align-items: center; gap: 12px; color: var(--primary); }
+.venue-locations { display: grid; gap: 0; margin-block: 4px 12px; }
+.venue-location { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.location-title { display: flex; align-items: center; gap: 10px; color: var(--primary); }
+.location-title h2 { font-size: 1.12rem; line-height: 1.45; }
+.location-title p { font-size: .85rem; margin-top: 2px; }
+.location-title > svg { width: 20px; height: 20px; }
 .location-title > svg { color: var(--brand-text); }
-.location-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.location-actions a, .location-actions button { min-height: 44px; font-size: .94rem; font-weight: 600; padding: 6px 12px; border-radius: 9px; color: var(--primary); }
-.location-actions a { background: var(--primary); color: #fff; }
+.location-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+.location-actions a, .location-actions button { min-height: 44px; justify-content: center; font-size: .86rem; font-weight: 600; padding: 6px; border-radius: 9px; color: var(--brand-text); text-align: center; }
+.location-actions:not(.contact-actions) a { background: var(--primary); color: #fff; }
+.location-actions:not(.contact-actions) button { border: 1px solid var(--border); }
+.location-actions.contact-actions { margin-top: 4px; }
+.location-actions.contact-actions a { background: transparent; color: var(--brand-text); }
+.venue-location .venue-review-link { border-top: 1px solid var(--border); padding: 9px 0 0; font-size: .85rem; min-height: 40px; }
+@media (min-width: 700px) { .venue-locations { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; } .venue-location { padding: 16px; border: 1px solid var(--border); border-radius: 12px; } }
 .location-feedback { margin-top: 8px; flex-wrap: wrap; color: var(--brand-text); }
 .location-feedback input { width: 100%; }
 .cabin-complete-details .description { white-space: pre-line; }
