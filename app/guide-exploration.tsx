@@ -48,7 +48,7 @@ export function CabinMap({onSelect}: {onSelect:(id:string)=>void}) {
 }
 
 export function CabinComparison() {
- const [ids,setIds]=useState<number[]>([resort[0].id,resort[1].id]);
+ const [ids,setIds]=useState<number[]>([resort[0].id,resort.find(c=>c.name.includes("الهرمي"))?.id??resort[1].id]);
  const rows=ids.map(id=>resort.find(c=>c.id===id)!);
  return <Dialog>
   <DialogTrigger asChild><button className="text-button" type="button"><Rows3 size={17}/>مقارنة الأكواخ</button></DialogTrigger>

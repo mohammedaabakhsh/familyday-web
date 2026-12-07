@@ -3052,3 +3052,6 @@ small {
 .booking-login-methods button[aria-pressed="true"] { border-color:var(--brand-text); background:var(--accent); }
 .booking-login-phone { display:grid; gap:6px; font-size:.9rem; }
 .booking-login-phone input { min-height:44px; padding:8px 12px; border:1px solid var(--border); border-radius:9px; width:100%; }
+
+/* Final approved booking UX refinements. */
+.shared-login {display:grid;gap:14px;margin-block:12px;}.shared-login>.primary{width:100%;}.combined-section-details{display:grid;gap:10px;margin-block:14px;}.combined-section-details>details{border:1px solid var(--border);border-radius:12px;padding:0 14px;}.combined-section-details>details>summary{cursor:pointer;font-weight:700;color:var(--primary);padding:14px 0;}.combined-section-details>details[open]>summary{border-bottom:1px solid var(--border);}.nightly-price del{color:var(--muted-foreground);font-size:.83rem;}.stay-bundle .stay-price{margin-block:8px;}
