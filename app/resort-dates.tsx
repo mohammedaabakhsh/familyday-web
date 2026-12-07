@@ -36,7 +36,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
  useEffect(() => {
   if (!open) return;
   const initialOffer = resolveOffer(offerId,cabinId);
-  setDraftOfferId(simplified && !initialOffer?.shortStay ? null : initialOffer?.id ?? null);
+  setDraftOfferId(initialOffer?.id ?? null);
   setOffersOpen(false);
   setExtraHours(initialOffer?.shortStay ? normalizeExtensionHours(extensionHours) : 0);
   setRange(initialOffer?.shortStay ? from && isOfferDay(parseDate(from), undefined, initialOffer) ? {from:parseDate(from),to:parseDate(nextStayDate(from))} : undefined : from && to ? {from:parseDate(from),to:parseDate(to)} : undefined);
@@ -85,8 +85,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
  const departure = range?.to ? dateKey(range.to) : "";
  const complete = !!arrival && departure > arrival;
  const offerIssue = complete ? getOfferIssue(offer,arrival,departure) : null;
- const automaticOffer = simplified && !offer && complete && midweek && !getOfferIssue(midweek,arrival,departure) ? midweek : null;
- const effectiveOffer = offer ?? automaticOffer;
+ const effectiveOffer = offer;
  const checkKey = `${cabinId ?? "resort"}:${arrival}:${departure}:${offer?.id ?? ""}:${extraHours}`;
  useEffect(() => {
   if (!open || !complete || offerIssue) return;
@@ -102,14 +101,14 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
  const rate = getNightlyRate(cabinId);
  const price = complete ? getResortPrice(arrival,departure,[],{},{cabinId,offerId:effectiveOffer?.id,extensionHours:extraHours}) : null;
  const dayStatus = (d:Date) => days.connection === "connected" ? days.days.find(day => day.date === dateKey(d))?.status ?? "unknown" : "unknown";
- const calendarOffer = (d:Date) => offer ?? (midweek && isOfferDay(d,undefined,midweek) && (!complete || !!automaticOffer) ? midweek : null);
+ const calendarOffer = (_d:Date) => offer;
  const sharedCalendar = {
   dayPrice:cabinId ? (d:Date)=>{ if(dateKey(d)<dateKey(today())||dayStatus(d)==="unavailable") return null; const amount=calendarNightlyPrice(cabinId,dateKey(d),calendarOffer(d)?.id); return amount===null?null:`${number(amount)} ر.س`; } : undefined,
   dir:"rtl" as const, month, onMonthChange:setMonth, locale:arSA, numerals:"latn" as const, showOutsideDays:false,
-  modifiers:{available:(d:Date)=>dayStatus(d)==="available",unavailable:(d:Date)=>dayStatus(d)==="unavailable",outsideOffer:(d:Date)=>!!offer&&!isOfferDay(d, undefined, offer),discountDay:(d:Date)=>!!calendarOffer(d)&&isOfferDay(d,undefined,calendarOffer(d)),weekend:(d:Date)=>[5,6].includes(d.getDay())},
+  modifiers:{available:(d:Date)=>dayStatus(d)==="available",unavailable:(d:Date)=>dayStatus(d)==="unavailable",outsideOffer:(d:Date)=>!!offer&&!isOfferDay(d, undefined, offer),discountDay:(d:Date)=>!!calendarOffer(d)&&isOfferDay(d,undefined,calendarOffer(d)),weekend:(d:Date)=>!simplified&&[5,6].includes(d.getDay())},
   modifiersClassNames:{available:"resort-day-available",unavailable:"resort-day-unavailable",outsideOffer:"resort-offer-day-outside",discountDay:"calendar-discount-day",weekend:"calendar-weekend"},
   formatters:{formatDay:(d:Date)=>number(d.getDate()),formatCaption:(d:Date)=>d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{month:"long",year:"numeric"})},
-  labels:{labelNext:()=>"الشهر التالي",labelPrevious:()=>"الشهر السابق",labelNav:()=>"التنقل بين الأشهر",labelDayButton:(d:Date)=>`${d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"})}${offer&&!isOfferDay(d, undefined, offer)?"، خارج أيام العرض":""}${cabinId ? dayStatus(d)==="available" ? "، ليلة متاحة" : dayStatus(d)==="unavailable" ? "، ليلة محجوزة" : "" : ""}`},className:"fd-calendar"
+  labels:{labelNext:()=>"الشهر التالي",labelPrevious:()=>"الشهر السابق",labelNav:()=>"التنقل بين الأشهر",labelDayButton:(d:Date)=>`${d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"})}${offer&&!isOfferDay(d, undefined, offer)?"، خارج أيام العرض":""}${cabinId ? dayStatus(d)==="available" ? "، ليلة متاحة" : dayStatus(d)==="unavailable" ? "، ليلة محجوزة" : "" : ""}`},className:"fd-calendar"+(simplified?" panoramic-calendar":"")
  };
  const title = cabinName ? `مواعيد ${cabinName}` : "اختر موعد إقامتك";
  const content = <>
@@ -139,10 +138,21 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
     <Calendar {...sharedCalendar} mode="range" min={1} selected={range}
      onSelect={(value, day) => { if (cabinId) selectDay(day); else setRange(value); }}
      disabled={d => dateKey(d) < dateKey(today()) || (editing === "departure" && !!range?.from && dateKey(d) <= dateKey(range.from))}/>}
-   {simplified && <div className="pilot-offers"><button type="button" className="secondary pilot-offers-toggle" aria-expanded={offersOpen} onClick={()=>setOffersOpen(!offersOpen)}><Tag size={18}/>استعراض العروض{offer?.shortStay && <small>· عرض 10 ساعات مفعّل</small>}</button>
-    {offersOpen && <div className="pilot-offers-content">{midweek && <div><strong>{midweek.title} · خصم {midweek.discount}٪</strong><p>يطبق تلقائيًا عندما تكون جميع ليالي الإقامة ضمن أيام العرض ({midweek.daysLabel}).</p></div>}{shortOffer && <div><strong>{shortOffer.title} · خصم {shortOffer.discount}٪</strong><p>{shortOffer.daysLabel} · {shortOffer.timeLabel} · إقامة واحدة</p><p>يختلف وقت المغادرة عن الإقامة المعتادة.</p><button type="button" className="secondary" onClick={()=>{if(!offer?.shortStay && range?.from && range?.to && dateKey(range.to)!==nextStayDate(dateKey(range.from)) && !window.confirm("عرض 10 ساعات لإقامة واحدة. هل تريد تغيير مدة الإقامة؟"))return;selectOffer(offer?.shortStay?"":"ten-hours");setOffersOpen(false);}}>{offer?.shortStay?"إلغاء عرض 10 ساعات":"اختيار عرض 10 ساعات"}</button></div>}</div>}
-    {automaticOffer && <p className="pilot-saving" role="status">تم تطبيق خصم {automaticOffer.discount}٪ · وفّرت {number(price?.savings??0)} ر.س</p>}
-    {!offer && complete && !automaticOffer && midweek && <p className="calendar-caption">خصم وسط الأسبوع يشترط أن تكون جميع ليالي الإقامة ضمن أيام العرض.</p>}
+   {simplified && <div className="pilot-offers">
+    <button type="button" className="secondary pilot-offers-toggle" aria-expanded={offersOpen} onClick={()=>setOffersOpen(true)}><Tag size={18}/>استعراض العروض{offer && <small>· {offer.title}</small>}</button>
+    {offer && !offerIssue && complete && <p className="pilot-saving" role="status">وفّرت {number(price?.savings??0)} ر.س مع {offer.title}</p>}
+    <Sheet open={offersOpen} onOpenChange={setOffersOpen}>
+      <SheetContent side="bottom" className="pilot-offers-sheet" showCloseButton={false} dir="rtl">
+       <div className="sheet-handle"/><SheetClose asChild><button className="sheet-close icon-button" aria-label="إغلاق العروض"><X size={23}/></button></SheetClose>
+       <SheetTitle>العروض المتاحة</SheetTitle><SheetDescription>اختر عرضًا لمعاينة الأسعار</SheetDescription>
+       <div className="pilot-offers-content">
+        {[shortOffer,midweek].map(plan=>plan && <button key={plan.id} type="button" className="pilot-offer-card" aria-pressed={offer?.id===plan.id} onClick={()=>{if(plan.shortStay && !offer?.shortStay && range?.from && range?.to && dateKey(range.to)!==nextStayDate(dateKey(range.from)) && !window.confirm("عرض 10 ساعات لإقامة واحدة. هل تريد تغيير مدة الإقامة؟"))return;selectOffer(plan.id);setOffersOpen(false);}}>
+          <span><strong>{plan.title}</strong><b>خصم {plan.discount}٪</b></span><small>{plan.daysLabel} · {plan.timeLabel}</small><small>{plan.shortStay ? "إقامة واحدة · تمديد اختياري حسب التوفر" : "جميع ليالي الإقامة ضمن أيام العرض"}</small>
+        </button>)}
+        <button type="button" className="pilot-offer-card" aria-pressed={!offer} onClick={()=>{selectOffer("");setOffersOpen(false);}}><span><strong>بدون عرض</strong></span><small>متابعة بالسعر الأساسي</small></button>
+       </div>
+      </SheetContent>
+    </Sheet>
    </div>}
    {offer && <p className="calendar-caption">{offer.shortStay ? "عرض 10 ساعات من الأحد إلى الأربعاء، باستثناء الإجازات." : "ليالي الخميس والجمعة خارج العرض. يمكن المغادرة يوم الخميس بعد إقامة الأربعاء."}</p>}
    {offer?.shortStay && <label className="offer-extension">تمديد الإقامة <span>40 ر.س لكل ساعة · حسب التوفر</span><select value={extraHours} onChange={event=>setExtraHours(normalizeExtensionHours(Number(event.target.value)))}>{Array.from({length:9},(_,hours)=><option key={hours} value={hours}>{hours===0?"بدون تمديد — الخروج 2 ليلًا":`+ ${number(hours)} ${hours===1?"ساعة":"ساعات"} — ${offerCheckoutLabel(offer,hours)} (+${number(hours*40)} ر.س)`}</option>)}</select></label>}

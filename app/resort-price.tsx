@@ -1,7 +1,7 @@
 import { getNightlyRate, getResortPrice, nightCountLabel, type ResortPrice } from "./resort-pricing";
 import { getOtherOfferNightlyRate } from "./stay-pricing";
 import { Tag, Clock3 } from "lucide-react";
-import { matchingResortOffers, type ResortOfferId } from "./resort-offers";
+import { matchingResortOffers, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
 
 const number = (value: number) => new Intl.NumberFormat("ar-SA-u-nu-latn").format(value);
 
@@ -27,6 +27,11 @@ export function AccommodationCardPrice({cabinId, from, to, unavailable, browseOf
  const discount = mainOffer ? getResortPrice(from,to,[],{},{cabinId,offerId:mainOffer.id,extensionHours:mainOffer.id===browseOffer?extensionHours:0}) : null;
  const short = offers.find(o=>o.shortStay&&o.id!==mainOffer?.id);
  const shortPrice = short ? getResortPrice(from,to,[],{},{cabinId,offerId:short.id}) : null;
+ if(cabinId==="10" && !unavailable && !mainOffer){
+  const rate=getNightlyRate(cabinId);
+  const candidates=base?.stayAmount!=null ? [base.stayAmount,...offers.map(o=>getResortPrice(from,to,[],{},{cabinId,offerId:o.id})?.stayAmount).filter((v):v is number=>v!=null)] : rate===null?[]:[rate,...RESORT_OFFERS.map(o=>Math.round(rate*(1-o.discount/100)))];
+  if(candidates.length) return <div className="stay-price"><div><span className="nightly-price"><small>يبدأ من</small><strong>{number(Math.min(...candidates))} <span>ر.س</span></strong></span><small className="card-stay-total">{base ? "إجمالي الإقامة حسب العرض والموعد" : "حسب العرض والموعد"}</small></div></div>;
+ }
  return <div className="stay-price"><div>
   {discount?.stayAmount != null && base?.stayAmount != null ? <>
    <div className="card-offer-price"><del>{number(base.stayAmount)} ر.س</del><strong>{number(discount.stayAmount)} <span>ر.س</span></strong></div>
