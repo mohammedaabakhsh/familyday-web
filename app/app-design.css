@@ -3168,3 +3168,12 @@ small {
 @media(min-width:700px) { .home-branches-heading { font-size:.88rem; } .home-destination-intro .destination-intro-item { min-height:80px; font-size:.95rem; } .home-destination-intro .destination-intro-item small { font-size:.75rem; } }
 
 .inventory-tools:has(>button:only-child) { grid-template-columns:1fr; }
+
+.view-availability .destination-results { margin-top:0; }
+.view-availability .destination-results-heading { gap:12px; margin-bottom:3px; }
+.view-availability .destination-results-heading h2 { font-size:1.03rem; }
+.view-availability .inventory-tools { display:flex; justify-content:flex-start; gap:4px 14px; margin:0 0 5px; }
+.view-availability .inventory-tools button { width:auto; min-height:40px; padding:4px 2px; border:0; border-radius:6px; color:var(--brand-text); font-size:.84rem; text-decoration:none; }
+.view-availability .inventory-tools button:hover { text-decoration:underline; }
+.view-availability .inventory :is(.result-room-filters,.section-filters) { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.view-availability .inventory :is(.result-room-filters,.section-filters) button { flex:0 0 auto; min-height:36px; padding:4px 10px; border-radius:8px; font-size:.78rem; white-space:nowrap; }
