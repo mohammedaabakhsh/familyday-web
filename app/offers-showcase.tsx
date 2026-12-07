@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
 import reference from "./guide-reference.json";
-import serviceCatalog from "./resort-service-catalog.json";
 import cabins from "./cabins.json";
 
 type Venue = "resort" | "stay" | "chalet";
@@ -16,15 +15,15 @@ const venues: {id:Venue; label:string; branch:string}[] = [
 
 type Offer = {
  id: string; venue: Venue; title: string; category: string; image: string; headline: string;
- terms: string[]; preview?: boolean; choose?: () => void;
+ terms: string[]; choose?: () => void;
 };
 type Props = {
  selectedId?: string; onDetails: (id: string) => void;
  onResortChoose: (id: ResortOfferId) => void;
- stayOffer?: {price:string; from:string; to:string}; onStayChoose: () => void;
+ stayOffer?: {price:string; from?:string; to?:string}; onStayChoose: () => void; onChaletChoose: () => void;
 };
 
-export default function OffersShowcase({ selectedId, onDetails, onResortChoose, stayOffer, onStayChoose }: Props) {
+export default function OffersShowcase({ selectedId, onDetails, onResortChoose, stayOffer, onStayChoose, onChaletChoose }: Props) {
  const [venue,setVenue] = useState<Venue>(selectedId === "stay-both" ? "stay" : selectedId === "chalet-preview" ? "chalet" : "resort");
  const offers: Offer[] = RESORT_OFFERS.map(offer => ({
   id: offer.id, venue:"resort", title: offer.title, category: "المنتجع · خليج سلمان",
@@ -32,20 +31,15 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
   headline: `خصم ${offer.discount}٪`,
   terms: offer.terms, choose: () => onResortChoose(offer.id),
  }));
- offers.push({
-  id:"cinema-preview", venue:"resort", title:"ليلة سينمائية", category:"السينما · المنتجع",
-  image:serviceCatalog.leisure.cinema.image, headline:"خصم 20٪", preview:true,
-  terms:["عرض افتراضي للمعاينة فقط، غير متاح للطلب أو الحجز.","جلسة سينما خارجية لمدة 3 ساعات في المساحة الخاصة بالكوخ.","السعر والمدة والشروط النهائية للعرض تحدد لاحقًا."],
- });
  if (stayOffer) offers.push({
   id:"stay-both", venue:"stay", title:"عرض حجز القسمين معًا", category:"الاستراحة · خليج سلمان",
-  image:reference.destinations.stay, headline:`${stayOffer.price} ر.س / ليلة`,
-  terms:[`من ${stayOffer.from} إلى ${stayOffer.to}`,"يشمل القسمين معًا."], choose:onStayChoose,
+  image:reference.destinations.stay, headline:"خصم 25٪",
+  terms:[`سعر القسمين بعد الخصم ${stayOffer.price} ر.س لليلة.`,...(stayOffer.from && stayOffer.to ? [`من ${stayOffer.from} إلى ${stayOffer.to}`] : []),"الخصم عند حجز القسم الأول والثاني لنفس الموعد.","لا يشمل الخصم الخدمات الإضافية."], choose:onStayChoose,
  });
  offers.push({
   id:"chalet-preview", venue:"chalet", title:"إقامة عائلية مميزة", category:"الشاليه · المروج",
-  image:reference.destinations.chalet, headline:"خصم 15٪", preview:true,
-  terms:["عرض افتراضي للمعاينة فقط، غير متاح للحجز.","مثال لعرض إقامة عائلية في الشاليه.","مواعيد العرض والأسعار والشروط النهائية تحدد لاحقًا."],
+  image:reference.destinations.chalet, headline:"خصم 15٪", choose:onChaletChoose,
+  terms:["خصم 15٪ على سعر إقامة الشاليه.","اختر موعد الإقامة للاطلاع على السعر بعد الخصم.","الخصم على الإقامة فقط."],
  });
  const selected = offers.find(offer=>offer.id===selectedId);
  function banner(offer:Offer) {
@@ -53,7 +47,6 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
    <img src={offer.image} alt="" loading="lazy"/>
    <div className="offer-showcase-copy">
     <small>{offer.category}</small><h2>{offer.title}</h2><strong>{offer.headline}</strong>
-    {offer.preview && <span className="offer-preview-label">للمعاينة فقط</span>}
    </div>
   </div>;
  }

@@ -6,7 +6,7 @@ export type ResortOffer = { id: ResortOfferId; title: string; discount: number; 
 const resortUnitIds = new Set(cabins.filter(cabin => cabin.property === "resort").map(cabin => String(cabin.id)));
 export const RESORT_OFFERS: ResortOffer[] = [
  { id: "ten-hours", title: "عرض 10 ساعات", discount: 45, shortStay: true, timeLabel: "4 عصرًا — 2 ليلًا", terms: ["من السبت إلى الأربعاء، باستثناء الإجازات.", "إقامة لمدة 10 ساعات، والخروج الساعة 2 ليلًا من اليوم التالي.", "التمديد اختياري: 40 ريالًا للساعة، حتى الساعة 10 صباحًا كحد أقصى، حسب التوفر.", "الخصم على الإقامة فقط، ولا يشمل الإضافات أو ساعات التمديد."] },
- { id: "midweek", title: "عرض وسط الأسبوع", discount: 25, shortStay: false, timeLabel: "4 عصرًا — 12 ظهرًا", terms: ["من السبت إلى الأربعاء على جميع أكواخ المنتجع.", "يجب أن تكون جميع ليالي الإقامة ضمن أيام العرض.", "الخروج الساعة 12 ظهرًا من اليوم التالي لآخر ليلة.", "الخصم على الإقامة فقط، ولا يجمع مع عرض آخر."] },
+ { id: "midweek", title: "عرض وسط الأسبوع", discount: 15, shortStay: false, timeLabel: "4 عصرًا — 12 ظهرًا", terms: ["من السبت إلى الأربعاء على جميع أكواخ المنتجع.", "يجب أن تكون جميع ليالي الإقامة ضمن أيام العرض.", "الخروج الساعة 12 ظهرًا من اليوم التالي لآخر ليلة.", "الخصم على الإقامة فقط، ولا يجمع مع عرض آخر."] },
 ];
 
 // Populate from the owner's authoritative holiday/blackout calendar before live booking.

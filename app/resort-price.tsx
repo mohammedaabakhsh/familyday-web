@@ -1,11 +1,12 @@
 import { getNightlyRate, getResortPrice, nightCountLabel, type ResortPrice } from "./resort-pricing";
+import { getOtherOfferNightlyRate } from "./stay-pricing";
 import { Tag, Clock3 } from "lucide-react";
 import { matchingResortOffers, type ResortOfferId } from "./resort-offers";
 
 const number = (value: number) => new Intl.NumberFormat("ar-SA-u-nu-latn").format(value);
 
 export function NightlyPrice({cabinId}: {cabinId?: string}) {
- const rate = getNightlyRate(cabinId);
+ const rate = (cabinId ? getOtherOfferNightlyRate(cabinId) : null) ?? getNightlyRate(cabinId);
  if (rate === null) return <span className="nightly-price"><small>سعر الإقامة قيد التحديد</small></span>;
  return <span className="nightly-price"><strong>{number(rate)} <span>ر.س</span></strong><small>/ ليلة</small></span>;
 }
@@ -23,7 +24,7 @@ export function AccommodationCardPrice({cabinId, from, to, unavailable, browseOf
   {discount?.stayAmount != null && base?.stayAmount != null ? <>
    <div className="card-offer-price"><del>{number(base.stayAmount)} ر.س</del><strong>{number(discount.stayAmount)} <span>ر.س</span></strong></div>
    <small className="card-stay-total">{mainOffer?.shortStay ? "إقامة 10 ساعات" : nightCountLabel(discount.nights)} · خصم {mainOffer?.discount}٪</small>
-  </> : <><NightlyPrice cabinId={cabinId}/>{base?.stayAmount != null && <small className="card-stay-total">{number(base.stayAmount)} ر.س إجمالي الإقامة</small>}</>}
+  </> : base && base.savings > 0 && base.stayAmount !== null && base.baseStayAmount !== null ? <><div className="card-offer-price"><del>{number(base.baseStayAmount)} ر.س</del><strong>{number(base.stayAmount)} <span>ر.س</span></strong></div><small className="card-stay-total">{nightCountLabel(base.nights)} · خصم {number(base.savings)} ر.س</small></> : <><NightlyPrice cabinId={cabinId}/>{base?.stayAmount != null && <small className="card-stay-total">{number(base.stayAmount)} ر.س إجمالي الإقامة</small>}</>}
   {shortPrice?.stayAmount != null && <small className="card-short-price">عرض 10 ساعات · {number(shortPrice.stayAmount)} ر.س (خصم {short?.discount}٪)</small>}
  </div></div>;
 }
@@ -38,7 +39,7 @@ export function ResortPriceSummary({ price }: { price: ResortPrice }) {
    <div><dt>{price.offer?.shortStay ? "سعر الإقامة الأساسي" : "الإقامة · " + nightCountLabel(price.nights)}</dt>
     <dd>{price.baseStayAmount === null ? "سعر الإقامة قيد التحديد" : number(price.baseStayAmount) + " ر.س"}</dd></div>
    {price.offer && price.baseStayAmount !== null && <div className="offer-saving"><dt>خصم {number(price.offer.discount)}٪</dt><dd>−{number(price.savings)} ر.س</dd></div>}
-   {!price.offer && price.savings > 0 && <div className="offer-saving"><dt>خصم حجز القسمين</dt><dd>−{number(price.savings)} ر.س</dd></div>}
+   {!price.offer && price.savings > 0 && <div className="offer-saving"><dt>خصم العرض</dt><dd>−{number(price.savings)} ر.س</dd></div>}
    {price.extensionHours > 0 && <div><dt>تمديد {number(price.extensionHours)} {price.extensionHours === 1 ? "ساعة" : "ساعات"}</dt><dd>{number(price.extensionAmount)} ر.س</dd></div>}
    <div><dt>{partial ? "الإضافات المسعّرة" : "الإضافات"}</dt><dd>{price.hasExtras ? partial && price.extrasAmount === 0 ? "بانتظار التسعير" : number(price.extrasAmount) + " ر.س" : "دون إضافات"}</dd></div>
    <div className="price-total"><dt>{partial ? "المجموع الجزئي" : "الإجمالي"}</dt>
@@ -52,7 +53,7 @@ export function ResortPriceSummary({ price }: { price: ResortPrice }) {
 export function ResortPriceAction({ price, cabinId, offerPreview }: {
  price: ResortPrice | null; cabinId?: string; offerPreview?: { amount: number; label: string };
 }) {
- const amount = price ? price.stayAmount : (offerPreview?.amount ?? getNightlyRate(cabinId));
+ const amount = price ? price.stayAmount : (offerPreview?.amount ?? (cabinId ? getOtherOfferNightlyRate(cabinId) : null) ?? getNightlyRate(cabinId));
  return <div className="booking-price-action">
   <small>{price ? "سعر الإقامة" : offerPreview?.label ?? "سعر الليلة"}{price?.offer && <span className="sticky-offer-title">{price.offer.shortStay ? "10 ساعات" : "وسط الأسبوع"}</span>}</small>
   <strong>{amount === null ? "قيد التحديد" : <>{number(amount)} <span>ر.س</span></>}</strong>

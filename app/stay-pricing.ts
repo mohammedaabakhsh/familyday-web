@@ -29,6 +29,15 @@ export function getOtherNightlyRate(id: string, rates: StayRates = settings): nu
   return null;
 }
 
+// Display the active nightly offer before dates are selected; date-bound offers stay at the base rate until dates are known.
+export function getOtherOfferNightlyRate(id: string, rates: StayRates = settings): number | null {
+  const base = getOtherNightlyRate(id, rates);
+  if (!validRate(base)) return null;
+  if (id === "chalet") return Math.round(base * 85) / 100;
+  if (id === "both" && !rates.firstOfferNight && !rates.lastOfferNight && validRate(rates.bothSectionsNightly)) return Math.min(base, rates.bothSectionsNightly);
+  return base;
+}
+
 export function stayQuote(id: string, from: string, to: string, rates: StayRates = settings) {
   const arrival = dateNumber(from), departure = dateNumber(to);
   const nights = departure - arrival;
@@ -37,10 +46,10 @@ export function stayQuote(id: string, from: string, to: string, rates: StayRates
   if (!validRate(base)) return null;
   const original = Math.round(base * nights * 100) / 100;
   const special = rates.bothSectionsNightly;
-  let savings = 0;
+  let savings = id === "chalet" ? Math.round(original * 15) / 100 : 0;
   if (id === "both" && validRate(special) && special < base) {
-    const start = Math.max(arrival, dateNumber(rates.firstOfferNight));
-    const end = Math.min(departure, dateNumber(rates.lastOfferNight) + 1);
+    const start = rates.firstOfferNight ? Math.max(arrival, dateNumber(rates.firstOfferNight)) : arrival;
+    const end = rates.lastOfferNight ? Math.min(departure, dateNumber(rates.lastOfferNight) + 1) : departure;
     if (end > start) savings = Math.round((end - start) * (base - special) * 100) / 100;
   }
   return {original, savings, amount: Math.round((original - savings) * 100) / 100};

@@ -23,6 +23,7 @@ try {
   assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-08","1").map(o=>o.id),["midweek"]);
   assert.deepEqual(matchingResortOffers("2026-12-11","2026-12-12","1"),[]);
   assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-07","20"),[]);
+  assert.equal(getResortPrice("2026-12-06","2026-12-07",[],{},{cabinId:"1",offerId:"midweek"}).total,680);
   const rates = { firstSectionNightly: 400, secondSectionNightly: 450, bothSectionsNightly: 700, firstOfferNight: "2027-01-01", lastOfferNight: "2027-01-02" };
   assert.deepEqual(stayQuote("both","2026-12-31","2027-01-04",rates),{original:3400,savings:300,amount:3100});
   assert.equal(stayQuote("both","2027-01-03","2027-01-04",rates).amount,850);
@@ -31,7 +32,7 @@ try {
   for (const [id, rate] of [["20",500],["21",500],["both",1000],["chalet",800]]) {
     assert.equal(getNightlyRate(id),rate);
     const price = getResortPrice("2026-12-06","2026-12-08",[],{},{cabinId:id,offerId:"midweek"});
-    assert.equal(price.total,rate*2);
+    assert.equal(price.total,id==="both"?1500:id==="chalet"?1360:rate*2);
     assert.equal(price.offer,null);
     assert.equal(price.preview,true);
   }
