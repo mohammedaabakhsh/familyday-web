@@ -25,7 +25,7 @@ import "./visitor-guide.css";
 import ResortDates from "./resort-dates";
 import ResortBookingSteps from "./resort-booking-steps";
 import { isBookingStep, readRoute, routeHash, type DateField, type DateReturn, type ResortStep, type Route, type Screen } from "./booking-navigation";
-import ResortOfferCards from "./resort-offer-cards";
+import OffersShowcase from "./offers-showcase";
 import { getResortOffer, matchingResortOffers, type ResortOfferId } from "./resort-offers";
 import { getNightlyRate, getResortPrice, nightCountLabel } from "./resort-pricing";
 import { cardHighlights } from "./card-highlights";
@@ -288,6 +288,7 @@ export default function Experience() {
  }
  function back() {
   setPendingOffer(null);
+  if (route.screen === "offers" && route.id) { returnTo("offers"); return; }
   if ((route.screen === "services" || route.screen === "locations") && directoryReturn.current) {
    const previous = directoryReturn.current;
    directoryReturn.current = null;
@@ -426,11 +427,7 @@ export default function Experience() {
  {route.screen === "favorites" && <><div className="page-intro"><h1>أماكنك المفضلة</h1><p>كل الأماكن التي حفظتها للرجوع إليها</p></div>{favorites.length ? <div className="stay-grid">{cabinData.filter(c => favorites.includes(String(c.id))).map(card)}{favorites.includes("chalet") && chaletCard}{favorites.includes("both") && <button className="combined-choice" onClick={() => openSelection("both")}><Building2/><strong>القسمان معًا</strong><span>خليج سلمان</span></button>}</div> : <div className="empty-state"><Heart size={40}/><h2>لا توجد أماكن في المفضلة</h2><p>احفظ مكانك المفضل بالضغط على أيقونة القلب</p><button className="primary" onClick={() => navigate("home", property)}>استعرض الأماكن</button></div>}</>}
  {route.screen === "locations" && <VenueLocations/>}
  {route.screen === "services" && <Suspense fallback={<p role="status">جار عرض الخدمات…</p>}><ServiceDirectory venue={route.id ?? property} onVenueChange={id => navigate("services", id)}/></Suspense>}
- {route.screen === "offers" && <><div className="page-intro"><h1>عروض الوجهات</h1></div><div className="offer-places" role="group" aria-label="وجهة العروض">{PROPERTIES.filter(p => !p.disabled).map(p => <button key={p.id} aria-pressed={property === p.id} className={property === p.id ? "active" : ""} onClick={() => setProperty(p.id)}>{p.shortName}<small>{p.branch}</small></button>)}</div>{property === "resort" ? <section className="resort-offers-page"><div className="resort-offers-intro"><img src={cabinData.find(c=>c.id===1)!.images[0]} alt="بيت الدوم"/><div><small>المنتجع · خليج سلمان</small><h2>عروض المنتجع</h2><p>اختر العرض ثم حدد موعد الإقامة المناسب.</p></div></div><ResortOfferCards informational onChoose={offer=>{setBrowseOffer(offer);setBrowseExtension(0);navigate("home","resort");setSearchDatesOpen(true);}}/></section> : property === "stay" && hasStayOffer ? <section className="review-panel stay-total">
-   <h2>عرض حجز القسمين معًا</h2><p>{n(Number(stayRates.bothSectionsNightly))} ر.س لليلة للقسمين</p>
-   <p>من {label(stayRates.firstOfferNight)} إلى {label(stayRates.lastOfferNight)}</p>
-   <button className="secondary" onClick={() => openSelection("both")}>عرض القسمين</button>
-  </section> : <div className="empty-state"><Tag size={40}/><h2>لا توجد عروض لهذه الوجهة</h2><p>تظهر هنا عروض {current.shortName} عند توفرها.</p><button className="secondary" onClick={() => navigate("home", property)}>استعرض {current.unitsLabel}</button></div>}</>}
+ {route.screen === "offers" && <OffersShowcase selectedId={route.id} onDetails={id=>navigate("offers",id)} onResortChoose={offer=>{setBrowseOffer(offer);setBrowseExtension(0);navigate("home","resort");setSearchDatesOpen(true);}} stayOffer={hasStayOffer ? {price:n(Number(stayRates.bothSectionsNightly)),from:label(stayRates.firstOfferNight),to:label(stayRates.lastOfferNight)} : undefined} onStayChoose={()=>openSelection("both")}/>} 
  {route.screen === "bookings" && <><div className="filter-row booking-history-tabs" role="group" aria-label="حجوزاتي">{([{id:"upcoming",label:"القادمة"},{id:"past",label:"السابقة"},{id:"cancelled",label:"الملغاة"}] as const).map(item=><button key={item.id} className={bookingTab===item.id?"active":""} aria-pressed={bookingTab===item.id} onClick={()=>setBookingTab(item.id)}>{item.label}</button>)}</div>{!accountSession.signedIn&&<div className="empty-state"><CalendarDays size={42}/><h1>{bookingTab==="upcoming"?"لا توجد حجوزات قادمة":bookingTab==="past"?"لا توجد حجوزات سابقة":"لا توجد حجوزات ملغاة"}</h1><p>{bookingTab==="upcoming"?"تظهر هنا حجوزاتك القادمة.":bookingTab==="past"?"تظهر هنا إقاماتك السابقة.":"تظهر هنا الحجوزات التي تم إلغاؤها."}</p>{bookingTab==="upcoming"&&<button className="primary" onClick={() => navigate("home", property)}>استعرض الأماكن</button>}</div>}</>}
  {route.screen === "bookings" && accountSession.signedIn && <BookingExample key={bookingTab} tab={bookingTab}/>}
  {route.screen === "account" && <AccountMenu session={accountSession} onLogout={()=>setAccountSession({name:"",phone:"",email:"",gender:"",signedIn:false})} onInfo={id=>navigate("account-info",id)} onBookings={()=>navigate("bookings")} onFavorites={()=>navigate("favorites")} onHelp={()=>navigate("account-info","help")}/>}
