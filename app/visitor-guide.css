@@ -126,6 +126,7 @@
 .venue-map-link:hover, .location-actions a:hover, .location-actions button:hover { text-decoration: underline; }
 .venue-locations { display: grid; gap: 0; margin-block: 4px 12px; }
 .venue-location { padding: 16px 0; border-bottom: 1px solid var(--border); }
+@media (max-width: 699px) { .venue-location:not(:last-child) { border-bottom: 1px solid var(--primary); } }
 .location-title { display: flex; align-items: center; gap: 10px; color: var(--primary); }
 .location-title h2 { font-size: 1.12rem; line-height: 1.45; }
 .location-title p { font-size: .85rem; margin-top: 2px; }
