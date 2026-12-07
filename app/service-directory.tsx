@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { BedSingle, ChevronDown, ChevronLeft, ChevronRight, ConciergeBell, Utensils } from "lucide-react";
+import { BedSingle, ChevronDown, ChevronLeft, ConciergeBell, Utensils } from "lucide-react";
 import { BOOKING_ADDONS, type BookingAddon } from "./booking-addons";
 import { PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
@@ -46,7 +46,6 @@ function Section({ title, subtitle, icon: Icon, children }: {
   </button>;
   if (selected !== title) return null;
   return <div className="guide-service-detail">
-    <button type="button" className="guide-service-back" onClick={() => select(null)}><ChevronRight size={19}/>جميع الخدمات</button>
     <div className="guide-service-title"><Icon size={26} aria-hidden="true"/><div><h3>{title}</h3>{subtitle && <p>{subtitle}</p>}</div></div>
     <div className="guide-content">{children}</div>
   </div>;
@@ -163,14 +162,12 @@ function ResortGuide() {
   </>;
 }
 
-export default function ServiceDirectory({ venue, onVenueChange }: {venue: string; onVenueChange: (venue: string) => void}) {
+export default function ServiceDirectory({ venue, selected, onVenueChange, onSelect }: {venue: string; selected: string|null; onVenueChange: (venue: string) => void; onSelect: (title: string|null) => void}) {
   const place = venues.find(entry => entry.id === venue) ?? venues[0];
-  const [selection,setSelection]=useState<{venue:string;title:string|null}>({venue:place.id,title:null});
-  const selected=selection.venue===place.id?selection.title:null;
-  const select=(title:string|null)=>setSelection({venue:place.id,title});
+  const select=onSelect;
   return <div className="service-directory">
     <div className="guide-venues" role="group" aria-label="وجهة الخدمات">{venues.map(entry =>
-      <button type="button" key={entry.id} aria-pressed={entry.id === place.id} onClick={() => {setSelection({venue:entry.id,title:null});onVenueChange(entry.id);}}>
+      <button type="button" key={entry.id} aria-pressed={entry.id === place.id} onClick={() => onVenueChange(entry.id)}>
         <small>خدمات</small><strong>{entry.shortName}</strong><small className="guide-venue-branch">فرع {entry.branch.replace(/^حي\s+/,"")}</small>
       </button>)}</div>
     {selected===null&&<p className="guide-booking-hint">استعرض خدماتنا وأضف ما يناسبك أثناء الحجز</p>}
