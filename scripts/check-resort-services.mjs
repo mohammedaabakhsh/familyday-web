@@ -23,6 +23,9 @@ try {
   assert.equal(calendarNightlyPrice("12","2026-12-06"),null);
   const { stayQuote, sectionAvailability } = await vite.ssrLoadModule("/app/stay-pricing.ts");
   const { summarizeAvailability } = await vite.ssrLoadModule("/app/availability.ts");
+  const { selectCardOffer } = await vite.ssrLoadModule("/app/resort-price.tsx");
+  assert.equal(selectCardOffer("1","2026-12-06","2026-12-07",false),undefined);
+  assert.equal(selectCardOffer("1","2026-12-06","2026-12-07",false,"midweek")?.id,"midweek");
   const { matchingResortOffers } = await vite.ssrLoadModule("/app/resort-offers.ts");
   assert.deepEqual(summarizeAvailability(["1","2","3"],{connection:"connected",stays:[{id:"1",status:"available"},{id:"2",status:"unavailable"}]}),{available:1,unavailable:1,unknown:1});
   assert.deepEqual(summarizeAvailability(["1","2"],{connection:"not_configured",stays:[]}),{available:0,unavailable:0,unknown:2});

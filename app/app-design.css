@@ -3056,3 +3056,45 @@ small {
 
 /* Final approved booking UX refinements. */
 .shared-login {display:grid;gap:14px;margin-block:12px;}.shared-login>.primary{width:100%;}.combined-section-details{display:grid;gap:10px;margin-block:14px;}.combined-section-details>details{border:1px solid var(--border);border-radius:12px;padding:0 14px;}.combined-section-details>details>summary{cursor:pointer;font-weight:700;color:var(--primary);padding:14px 0;}.combined-section-details>details[open]>summary{border-bottom:1px solid var(--border);}.nightly-price del{color:var(--muted-foreground);font-size:.83rem;}.stay-bundle .stay-price{margin-block:8px;}
+
+/* Approved booking and shared UI refinements */
+.calendar-rate-choice { display:block; }
+.calendar-rate-heading { display:flex; align-items:center; gap:6px; color:var(--primary); font-weight:650; margin-bottom:8px; }
+.calendar-rate-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.calendar-rate-options button { min-height:54px; border:1px solid var(--border); border-radius:9px; padding:7px 3px; text-align:center; color:var(--primary); background:#fff; }
+.calendar-rate-options strong,.calendar-rate-options small { display:block; font-size:.8rem; }
+.calendar-rate-options small { font-size:.68rem; margin-top:3px; }
+.calendar-rate-options button[aria-pressed="true"] { background:var(--primary); color:#fff; }
+.calendar-rate-options button[aria-pressed="true"] small { color:#fff; }
+.booking-in-progress .view-dates { padding-bottom:calc(130px + env(safe-area-inset-bottom)); }
+.date-sticky-action { gap:10px; }
+.date-sticky-action .calendar-price-footer { display:block; border:0; padding:0; flex:1; min-width:0; }
+.date-sticky-action .calendar-price-footer>div:first-child { display:none; }
+.date-sticky-action .calendar-price-footer .booking-price-action { text-align:right; }
+.date-sticky-action .calendar-price-footer .booking-price-action>small { justify-content:flex-start; }
+.date-sticky-action>.primary { min-width:0; flex:1.4; }
+.calendar-sheet-footer { display:grid; gap:8px; }
+.fd-calendar .rdp-today:not(.rdp-selected) .rdp-day_button { background:transparent; outline:1px solid var(--brand-text); outline-offset:-2px; border-radius:50%; }
+.fd-calendar .calendar-weekend:not(.rdp-selected) .rdp-day_button { background:#f2f5f7; }
+.fd-calendar .calendar-discount-day:not(.rdp-selected) .calendar-day-price { color:#087d88; font-weight:750; }
+.fd-calendar .calendar-weekend:not(.rdp-selected) .rdp-day_button:not(:disabled) { color:#596674; }
+.cabin-neighbors { margin-bottom:10px; gap:6px; }
+.cabin-neighbors button { min-height:40px; padding:3px 5px; font-size:.76rem; }
+.cabin-neighbors small { font-size:.68rem; }
+.extra-details>summary,.combined-section-details>details>summary { display:flex; align-items:center; justify-content:space-between; gap:8px; list-style:none; }
+.extra-details>summary::-webkit-details-marker,.combined-section-details>details>summary::-webkit-details-marker { display:none; }
+.extra-details>summary::marker,.combined-section-details>details>summary::marker { content:""; }
+.extra-details[open]>summary>svg,.combined-section-details>details[open]>summary>svg { transform:rotate(-90deg); }
+.review-offer-suggestion { display:flex; align-items:center; gap:8px; width:100%; padding:10px; margin:10px 0; text-align:right; background:#edf8f6; color:#126b74; border:1px solid #cbe7ea; border-radius:9px; }
+.review-offer-suggestion span { flex:1; }
+.offer-banner-button { width:100%; display:block; text-align:right; background:transparent; padding:0; border:0; }
+.offer-price-example { background:#f0f6f7; border-radius:9px; padding:12px; color:var(--primary); }
+.sheet-close,.dialog-close { width:44px; height:44px; }
+
+.header-back-placeholder { width:44px; height:44px; }
+
+.fd-calendar .rdp-today:not([data-selected="true"]) { background:transparent; }
+.fd-calendar .rdp-today:not([data-selected="true"]) .rdp-day_button { outline:1px solid var(--brand-text); outline-offset:-2px; border-radius:50%; }
+.fd-calendar .calendar-weekend:not([data-selected="true"]) .rdp-day_button:not(:disabled) { background:#f2f5f7; }
+.fd-calendar .calendar-discount-day:not([data-selected="true"]) .calendar-day-price { color:#087d88; }
+.fd-calendar .rdp-today[data-selected="true"] .rdp-day_button { outline:none; }

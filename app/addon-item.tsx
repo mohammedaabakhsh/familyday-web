@@ -56,7 +56,7 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
     <article className={"extra-row service-item" + (count ? " chosen" : "")} aria-label={addon.title}>
       <div className="extra-row-main">
         <div className="service-item-title">
-          {hasPhotos && <button type="button" className="package-thumbnail" aria-label={"صور " + addon.title} aria-expanded={expanded}
+          {hasPhotos && !isPackage && <button type="button" className="package-thumbnail" aria-label={"صور " + addon.title} aria-expanded={expanded}
             onClick={() => { if (detailRef.current) detailRef.current.open = !detailRef.current.open; }}>
             <img src={addon.photos![0]} width={66} height={66} alt="" loading="lazy" />
           </button>}
@@ -79,7 +79,7 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
       )}
       {(addon.details.length > 0 || hasPhotos || addon.note) && (
         <details name={"addon-details-" + addon.group} ref={detailRef} className="extra-details" onToggle={event => setExpanded(event.currentTarget.open)}>
-          <summary>{hasPhotos ? "الصور وتفاصيل الباقة" : isPackage ? "تفاصيل الباقة" : "التفاصيل"}</summary>
+          <summary>{hasPhotos ? "الصور وتفاصيل الباقة" : isPackage ? "تفاصيل الباقة" : "التفاصيل"}<ChevronLeft size={18}/></summary>
           {expanded && hasPhotos && <PackagePhotos photos={addon.photos!} title={addon.title} />}
           <ul>{addon.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
           {addon.note && <p className="package-note">{addon.note}</p>}

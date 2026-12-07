@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import { AddonOption } from "./addon-item";
 import type { BookingAddon } from "./booking-addons";
 import guide from "./guest-service-guide.json";
@@ -29,7 +30,7 @@ export default function DiningAddon({ options, selectedId, onChoose }: Props) {
           selected={item.id === selectedId} onChoose={onChoose}/>
       )}</div>
     </fieldset>
-    {details && <details className="extra-details"><summary>ماذا يشمل التنسيق؟</summary>
+    {details && <details className="extra-details"><summary>ماذا يشمل التنسيق؟<ChevronLeft size={18}/></summary>
       <ul>{details.map(detail => <li key={detail}>{detail}</li>)}</ul></details>}
   </div>;
 }

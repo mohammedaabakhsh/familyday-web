@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import { AddonOption } from "./addon-item";
 import type { BookingAddon } from "./booking-addons";
 import serviceCatalog from "./resort-service-catalog.json";
@@ -16,7 +17,7 @@ export default function VariantAddon({ options, selectedId, included, onChoose }
         description={cinema ? undefined : item.description} included={included.includes(item.id)}
         selected={selectedId === item.id} onChoose={onChoose}/>
     )}</div>
-    {!cinema && <details className="extra-details"><summary>محتويات البوكس</summary>
+    {!cinema && <details className="extra-details"><summary>محتويات البوكس<ChevronLeft size={18}/></summary>
       <ul>{options[0].details.map(detail => <li key={detail}>{detail}</li>)}</ul></details>}
   </fieldset>;
 }

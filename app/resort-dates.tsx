@@ -99,8 +99,8 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
  const sharedCalendar = {
   dayPrice:cabinId ? (d:Date)=>{ if(dateKey(d)<dateKey(today())||dayStatus(d)==="unavailable") return null; const amount=calendarNightlyPrice(cabinId,dateKey(d),offer?.id); return amount===null?null:`${number(amount)} ر.س`; } : undefined,
   dir:"rtl" as const, month, onMonthChange:setMonth, locale:arSA, numerals:"latn" as const, showOutsideDays:false,
-  modifiers:{available:(d:Date)=>dayStatus(d)==="available",unavailable:(d:Date)=>dayStatus(d)==="unavailable",outsideOffer:(d:Date)=>!!offer&&!isOfferDay(d, undefined, offer)},
-  modifiersClassNames:{available:"resort-day-available",unavailable:"resort-day-unavailable",outsideOffer:"resort-offer-day-outside"},
+  modifiers:{available:(d:Date)=>dayStatus(d)==="available",unavailable:(d:Date)=>dayStatus(d)==="unavailable",outsideOffer:(d:Date)=>!!offer&&!isOfferDay(d, undefined, offer),discountDay:(d:Date)=>!!offer&&isOfferDay(d,undefined,offer),weekend:(d:Date)=>[5,6].includes(d.getDay())},
+  modifiersClassNames:{available:"resort-day-available",unavailable:"resort-day-unavailable",outsideOffer:"resort-offer-day-outside",discountDay:"calendar-discount-day",weekend:"calendar-weekend"},
   formatters:{formatDay:(d:Date)=>number(d.getDate()),formatCaption:(d:Date)=>d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{month:"long",year:"numeric"})},
   labels:{labelNext:()=>"الشهر التالي",labelPrevious:()=>"الشهر السابق",labelNav:()=>"التنقل بين الأشهر",labelDayButton:(d:Date)=>`${d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"})}${offer&&!isOfferDay(d, undefined, offer)?"، خارج أيام العرض":""}${cabinId ? dayStatus(d)==="available" ? "، ليلة متاحة" : dayStatus(d)==="unavailable" ? "، ليلة محجوزة" : "" : ""}`},className:"fd-calendar"
  };
@@ -108,11 +108,11 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
  const content = <>
   <div className={cabinId ? "cabin-date-form" : "sheet-scroll"}>
    {(cabinId || offer) && <div className="calendar-rate-choice">
-    <label htmlFor="resort-rate-plan"><Tag size={16}/>نوع الإقامة</label>
-    <select id="resort-rate-plan" value={offer?.id ?? ""} onChange={event => selectOffer(event.target.value)}>
-     <option value="">الإقامة بالسعر الأساسي</option>
-     {RESORT_OFFERS.map(plan => <option key={plan.id} value={plan.id}>{plan.title} · خصم {number(plan.discount)}٪</option>)}
-    </select>
+    <div className="calendar-rate-heading"><Tag size={16}/>نوع الإقامة</div>
+    <div className="calendar-rate-options" role="group" aria-label="نوع الإقامة">
+      <button type="button" aria-pressed={!offer} onClick={()=>selectOffer("")}><strong>إقامة عادية</strong><small>السعر الأساسي</small></button>
+      {RESORT_OFFERS.map(plan=><button type="button" key={plan.id} aria-pressed={offer?.id===plan.id} onClick={()=>selectOffer(plan.id)}><strong>{plan.shortStay?"عرض 10 ساعات":"وسط الأسبوع"}</strong><small>خصم {number(plan.discount)}٪</small></button>)}
+    </div>
    </div>}
    {offer && <details className="calendar-offer-terms"><summary>شروط {offer.title}</summary>
     <ul>{offer.terms.map(term => <li key={term}>{term}</li>)}</ul>
@@ -140,8 +140,10 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
    {complete && !offerIssue && result?.connection === "error" && <p className="range-status" role="status">حاول اختيار الموعد مرة أخرى.</p>}
    {range?.from && <button className="text-button" onClick={()=>{setRange(undefined);setEditing(null);}}>مسح الاختيار</button>}
   </div>
+  <div className={cabinId?"sticky-action date-sticky-action":"calendar-sheet-footer"}>
   {cabinId ? <div className="calendar-price-footer"><div><span>{offer ? offer.title : price && rate !== null ? `${number(rate)} ر.س × ${nightCountLabel(price.nights)}` : cabinId ? "للّيلة الواحدة" : "يبدأ من · لليلة الواحدة"}</span><small>{price?.savings ? `وفّرت ${number(price.savings)} ر.س · قبل الإضافات` : offerIssue ? "الموعد خارج العرض" : offer ? "اختر موعدًا مشمولًا بالعرض" : "قبل الإضافات الاختيارية"}</small></div><ResortPriceAction cabinId={cabinId} price={price} offerPreview={!price && offer && rate !== null ? {amount:Math.round(rate*(1-offer.discount/100))+(offer.shortStay?extraHours*40:0),label:offer.shortStay?"سعر 10 ساعات":"سعر الليلة بالعرض"} : undefined}/></div> : <p className="price-caption">تختلف الأسعار حسب الكوخ. اختر موعدك لعرض سعر كل إقامة.</p>}
   <button className="primary" disabled={!!editing || !complete || !result || blocked || !!offerIssue || result.connection === "error"} onClick={()=>onConfirm(arrival,departure,offer?.id??null,offer?.shortStay?extraHours:0)}><CalendarDays size={18}/>{confirmLabel ?? "عرض الأكواخ لهذا الموعد"}</button>
+  </div>
  </>;
  if (cabinId) return <section className="cabin-date-step" aria-label={title}>
   <h2>{title}</h2>
