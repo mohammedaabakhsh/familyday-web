@@ -3155,3 +3155,14 @@ small {
 .home-recent-card small { color:var(--muted-foreground); font-size:.78rem; }
 .home-location-link button { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; }
 @media(min-width:700px){.home-destination-intro .destination-intro-item{flex-direction:row;gap:8px;min-height:52px;font-size:1rem;text-align:right;} .home-offer-tile{min-height:190px;} .home-recent-list{grid-auto-columns:minmax(235px,32%);}}
+
+/* Balanced, descriptive branch strip on the discovery homepage. */
+.app-header.home-header .home-bell { appearance:none; border:0; outline-offset:2px; background:transparent; box-shadow:none; color:#fff; width:44px; height:44px; border-radius:0; padding:0; }
+.app-header.home-header .home-bell:hover,.app-header.home-header .home-bell:active { background:transparent; }
+.home-branches-heading { color:#fff; font-size:.78rem; font-weight:600; text-align:center; margin:0 0 4px; }
+.home-destination-intro { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:0 auto; }
+.home-destination-intro .destination-intro-item { flex-direction:column; justify-content:flex-start; align-items:center; gap:6px; min-height:76px; padding:6px 1px 8px; text-align:center; font-size:clamp(.72rem,3.2vw,.92rem); }
+.home-destination-intro .destination-intro-item>svg { width:22px; height:22px; flex-shrink:0; }
+.home-destination-intro .destination-intro-item span { display:grid; gap:4px; line-height:1.25; justify-items:center; }
+.home-destination-intro .destination-intro-item small { font-size:clamp(.62rem,2.7vw,.75rem); color:#d7e8ec; font-weight:400; white-space:nowrap; }
+@media(min-width:700px) { .home-branches-heading { font-size:.88rem; } .home-destination-intro .destination-intro-item { min-height:80px; font-size:.95rem; } .home-destination-intro .destination-intro-item small { font-size:.75rem; } }
