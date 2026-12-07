@@ -35,7 +35,7 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
   const initialOffer = resolveOffer(offerId,cabinId);
   setDraftOfferId(initialOffer?.id ?? null);
   setExtraHours(initialOffer?.shortStay ? normalizeExtensionHours(extensionHours) : 0);
-  setRange(initialOffer?.shortStay ? from && isOfferDay(parseDate(from)) ? {from:parseDate(from),to:parseDate(nextStayDate(from))} : undefined : from && to ? {from:parseDate(from),to:parseDate(to)} : undefined);
+  setRange(initialOffer?.shortStay ? from && isOfferDay(parseDate(from), undefined, initialOffer) ? {from:parseDate(from),to:parseDate(nextStayDate(from))} : undefined : from && to ? {from:parseDate(from),to:parseDate(to)} : undefined);
   setEditing(initialField === "departure" && (!from || initialOffer?.shortStay) ? "arrival" : initialField ?? null);
   setMonth(initialField === "departure" && from && to ? parseDate(to) : from ? parseDate(from) : today());
   setCheck(null);
@@ -47,7 +47,7 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
   setEditing(null);
   if (next?.shortStay) {
    const arrival = range?.from;
-   setRange(arrival && isOfferDay(arrival) ? { from: arrival, to: parseDate(nextStayDate(dateKey(arrival))) } : undefined);
+   setRange(arrival && isOfferDay(arrival, undefined, next) ? { from: arrival, to: parseDate(nextStayDate(dateKey(arrival))) } : undefined);
   }
  }
  function editField(field: DateField) {
@@ -99,10 +99,10 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
  const sharedCalendar = {
   dayPrice:cabinId ? (d:Date)=>{ if(dateKey(d)<dateKey(today())||dayStatus(d)==="unavailable") return null; const amount=calendarNightlyPrice(cabinId,dateKey(d),offer?.id); return amount===null?null:`${number(amount)} ر.س`; } : undefined,
   dir:"rtl" as const, month, onMonthChange:setMonth, locale:arSA, numerals:"latn" as const, showOutsideDays:false,
-  modifiers:{available:(d:Date)=>dayStatus(d)==="available",unavailable:(d:Date)=>dayStatus(d)==="unavailable",outsideOffer:(d:Date)=>!!offer&&!isOfferDay(d)},
+  modifiers:{available:(d:Date)=>dayStatus(d)==="available",unavailable:(d:Date)=>dayStatus(d)==="unavailable",outsideOffer:(d:Date)=>!!offer&&!isOfferDay(d, undefined, offer)},
   modifiersClassNames:{available:"resort-day-available",unavailable:"resort-day-unavailable",outsideOffer:"resort-offer-day-outside"},
   formatters:{formatDay:(d:Date)=>number(d.getDate()),formatCaption:(d:Date)=>d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{month:"long",year:"numeric"})},
-  labels:{labelNext:()=>"الشهر التالي",labelPrevious:()=>"الشهر السابق",labelNav:()=>"التنقل بين الأشهر",labelDayButton:(d:Date)=>`${d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"})}${offer&&!isOfferDay(d)?"، خارج أيام العرض":""}${cabinId ? dayStatus(d)==="available" ? "، ليلة متاحة" : dayStatus(d)==="unavailable" ? "، ليلة محجوزة" : "" : ""}`},className:"fd-calendar"
+  labels:{labelNext:()=>"الشهر التالي",labelPrevious:()=>"الشهر السابق",labelNav:()=>"التنقل بين الأشهر",labelDayButton:(d:Date)=>`${d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"})}${offer&&!isOfferDay(d, undefined, offer)?"، خارج أيام العرض":""}${cabinId ? dayStatus(d)==="available" ? "، ليلة متاحة" : dayStatus(d)==="unavailable" ? "، ليلة محجوزة" : "" : ""}`},className:"fd-calendar"
  };
  const title = cabinName ? `مواعيد ${cabinName}` : "اختر موعد إقامتك";
  const content = <>
@@ -128,11 +128,11 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
    </div> : <div className="sheet-date-labels"><span>الوصول · 4 عصرًا<strong>{dateLabel(range?.from)}</strong></span>
     <span>المغادرة · {offerCheckoutLabel(offer,extraHours)}<strong>{dateLabel(range?.to)}</strong></span></div>}
    <p className="calendar-instruction" aria-live="polite">{offer?.shortStay ? "اختر يوم الوصول لإقامة 10 ساعات" : !range?.from || editing === "arrival" ? "اختر يوم الوصول" : editing === "departure" || !complete ? "اختر يوم المغادرة" : `مدة الإقامة · ${nightCountLabel(price?.nights ?? 0)}`}</p>
-   {offer?.shortStay ? <Calendar {...sharedCalendar} mode="single" selected={range?.from} disabled={d=>dateKey(d)<dateKey(today())||!isOfferDay(d)} onSelect={(_selected, day)=>selectDay(day)}/> :
+   {offer?.shortStay ? <Calendar {...sharedCalendar} mode="single" selected={range?.from} disabled={d=>dateKey(d)<dateKey(today())||!isOfferDay(d, undefined, offer)} onSelect={(_selected, day)=>selectDay(day)}/> :
     <Calendar {...sharedCalendar} mode="range" min={1} selected={range}
      onSelect={(value, day) => { if (cabinId) selectDay(day); else setRange(value); }}
      disabled={d => dateKey(d) < dateKey(today()) || (editing === "departure" && !!range?.from && dateKey(d) <= dateKey(range.from))}/>}
-   {offer && <p className="calendar-caption">{offer.shortStay ? "لا يشمل العرض الخميس والجمعة أو الإجازات." : "ليالي الخميس والجمعة خارج العرض. يمكن المغادرة يوم الخميس بعد إقامة الأربعاء."}</p>}
+   {offer && <p className="calendar-caption">{offer.shortStay ? "عرض 10 ساعات من الأحد إلى الأربعاء، باستثناء الإجازات." : "ليالي الخميس والجمعة خارج العرض. يمكن المغادرة يوم الخميس بعد إقامة الأربعاء."}</p>}
    {offer?.shortStay && <label className="offer-extension">تمديد الإقامة <span>40 ر.س لكل ساعة · حسب التوفر</span><select value={extraHours} onChange={event=>setExtraHours(normalizeExtensionHours(Number(event.target.value)))}>{Array.from({length:9},(_,hours)=><option key={hours} value={hours}>{hours===0?"بدون تمديد — الخروج 2 ليلًا":`+ ${number(hours)} ${hours===1?"ساعة":"ساعات"} — ${offerCheckoutLabel(offer,hours)} (+${number(hours*40)} ر.س)`}</option>)}</select></label>}
    {offerIssue && <p className="offer-date-issue" role="status">{offerIssue}</p>}
    {cabinId && days.connection === "connected" && days.days.some(day => day.status !== "unknown") && <div className="calendar-legend"><span><i className="available-dot"/>ليلة متاحة</span><span><i className="unavailable-dot"/>ليلة غير متاحة</span></div>}

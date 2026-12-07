@@ -14,7 +14,7 @@ const venues: {id:Venue; label:string; branch:string}[] = [
 ];
 
 type Offer = {
- id: string; venue: Venue; title: string; category: string; image: string; headline: string;
+ id: string; venue: Venue; title: string; category: string; image: string; headline: string; daysLabel?: string;
  terms: string[]; choose?: () => void;
 };
 type Props = {
@@ -28,12 +28,12 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
  const offers: Offer[] = RESORT_OFFERS.map(offer => ({
   id: offer.id, venue:"resort", title: offer.title, category: "المنتجع · خليج سلمان",
   image: offer.shortStay ? cabins.find(c=>c.id===1)!.images[0] : reference.destinations.resort,
-  headline: `خصم ${offer.discount}٪`,
+  headline: `خصم ${offer.discount}٪`, daysLabel: offer.daysLabel,
   terms: offer.terms, choose: () => onResortChoose(offer.id),
  }));
  if (stayOffer) offers.push({
   id:"stay-both", venue:"stay", title:"عرض حجز القسمين معًا", category:"الاستراحة · خليج سلمان",
-  image:reference.destinations.stay, headline:"خصم 25٪",
+  image:reference.destinations.stay, headline:"خصم 25٪", daysLabel:"عند حجز القسمين معًا",
   terms:[`سعر القسمين بعد الخصم ${stayOffer.price} ر.س لليلة.`,...(stayOffer.from && stayOffer.to ? [`من ${stayOffer.from} إلى ${stayOffer.to}`] : []),"الخصم عند حجز القسم الأول والثاني لنفس الموعد.","لا يشمل الخصم الخدمات الإضافية."], choose:onStayChoose,
  });
  offers.push({
@@ -46,7 +46,7 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
   return <div className="offer-showcase-banner">
    <img src={offer.image} alt="" loading="lazy"/>
    <div className="offer-showcase-copy">
-    <small>{offer.category}</small><h2>{offer.title}</h2><strong>{offer.headline}</strong>
+    <small>{offer.category}</small><h2>{offer.title}</h2><strong>{offer.headline}</strong>{offer.daysLabel && <small className="offer-showcase-days">{offer.daysLabel}</small>}
    </div>
   </div>;
  }

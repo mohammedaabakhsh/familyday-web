@@ -168,9 +168,9 @@ export default function ServiceDirectory({ venue, selected, onVenueChange, onSel
   return <div className="service-directory">
     <div className="guide-venues" role="group" aria-label="وجهة الخدمات">{venues.map(entry =>
       <button type="button" key={entry.id} aria-pressed={entry.id === place.id} onClick={() => onVenueChange(entry.id)}>
-        <small>خدمات</small><strong>{entry.shortName}</strong><small className="guide-venue-branch">فرع {entry.branch.replace(/^حي\s+/,"")}</small>
+        <strong>{entry.shortName}</strong><small className="guide-venue-branch">فرع {entry.branch.replace(/^حي\s+/,"")}</small>
       </button>)}</div>
-    {selected===null&&<p className="guide-booking-hint">استعرض خدماتنا وأضف ما يناسبك أثناء الحجز</p>}
+    {selected===null&&<p className="guide-booking-hint">يمكنك إضافة الخدمات التي تناسبك أثناء الحجز</p>}
     <section key={place.id} aria-label={"خدمات "+place.shortName}>
       <ServiceSelection.Provider value={{selected,select}}><div className={selected===null?"guide-service-list":"guide-service-selected"}>
       {place.id === "resort" ? <ResortGuide /> : place.id === "chalet" ? <Leisure chalet /> : guide.restHouse.map(item =>

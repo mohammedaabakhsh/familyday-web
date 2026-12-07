@@ -11,7 +11,7 @@ export default function ResortOfferCards({onChoose, selected, cabinId, informati
   <div className="resort-offer-heading"><span className="offer-kind">{offer.shortStay ? "وقت خاص لك" : "إقامة وسط الأسبوع"}</span><span className="offer-discount"><Tag size={14}/>خصم {n(offer.discount)}٪</span></div>
   <h3>{offer.title}</h3>
   {!informational && rate !== null && <div className="resort-offer-price">{!cabinId && <span>يبدأ من</span>}<strong>{n(rate * (1 - offer.discount / 100))}<small> ر.س</small></strong><del>{n(rate)} ر.س</del><span>{offer.shortStay ? "لـ10 ساعات" : "/ ليلة"}</span></div>}
-  <ul className="resort-offer-facts"><li><CalendarDays size={16}/>السبت إلى الأربعاء</li><li><Clock3 size={16}/>الدخول 4 عصرًا</li><li><Clock3 size={16}/>الخروج {offer.shortStay ? "2 ليلًا في اليوم التالي" : "12 ظهرًا"}</li></ul>
+  <ul className="resort-offer-facts"><li><CalendarDays size={16}/>{offer.daysLabel}</li><li><Clock3 size={16}/>الدخول 4 عصرًا</li><li><Clock3 size={16}/>الخروج {offer.shortStay ? "2 ليلًا في اليوم التالي" : "12 ظهرًا"}</li></ul>
   <p className="offer-scope">يشمل جميع أكواخ المنتجع</p>
   {offer.shortStay && <p className="offer-extension-info">تحب تطوّل إقامتك؟ التمديد بـ40 ريالًا للساعة حتى 10 صباحًا، حسب التوفر.</p>}
   <details open={informational ? true : undefined} className="resort-offer-terms"><summary>التفاصيل والشروط</summary><ul>{offer.terms.map(term => <li key={term}>{term}</li>)}</ul></details>

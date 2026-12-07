@@ -18,7 +18,6 @@ export function VenueMapLink({ place }: { place: Property }) {
 }
 
 function LocationCard({ place }: { place: Property }) {
-  const phone = reference.phones[place.id as keyof typeof reference.phones];
   const [feedback, setFeedback] = useState<"copied" | "link" | null>(null);
   async function share() {
     setFeedback(null);
@@ -39,7 +38,6 @@ function LocationCard({ place }: { place: Property }) {
       <a href={place.mapUrl} target="_blank" rel="noopener noreferrer"><Navigation size={17} />فتح الخريطة</a>
       <button type="button" onClick={share}><Share2 size={17} />مشاركة الموقع</button>
     </div>
-    {phone && <div className="location-actions contact-actions"><a href={`tel:${phone}`}><Phone size={17}/><bdi>{phone}</bdi></a><a href={`https://wa.me/${phone.replace(/\D/g,"")}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/>واتساب</a></div>}
     <a className="venue-review-link" href={REVIEW_LINKS[place.id]} target="_blank" rel="noopener noreferrer"><Star size={17}/> قيّم تجربتك على Google <ChevronLeft size={15}/></a>
     {feedback === "copied" && <p role="status" className="location-feedback"><Copy size={15} />تم نسخ رابط الموقع</p>}
     {feedback === "link" && <label className="location-feedback">رابط الموقع<input dir="ltr" readOnly value={place.mapUrl} onFocus={event => event.currentTarget.select()} /></label>}
@@ -47,7 +45,11 @@ function LocationCard({ place }: { place: Property }) {
 }
 
 export default function VenueLocations() {
+  const phone = reference.phones.resort;
   return <section className="venue-locations" aria-label="وجهات يوم العائلة">
     {PROPERTIES.filter(place => !place.disabled && place.mapUrl).map(place => <LocationCard key={place.id} place={place} />)}
+    {phone && <div className="locations-shared-contact"><h2>التواصل</h2>
+<div className="location-actions contact-actions"><a href={`tel:${phone}`}><Phone size={17}/><bdi>{phone}</bdi></a><a href={`https://wa.me/${phone.replace(/\D/g,"")}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/>واتساب</a></div>
+    </div>}
   </section>;
 }

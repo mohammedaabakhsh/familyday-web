@@ -28,6 +28,7 @@ try {
   assert.deepEqual(summarizeAvailability(["1","2"],{connection:"not_configured",stays:[]}),{available:0,unavailable:0,unknown:2});
   assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-07","1").map(o=>o.id),["ten-hours","midweek"]);
   assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-08","1").map(o=>o.id),["midweek"]);
+  assert.deepEqual(matchingResortOffers("2026-12-12","2026-12-13","1").map(o=>o.id),["midweek"]);
   assert.deepEqual(matchingResortOffers("2026-12-11","2026-12-12","1"),[]);
   assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-07","20"),[]);
   assert.equal(getResortPrice("2026-12-06","2026-12-07",[],{},{cabinId:"1",offerId:"midweek"}).total,680);

@@ -158,3 +158,6 @@
 .restaurant-menu-categories button {min-height:46px;padding:9px 4px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--primary);font-size:.86rem;font-weight:600;line-height:1.4;text-align:center;}
 .restaurant-menu-categories button[aria-pressed="true"] {background:var(--primary);border-color:var(--primary);color:#fff;}
 .restaurant-menu-categories button:focus-visible {outline:2px solid var(--brand-text);outline-offset:2px;}
+
+.locations-shared-contact { grid-column: 1 / -1; padding: 16px 0; }
+.locations-shared-contact h2 { font-size: 1rem; color: var(--primary); }
