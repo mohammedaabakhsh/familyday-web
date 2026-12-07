@@ -5,6 +5,7 @@ import { ChevronLeft, Map, Rows3, X } from "lucide-react";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import reference from "./guide-reference.json";
 import cabins from "./cabins.json";
+import { chalet } from "./chalet-data";
 
 export function Exploration({ title, url, secondary = false }: {title: string; url: string; secondary?: boolean}) {
  return <Dialog>
@@ -66,6 +67,37 @@ export function CabinComparison() {
     {title:"المسبح",read:poolComparison},
     {title:"مميزات خاصة",read:compareSpecials},
    ].map(row=><tr key={row.title}><th scope="row">{row.title}</th>{rows.map(c=><td key={c.id}>{row.read(c)}</td>)}</tr>)}</tbody></table>
+  </DialogContent>
+ </Dialog>;
+}
+
+const staySections = cabins.filter(c=>c.property==="stay").sort((a,b)=>a.id-b.id);
+export function StayComparison() {
+ const lines=(items:string[])=>items.length?items.map(item=><span className="compare-line" key={item}>{item}</span>):"—";
+ return <Dialog>
+  <DialogTrigger asChild><button className="text-button" type="button"><Rows3 size={17}/>مقارنة الأقسام</button></DialogTrigger>
+  <DialogContent dir="rtl" className="fd-dialog guide-comparison-dialog" showCloseButton={false}>
+   <DialogClose asChild><button className="dialog-close icon-button" aria-label="إغلاق"><X size={23}/></button></DialogClose>
+   <DialogTitle>مقارنة أقسام الاستراحة</DialogTitle><DialogDescription>قارن بين القسم الأول والثاني</DialogDescription>
+   <table className="guide-pricing-table comparison-table"><colgroup><col className="comparison-label-col"/><col/><col/></colgroup><thead><tr><th scope="col">المواصفات</th>{staySections.map(c=><th scope="col" key={c.id}>{c.name}</th>)}</tr></thead><tbody>{[
+    {title:"السعة",read:(c:Cabin)=>`حتى ${c.capacity} ضيفًا`},
+    {title:"غرف النوم",read:(c:Cabin)=>c.rooms===1?"غرفة واحدة":"غرفتان"},
+    {title:"الأسرّة",read:(c:Cabin)=>lines(c.indoor.filter(t=>t.includes("سرير")||t.includes("أسرّة")))},
+    {title:"الحمامات",read:(c:Cabin)=>lines([...c.indoor,...c.outdoor].filter(t=>/حمام|دورة مياه/.test(t)))},
+    {title:"المسابح",read:(c:Cabin)=>lines([c.pool??"",...(c.poolNotes??[])].filter(Boolean))},
+    {title:"المنطقة الخارجية",read:(c:Cabin)=>lines(c.outdoor.filter(t=>!t.includes("دورة مياه")))},
+    {title:"الخدمات الخاصة",read:(c:Cabin)=>lines((c.availableServices??[]).filter(t=>!t.title.includes("الفحم")).map(t=>t.title))},
+   ].map(row=><tr key={row.title}><th scope="row">{row.title}</th>{staySections.map(c=><td key={c.id}>{row.read(c)}</td>)}</tr>)}</tbody></table>
+  </DialogContent>
+ </Dialog>;
+}
+export function ChaletMap() {
+ return <Dialog>
+  <DialogTrigger asChild><button type="button" className="text-button"><Map size={17}/>خريطة الشاليه</button></DialogTrigger>
+  <DialogContent showCloseButton={false} dir="rtl" className="exploration-dialog" style={{maxWidth:"100vw"}}>
+   <header className="exploration-header"><DialogTitle>خريطة الشاليه</DialogTitle><DialogClose asChild><button type="button" className="exploration-close">رجوع</button></DialogClose></header>
+   <DialogDescription className="sr-only">استكشف توزيع مرافق الشاليه</DialogDescription>
+   <iframe title="خريطة الشاليه" src={chalet.tourUrl} sandbox="allow-scripts allow-same-origin" allow="fullscreen; xr-spatial-tracking" className="exploration-frame"/>
   </DialogContent>
  </Dialog>;
 }

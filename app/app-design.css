@@ -3166,3 +3166,5 @@ small {
 .home-destination-intro .destination-intro-item span { display:grid; gap:4px; line-height:1.25; justify-items:center; }
 .home-destination-intro .destination-intro-item small { font-size:clamp(.62rem,2.7vw,.75rem); color:#d7e8ec; font-weight:400; white-space:nowrap; }
 @media(min-width:700px) { .home-branches-heading { font-size:.88rem; } .home-destination-intro .destination-intro-item { min-height:80px; font-size:.95rem; } .home-destination-intro .destination-intro-item small { font-size:.75rem; } }
+
+.inventory-tools:has(>button:only-child) { grid-template-columns:1fr; }
