@@ -35,6 +35,17 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
     ...(cabin.poolFacilities ?? []),
   ] : cabin.outdoor;
 
+  const pool = cabin.outdoor.find(item => item.includes("مسبح خاص")) ?? cabin.pool ?? "";
+  const size = pool.match(/(\d+\s*×\s*\d+)\s*م/);
+  const depth = pool.match(/عمق\s*(\d+)\s*سم/);
+  const highlights: string[] = [];
+  if (pool.includes("مسبح خاص")) highlights.push(size ? `مسبح خاص ${size[1]} م` : "مسبح خاص");
+  if (depth) highlights.push(`عمق ${depth[1]} سم`);
+  if (pool.includes("جاكوزي")) highlights.push("جاكوزي بالمسبح");
+  const bath = [...cabin.indoor, ...cabin.outdoor].find(item => item.includes("بانيو"));
+  if (bath) highlights.push(bath.includes("خارجي") ? "بانيو خارجي" : bath.includes("جاكوزي") ? "بانيو مع جاكوزي" : "بانيو داخلي");
+  if (cabin.outdoor.includes("جلسة خارجية")) highlights.push("جلسة خارجية");
+
   return <div className="detail-body cabin-complete-details">
     <div className="cabin-title">
       <VenueMapLink place={place} />
@@ -51,8 +62,9 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
       <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>{cabin.rooms===1?"غرفة واحدة":"غرفتان"}</dd></div>
       <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
     </dl>}
-    {isResort && cabin.tourUrl && <Exploration title={`استكشفوا مرافق ${cabin.name.replace(/ [12]$/,'')} من الداخل`} url={cabin.tourUrl}/>}
-    {isChalet && cabin.tourUrl && <Exploration title="جولة داخل الشاليه" url={cabin.tourUrl}/>}
+    {isResort && highlights.length > 0 && <section className="cabin-highlights" aria-label="أبرز المميزات"><h2>أبرز المميزات</h2><ul>{highlights.map(feature => <li key={feature}><Check size={16}/>{feature}</li>)}</ul></section>}
+    {isResort && cabin.tourUrl && <Exploration secondary title={`استكشفوا مرافق ${cabin.name.replace(/ [12]$/,'')} من الداخل`} url={cabin.tourUrl}/>}
+    {isChalet && cabin.tourUrl && <Exploration secondary title="جولة داخل الشاليه" url={cabin.tourUrl}/>}
     {cabin.combinedNote && <aside className="cabin-combined-note"><strong>حجز الكوخين معا</strong><p>{cabin.combinedNote}</p></aside>}
     <Accordion type="multiple" className="detail-accordion">
       {isChalet ? <>
