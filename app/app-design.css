@@ -3127,7 +3127,7 @@ small {
 .home-destination-intro .destination-intro-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:66px; padding:6px 3px; color:#fff; font-size:clamp(.74rem,3.4vw,.93rem); font-weight:700; text-align:center; }
 .destination-intro-item span { display:grid; line-height:1.25; }
 .destination-intro-item small { font-size:.62rem; font-weight:500; color:#d7e8ec; }
-.destination-intro-item.coming-soon { opacity:.65; }
+.home-destination-intro .branch-intro-pending { opacity:.8; }
 .home-search-card .home-browse-all { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; margin-top:10px; min-height:45px; color:var(--primary); }
 .view-availability { padding-top:14px; }
 .results-choose-date { display:flex; width:100%; align-items:center; gap:8px; justify-content:center; margin-bottom:14px; }
