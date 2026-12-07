@@ -13,7 +13,14 @@ try {
   const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/booking-addons.ts");
   const { changeAddon, EMPTY_ADDONS, addonLinePrice, includedUnits } = await vite.ssrLoadModule("/app/addon-selection.ts");
   const { readBookingDraft } = await vite.ssrLoadModule("/app/booking-draft.ts");
-  const { getResortPrice, getNightlyRate } = await vite.ssrLoadModule("/app/resort-pricing.ts");
+  const { getResortPrice, getNightlyRate, calendarNightlyPrice } = await vite.ssrLoadModule("/app/resort-pricing.ts");
+  assert.equal(calendarNightlyPrice("1","2026-12-06"),800);
+  assert.equal(calendarNightlyPrice("1","2026-12-06","ten-hours"),440);
+  assert.equal(calendarNightlyPrice("1","2026-12-06","midweek"),680);
+  assert.equal(calendarNightlyPrice("1","2026-12-10","midweek"),800);
+  assert.equal(calendarNightlyPrice("both","2026-12-06"),750);
+  assert.equal(calendarNightlyPrice("chalet","2026-12-06"),680);
+  assert.equal(calendarNightlyPrice("12","2026-12-06"),null);
   const { stayQuote, sectionAvailability } = await vite.ssrLoadModule("/app/stay-pricing.ts");
   const { summarizeAvailability } = await vite.ssrLoadModule("/app/availability.ts");
   const { matchingResortOffers } = await vite.ssrLoadModule("/app/resort-offers.ts");

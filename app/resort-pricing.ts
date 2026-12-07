@@ -2,7 +2,7 @@ import { differenceInCalendarDays } from "date-fns";
 import { addonLinePrice, includedUnits } from "./addon-selection";
 import type { BookingAddon } from "./booking-addons";
 import { getOtherNightlyRate, stayQuote } from "./stay-pricing";
-import { getResortOffer, getOfferIssue, normalizeExtensionHours, offerCheckoutLabel, type ResortOfferId } from "./resort-offers";
+import { getResortOffer, getOfferIssue, nextStayDate, normalizeExtensionHours, offerCheckoutLabel, type ResortOfferId } from "./resort-offers";
 
 // Owner-selected presentation rates; confirm authoritative rates before enabling payment.
 export const RESORT_RATES: Record<string, number> = {"1":800,"2":700,"3":900,"4":1000,"5":1100,"6":900,"7":1000,"8":900,"9":1400,"10":1600};
@@ -34,3 +34,8 @@ export function getResortPrice(from: string, to: string, addons: BookingAddon[] 
 }
 
 export type ResortPrice = NonNullable<ReturnType<typeof getResortPrice>>;
+
+// One-night estimates use the same quote logic as the final booking summary.
+export function calendarNightlyPrice(cabinId: string, date: string, offerId?: ResortOfferId|null): number | null {
+ return getResortPrice(date,nextStayDate(date),[],{},{cabinId,offerId})?.stayAmount ?? null;
+}

@@ -3034,3 +3034,21 @@ small {
 .offer-showcase-detail li::marker { color:var(--brand-text); }
 .offer-showcase-detail .primary { width:100%; }
 @media(min-width:700px) { .offers-showcase { grid-template-columns:repeat(2,minmax(0,1fr)); } .offer-showcase-detail { max-width:720px; margin:auto; } }
+
+/* Booking journey: concrete-unit calendar prices, result sorting and cabin navigation. */
+.calendar-with-prices .rdp-day_button { height:auto; min-height:42px; aspect-ratio:auto; gap:4px; padding:4px 0; }
+.calendar-with-prices .calendar-day-price { font-size:clamp(.58rem,2.35vw,.72rem); font-weight:600; opacity:1; white-space:nowrap; color:var(--brand-text); line-height:1.15; }
+.calendar-with-prices .rdp-day_button[data-range-start="true"] .calendar-day-price,.calendar-with-prices .rdp-day_button[data-range-end="true"] .calendar-day-price,.calendar-with-prices .rdp-day_button[data-selected-single="true"] .calendar-day-price { color:inherit; }
+.search-sort { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:10px 0 16px; }
+.search-sort label { font-weight:650; color:var(--primary); white-space:nowrap; }
+.search-sort select { max-width:75%; min-height:44px; border:1px solid var(--border); border-radius:9px; padding:6px 10px; background:#fff; color:var(--primary); font-size:.9rem; }
+.cabin-neighbors { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 14px; }
+.cabin-neighbors button { display:flex; gap:5px; align-items:center; justify-content:center; text-align:center; min-height:48px; padding:6px; font-size:.84rem; }
+.cabin-neighbors small { display:block; font-size:.72rem; font-weight:400; color:var(--muted-foreground); }
+.cabin-neighbors button:disabled { opacity:.42; }
+.booking-login-dialog { gap:14px; }
+.booking-login-methods { display:grid; gap:8px; }
+.booking-login-methods button { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; }
+.booking-login-methods button[aria-pressed="true"] { border-color:var(--brand-text); background:var(--accent); }
+.booking-login-phone { display:grid; gap:6px; font-size:.9rem; }
+.booking-login-phone input { min-height:44px; padding:8px 12px; border:1px solid var(--border); border-radius:9px; width:100%; }

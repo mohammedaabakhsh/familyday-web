@@ -15,6 +15,8 @@ import {
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 
+const DayPriceContext = React.createContext<((date: Date) => string | null) | undefined>(undefined)
+
 function Calendar({
   className,
   classNames,
@@ -23,20 +25,24 @@ function Calendar({
   buttonVariant = "ghost",
   formatters,
   components,
+  dayPrice,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
+  dayPrice?: (date: Date) => string | null
 }) {
   const defaultClassNames = getDefaultClassNames()
 
   return (
+    <DayPriceContext.Provider value={dayPrice}>
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
         "group/calendar bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
-        className
+        className,
+        dayPrice && "calendar-with-prices"
       )}
       captionLayout={captionLayout}
       formatters={{
@@ -176,6 +182,7 @@ function Calendar({
       }}
       {...props}
     />
+    </DayPriceContext.Provider>
   )
 }
 
@@ -183,10 +190,13 @@ function CalendarDayButton({
   className,
   day,
   modifiers,
+  children,
   ...props
 }: React.ComponentProps<typeof DayButton>) {
   const defaultClassNames = getDefaultClassNames()
 
+  const priceForDay = React.useContext(DayPriceContext)
+  const price = !modifiers.hidden && !modifiers.outside ? priceForDay?.(day.date) : null
   const ref = React.useRef<HTMLButtonElement>(null)
   React.useEffect(() => {
     if (modifiers.focused) ref.current?.focus()
@@ -213,7 +223,8 @@ function CalendarDayButton({
         className
       )}
       {...props}
-    />
+      aria-label={price && props["aria-label"] ? `${props["aria-label"]}، ${price}` : props["aria-label"]}
+    >{children}{price && <span className="calendar-day-price">{price}</span>}</Button>
   )
 }
 

@@ -5,7 +5,7 @@ import { CalendarDays, Tag, X } from "lucide-react";
 import { arSA } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
-import { getNightlyRate, getResortPrice, nightCountLabel } from "./resort-pricing";
+import { getNightlyRate, getResortPrice, nightCountLabel, calendarNightlyPrice } from "./resort-pricing";
 import { RESORT_OFFERS, getResortOffer, getOfferIssue, isOfferDay, nextStayDate, normalizeExtensionHours, offerCheckoutLabel, type ResortOfferId } from "./resort-offers";
 import { ResortPriceAction } from "./resort-price";
 import type { DateField } from "./booking-navigation";
@@ -97,6 +97,7 @@ export default function ResortDates({open,cabinId,cabinName,from,to,offerId = nu
  const price = complete ? getResortPrice(arrival,departure,[],{},{cabinId,offerId:offer?.id,extensionHours:extraHours}) : null;
  const dayStatus = (d:Date) => days.connection === "connected" ? days.days.find(day => day.date === dateKey(d))?.status ?? "unknown" : "unknown";
  const sharedCalendar = {
+  dayPrice:cabinId ? (d:Date)=>{ if(dateKey(d)<dateKey(today())||dayStatus(d)==="unavailable") return null; const amount=calendarNightlyPrice(cabinId,dateKey(d),offer?.id); return amount===null?null:`${number(amount)} ر.س`; } : undefined,
   dir:"rtl" as const, month, onMonthChange:setMonth, locale:arSA, numerals:"latn" as const, showOutsideDays:false,
   modifiers:{available:(d:Date)=>dayStatus(d)==="available",unavailable:(d:Date)=>dayStatus(d)==="unavailable",outsideOffer:(d:Date)=>!!offer&&!isOfferDay(d)},
   modifiersClassNames:{available:"resort-day-available",unavailable:"resort-day-unavailable",outsideOffer:"resort-offer-day-outside"},
