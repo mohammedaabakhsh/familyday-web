@@ -3122,3 +3122,36 @@ small {
 .panoramic-calendar .resort-day-unavailable:not([data-selected=true]) button { background:transparent; color:var(--primary); }
 .panoramic-calendar .resort-day-available button::after,.panoramic-calendar .resort-day-unavailable button::after { content:""; position:absolute; bottom:3px; left:calc(50% - 3px); height:6px; width:6px; border-radius:50%; background:#27834d; }
 .panoramic-calendar .resort-day-unavailable button::after { background:#c44343; }
+
+/* Home is discovery; inventory lives on its own results route. */
+.home-destination-intro .destination-intro-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:66px; padding:6px 3px; color:#fff; font-size:clamp(.74rem,3.4vw,.93rem); font-weight:700; text-align:center; }
+.destination-intro-item span { display:grid; line-height:1.25; }
+.destination-intro-item small { font-size:.62rem; font-weight:500; color:#d7e8ec; }
+.destination-intro-item.coming-soon { opacity:.65; }
+.home-search-card .home-browse-all { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; margin-top:10px; min-height:45px; color:var(--primary); }
+.view-availability { padding-top:14px; }
+.results-choose-date { display:flex; width:100%; align-items:center; gap:8px; justify-content:center; margin-bottom:14px; }
+.home-discover { display:grid; gap:20px; padding:5px 0 18px; }
+.home-discover-section { min-width:0; }
+.home-discover-section .section-heading { margin-bottom:12px; }
+.home-discover-section .section-heading .text-button { display:flex; align-items:center; gap:3px; color:var(--brand-text); font-size:.84rem; }
+.home-offers-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.home-offer-tile { position:relative; overflow:hidden; border-radius:12px; isolation:isolate; min-height:135px; padding:12px; color:#fff; text-align:right; display:flex; align-items:flex-end; }
+.home-offer-tile img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.home-offer-tile::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,#102c3dea,transparent 120%); z-index:-1; }
+.home-offer-tile span { display:grid; gap:4px; }
+.home-offer-tile small { color:#fff; font-size:.72rem; }
+.home-offer-tile strong { font-size:.95rem; }
+.home-offer-tile b { font-size:1.12rem; }
+.home-experience-list { display:grid; gap:0; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.home-experience-list button { display:flex; align-items:center; gap:10px; min-height:54px; padding:10px 12px; text-align:right; background:white; color:var(--primary); }
+.home-experience-list button+button { border-top:1px solid var(--border); }
+.home-experience-list button>svg:first-child { color:var(--brand-text); }
+.home-experience-list button span { flex:1; }
+.home-recent-list { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(225px,75%); gap:10px; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:5px; }
+.home-recent-card { display:flex; gap:10px; align-items:center; padding:0 0 0 10px; text-align:right; border:1px solid var(--border); border-radius:11px; overflow:hidden; color:var(--primary); scroll-snap-align:start; }
+.home-recent-card img { width:92px; height:85px; object-fit:cover; flex-shrink:0; }
+.home-recent-card span { flex:1; display:grid; gap:3px; }
+.home-recent-card small { color:var(--muted-foreground); font-size:.78rem; }
+.home-location-link button { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; }
+@media(min-width:700px){.home-destination-intro .destination-intro-item{flex-direction:row;gap:8px;min-height:52px;font-size:1rem;text-align:right;} .home-offer-tile{min-height:190px;} .home-recent-list{grid-auto-columns:minmax(235px,32%);}}
