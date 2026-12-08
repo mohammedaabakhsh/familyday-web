@@ -46,17 +46,20 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
   if (bath) highlights.push(bath.includes("خارجي") ? "بانيو خارجي" : bath.includes("جاكوزي") ? "بانيو مع جاكوزي" : "بانيو داخلي");
   if (cabin.outdoor.includes("جلسة خارجية")) highlights.push("جلسة خارجية");
 
+  const isPanoramic = cabin.id === 10;
+
   return <div className="detail-body cabin-complete-details">
     <div className="cabin-title">
-      <VenueMapLink place={place} />
+      {!isPanoramic && <VenueMapLink place={place} />}
       {detailed ?
         <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
       : <>
         <h1>{cabin.name}</h1>
         <p>{cabin.suitable} · {guests(cabin.capacity)}</p>
       </>}
+      {isPanoramic && <VenueMapLink place={place} compact />}
     </div>
-    {detailed && (cabin.id === 10 ? (
+    {detailed && (isPanoramic ? (
       <ul className="description" style={{ listStyleType: "disc", paddingInlineStart: "1.25em" }}>
         <li>واجهات زجاجية تطل على الحديقة الخاصة</li>
         <li>بانيو بجاكوزي داخل غرفة النوم</li>
