@@ -56,7 +56,12 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
         <p>{cabin.suitable} · {guests(cabin.capacity)}</p>
       </>}
     </div>
-    {detailed && <p className="description">{cabin.description}</p>}
+    {detailed && (cabin.id === 10 ? (
+      <ul className="description" style={{ listStyleType: "disc", paddingInlineStart: "1.25em" }}>
+        <li>واجهات زجاجية تطل على الحديقة الخاصة</li>
+        <li>بانيو بجاكوزي داخل غرفة النوم</li>
+      </ul>
+    ) : <p className="description">{cabin.description}</p>)}
     {detailed && <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
       <div><dt><UsersRound aria-hidden="true" />سعة الضيوف</dt><dd>{guests(cabin.capacity)}</dd></div>
       <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>{cabin.rooms===1?"غرفة واحدة":"غرفتان"}</dd></div>
