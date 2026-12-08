@@ -10,10 +10,10 @@ export const REVIEW_LINKS: Record<string,string> = {
   chalet:"https://search.google.com/local/writereview?placeid=ChIJBx9eaoVnwRURtljowMtrzV4",
 };
 
-export function VenueMapLink({ place }: { place: Property }) {
+export function VenueMapLink({ place, compact = false }: { place: Property; compact?: boolean }) {
   if (!place.mapUrl) return null;
-  return <a className="venue-map-link" href={place.mapUrl} target="_blank" rel="noopener noreferrer">
-    <MapPin size={16} /><span>موقع {place.shortName} · {place.branch}</span><ChevronLeft size={15} />
+  return <a className="venue-map-link" style={compact ? { fontSize: "0.8125rem" } : undefined} href={place.mapUrl} target="_blank" rel="noopener noreferrer">
+    <MapPin size={compact ? 14 : 16} /><span>موقع {place.shortName} · {place.branch}</span><ChevronLeft size={compact ? 13 : 15} />
   </a>;
 }
 
