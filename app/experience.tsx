@@ -108,7 +108,7 @@ function DestinationIntro({ label, title, location = "خليج سلمان", icon
     <img src={image} alt={imageAlt} style={{width:"100%", aspectRatio:"16/9", objectFit:"cover", borderRadius:14}} />
     {children}
    </div>
-   <SheetClose asChild><button type="button" className="primary">تم</button></SheetClose>
+   <SheetClose asChild><button type="button" className="primary">رجوع</button></SheetClose>
   </SheetContent>
  </Sheet>;
 }
