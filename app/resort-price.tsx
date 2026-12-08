@@ -23,15 +23,22 @@ export function AccommodationCardPrice({cabinId, from, to, unavailable, browseOf
 }) {
  const base = getResortPrice(from,to,[],{},{cabinId});
  const offers = unavailable ? [] : matchingResortOffers(from,to,cabinId);
+ if (getResortOffer("midweek", cabinId)) {
+  const rate = getNightlyRate(cabinId);
+  const candidates = base?.stayAmount != null
+   ? [base.stayAmount, ...offers.map(offer => getResortPrice(from, to, [], {}, { cabinId, offerId: offer.id })?.stayAmount).filter((amount): amount is number => amount != null)]
+   : rate === null ? [] : [rate, ...RESORT_OFFERS.map(offer => Math.round(rate * (1 - offer.discount / 100)))];
+  return <div className="stay-price"><div>
+   <span className="nightly-price">{candidates.length > 0
+    ? <><small>يبدأ من</small><strong>{number(Math.min(...candidates))} <span>ر.س</span></strong></>
+    : <small>السعر قيد التحديد</small>}</span>
+   <small className="card-stay-total">إجمالي الإقامة حسب العرض والموعد</small>
+  </div></div>;
+ }
  const mainOffer = selectCardOffer(cabinId,from,to,unavailable,browseOffer);
  const discount = mainOffer ? getResortPrice(from,to,[],{},{cabinId,offerId:mainOffer.id,extensionHours:mainOffer.id===browseOffer?extensionHours:0}) : null;
  const short = offers.find(o=>o.shortStay&&o.id!==mainOffer?.id);
  const shortPrice = short ? getResortPrice(from,to,[],{},{cabinId,offerId:short.id}) : null;
- if(getResortOffer("midweek",cabinId) && !unavailable && !mainOffer){
-  const rate=getNightlyRate(cabinId);
-  const candidates=base?.stayAmount!=null ? [base.stayAmount,...offers.map(o=>getResortPrice(from,to,[],{},{cabinId,offerId:o.id})?.stayAmount).filter((v):v is number=>v!=null)] : rate===null?[]:[rate,...RESORT_OFFERS.map(o=>Math.round(rate*(1-o.discount/100)))];
-  if(candidates.length) return <div className="stay-price"><div><span className="nightly-price"><small>يبدأ من</small><strong>{number(Math.min(...candidates))} <span>ر.س</span></strong></span><small className="card-stay-total">{base ? "إجمالي الإقامة حسب العرض والموعد" : "حسب العرض والموعد"}</small></div></div>;
- }
  return <div className="stay-price"><div>
   {discount?.stayAmount != null && base?.stayAmount != null ? <>
    <div className="card-offer-price"><del>{number(base.stayAmount)} ر.س</del><strong>{number(discount.stayAmount)} <span>ر.س</span></strong></div>

@@ -26,7 +26,7 @@ import ResortBookingSteps from "./resort-booking-steps";
 import { isBookingStep, readRoute, routeHash, type DateField, type DateReturn, type ResortStep, type Route, type Screen } from "./booking-navigation";
 import OffersShowcase from "./offers-showcase";
 import { getResortOffer, matchingResortOffers, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
-import { getNightlyRate, getResortPrice, nightCountLabel, calendarNightlyPrice } from "./resort-pricing";
+import { getResortPrice, nightCountLabel, calendarNightlyPrice } from "./resort-pricing";
 import { cardHighlights } from "./card-highlights";
 import { differenceInCalendarDays } from "date-fns";
 import { AccommodationCardPrice, ResortPriceSummary, ResortPriceAction, selectCardOffer } from "./resort-price";
@@ -410,7 +410,7 @@ export default function Experience() {
   const status=hasDates?getStayAvailability(key,availability):"unknown";
   const isChalet=c.property==="chalet";
   const isResort=c.property==="resort";
-  const offers=isResort&&status!=="unavailable"?matchingResortOffers(from,to,key):[];
+  const offers=isResort ? RESORT_OFFERS : [];
   return <article className="stay-card" key={key} data-unit-id={key}>
    <button className="favorite-button" onClick={()=>toggleFavorite(key)} aria-pressed={favorites.includes(key)} aria-label={(favorites.includes(key)?"إزالة من المفضلة: ":"إضافة للمفضلة: ")+c.name}><Heart size={21} fill={favorites.includes(key)?"currentColor":"none"}/></button>
    <button className="stay-open" onClick={()=>openSelection(key)} aria-label={"عرض تفاصيل "+c.name}>
@@ -424,7 +424,7 @@ export default function Experience() {
       {!isResort&&!isChalet&&<><span><Waves size={16}/>{c.id===20?"مسبحان":"مسبح خاص"}</span><span><Armchair size={16}/>مساحة خارجية</span>{c.id===21&&<span><Volleyball size={16}/>ملعب طائرة</span>}</>}
      </div>
      <p className="card-highlight">{cardHighlights[c.id]??c.description.split("\n")[0]}</p>
-     {offers.length>0&&getNightlyRate(key)===null&&<div className="card-matching-offers">{offers.map(o=><span key={o.id}><Tag size={14}/>{o.shortStay?"10 ساعات":"وسط الأسبوع"} · خصم {o.discount}٪</span>)}</div>}
+     {offers.length>0&&<div className="card-matching-offers">{offers.map(o=><span key={o.id}><Tag size={14}/>{o.shortStay?"10 ساعات":"وسط الأسبوع"} · خصم {o.discount}٪</span>)}</div>}
      <AccommodationCardPrice cabinId={key} from={from} to={to} unavailable={status==="unavailable"} browseOffer={isResort?browseOffer:null} extensionHours={browseExtension}/>
      <span className="stay-link">{status==="unavailable"?"التفاصيل ومواعيد أخرى":"عرض التفاصيل والصور"}</span>
     </div>
