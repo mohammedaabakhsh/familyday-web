@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Bell, Search, TreePalm, Share2, Phone, Home, Building2, Tag, CalendarDays, UserRound, Heart, ChevronRight, ChevronLeft, X, Check, UsersRound, BedDouble, Waves, Armchair, Bath, Volleyball, MapPin, Info, CircleHelp, ImageIcon, Clock3, ShieldCheck, ConciergeBell } from "lucide-react";
+import { Bell, Search, TreePalm, Share2, Phone, Home, Building2, Tag, CalendarDays, UserRound, Heart, ChevronRight, ChevronLeft, X, Check, UsersRound, BedDouble, Waves, Armchair, Bath, Volleyball, MapPin, Info, CircleHelp, Gift, ImageIcon, Clock3, ShieldCheck, ConciergeBell } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -14,7 +14,7 @@ import { DRAFT_KEY, readBookingDraft } from "./booking-draft";
 import cabinData from "./cabins.json";
 import { chalet } from "./chalet-data";
 import CabinDetails from "./cabin-details";
-import { AccountMenu, AccountInfo, BookingExample, LoginMethods, accountInfoTitles, type AccountSession } from "./account-pages";
+import { AccountMenu, AccountInfo, BookingExample, LoginMethods, accountInfoTitles, LOYALTY_CARD_URL, type AccountSession } from "./account-pages";
 import { CabinMap, CabinComparison, StayComparison, ChaletMap } from "./guide-exploration";
 import reference from "./guide-reference.json";
 import { sectionAvailability } from "./stay-pricing";
@@ -38,7 +38,7 @@ import { loadAvailability, loadCabinCalendar, type CabinCalendarResult, type Ava
 const ServiceDirectory = lazy(() => import("./service-directory"));
 
 const HOME_EXPERIENCES = [
- { title: "التنسيقات", venue: "resort", section: "التنسيقات", photo: "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp" },
+ { title: "التنسيقات", venue: "resort", section: "التنسيقات", photo: "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp", photoPosition: "center top" },
  { title: "الجلسات الخارجية", venue: "resort", section: "الجلسات الخارجية", photo: "/assets/jalsat_3.webp" },
  { title: "السينما الخاصة", venue: "resort", section: "جلسة السينما", photo: "/assets/imgs/coordination/complete/13-lighting-v4.webp" },
  { title: "طاولات الطعام", venue: "resort", section: "تجهيز طاولة الطعام", photo: "/assets/imgs/tawilat_1.webp" },
@@ -446,14 +446,22 @@ export default function Experience() {
    <section className="home-discover-section">
     <div className="section-heading"><h2>تجارب يوم العائلة</h2></div>
     <div className="home-experience-list">
-     {HOME_EXPERIENCES.map(({ title, venue, section, photo, subtitle }) =>
+     {HOME_EXPERIENCES.map(({ title, venue, section, photo, photoPosition, subtitle }) =>
       <button className="home-experience-card" key={title} type="button"
        onClick={() => openDirectory("services", venue + "~" + encodeURIComponent(section))}>
-       <img src={photo} alt="" loading="lazy"/>
+       <img src={photo} alt="" loading="lazy" style={{ objectPosition: photoPosition }}/>
        <span><strong>{title}</strong>{subtitle && <small>{subtitle}</small>}</span>
       </button>
      )}
     </div>
+   </section>
+   <section className="home-discover-section">
+    <div className="section-heading"><h2>بطاقة الولاء</h2></div>
+    <a className="home-loyalty-card" href={LOYALTY_CARD_URL} target="_blank" rel="noopener noreferrer">
+     <span className="home-loyalty-icon"><Gift size={26} aria-hidden="true"/></span>
+     <span className="home-loyalty-copy"><strong>اختم 3 حجوزات والرابع مجانًا</strong><small>افتح بطاقة الولاء</small></span>
+     <ChevronLeft size={20} aria-hidden="true"/>
+    </a>
    </section>
    {recent.length>0 && <section className="home-discover-section"><div className="section-heading"><h2>تصفحتها مؤخرا</h2><button className="text-button" onClick={()=>setRecent([])}>حذف</button></div><div className="home-recent-list">{recent.map(key=>{const unit=selectionUnits(key)[0];return unit&&<button key={key} type="button" className="home-recent-card" onClick={()=>openSelection(key)}><img src={unit.images[0]} alt=""/><span><strong>{selectionName(key)}</strong><small>{getProperty(selectionProperty(key))?.shortName}</small></span><ChevronLeft size={16}/></button>})}</div></section>}
  </div>}

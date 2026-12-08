@@ -7,6 +7,8 @@ import reference from "./guide-reference.json";
 import { PROPERTIES } from "./property-catalog";
 import { REVIEW_LINKS } from "./venue-locations";
 
+export const LOYALTY_CARD_URL = "https://loyapro.com/c/MjUyNg==";
+
 type Destination = "resort" | "stay" | "chalet";
 type Fact = { question: string; answer: string };
 const fact = (question:string,answer:string):Fact => ({question,answer});
@@ -133,7 +135,7 @@ export function AccountInfo({id,onHelp,onBrowse,onFaq,onInfo,onLocations,initial
   {id==="profile"&&<PersonalData session={session} onSession={onSession}/>}
   {id==="login"&&<><p>اختر طريقة تسجيل الدخول</p><LoginMethods phone={session.phone}/></>}
   {id==="notifications"&&<Preferences/>}
-  {id==="loyalty"&&<div className="account-info-card loyalty-info"><Gift size={38}/><h2>بطاقة ولاء يوم العائلة</h2><p>اختم 3 حجوزات… والرابع علينا</p><div className="loyalty-stamps">{[1,2,3,4].map(n=><span key={n}>{n===4?<Gift size={22}/>:n}<small>{n===4?"مجانا":"حجز"}</small></span>)}</div><p>استمتع بالعروض والخصومات الحصرية مع بطاقة الولاء.</p><a className="primary" href="https://loyapro.com/c/MjUyNg==" target="_blank" rel="noopener noreferrer">بطاقة الولاء</a></div>}
+  {id==="loyalty"&&<div className="account-info-card loyalty-info"><Gift size={38}/><h2>بطاقة ولاء يوم العائلة</h2><p>اختم 3 حجوزات… والرابع علينا</p><div className="loyalty-stamps">{[1,2,3,4].map(n=><span key={n}>{n===4?<Gift size={22}/>:n}<small>{n===4?"مجانا":"حجز"}</small></span>)}</div><p>استمتع بالعروض والخصومات الحصرية مع بطاقة الولاء.</p><a className="primary" href={LOYALTY_CARD_URL} target="_blank" rel="noopener noreferrer">بطاقة الولاء</a></div>}
   {!id || !accountInfoTitles[id] ? <button className="secondary" onClick={onHelp}>المساعدة والتواصل</button>:null}
  </div>;
 }

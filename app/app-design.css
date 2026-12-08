@@ -3173,6 +3173,22 @@ small {
 .home-experience-card strong { font-size:clamp(1rem,3.8vw,1.25rem); }
 .home-experience-card small { font-size:.82rem; }
 .home-experience-card:focus-visible { outline:2px solid var(--brand-text); outline-offset:2px; }
+.home-loyalty-card {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:16px 14px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:#effafb;
+  color:var(--primary);
+  text-decoration:none;
+}
+.home-loyalty-icon { display:grid; place-items:center; flex:0 0 46px; height:46px; border-radius:12px; background:var(--primary); color:white; }
+.home-loyalty-copy { display:grid; flex:1; gap:4px; }
+.home-loyalty-copy small { color:var(--brand-text); }
+.home-loyalty-card>svg { flex-shrink:0; }
+.home-loyalty-card:focus-visible { outline:2px solid var(--brand-text); outline-offset:2px; }
 .home-recent-list { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(225px,75%); gap:10px; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:5px; }
 .home-recent-card { display:flex; gap:10px; align-items:center; padding:0 0 0 10px; text-align:right; border:1px solid var(--border); border-radius:11px; overflow:hidden; color:var(--primary); scroll-snap-align:start; }
 .home-recent-card img { width:92px; height:85px; object-fit:cover; flex-shrink:0; }
