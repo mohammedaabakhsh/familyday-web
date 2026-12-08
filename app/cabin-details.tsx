@@ -12,6 +12,23 @@ import { chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } from "./
 type Cabin = typeof cabinData[number];
 const guests = (value: number) => value === 2 ? "حتى ضيفين" : `حتى ${value} ${value <= 10 ? "ضيوف" : "ضيفًا"}`;
 
+const domeHighlights = ["بانيو داخلي في غرفة النوم", "جاكوزي وسرير تشميس داخل المسبح"];
+const greekHighlights = ["تصميم مستوحى من الطراز اليوناني"];
+const resortSummaryHighlights: Partial<Record<number, string[]>> = {
+  1: domeHighlights,
+  2: ["بانيو خارجي بخصوصية كاملة"],
+  3: ["صالة داخلية واسعة", "باب داخلي يربطه برويال عند حجز الكوخين معًا"],
+  4: greekHighlights,
+  5: ["طابع أفريقي بلمسات من الخشب والبامبو والقش"],
+  6: ["طابع بوهيمي بلمسات مستوحاة من الطبيعة"],
+  7: ["تصميم داخلي بلمسات فرنسية أنيقة"],
+  8: ["تصميم مستوحى من الطراز الريفي الأوروبي"],
+  9: ["أكبر أكواخ المنتجع", "باب داخلي يربطه بالكوخ الكلاسيكي عند حجز الكوخين معًا"],
+  10: ["واجهات زجاجية تطل على الحديقة الخاصة", "بانيو بجاكوزي داخل غرفة النوم"],
+  12: domeHighlights,
+  13: greekHighlights,
+};
+
 function FeatureList({ items }: { items: string[] }) {
   return <ul className="detail-feature-list">{items.map(item => <li key={item}><Check size={17} /><span>
     {item.split(/(\d+\s*×\s*\d+(?:\s*م)?|\d+\s*سم)/).map((part, index) =>
@@ -46,23 +63,22 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
   if (bath) highlights.push(bath.includes("خارجي") ? "بانيو خارجي" : bath.includes("جاكوزي") ? "بانيو مع جاكوزي" : "بانيو داخلي");
   if (cabin.outdoor.includes("جلسة خارجية")) highlights.push("جلسة خارجية");
 
-  const isPanoramic = cabin.id === 10;
+  const summaryHighlights = isResort ? resortSummaryHighlights[cabin.id] : undefined;
 
   return <div className="detail-body cabin-complete-details">
     <div className="cabin-title">
-      {!isPanoramic && <VenueMapLink place={place} />}
+      {!isResort && <VenueMapLink place={place} />}
       {detailed ?
         <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
       : <>
         <h1>{cabin.name}</h1>
         <p>{cabin.suitable} · {guests(cabin.capacity)}</p>
       </>}
-      {isPanoramic && <VenueMapLink place={place} compact />}
+      {isResort && <VenueMapLink place={place} compact />}
     </div>
-    {detailed && (isPanoramic ? (
+    {detailed && (summaryHighlights ? (
       <ul className="description" style={{ listStyleType: "disc", paddingInlineStart: "1.25em" }}>
-        <li>واجهات زجاجية تطل على الحديقة الخاصة</li>
-        <li>بانيو بجاكوزي داخل غرفة النوم</li>
+        {summaryHighlights.map(feature => <li key={feature}>{feature}</li>)}
       </ul>
     ) : <p className="description">{cabin.description}</p>)}
     {detailed && <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
