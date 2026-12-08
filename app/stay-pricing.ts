@@ -10,11 +10,11 @@ export type StayRates = {
 };
 
 type OtherVenue = "stay" | "chalet";
-export const OTHER_OFFERS: { id: string; venue: OtherVenue; title: string; discount: number; days: number[]; daysLabel: string }[] = [
-  { id: "stay-midweek", venue: "stay", title: "عرض وسط الأسبوع", discount: 25, days: [6, 0, 1, 2, 3], daysLabel: "السبت إلى الأربعاء" },
-  { id: "stay-thursday", venue: "stay", title: "عرض الخميس", discount: 10, days: [4], daysLabel: "الخميس" },
-  { id: "chalet-midweek", venue: "chalet", title: "عرض وسط الأسبوع", discount: 15, days: [6, 0, 1, 2, 3], daysLabel: "السبت إلى الأربعاء" },
-  { id: "chalet-weekend", venue: "chalet", title: "عرض نهاية الأسبوع", discount: 10, days: [4, 5], daysLabel: "الخميس والجمعة" },
+export const OTHER_OFFERS: { id: string; venue: OtherVenue; title: string; discount: number; days: number[]; daysLabel: string; image: string }[] = [
+  { id: "stay-midweek", image: "/assets/sec1_1.webp", venue: "stay", title: "عرض وسط الأسبوع", discount: 25, days: [6, 0, 1, 2, 3], daysLabel: "السبت إلى الأربعاء" },
+  { id: "stay-thursday", image: "/assets/sec2_1.webp", venue: "stay", title: "عرض الخميس", discount: 10, days: [4], daysLabel: "الخميس" },
+  { id: "chalet-midweek", image: "/assets/imgs/chalet_2.webp", venue: "chalet", title: "عرض وسط الأسبوع", discount: 15, days: [6, 0, 1, 2, 3], daysLabel: "السبت إلى الأربعاء" },
+  { id: "chalet-weekend", image: "/assets/imgs/chalet_1.webp", venue: "chalet", title: "عرض نهاية الأسبوع", discount: 10, days: [4, 5], daysLabel: "الخميس والجمعة" },
 ];
 
 export function otherOffersFor(id: string) {

@@ -36,7 +36,7 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
  offers.push(...OTHER_OFFERS.map(offer => ({
   id: offer.id, venue: offer.venue, title: offer.title,
   category: offer.venue === "stay" ? "الاستراحة · خليج سلمان" : "الشاليه · المروج",
-  image: offer.venue === "stay" ? reference.destinations.stay : reference.destinations.chalet,
+  image: offer.image,
   headline: `خصم ${offer.discount}٪`, daysLabel: offer.daysLabel,
   terms: [`جميع ليالي الإقامة ضمن أيام العرض: ${offer.daysLabel}.`, "الخصم على الإقامة فقط."],
   choose: () => onOtherChoose(offer.venue),
