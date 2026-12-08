@@ -2923,8 +2923,8 @@ small {
 .availability-summary { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:0 0 14px; font-size:.86rem; color:var(--muted-foreground); }
 .availability-summary .available-count { color:#18724f; font-weight:700; }
 .availability-summary .unavailable-count { color:#a23d43; font-weight:700; }
-.card-matching-offers { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; }
-.card-matching-offers span { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; color:#126b74; background:#e7f7f8; border-radius:8px; font-size:.75rem; font-weight:700; }
+.card-matching-offers { display:flex; gap:5px; margin:8px 0; max-width:100%; overflow-x:auto; padding-bottom:4px; scroll-snap-type:x proximity; }
+.card-matching-offers span { flex:none; scroll-snap-align:start; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; padding:4px 8px; color:#126b74; background:#e7f7f8; border-radius:8px; font-size:.75rem; font-weight:700; }
 .matching-offer-panel { margin:0 0 14px; border:1px solid #cbe7ea; border-radius:13px; padding:12px; background:#f6fcfc; color:var(--primary); }
 .matching-offer-panel>p { font-size:.8rem; margin:3px 0 8px; }
 .matching-offer-option { display:flex; width:100%; align-items:center; text-align:right; gap:8px; color:var(--primary); padding:9px 7px; border-top:1px solid #d9e9eb; }
@@ -3242,3 +3242,5 @@ small {
 .view-availability .inventory-tools button:hover { text-decoration:underline; }
 .view-availability .inventory :is(.result-room-filters,.section-filters) { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
 .view-availability .inventory :is(.result-room-filters,.section-filters) button { flex:0 0 auto; min-height:36px; padding:4px 10px; border-radius:8px; font-size:.78rem; white-space:nowrap; }
+
+.stay-info { min-width:0; }

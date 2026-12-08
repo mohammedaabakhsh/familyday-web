@@ -9,6 +9,19 @@ export type StayRates = {
   lastOfferNight: string;
 };
 
+type OtherVenue = "stay" | "chalet";
+export const OTHER_OFFERS: { id: string; venue: OtherVenue; title: string; discount: number; days: number[]; daysLabel: string }[] = [
+  { id: "stay-midweek", venue: "stay", title: "عرض وسط الأسبوع", discount: 25, days: [6, 0, 1, 2, 3], daysLabel: "السبت إلى الأربعاء" },
+  { id: "stay-thursday", venue: "stay", title: "عرض الخميس", discount: 10, days: [4], daysLabel: "الخميس" },
+  { id: "chalet-midweek", venue: "chalet", title: "عرض وسط الأسبوع", discount: 15, days: [6, 0, 1, 2, 3], daysLabel: "السبت إلى الأربعاء" },
+  { id: "chalet-weekend", venue: "chalet", title: "عرض نهاية الأسبوع", discount: 10, days: [4, 5], daysLabel: "الخميس والجمعة" },
+];
+
+export function otherOffersFor(id: string) {
+  const venue = id === "chalet" ? "chalet" : id === "20" || id === "21" ? "stay" : null;
+  return OTHER_OFFERS.filter(offer => offer.venue === venue);
+}
+
 const day = 86_400_000;
 function dateNumber(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
@@ -33,7 +46,8 @@ export function getOtherNightlyRate(id: string, rates: StayRates = settings): nu
 export function getOtherOfferNightlyRate(id: string, rates: StayRates = settings): number | null {
   const base = getOtherNightlyRate(id, rates);
   if (!validRate(base)) return null;
-  if (id === "chalet") return Math.round(base * 85) / 100;
+  const offers = otherOffersFor(id);
+  if (offers.length) return Math.round(base * (100 - Math.max(...offers.map(offer => offer.discount)))) / 100;
   if (id === "both" && !rates.firstOfferNight && !rates.lastOfferNight && validRate(rates.bothSectionsNightly)) return Math.min(base, rates.bothSectionsNightly);
   return base;
 }
@@ -46,7 +60,13 @@ export function stayQuote(id: string, from: string, to: string, rates: StayRates
   if (!validRate(base)) return null;
   const original = Math.round(base * nights * 100) / 100;
   const special = rates.bothSectionsNightly;
-  let savings = id === "chalet" ? Math.round(original * 15) / 100 : 0;
+  const discount = otherOffersFor(id).find(offer => {
+    for (let night = arrival; night < departure; night++) {
+      if (!offer.days.includes(new Date(night * day).getUTCDay())) return false;
+    }
+    return true;
+  })?.discount ?? 0;
+  let savings = Math.round(original * discount) / 100;
   if (id === "both" && validRate(special) && special < base) {
     const start = rates.firstOfferNight ? Math.max(arrival, dateNumber(rates.firstOfferNight)) : arrival;
     const end = rates.lastOfferNight ? Math.min(departure, dateNumber(rates.lastOfferNight) + 1) : departure;

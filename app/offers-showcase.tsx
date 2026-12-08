@@ -5,6 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
 import reference from "./guide-reference.json";
 import cabins from "./cabins.json";
+import { OTHER_OFFERS } from "./stay-pricing";
 import { getNightlyRate } from "./resort-pricing";
 
 type Venue = "resort" | "stay" | "chalet";
@@ -21,23 +22,25 @@ type Offer = {
 type Props = {
  selectedId?: string; onDetails: (id: string) => void;
  onResortChoose: (id: ResortOfferId) => void;
- onChaletChoose: () => void;
+ onOtherChoose: (venue: "stay" | "chalet") => void;
 };
 
-export default function OffersShowcase({ selectedId, onDetails, onResortChoose, onChaletChoose }: Props) {
- const [venue,setVenue] = useState<Venue>(selectedId === "stay-both" ? "stay" : selectedId === "chalet-preview" ? "chalet" : "resort");
+export default function OffersShowcase({ selectedId, onDetails, onResortChoose, onOtherChoose }: Props) {
+ const [venue,setVenue] = useState<Venue>(OTHER_OFFERS.find(offer => offer.id === selectedId)?.venue ?? "resort");
  const offers: Offer[] = RESORT_OFFERS.map(offer => ({
   id: offer.id, venue:"resort", title: offer.title, category: "المنتجع · خليج سلمان",
-  image: offer.shortStay ? cabins.find(c=>c.id===1)!.images[0] : reference.destinations.resort,
+  image: offer.image ?? (offer.shortStay ? cabins.find(c=>c.id===1)!.images[0] : reference.destinations.resort),
   headline: `خصم ${offer.discount}٪`, daysLabel: offer.daysLabel,
   example: (()=>{const rate=getNightlyRate("1");return rate===null?undefined:`بيت الدوم 1: ${rate} ر.س قبل الخصم، ${Math.round(rate*(1-offer.discount/100))} ر.س بعد الخصم`;})(), terms: offer.terms, choose: () => onResortChoose(offer.id),
  }));
- offers.push({
-  id:"chalet-preview", venue:"chalet", title:"إقامة عائلية مميزة", category:"الشاليه · المروج",
-  image:reference.destinations.chalet, headline:"خصم 15٪", choose:onChaletChoose,
-  example: (()=>{const rate=getNightlyRate("chalet");return rate===null?undefined:`${rate} ر.س قبل الخصم، ${Math.round(rate*.85)} ر.س بعد الخصم`;})(),
-  terms:["خصم 15٪ على سعر إقامة الشاليه.","اختر موعد الإقامة للاطلاع على السعر بعد الخصم.","الخصم على الإقامة فقط."],
- });
+ offers.push(...OTHER_OFFERS.map(offer => ({
+  id: offer.id, venue: offer.venue, title: offer.title,
+  category: offer.venue === "stay" ? "الاستراحة · خليج سلمان" : "الشاليه · المروج",
+  image: offer.venue === "stay" ? reference.destinations.stay : reference.destinations.chalet,
+  headline: `خصم ${offer.discount}٪`, daysLabel: offer.daysLabel,
+  terms: [`جميع ليالي الإقامة ضمن أيام العرض: ${offer.daysLabel}.`, "الخصم على الإقامة فقط."],
+  choose: () => onOtherChoose(offer.venue),
+ })));
  const selected = offers.find(offer=>offer.id===selectedId);
  function banner(offer:Offer) {
   return <div className="offer-showcase-banner">

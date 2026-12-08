@@ -1,12 +1,14 @@
 import { addDays, differenceInCalendarDays, format } from "date-fns";
 import cabins from "./cabins.json";
 
-export type ResortOfferId = "ten-hours" | "midweek";
-export type ResortOffer = { id: ResortOfferId; title: string; discount: number; shortStay: boolean; timeLabel: string; daysLabel: string; terms: string[] };
+export type ResortOfferId = "ten-hours" | "midweek" | "thursday" | "friday";
+export type ResortOffer = { id: ResortOfferId; title: string; discount: number; shortStay: boolean; days: number[]; image?: string; timeLabel: string; daysLabel: string; terms: string[] };
 const resortUnitIds = new Set(cabins.filter(cabin => cabin.property === "resort").map(cabin => String(cabin.id)));
 export const RESORT_OFFERS: ResortOffer[] = [
- { id: "ten-hours", title: "عرض 10 ساعات", discount: 45, shortStay: true, daysLabel: "الأحد إلى الأربعاء", timeLabel: "4 عصرًا — 2 ليلًا", terms: ["من الأحد إلى الأربعاء، باستثناء الإجازات.", "إقامة لمدة 10 ساعات، والخروج الساعة 2 ليلًا من اليوم التالي.", "التمديد اختياري: 40 ريالًا للساعة، حتى الساعة 10 صباحًا كحد أقصى، حسب التوفر.", "الخصم على الإقامة فقط، ولا يشمل الإضافات أو ساعات التمديد."] },
- { id: "midweek", title: "عرض وسط الأسبوع", discount: 15, shortStay: false, daysLabel: "السبت إلى الأربعاء", timeLabel: "4 عصرًا — 12 ظهرًا", terms: ["من السبت إلى الأربعاء على جميع أكواخ المنتجع.", "يجب أن تكون جميع ليالي الإقامة ضمن أيام العرض.", "الخروج الساعة 12 ظهرًا من اليوم التالي لآخر ليلة.", "الخصم على الإقامة فقط، ولا يجمع مع عرض آخر."] },
+ { id: "ten-hours", title: "عرض 10 ساعات", discount: 45, days: [0, 1, 2, 3], shortStay: true, daysLabel: "الأحد إلى الأربعاء", timeLabel: "4 عصرًا — 2 ليلًا", terms: ["من الأحد إلى الأربعاء، باستثناء الإجازات.", "إقامة لمدة 10 ساعات، والخروج الساعة 2 ليلًا من اليوم التالي.", "التمديد اختياري: 40 ريالًا للساعة، حتى الساعة 10 صباحًا كحد أقصى، حسب التوفر.", "الخصم على الإقامة فقط، ولا يشمل الإضافات أو ساعات التمديد."] },
+ { id: "midweek", title: "عرض وسط الأسبوع", discount: 20, days: [6, 0, 1, 2, 3], shortStay: false, daysLabel: "السبت إلى الأربعاء", timeLabel: "4 عصرًا — 12 ظهرًا", terms: ["من السبت إلى الأربعاء على جميع أكواخ المنتجع.", "يجب أن تكون جميع ليالي الإقامة ضمن أيام العرض.", "الخروج الساعة 12 ظهرًا من اليوم التالي لآخر ليلة.", "الخصم على الإقامة فقط، ولا يجمع مع عرض آخر."] },
+ { id: "thursday", title: "عرض الخميس", discount: 15, days: [4], shortStay: false, daysLabel: "الخميس", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 10)!.images[0], terms: ["خصم 15٪ على إقامة الخميس عند اختيار العرض."] },
+ { id: "friday", title: "عرض الجمعة", discount: 10, days: [5], shortStay: false, daysLabel: "الجمعة", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 9)!.images[0], terms: ["خصم 10٪ على إقامة الجمعة عند اختيار العرض."] },
 ];
 
 // Populate from the owner's authoritative holiday/blackout calendar before live booking.
@@ -15,7 +17,7 @@ export const RESORT_OFFER_EXCLUDED_DATES: string[] = [];
 export const parseStayDate = (date: string) => new Date(`${date}T12:00:00`);
 export const nextStayDate = (date: string) => format(addDays(parseStayDate(date), 1), "yyyy-MM-dd");
 export const getResortOffer = (id?: string | null, cabinId?: string) => !!cabinId && resortUnitIds.has(cabinId) ? RESORT_OFFERS.find(offer => offer.id === id) ?? null : null;
-export const isOfferDay = (date: Date, excludedDates = RESORT_OFFER_EXCLUDED_DATES, offer?: ResortOffer | null) => ![4,5].includes(date.getDay()) && !(offer?.shortStay && date.getDay() === 6) && !excludedDates.includes(format(date, "yyyy-MM-dd"));
+export const isOfferDay = (date: Date, excludedDates = RESORT_OFFER_EXCLUDED_DATES, offer?: ResortOffer | null) => (offer ? offer.days.includes(date.getDay()) : ![4,5].includes(date.getDay())) && !excludedDates.includes(format(date, "yyyy-MM-dd"));
 
 export function getOfferIssue(offer: ResortOffer | null, from: string, to: string, excludedDates = RESORT_OFFER_EXCLUDED_DATES): string | null {
  if (!offer) return null;

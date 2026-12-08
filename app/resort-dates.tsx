@@ -31,8 +31,6 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
  const [check,setCheck] = useState<{key:string; result:AvailabilityResult} | null>(null);
  const offer = resolveOffer(draftOfferId,cabinId);
  const [offersOpen,setOffersOpen] = useState(false);
- const midweek = simplified ? getResortOffer("midweek",cabinId) : null;
- const shortOffer = simplified ? getResortOffer("ten-hours",cabinId) : null;
  useEffect(() => {
   if (!open) return;
   const initialOffer = resolveOffer(offerId,cabinId);
@@ -117,7 +115,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
     <div className="calendar-rate-heading"><Tag size={16}/>نوع الإقامة</div>
     <div className="calendar-rate-options" role="group" aria-label="نوع الإقامة">
       <button type="button" aria-pressed={!offer} onClick={()=>selectOffer("")}><strong>إقامة عادية</strong><small>السعر الأساسي</small></button>
-      {RESORT_OFFERS.map(plan=><button type="button" key={plan.id} aria-pressed={offer?.id===plan.id} onClick={()=>selectOffer(plan.id)}><strong>{plan.shortStay?"عرض 10 ساعات":"وسط الأسبوع"}</strong><small>خصم {number(plan.discount)}٪</small></button>)}
+      {RESORT_OFFERS.map(plan=><button type="button" key={plan.id} aria-pressed={offer?.id===plan.id} onClick={()=>selectOffer(plan.id)}><strong>{plan.title}</strong><small>خصم {number(plan.discount)}٪</small></button>)}
     </div>
    </div>}
    {!simplified && offer && <details className="calendar-offer-terms"><summary>شروط {offer.title}</summary>
@@ -146,7 +144,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
        <div className="sheet-handle"/><SheetClose asChild><button className="sheet-close icon-button" aria-label="إغلاق العروض"><X size={23}/></button></SheetClose>
        <SheetTitle>العروض المتاحة</SheetTitle><SheetDescription>اختر عرضًا لمعاينة الأسعار</SheetDescription>
        <div className="pilot-offers-content">
-        {[shortOffer,midweek].map(plan=>plan && <button key={plan.id} type="button" className="pilot-offer-card" aria-pressed={offer?.id===plan.id} onClick={()=>{if(plan.shortStay && !offer?.shortStay && range?.from && range?.to && dateKey(range.to)!==nextStayDate(dateKey(range.from)) && !window.confirm("عرض 10 ساعات لإقامة واحدة. هل تريد تغيير مدة الإقامة؟"))return;selectOffer(plan.id);setOffersOpen(false);}}>
+        {RESORT_OFFERS.filter(plan => getResortOffer(plan.id, cabinId)).map(plan => <button key={plan.id} type="button" className="pilot-offer-card" aria-pressed={offer?.id===plan.id} onClick={()=>{if(plan.shortStay && !offer?.shortStay && range?.from && range?.to && dateKey(range.to)!==nextStayDate(dateKey(range.from)) && !window.confirm("عرض 10 ساعات لإقامة واحدة. هل تريد تغيير مدة الإقامة؟"))return;selectOffer(plan.id);setOffersOpen(false);}}>
           <span><strong>{plan.title}</strong><b>خصم {plan.discount}٪</b></span><small>{plan.daysLabel} · {plan.timeLabel}</small><small>{plan.shortStay ? "إقامة واحدة · تمديد اختياري حسب التوفر" : "جميع ليالي الإقامة ضمن أيام العرض"}</small>
         </button>)}
         <button type="button" className="pilot-offer-card" aria-pressed={!offer} onClick={()=>{selectOffer("");setOffersOpen(false);}}><span><strong>بدون عرض</strong></span><small>متابعة بالسعر الأساسي</small></button>
@@ -154,7 +152,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
       </SheetContent>
     </Sheet>
    </div>}
-   {offer && <p className="calendar-caption">{offer.shortStay ? "عرض 10 ساعات من الأحد إلى الأربعاء، باستثناء الإجازات." : "ليالي الخميس والجمعة خارج العرض. يمكن المغادرة يوم الخميس بعد إقامة الأربعاء."}</p>}
+   {offer && <p className="calendar-caption">{offer.shortStay ? "عرض 10 ساعات من الأحد إلى الأربعاء، باستثناء الإجازات." : `ليالي العرض: ${offer.daysLabel}.`}</p>}
    {offer?.shortStay && <label className="offer-extension">تمديد الإقامة <span>40 ر.س لكل ساعة · حسب التوفر</span><select value={extraHours} onChange={event=>setExtraHours(normalizeExtensionHours(Number(event.target.value)))}>{Array.from({length:9},(_,hours)=><option key={hours} value={hours}>{hours===0?"بدون تمديد — الخروج 2 ليلًا":`+ ${number(hours)} ${hours===1?"ساعة":"ساعات"} — ${offerCheckoutLabel(offer,hours)} (+${number(hours*40)} ر.س)`}</option>)}</select></label>}
    {offerIssue && <p className="offer-date-issue" role="status">{offerIssue}</p>}
    {cabinId && days.connection === "connected" && days.days.some(day => day.status !== "unknown") && <div className="calendar-legend"><span><i className="available-dot"/>ليلة متاحة</span><span><i className="unavailable-dot"/>ليلة غير متاحة</span></div>}
