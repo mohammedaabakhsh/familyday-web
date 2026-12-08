@@ -38,7 +38,7 @@ import { loadAvailability, loadCabinCalendar, type CabinCalendarResult, type Ava
 const ServiceDirectory = lazy(() => import("./service-directory"));
 
 const HOME_EXPERIENCES = [
- { title: "التنسيقات", venue: "resort", section: "التنسيقات", photo: "/assets/imgs/coordination/vip/02-yellow-heart-v2.webp" },
+ { title: "التنسيقات", venue: "resort", section: "التنسيقات", photo: "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp" },
  { title: "الجلسات الخارجية", venue: "resort", section: "الجلسات الخارجية", photo: "/assets/jalsat_3.webp" },
  { title: "السينما الخاصة", venue: "resort", section: "جلسة السينما", photo: "/assets/imgs/coordination/complete/13-lighting-v4.webp" },
  { title: "طاولات الطعام", venue: "resort", section: "تجهيز طاولة الطعام", photo: "/assets/imgs/tawilat_1.webp" },
