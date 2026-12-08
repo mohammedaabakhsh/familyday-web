@@ -458,9 +458,15 @@ export default function Experience() {
    <section className="home-discover-section">
     <div className="section-heading"><h2>بطاقة الولاء</h2></div>
     <a className="home-loyalty-card" href={LOYALTY_CARD_URL} target="_blank" rel="noopener noreferrer">
-     <span className="home-loyalty-icon"><Gift size={26} aria-hidden="true"/></span>
-     <span className="home-loyalty-copy"><strong>اختم 3 حجوزات والرابع مجانًا</strong><small>افتح بطاقة الولاء</small></span>
-     <ChevronLeft size={20} aria-hidden="true"/>
+     <span className="home-loyalty-copy">
+      <small>احصل على بطاقة الولاء</small>
+      <strong>واكسب ليلة مجانية</strong>
+      <span>اختم 3 حجوزات والرابع مجانًا <ChevronLeft size={15} aria-hidden="true"/></span>
+     </span>
+     <span className="home-loyalty-art" aria-hidden="true">
+      <span className="home-loyalty-art-name" dir="ltr">FAMILY DAY</span>
+      <span className="home-loyalty-art-stamps"><i>1</i><i>2</i><i>3</i><i><Gift size={13}/></i></span>
+     </span>
     </a>
    </section>
    {recent.length>0 && <section className="home-discover-section"><div className="section-heading"><h2>تصفحتها مؤخرا</h2><button className="text-button" onClick={()=>setRecent([])}>حذف</button></div><div className="home-recent-list">{recent.map(key=>{const unit=selectionUnits(key)[0];return unit&&<button key={key} type="button" className="home-recent-card" onClick={()=>openSelection(key)}><img src={unit.images[0]} alt=""/><span><strong>{selectionName(key)}</strong><small>{getProperty(selectionProperty(key))?.shortName}</small></span><ChevronLeft size={16}/></button>})}</div></section>}

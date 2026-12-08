@@ -3174,20 +3174,45 @@ small {
 .home-experience-card small { font-size:.82rem; }
 .home-experience-card:focus-visible { outline:2px solid var(--brand-text); outline-offset:2px; }
 .home-loyalty-card {
+  position:relative;
+  isolation:isolate;
   display:flex;
   align-items:center;
-  gap:12px;
-  padding:16px 14px;
-  border:1px solid var(--border);
+  width:clamp(220px,81%,450px);
+  max-width:100%;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  padding:clamp(12px,4vw,22px);
   border-radius:16px;
-  background:#effafb;
-  color:var(--primary);
+  background:radial-gradient(ellipse at 8% 15%,#227c88 0%,transparent 60%),#133548;
+  color:#fff;
   text-decoration:none;
 }
-.home-loyalty-icon { display:grid; place-items:center; flex:0 0 46px; height:46px; border-radius:12px; background:var(--primary); color:white; }
-.home-loyalty-copy { display:grid; flex:1; gap:4px; }
-.home-loyalty-copy small { color:var(--brand-text); }
-.home-loyalty-card>svg { flex-shrink:0; }
+.home-loyalty-copy { display:grid; gap:5px; position:relative; z-index:1; }
+.home-loyalty-copy small { color:#c6f7fa; font-size:clamp(.74rem,3.15vw,.98rem); }
+.home-loyalty-copy strong { color:#fff; font-size:clamp(1rem,4.45vw,1.55rem); }
+.home-loyalty-copy>span { display:flex; align-items:center; gap:3px; color:#e6fbfd; font-size:clamp(.64rem,2.65vw,.84rem); }
+.home-loyalty-art {
+  position:absolute;
+  inset-inline-end:-8%;
+  top:18%;
+  width:44%;
+  aspect-ratio:1.58;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:8% 5% 5%;
+  border:1px solid #acedf0;
+  border-radius:12px;
+  background:linear-gradient(135deg,#9ce6eb,#39aeb9 66%,#207d8b);
+  color:#133548;
+  box-shadow:0 11px 24px #041b2966;
+  transform:rotate(-13deg);
+}
+.home-loyalty-art-name { font-size:clamp(.55rem,2.3vw,.8rem); font-weight:800; letter-spacing:.08em; text-align:left; }
+.home-loyalty-art-stamps { display:flex; justify-content:space-between; gap:3px; direction:ltr; }
+.home-loyalty-art-stamps i { display:grid; place-items:center; width:22%; aspect-ratio:1; border:1px dashed currentColor; border-radius:50%; font-size:.62rem; font-style:normal; }
+.home-loyalty-art-stamps i:last-child { background:#133548; color:#fff; border-style:solid; }
 .home-loyalty-card:focus-visible { outline:2px solid var(--brand-text); outline-offset:2px; }
 .home-recent-list { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(225px,75%); gap:10px; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:5px; }
 .home-recent-card { display:flex; gap:10px; align-items:center; padding:0 0 0 10px; text-align:right; border:1px solid var(--border); border-radius:11px; overflow:hidden; color:var(--primary); scroll-snap-align:start; }
