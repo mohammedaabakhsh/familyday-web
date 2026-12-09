@@ -3332,3 +3332,8 @@ small {
 
 .stay-card--booking .stay-card-details { display:inline-block; margin-block-start:8px; }
 .stay-features .stay-feature-accent { color:var(--brand-text); }
+
+.stay-card--booking[data-unit-id="3"] .stay-features { column-gap:6px; font-size:.8125rem; }
+.stay-features .classic-feature-pair { gap:6px; white-space:nowrap; }
+.stay-features .classic-feature-pair > span { gap:3px; }
+.stay-features .classic-feature-pair svg { flex:none; width:14px; height:14px; }
