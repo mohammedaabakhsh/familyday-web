@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronLeft, Copy, MapPin, Navigation, Share2, Phone, MessageCircle, Star } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ChevronLeft, Copy, MapPin, Navigation, Share2, Star } from "lucide-react";
 import { PROPERTIES, type Property } from "./property-catalog";
-import reference from "./guide-reference.json";
 export const REVIEW_LINKS: Record<string,string> = {
   resort:"https://search.google.com/local/writereview?placeid=ChIJkfXGX69nwRURYJSW6ifyHqY",
   stay:"https://search.google.com/local/writereview?placeid=ChIJ9cqaFpNnwRURFlcvpptWW_4",
@@ -32,24 +31,21 @@ function LocationCard({ place }: { place: Property }) {
       if (!(error instanceof DOMException && error.name === "AbortError")) setFeedback("link");
     }
   }
-  return <article className="venue-location">
-    <div className="location-title"><MapPin size={23} /><div><h2>{place.name}</h2><p>{place.location}</p></div></div>
-    <div className="location-actions">
+  return <article className="venue-location" style={{padding:14,border:"1px solid var(--border)",borderRadius:14,background:"#fff"}}>
+    <div className="location-title"><img src={place.image} alt="" loading="lazy" style={{width:72,height:62,objectFit:"cover",borderRadius:9,flexShrink:0}}/><div><h2>{place.name}</h2><p>{place.location}</p></div></div>
+    <div className="location-actions" style={{gridTemplateColumns:"minmax(0,1fr) 46px",marginTop:12,marginBottom:9}}>
       <a href={place.mapUrl} target="_blank" rel="noopener noreferrer"><Navigation size={17} />فتح الخريطة</a>
-      <button type="button" onClick={share}><Share2 size={17} />مشاركة الموقع</button>
+      <button type="button" onClick={share} aria-label={"مشاركة موقع " + place.name}><Share2 size={18} aria-hidden="true"/></button>
     </div>
-    <a className="venue-review-link" href={REVIEW_LINKS[place.id]} target="_blank" rel="noopener noreferrer"><Star size={17}/> قيّم تجربتك على Google <ChevronLeft size={15}/></a>
+    <a className="venue-review-link" href={REVIEW_LINKS[place.id]} target="_blank" rel="noopener noreferrer"><Star size={17}/> قيّم على Google <ChevronLeft size={15}/></a>
     {feedback === "copied" && <p role="status" className="location-feedback"><Copy size={15} />تم نسخ رابط الموقع</p>}
     {feedback === "link" && <label className="location-feedback">رابط الموقع<input dir="ltr" readOnly value={place.mapUrl} onFocus={event => event.currentTarget.select()} /></label>}
   </article>;
 }
 
-export default function VenueLocations() {
-  const phone = reference.phones.resort;
-  return <section className="venue-locations" aria-label="وجهات يوم العائلة">
+export default function VenueLocations({ children }: { children?: ReactNode }) {
+  return <section className="venue-locations" aria-label="مواقع فروعنا" style={{gap:12}}>
     {PROPERTIES.filter(place => !place.disabled && place.mapUrl).map(place => <LocationCard key={place.id} place={place} />)}
-    {phone && <div className="locations-shared-contact"><h2>التواصل</h2>
-<div className="location-actions contact-actions"><a href={`tel:${phone}`}><Phone size={17}/><bdi>{phone}</bdi></a><a href={`https://wa.me/${phone.replace(/\D/g,"")}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/>واتساب</a></div>
-    </div>}
+    <div style={{gridColumn:"1 / -1",marginTop:6}}>{children}</div>
   </section>;
 }
