@@ -13,12 +13,10 @@ type Cabin = typeof cabinData[number];
 const guests = (value: number) => value === 2 ? "حتى ضيفين" : `حتى ${value} ${value <= 10 ? "ضيوف" : "ضيفًا"}`;
 
 const domeHighlights = ["بانيو داخلي بغرفة النوم", "جاكوزي وسرير تشميس داخل المسبح"];
-const greekHighlights = ["تصميم مستوحى من الطراز اليوناني"];
 const resortSummaryHighlights: Partial<Record<number, string[]>> = {
   1: domeHighlights,
   2: ["بانيو خارجي بخصوصية كاملة"],
   3: ["صالة داخلية واسعة", "باب داخلي يربطه برويال عند حجز الكوخين معًا"],
-  4: greekHighlights,
   5: ["طابع أفريقي بلمسات من الخشب والبامبو والقش"],
   6: ["طابع بوهيمي بلمسات مستوحاة من الطبيعة"],
   7: ["تصميم داخلي بلمسات فرنسية أنيقة"],
@@ -26,7 +24,6 @@ const resortSummaryHighlights: Partial<Record<number, string[]>> = {
   9: ["أكبر أكواخ المنتجع", "باب داخلي يربطه بالكوخ الكلاسيكي عند حجز الكوخين معًا"],
   10: ["واجهات زجاجية تطل على الحديقة الخاصة", "بانيو بجاكوزي داخل غرفة النوم"],
   12: domeHighlights,
-  13: greekHighlights,
 };
 
 function FeatureList({ items }: { items: string[] }) {
