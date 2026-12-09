@@ -3088,7 +3088,6 @@ small {
 .review-offer-suggestion { display:flex; align-items:center; gap:8px; width:100%; padding:10px; margin:10px 0; text-align:right; background:#edf8f6; color:#126b74; border:1px solid #cbe7ea; border-radius:9px; }
 .review-offer-suggestion span { flex:1; }
 .offer-banner-button { width:100%; display:block; text-align:right; background:transparent; padding:0; border:0; }
-.offer-price-example { background:#f0f6f7; border-radius:9px; padding:12px; color:var(--primary); }
 .sheet-close,.dialog-close { width:44px; height:44px; }
 
 .header-back-placeholder { width:44px; height:44px; }
