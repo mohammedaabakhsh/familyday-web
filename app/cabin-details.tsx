@@ -12,7 +12,7 @@ import { chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } from "./
 type Cabin = typeof cabinData[number];
 const guests = (value: number) => value === 2 ? "حتى ضيفين" : `حتى ${value} ${value <= 10 ? "ضيوف" : "ضيفًا"}`;
 
-const domeHighlights = ["بانيو داخلي في غرفة النوم", "جاكوزي وسرير تشميس داخل المسبح"];
+const domeHighlights = ["بانيو داخلي بغرفة النوم", "جاكوزي وسرير تشميس داخل المسبح"];
 const greekHighlights = ["تصميم مستوحى من الطراز اليوناني"];
 const resortSummaryHighlights: Partial<Record<number, string[]>> = {
   1: domeHighlights,
@@ -63,32 +63,30 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
   if (bath) highlights.push(bath.includes("خارجي") ? "بانيو خارجي" : bath.includes("جاكوزي") ? "بانيو مع جاكوزي" : "بانيو داخلي");
   if (cabin.outdoor.includes("جلسة خارجية")) highlights.push("جلسة خارجية");
 
-  const summaryHighlights = isResort ? resortSummaryHighlights[cabin.id] : undefined;
+  const featuredAmenities = isResort ? resortSummaryHighlights[cabin.id] ?? [] : isChalet
+    ? ["مسبح أطفال بزحليقة مزدوجة", "غرفة ألعاب للأطفال", "مجلس مستقل"]
+    : [cabin.id === 20 ? "مسبحان للكبار والأطفال" : "مسبح للكبار", "مجلس كبير", "جلسة خارجية", ...(cabin.id === 21 ? ["ملعب كرة طائرة"] : [])];
+  const amenities = [...new Set([...featuredAmenities, ...cabin.stayFeatures])];
+  const amenitiesHeading = `cabin-${cabin.id}-amenities-heading`;
 
   return <div className="detail-body cabin-complete-details">
-    <div className={cabin.id === 1 ? "cabin-title dome-preview-title" : "cabin-title"}>
+    <div className="cabin-title">
       <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
       <VenueMapLink place={place} compact/>
     </div>
-    {cabin.id !== 1 && (summaryHighlights ? (
-      <ul className="description" style={{ listStyleType: "disc", paddingInlineStart: "1.25em" }}>
-        {summaryHighlights.map(feature => <li key={feature}>{feature}</li>)}
-      </ul>
-    ) : <p className="description">{cabin.description}</p>)}
     <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
       <div><dt><UsersRound aria-hidden="true" />سعة الضيوف</dt><dd>{guests(cabin.capacity)}</dd></div>
       <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>{cabin.rooms===1?"غرفة واحدة":"غرفتان"}</dd></div>
       <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
     </dl>
-    {cabin.id === 1 && (
-      <section className="cabin-amenities" aria-labelledby="dome-amenities-heading">
-        <h2 id="dome-amenities-heading">مميزات الإقامة</h2>
-        <ul className="cabin-amenities-strip" tabIndex={0} aria-labelledby="dome-amenities-heading">
-          <li><Bath aria-hidden="true"/>بانيو داخلي بغرفة النوم</li>
-          <li><Waves aria-hidden="true"/>جاكوزي وسرير تشميس داخل المسبح</li>
-          {cabin.stayFeatures.map(feature => (
-            <li key={feature}>{feature.startsWith("واي فاي") ? <Wifi aria-hidden="true"/> : <Check aria-hidden="true"/>}{feature}</li>
-          ))}
+    {amenities.length > 0 && (
+      <section className="cabin-amenities" aria-labelledby={amenitiesHeading}>
+        <h2 id={amenitiesHeading}>مميزات الإقامة</h2>
+        <ul className="cabin-amenities-strip" tabIndex={0} aria-labelledby={amenitiesHeading}>
+          {amenities.map(feature => {
+            const Icon = feature.startsWith("واي فاي") ? Wifi : feature.includes("بانيو") ? Bath : feature.includes("مسبح") ? Waves : Check;
+            return <li key={feature}><Icon aria-hidden="true"/>{feature}</li>;
+          })}
         </ul>
       </section>
     )}
@@ -107,8 +105,6 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
         <AccordionContent><FeatureList items={outside} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
       <AccordionItem value="kitchen"><AccordionTrigger><span><ChefHat size={21} />تجهيزات المطبخ</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.kitchen} />{cabin.kitchenNote && <p className="detail-note"><Info size={17} />{cabin.kitchenNote}</p>}</AccordionContent></AccordionItem>
-      {cabin.id !== 1 && <AccordionItem value="features"><AccordionTrigger><span><BedDouble size={21} />مميزات الإقامة</span></AccordionTrigger>
-        <AccordionContent><FeatureList items={cabin.stayFeatures} /></AccordionContent></AccordionItem>}
       {!!cabin.availableServices?.length && <AccordionItem value="services"><AccordionTrigger><span><UtensilsCrossed size={21} />الخدمات المتاحة</span></AccordionTrigger>
         <AccordionContent>
           <div className="available-service-list">{cabin.availableServices.map(service =>

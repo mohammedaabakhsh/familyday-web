@@ -492,14 +492,14 @@ export default function Experience() {
     <div className="stay-info">
      <div className="stay-heading"><h3>{isChalet?"الشاليه":c.name}</h3><span className="capacity"><UsersRound size={16}/>{capacity(c.capacity)}</span></div>
      <div className="stay-features">
-      {(isResort||isChalet)&&<span><BedDouble size={16}/>{c.rooms===1?"غرفة":"غرفتان"}</span>}
-      {isResort && <span><Toilet size={16}/>{c.bathrooms === 1 ? "حمام واحد" : c.bathrooms === 2 ? "حمامان" : `${c.bathrooms} حمامات`}</span>}
-      {isResort && c.bathSummary && <span style={{color:"var(--brand-text)"}}><Bath size={16}/>{c.bathSummary}</span>}
-      {isChalet&&<><span><Bath size={16}/>3 حمامات</span><span><Waves size={16}/>مسبح أطفال</span></>}
-      {!isResort&&!isChalet&&<><span><Waves size={16}/>{c.id===20?"مسبحان":"مسبح خاص"}</span><span><Armchair size={16}/>مساحة خارجية</span>{c.id===21&&<span><Volleyball size={16}/>ملعب طائرة</span>}</>}
-      {isResort && c.id === 1 && <span style={{color:"var(--brand-text)"}}><Waves size={16}/>جاكوزي بالمسبح</span>}
+      <span><BedDouble size={16}/>{c.rooms === 1 ? "غرفة" : "غرفتان"}</span>
+      <span><Toilet size={16}/>{c.bathrooms === 1 ? "حمام واحد" : c.bathrooms === 2 ? "حمامان" : `${c.bathrooms} حمامات`}</span>
+      {isResort && c.bathSummary && <span className="stay-feature-accent"><Bath size={16}/>{c.bathSummary}</span>}
+      {isResort && c.quickFacts?.poolJacuzzi && <span className="stay-feature-accent"><Waves size={16}/>جاكوزي بالمسبح</span>}
+      {isResort && !c.bathSummary && !c.quickFacts?.poolJacuzzi && cardHighlights[c.id] && <span className="stay-feature-accent">{cardHighlights[c.id]}</span>}
+      {isChalet && <span className="stay-feature-accent"><Waves size={16}/>مسبح أطفال</span>}
+      {!isResort && !isChalet && <span className="stay-feature-accent"><Waves size={16}/>{c.id === 20 ? "مسبحان للكبار والأطفال" : "مسبح للكبار وملعب طائرة"}</span>}
      </div>
-     {!(isResort && c.id === 1) && <p className="card-highlight">{cardHighlights[c.id]??c.description.split("\n")[0]}</p>}
      <span className="stay-card-details">عرض التفاصيل والصور</span>
      {offers.length>0&&<div className="card-matching-offers">{offers.map(o=><span key={o.id}><Tag size={14}/>{o.title.replace(/^عرض /, "")} · خصم {o.discount}٪</span>)}</div>}
     </div>
@@ -560,7 +560,7 @@ export default function Experience() {
    </section>
    <HomeContact/>
  </div>}
- {route.screen === "cabin" && <>{progress()}{images.length > 0 ? <div className="detail-layout"><div className="gallery-block"><div className="hero-gallery" onTouchStart={e => { touch.current = e.touches[0].clientX; }} onTouchEnd={e => { if (touch.current !== null) { const delta = e.changedTouches[0].clientX - touch.current; if (Math.abs(delta) > 45) moveGallery(delta > 0 ? 1 : -1); touch.current = null; } }}><div className="gallery-photo"><img src={images[gallery] ?? images[0]} alt={imageLabels[gallery]||selectedName}/></div><button className="gallery-nav previous" disabled={gallery === 0} onClick={() => moveGallery(-1)} aria-label="الصورة السابقة"><ChevronRight/></button><button className="gallery-nav next" disabled={gallery === images.length - 1} onClick={() => moveGallery(1)} aria-label="الصورة التالية"><ChevronLeft/></button><span className="gallery-count">{n(gallery + 1)} / {n(images.length)}</span><button className="favorite-button" aria-label="حفظ الإقامة في المفضلة" aria-pressed={favorites.includes(selectedKey)} onClick={() => toggleFavorite(selectedKey)}><Heart fill={favorites.includes(selectedKey) ? "currentColor" : "none"}/></button></div>{selectedKey !== "1" && <div className="gallery-thumbs">{images.map((src, i) => <button key={src} aria-label={imageLabels[i]||"الصورة " + n(i + 1)} aria-pressed={gallery === i} onClick={() => setGallery(i)}><img src={src} alt=""/></button>)}</div>}</div><div className="specifications">
+ {route.screen === "cabin" && <>{progress()}{images.length > 0 ? <div className="detail-layout"><div className="gallery-block"><div className="hero-gallery" onTouchStart={e => { touch.current = e.touches[0].clientX; }} onTouchEnd={e => { if (touch.current !== null) { const delta = e.changedTouches[0].clientX - touch.current; if (Math.abs(delta) > 45) moveGallery(delta > 0 ? 1 : -1); touch.current = null; } }}><div className="gallery-photo"><img src={images[gallery] ?? images[0]} alt={imageLabels[gallery]||selectedName}/></div><button className="gallery-nav previous" disabled={gallery === 0} onClick={() => moveGallery(-1)} aria-label="الصورة السابقة"><ChevronRight/></button><button className="gallery-nav next" disabled={gallery === images.length - 1} onClick={() => moveGallery(1)} aria-label="الصورة التالية"><ChevronLeft/></button><span className="gallery-count">{n(gallery + 1)} / {n(images.length)}</span><button className="favorite-button" aria-label="حفظ الإقامة في المفضلة" aria-pressed={favorites.includes(selectedKey)} onClick={() => toggleFavorite(selectedKey)}><Heart fill={favorites.includes(selectedKey) ? "currentColor" : "none"}/></button></div></div><div className="specifications">
    {units.map(c => <CabinDetails key={c.id} cabin={c} onPolicy={() => setDialog("policy")}
      simplified
      onBrowseServices={() => openDirectory("services", c.property)} />)}

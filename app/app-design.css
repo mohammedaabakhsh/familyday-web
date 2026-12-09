@@ -3300,7 +3300,7 @@ small {
 .stay-card-booking-row .card-offer-price { gap:4px 7px; }
 .stay-card-booking-row .card-offer-price > * { white-space:nowrap; }
 
-.cabin-title.dome-preview-title h1 { font-size:1.3rem; }
+.cabin-complete-details .cabin-title h1 { font-size:1.3rem; }
 .cabin-amenities { margin-block:18px 12px; min-width:0; }
 .cabin-amenities h2 { font-size:1rem; margin-block:0 8px; }
 .cabin-amenities-strip {
@@ -3330,4 +3330,5 @@ small {
 }
 .cabin-amenities-strip svg { flex:none; width:18px; height:18px; color:var(--brand-text); }
 
-.stay-card--booking[data-unit-id="1"] .stay-card-details { display:inline-block; margin-block-start:8px; }
+.stay-card--booking .stay-card-details { display:inline-block; margin-block-start:8px; }
+.stay-features .stay-feature-accent { color:var(--brand-text); }
