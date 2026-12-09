@@ -143,7 +143,7 @@ export function AccountInfo({id,onHelp,onBrowse,onFaq,onInfo,onLocations,initial
 function SupportPage({onFaq,onLocations}:{onFaq:()=>void;onLocations:()=>void}) {
  const phone=reference.phones.resort;
  return <div className="support-page">
-  <section className="support-intro"><h2>بحاجة إلى إجابة سريعة؟</h2><p>اختر ما يناسبك من الخيارات التالية.</p><button className="support-faq" onClick={onFaq}>الأسئلة الشائعة</button></section>
+  <section className="support-intro"><h2>كيف نقدر نساعدك؟</h2><p>تصفّح الأسئلة الشائعة أو تواصل مع فريق يوم العائلة.</p><button className="support-faq" onClick={onFaq}>الأسئلة الشائعة</button></section>
   <section className="support-contacts" aria-label="طرق التواصل">
    <a href={"https://wa.me/"+phone.replace(/\D/g,"")} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M20.8 11.8a8.8 8.8 0 0 1-13 7.8l-4.5 1.2 1.2-4.3a8.8 8.8 0 1 1 16.3-4.7Z"/><path strokeLinecap="round" strokeLinejoin="round" d="M8 7.5c-.9.3-1 1.2-.7 2.2 1 3.1 3.4 5.6 6.5 6.5.9.3 2 .1 2.4-.8l.4-1.1-2.6-1.4-.9 1.1c-1.7-.8-2.6-1.7-3.4-3.4l1-1-1.4-2.5Z"/></svg><span><strong>واتساب</strong><small>تواصل معنا عبر واتساب</small></span><ChevronLeft size={19}/></a>
    <a href={"tel:"+phone}><Phone size={25}/><span><strong>اتصل بنا</strong><small>فريقنا هنا لمساعدتك</small></span><ChevronLeft size={19}/></a>
