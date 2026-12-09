@@ -35,7 +35,11 @@ function FeatureList({ items }: { items: string[] }) {
       if (/^(?:و|ب)?عمق\s/.test(part) || /^\d+\s*سم$/.test(part)) {
         return <span key={index} dir="rtl" style={{display:"inline-block",whiteSpace:"nowrap"}}>{part}</span>;
       }
-      return /^\d/.test(part) ? <bdi key={index} dir="ltr">{part}</bdi> : part;
+      const dimensions = part.match(/^(\d+\s*×\s*\d+)\s*(م)?$/);
+      if (dimensions) {
+        return <span key={index} dir="rtl" style={{display:"inline-block",whiteSpace:"nowrap"}}><bdi dir="ltr">{dimensions[1]}</bdi>{dimensions[2] && " م"}</span>;
+      }
+      return part;
     })}
   </span></li>)}</ul>;
 }
