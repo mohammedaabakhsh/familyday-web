@@ -42,6 +42,12 @@ try {
   assert.equal(stayQuote("20","2026-12-10","2026-12-11").amount,450);
   assert.equal(stayQuote("21","2026-12-10","2026-12-11").amount,450);
   assert.equal(stayQuote("chalet","2026-12-10","2026-12-12").amount,1440);
+  assert.equal(getResortPrice("2026-12-10","2026-12-11",[],{},{cabinId:"20",otherOfferId:null}).total,500);
+  assert.equal(getResortPrice("2026-12-10","2026-12-11",[],{},{cabinId:"20",otherOfferId:"stay-thursday"}).total,450);
+  assert.ok(getResortPrice("2026-12-10","2026-12-11",[],{},{cabinId:"20",otherOfferId:"stay-midweek"}).offerIssue);
+  assert.equal(getResortPrice("2026-12-10","2026-12-12",[],{},{cabinId:"chalet",otherOfferId:"chalet-weekend"}).total,1440);
+  assert.equal(getResortPrice("2026-12-10","2026-12-12",[],{},{cabinId:"chalet",otherOfferId:null}).total,1600);
+  assert.equal(getResortPrice("2026-12-10","2026-12-11",[],{},{cabinId:"20",otherOfferId:"chalet-weekend"}).total,500);
   const rates = { firstSectionNightly: 400, secondSectionNightly: 450, bothSectionsNightly: 700, firstOfferNight: "2027-01-01", lastOfferNight: "2027-01-02" };
   assert.deepEqual(stayQuote("both","2026-12-31","2027-01-04",rates),{original:3400,savings:300,amount:3100});
   assert.equal(stayQuote("both","2027-01-03","2027-01-04",rates).amount,850);

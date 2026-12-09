@@ -5,8 +5,8 @@ import { CalendarDays, Tag, X } from "lucide-react";
 import { arSA } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
-import { getNightlyRate, getResortPrice, nightCountLabel, calendarNightlyPrice } from "./resort-pricing";
-import { RESORT_OFFERS, getResortOffer, getOfferIssue, isOfferDay, nextStayDate, normalizeExtensionHours, offerCheckoutLabel, type ResortOfferId } from "./resort-offers";
+import { getNightlyRate, getResortPrice, nightCountLabel, calendarNightlyPrice, bookingOffersFor } from "./resort-pricing";
+import { RESORT_OFFERS, getResortOffer, getOfferIssue, isOfferDay, nextStayDate, normalizeExtensionHours, offerCheckoutLabel } from "./resort-offers";
 import { ResortPriceAction } from "./resort-price";
 import type { DateField } from "./booking-navigation";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose } from "@/components/ui/sheet";
@@ -18,14 +18,16 @@ const parseDate = (s: string) => new Date(`${s}T12:00:00`);
 const today = () => parseDate(new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()));
 const dateLabel = (d?: Date) => d ? d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", {day:"numeric",month:"short"}) : "اختر اليوم";
 const emptyCalendar: CabinCalendarResult = { connection:"not_configured", days:[] };
-const resolveOffer = (id?: string|null, cabinId?: string) => cabinId ? getResortOffer(id,cabinId) : RESORT_OFFERS.find(plan=>plan.id===id)??null;
-type Props = { open: boolean; simplified?: boolean; cabinId?: string; cabinName?: string; from: string; to: string; offerId?: ResortOfferId | null; extensionHours?: number; initialField?: DateField; confirmLabel?: string; onClose?: () => void; onConfirm: (from: string, to: string, offerId: ResortOfferId | null, extensionHours: number) => void };
+const resolveOffer = (id?: string|null, cabinId?: string) => cabinId
+ ? getResortOffer(id,cabinId) ?? bookingOffersFor(cabinId).find(plan => plan.id === id) ?? null
+ : RESORT_OFFERS.find(plan => plan.id === id) ?? null;
+type Props = { open: boolean; simplified?: boolean; cabinId?: string; cabinName?: string; from: string; to: string; offerId?: string | null; extensionHours?: number; initialField?: DateField; confirmLabel?: string; onClose?: () => void; onConfirm: (from: string, to: string, offerId: string | null, extensionHours: number) => void };
 
 export default function ResortDates({open,simplified = false,cabinId,cabinName,from,to,offerId = null,extensionHours = 0,initialField,confirmLabel,onClose,onConfirm}: Props) {
  const [range,setRange] = useState<DateRange>();
  const [month,setMonth] = useState(today);
  const [editing,setEditing] = useState<DateField | null>(null);
- const [draftOfferId,setDraftOfferId] = useState<ResortOfferId | null>(offerId);
+ const [draftOfferId,setDraftOfferId] = useState<string | null>(offerId);
  const [extraHours,setExtraHours] = useState(extensionHours);
  const [calendar,setCalendar] = useState<{key:string; result:CabinCalendarResult} | null>(null);
  const [check,setCheck] = useState<{key:string; result:AvailabilityResult} | null>(null);
@@ -84,6 +86,10 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
  const complete = !!arrival && departure > arrival;
  const offerIssue = complete ? getOfferIssue(offer,arrival,departure) : null;
  const effectiveOffer = offer;
+ const otherPlans = cabinId ? bookingOffersFor(cabinId) : [];
+ const plans = otherPlans.length ? otherPlans : RESORT_OFFERS.filter(plan => getResortOffer(plan.id, cabinId));
+ const resortOfferId = RESORT_OFFERS.find(plan => plan.id === offer?.id)?.id;
+ const otherOfferId = otherPlans.length ? offer?.id ?? null : undefined;
  const checkKey = `${cabinId ?? "resort"}:${arrival}:${departure}:${offer?.id ?? ""}:${extraHours}`;
  useEffect(() => {
   if (!open || !complete || offerIssue) return;
@@ -97,11 +103,11 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
  const status = cabinId && result ? getStayAvailability(cabinId,result) : "unknown";
  const blocked = status === "unavailable";
  const rate = getNightlyRate(cabinId);
- const price = complete ? getResortPrice(arrival,departure,[],{},{cabinId,offerId:effectiveOffer?.id,extensionHours:extraHours}) : null;
+ const price = complete ? getResortPrice(arrival,departure,[],{},{cabinId,offerId:resortOfferId,otherOfferId,extensionHours:extraHours}) : null;
  const dayStatus = (d:Date) => days.connection === "connected" ? days.days.find(day => day.date === dateKey(d))?.status ?? "unknown" : "unknown";
  const calendarOffer = (_d:Date) => offer;
  const sharedCalendar = {
-  dayPrice:cabinId ? (d:Date)=>{ if(dateKey(d)<dateKey(today())||dayStatus(d)==="unavailable") return null; const amount=calendarNightlyPrice(cabinId,dateKey(d),calendarOffer(d)?.id); return amount===null?null:`${number(amount)} ر.س`; } : undefined,
+  dayPrice:cabinId ? (d:Date)=>{ if(dateKey(d)<dateKey(today())||dayStatus(d)==="unavailable") return null; const amount=calendarNightlyPrice(cabinId,dateKey(d),resortOfferId,otherOfferId); return amount===null?null:`${number(amount)} ر.س`; } : undefined,
   dir:"rtl" as const, month, onMonthChange:setMonth, locale:arSA, numerals:"latn" as const, showOutsideDays:false,
   modifiers:{available:(d:Date)=>dayStatus(d)==="available",unavailable:(d:Date)=>dayStatus(d)==="unavailable",outsideOffer:(d:Date)=>!!offer&&!isOfferDay(d, undefined, offer),discountDay:(d:Date)=>!!calendarOffer(d)&&isOfferDay(d,undefined,calendarOffer(d)),weekend:(d:Date)=>!simplified&&[5,6].includes(d.getDay())},
   modifiersClassNames:{available:"resort-day-available",unavailable:"resort-day-unavailable",outsideOffer:"resort-offer-day-outside",discountDay:"calendar-discount-day",weekend:"calendar-weekend"},
@@ -144,7 +150,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
        <div className="sheet-handle"/><SheetClose asChild><button className="sheet-close icon-button" aria-label="إغلاق العروض"><X size={23}/></button></SheetClose>
        <SheetTitle>العروض المتاحة</SheetTitle><SheetDescription>اختر عرضًا لمعاينة الأسعار</SheetDescription>
        <div className="pilot-offers-content">
-        {RESORT_OFFERS.filter(plan => getResortOffer(plan.id, cabinId)).map(plan => <button key={plan.id} type="button" className="pilot-offer-card" aria-pressed={offer?.id===plan.id} onClick={()=>{if(plan.shortStay && !offer?.shortStay && range?.from && range?.to && dateKey(range.to)!==nextStayDate(dateKey(range.from)) && !window.confirm("عرض 10 ساعات لإقامة واحدة. هل تريد تغيير مدة الإقامة؟"))return;selectOffer(plan.id);setOffersOpen(false);}}>
+        {plans.map(plan => <button key={plan.id} type="button" className="pilot-offer-card" aria-pressed={offer?.id===plan.id} onClick={()=>{if(plan.shortStay && !offer?.shortStay && range?.from && range?.to && dateKey(range.to)!==nextStayDate(dateKey(range.from)) && !window.confirm("عرض 10 ساعات لإقامة واحدة. هل تريد تغيير مدة الإقامة؟"))return;selectOffer(plan.id);setOffersOpen(false);}}>
           <span><strong>{plan.title}</strong><b>خصم {plan.discount}٪</b></span><small>{plan.daysLabel} · {plan.timeLabel}</small><small>{plan.shortStay ? "إقامة واحدة · تمديد اختياري حسب التوفر" : "جميع ليالي الإقامة ضمن أيام العرض"}</small>
         </button>)}
         <button type="button" className="pilot-offer-card" aria-pressed={!offer} onClick={()=>{selectOffer("");setOffersOpen(false);}}><span><strong>بدون عرض</strong></span><small>متابعة بالسعر الأساسي</small></button>
@@ -156,7 +162,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
    {offer?.shortStay && <label className="offer-extension">تمديد الإقامة <span>40 ر.س لكل ساعة · حسب التوفر</span><select value={extraHours} onChange={event=>setExtraHours(normalizeExtensionHours(Number(event.target.value)))}>{Array.from({length:9},(_,hours)=><option key={hours} value={hours}>{hours===0?"بدون تمديد — الخروج 2 ليلًا":`+ ${number(hours)} ${hours===1?"ساعة":"ساعات"} — ${offerCheckoutLabel(offer,hours)} (+${number(hours*40)} ر.س)`}</option>)}</select></label>}
    {offerIssue && <p className="offer-date-issue" role="status">{offerIssue}</p>}
    {cabinId && days.connection === "connected" && days.days.some(day => day.status !== "unknown") && <div className="calendar-legend"><span><i className="available-dot"/>ليلة متاحة</span><span><i className="unavailable-dot"/>ليلة غير متاحة</span></div>}
-   {complete && !offerIssue && status !== "unknown" && <p className={"range-status " + status} role="status">{blocked ? "الكوخ غير متاح لكامل هذه المدة. اختر موعدا آخر." : "الكوخ متاح لكامل مدة إقامتك"}</p>}
+   {complete && !offerIssue && status !== "unknown" && <p className={"range-status " + status} role="status">{blocked ? "المكان غير متاح لكامل هذه المدة. اختر موعدًا آخر." : "المكان متاح لكامل مدة إقامتك"}</p>}
    {complete && !offerIssue && result?.connection === "error" && <p className="range-status" role="status">حاول اختيار الموعد مرة أخرى.</p>}
    {range?.from && <button className="text-button" onClick={()=>{setRange(undefined);setEditing(null);}}>مسح الاختيار</button>}
   </div>

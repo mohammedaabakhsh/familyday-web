@@ -74,7 +74,7 @@ export function ResortPriceAction({ price, cabinId, offerPreview }: {
 }) {
  const amount = price ? price.stayAmount : (offerPreview?.amount ?? (cabinId ? getOtherOfferNightlyRate(cabinId) : null) ?? getNightlyRate(cabinId));
  return <div className="booking-price-action">
-  <small>{price ? "سعر الإقامة" : offerPreview?.label ?? "سعر الليلة"}{price?.offer && <span className="sticky-offer-title">{price.offer.shortStay ? "10 ساعات" : "وسط الأسبوع"}</span>}</small>
+  <small>{price ? "سعر الإقامة" : offerPreview?.label ?? "سعر الليلة"}{price?.offer && <span className="sticky-offer-title">{price.offer.title}</span>}</small>
   <strong>{amount === null ? "حدد موعد إقامتك" : <>{number(amount)} <span>ر.س</span></>}</strong>
  </div>;
 }

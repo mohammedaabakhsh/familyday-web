@@ -186,6 +186,7 @@ export default function Experience() {
  const [sectionFilter, setSectionFilter] = useState("all");
  const [from, setFrom] = useState("");
  const [to, setTo] = useState("");
+ const [otherOfferId, setOtherOfferId] = useState<string | null>(null);
  const [offerCabinId,setOfferCabinId] = useState<string | null>(null);
  const [resortOfferId,setResortOfferId] = useState<ResortOfferId | null>(null);
  const [resortExtensionHours,setResortExtensionHours] = useState(0);
@@ -238,7 +239,8 @@ export default function Experience() {
  const extrasSubtotal = selectedServices.reduce((sum, item) => sum + (addonLinePrice(item, addonQuantities, covered) ?? 0), 0);
  const simplifiedResortBooking = selectedPlace.id === "resort";
  const selectedOffer = getResortOffer(offerCabinId === selectedKey ? resortOfferId : null,selectedKey);
- const priceContext = {cabinId:selectedKey,offerId:selectedOffer?.id,extensionHours:resortExtensionHours};
+ const priceContext = {cabinId:selectedKey,offerId:selectedOffer?.id,extensionHours:resortExtensionHours,
+  otherOfferId: selectedPlace.id === "resort" ? undefined : offerCabinId === selectedKey ? otherOfferId : null};
  const resortBasePrice = getResortPrice(from,to,[],{},priceContext);
  const resortTotalPrice = getResortPrice(from,to,selectedServices,addonQuantities,priceContext);
  const matchingOffers = matchingResortOffers(from,to,selectedKey);
@@ -320,7 +322,7 @@ export default function Experience() {
  }, [syncLocation]);
  useEffect(() => {
   if (!ready) return;
-  if ((route.screen === "dates" && selectedPlace.id !== "resort") || (route.screen === "addons" && !hasAddonStep)) {
+  if (route.screen === "addons" && !hasAddonStep) {
    navigate("cabin", selectedKey, { replace: true });
   } else if (selectedPlace.id !== "resort" && (stayBlocked || !hasDates) && (route.screen === "addons" || route.screen === "review")) {
    navigate("cabin", selectedKey, { replace: true });
@@ -350,6 +352,7 @@ export default function Experience() {
   if(route.screen==="availability") resultReturn.current={id:route.id??"all",scroll:window.scrollY};
   else if(route.screen!=="cabin"&&route.screen!=="services") resultReturn.current=null;
   if(key!==selectedKey&&!preserve)setExtras(EMPTY_ADDONS);
+  if(selectionProperty(key)!=="resort"){setOfferCabinId(null);setOtherOfferId(null);}
   if(selectionProperty(key)==="resort"){
    const plan=selectCardOffer(key,from,to,getStayAvailability(key,availability)==="unavailable",browseOffer);
    setOfferCabinId(key);setResortOfferId(plan?.id??null);setResortExtensionHours(plan?.id===browseOffer?browseExtension:0);
@@ -360,7 +363,7 @@ export default function Experience() {
  function toggleFavorite(key: string) { setFavorites(prev => prev.includes(key) ? prev.filter(x => x !== key) : [...prev, key]); }
  function openDates(next: Route | null = null, all = false, field?: DateField) {
   if(route.screen==="home" && next?.screen==="availability"){setBrowseOffer(null);setBrowseExtension(0);setRoomFilter("all");setSectionFilter("all");setPriceSort("recommended");}
-  if (!all && isBookingStep(route.screen) && selectedPlace.id === "resort") {
+  if (!all && isBookingStep(route.screen)) {
    const resume = route.screen === "review" || next?.screen === "review" ? "review" : route.screen === "cabin" && !next ? "cabin" : undefined;
    navigate("dates", selectedKey, { resume, field });
    return;
@@ -383,7 +386,7 @@ export default function Experience() {
   editingCabin.current=false;
   directoryReturn.current=null;
   setFrom(""); setTo(""); setExtras(EMPTY_ADDONS);
-  setOfferCabinId(null); setResortOfferId(null); setResortExtensionHours(0);
+  setOfferCabinId(null); setOtherOfferId(null); setResortOfferId(null); setResortExtensionHours(0);
   setBrowseOffer(null); setPendingOffer(null); setBrowseExtension(0);
   setInventory(null); setDraftRange(undefined); setDateNext(null); setSheet(null);
   setSearchDatesOpen(false); setGallery(0);
@@ -391,8 +394,8 @@ export default function Experience() {
   navigate("home", selectedPlace.id, {replace:true});
  }
  function chooseStay() {
-  if (selectedPlace.id !== "resort" && (!hasDates || stayBlocked)) {
-   openDates({ screen: hasAddonStep ? "addons" : "review", id: selectedKey });
+  if (selectedPlace.id !== "resort") {
+   navigate("dates", selectedKey);
    return;
   }
   if (selectedPlace.id === "resort") {
@@ -412,12 +415,15 @@ export default function Experience() {
   if (hasDates && !stayBlocked && (selectedPlace.id !== "resort" || canSkipDate)) navigate("review", selectedKey);
   else openDates({ screen: "review", id: selectedKey });
  }
- function confirmCabinDates(arrival: string, departure: string, offer: ResortOfferId | null, extension: number) {
+ function confirmCabinDates(arrival: string, departure: string, offer: string | null, extension: number) {
   setPendingOffer(null);
   setFrom(arrival); setTo(departure);
-  setOfferCabinId(selectedKey); setResortOfferId(offer); setResortExtensionHours(extension);
+  setOfferCabinId(selectedKey);
+  setResortOfferId(getResortOffer(offer, selectedKey)?.id ?? null);
+  setOtherOfferId(selectedPlace.id === "resort" ? null : offer);
+  setResortExtensionHours(extension);
   if (route.resume) returnTo(route.resume, selectedKey);
-  else navigate("addons", selectedKey);
+  else navigate(hasAddonStep ? "addons" : "review", selectedKey);
  }
  function selectResortStep(step: ResortStep) {
   if (step === "dates") navigate("dates", selectedKey, { resume: route.screen === "review" ? "review" : undefined });
@@ -446,8 +452,8 @@ export default function Experience() {
    returnTo(route.resume === "review" && canSkipDate ? "review" : "cabin", selectedKey);
    return;
   }
-  if (route.screen === "addons") returnTo(selectedPlace.id === "resort" ? "dates" : "cabin", selectedKey);
-  else if (route.screen === "review") returnTo(hasAddonStep ? "addons" : "cabin", selectedKey);
+  if (route.screen === "addons") returnTo("dates", selectedKey);
+  else if (route.screen === "review") returnTo(hasAddonStep ? "addons" : "dates", selectedKey);
   else if (route.screen === "account-info" && window.history.state?.familyDayPrevious) window.history.back();
   else if (route.screen === "favorites" || route.screen === "bookings" || route.screen === "account-info") navigate("account");
   else if (route.screen==="cabin"&&resultReturn.current) returnTo("availability",resultReturn.current.id);
@@ -593,11 +599,11 @@ export default function Experience() {
     </button>}
    </div>}<button className="primary" onClick={chooseStay}>{simplifiedResortBooking ? "التالي" : stayBlocked ? "اختيار موعد آخر" : resortBasePrice?.offerIssue ? "عدّل موعد العرض" : getStayAvailability(selectedKey, availability) === "unavailable" ? "اختر موعدا آخر"  : "احجز الآن"}</button></div></>}
 
- {route.screen === "dates" && selectedPlace.id === "resort" && <>
+ {route.screen === "dates" && <>
   {progress(1)}
-  <ResortDates key={selectedKey} open cabinId={selectedKey} cabinName={selectedName} simplified={simplifiedResortBooking} from={from} to={to}
-   offerId={pendingOffer??selectedOffer?.id} extensionHours={pendingOffer?0:resortExtensionHours} initialField={route.field}
-   confirmLabel={route.resume === "review" ? "حفظ الموعد والعودة للمراجعة" : route.resume === "cabin" ? "حفظ الموعد" : simplifiedResortBooking ? "التالي" : "المتابعة للإضافات"}
+  <ResortDates key={selectedKey} open cabinId={selectedKey} cabinName={selectedName} simplified from={from} to={to}
+   offerId={selectedPlace.id === "resort" ? pendingOffer ?? selectedOffer?.id : priceContext.otherOfferId} extensionHours={pendingOffer?0:resortExtensionHours} initialField={route.field}
+   confirmLabel={route.resume === "review" ? "حفظ الموعد والعودة للمراجعة" : route.resume === "cabin" ? "حفظ الموعد" : "التالي"}
    onConfirm={confirmCabinDates}/>
  </>}
 
@@ -641,7 +647,7 @@ export default function Experience() {
  </main>{renderNavigation("bottom-nav")}
 
  <ResortDates open={searchDatesOpen} from={from} to={to} offerId={browseOffer} extensionHours={browseExtension} onClose={() => setSearchDatesOpen(false)} onConfirm={(arrival, departure, offer, hours) => {
-  setFrom(arrival); setTo(departure); setBrowseOffer(offer); setBrowseExtension(hours); setSearchDatesOpen(false);
+  setFrom(arrival); setTo(departure); setBrowseOffer(RESORT_OFFERS.find(plan => plan.id === offer)?.id ?? null); setBrowseExtension(hours); setSearchDatesOpen(false);
   navigate("availability","resort");
  }}/>
  <Sheet open={!!sheet} onOpenChange={open => { if (!open) { setSheet(null); setDateNext(null); } }}><SheetContent side="bottom" className="date-sheet" showCloseButton={false} dir="rtl"><div className="sheet-handle"/><SheetClose asChild><button className="sheet-close icon-button" aria-label="إغلاق التقويم"><X size={23}/></button></SheetClose><SheetTitle>{sheet === "availability" ? "المواعيد المتاحة" : "حدد موعد إقامتك"}</SheetTitle><SheetDescription>{(isSearchHome || route.screen==="availability") ? "كل وجهات يوم العائلة" : `${current.shortName} · ${current.branch}`}</SheetDescription><div className="sheet-scroll">{sheet === "availability" && <RadioGroup dir="rtl" className="calendar-places" value={calendarProperty} onValueChange={setCalendarProperty}>{[{ id: "all", name: "كل الوجهات" }, ...PROPERTIES.filter(p => !p.disabled).map(p => ({ id: p.id, name: p.shortName }))].map(p => <label key={p.id} className={calendarProperty === p.id ? "active" : ""}><RadioGroupItem value={p.id}/>{p.name}</label>)}</RadioGroup>}<div className="sheet-date-labels"><span>الوصول<strong>{draftRange?.from ? label(iso(draftRange.from)) : "اختر اليوم"}</strong></span><span>المغادرة<strong>{draftRange?.to ? label(iso(draftRange.to)) : "اختر اليوم"}</strong></span></div><Calendar dayPrice={specificCalendar ? d=>{const key=iso(d);const status=otherCalendar?.key===otherCalendarKey&&otherCalendar.result.connection==="connected"?otherCalendar.result.days.find(day=>day.date===key)?.status:undefined;if(key<iso(todayInJeddah())||status==="unavailable")return null;const amount=calendarNightlyPrice(specificCalendar,key);return amount===null?null:`${n(amount)} ر.س`;} : undefined} dir="rtl" mode="range" min={1} selected={draftRange} onSelect={setDraftRange} month={month} onMonthChange={setMonth} locale={arSA} numerals="latn" disabled={{ before: todayInJeddah() }} formatters={{ formatDay: d => n(d.getDate()), formatCaption: d => d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { month: "long", year: "numeric" }) }} labels={{ labelNext: () => "الشهر التالي", labelPrevious: () => "الشهر السابق", labelNav: () => "التنقل بين الأشهر" }} className="fd-calendar"/>{sheet === "availability" && <><div className="calendar-inventory" aria-live="polite">{PROPERTIES.filter(p => !p.disabled && (calendarProperty === "all" || p.id === calendarProperty)).flatMap(p => (p.id === "chalet" ? [{id:"chalet",name:"الشاليه"}] : cabinData.filter(c => c.property === p.id)).map(c => <div key={c.id}><strong>{c.name}<small>{p.shortName} · {p.branch}</small></strong></div>))}</div></>}</div><button className="primary" disabled={!draftRange?.from || !draftRange.to || draftRange.to <= draftRange.from} onClick={applyDates}>{sheet === "availability" || dateNext?.screen==="availability" ? "عرض الأماكن المتاحة" : "تأكيد التواريخ"}</button></SheetContent></Sheet>

@@ -23,9 +23,10 @@ export const RESORT_OFFER_EXCLUDED_DATES: string[] = [];
 export const parseStayDate = (date: string) => new Date(`${date}T12:00:00`);
 export const nextStayDate = (date: string) => format(addDays(parseStayDate(date), 1), "yyyy-MM-dd");
 export const getResortOffer = (id?: string | null, cabinId?: string) => !!cabinId && resortUnitIds.has(cabinId) ? RESORT_OFFERS.find(offer => offer.id === id) ?? null : null;
-export const isOfferDay = (date: Date, excludedDates = RESORT_OFFER_EXCLUDED_DATES, offer?: ResortOffer | null) => (offer ? offer.days.includes(date.getDay()) : ![4,5].includes(date.getDay())) && !excludedDates.includes(format(date, "yyyy-MM-dd"));
+type OfferSchedule = Pick<ResortOffer, "days" | "shortStay" | "daysLabel">;
+export const isOfferDay = (date: Date, excludedDates = RESORT_OFFER_EXCLUDED_DATES, offer?: OfferSchedule | null) => (offer ? offer.days.includes(date.getDay()) : ![4,5].includes(date.getDay())) && !excludedDates.includes(format(date, "yyyy-MM-dd"));
 
-export function getOfferIssue(offer: ResortOffer | null, from: string, to: string, excludedDates = RESORT_OFFER_EXCLUDED_DATES): string | null {
+export function getOfferIssue(offer: OfferSchedule | null, from: string, to: string, excludedDates = RESORT_OFFER_EXCLUDED_DATES): string | null {
  if (!offer) return null;
  const start = parseStayDate(from), end = parseStayDate(to);
  const nights = differenceInCalendarDays(end, start);
@@ -44,7 +45,7 @@ export function matchingResortOffers(from: string, to: string, cabinId: string) 
 }
 
 export const normalizeExtensionHours = (hours: number) => Number.isFinite(hours) ? Math.max(0, Math.min(8, Math.floor(hours))) : 0;
-export function offerCheckoutLabel(offer: ResortOffer | null, hours = 0) {
+export function offerCheckoutLabel(offer: Pick<ResortOffer, "shortStay"> | null, hours = 0) {
  if (!offer?.shortStay) return "12 ظهرًا";
  const hour = 2 + normalizeExtensionHours(hours);
  return hour === 2 ? "2 ليلًا" : `${new Intl.NumberFormat("ar-SA-u-nu-latn").format(hour)} صباحًا`;

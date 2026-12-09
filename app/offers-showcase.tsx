@@ -57,9 +57,7 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
    <ul>
     <li>اضغط <strong>«اختيار العرض»</strong> لعرض أماكن الإقامة.</li>
     <li>حدّد موعدك من أعلى النتائج، ثم اختر مكان الإقامة.</li>
-    {selected.venue === "resort"
-     ? <li>في خطوة الموعد، اضغط <strong>«استعراض العروض»</strong> واختر <strong>«{selected.title}»</strong>.</li>
-     : <li>راجع السعر بعد الخصم إذا طابقت تواريخ الإقامة أيام العرض.</li>}
+    <li>في خطوة الموعد، اضغط <strong>«استعراض العروض»</strong> واختر <strong>«{selected.title}»</strong>.</li>
    </ul>
    <button className="primary" onClick={selected.choose}>اختيار العرض</button>
   </>}
