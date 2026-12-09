@@ -496,11 +496,11 @@ export default function Experience() {
       <span><Toilet size={16}/>{c.bathrooms === 1 ? "حمام واحد" : c.bathrooms === 2 ? "حمامان" : `${c.bathrooms} حمامات`}</span>
       {isResort && c.bathSummary && <span className="stay-feature-accent"><Bath size={16}/>{c.id === 2 ? "بانيو خارجي بخصوصية كاملة" : c.bathSummary}</span>}
       {isResort && c.quickFacts?.poolJacuzzi && <span className="stay-feature-accent"><Waves size={16}/>جاكوزي بالمسبح</span>}
-      {isResort && c.id === 3 && <span className="classic-feature-pair">
-       <span className="stay-feature-accent"><Armchair size={16} aria-hidden="true"/>صالة واسعة</span>
-       <span className="stay-feature-accent"><DoorOpen size={16} aria-hidden="true"/>إمكانية الربط مع رويال</span>
+      {isResort && (c.id === 3 || c.id === 9) && <span className="stay-feature-pair">
+       <span className="stay-feature-accent">{c.id === 3 ? <><Armchair size={16} aria-hidden="true"/>صالة واسعة</> : <><Home size={16} aria-hidden="true"/>أكبر كوخ في المنتجع</>}</span>
+       <span className="stay-feature-accent"><DoorOpen size={16} aria-hidden="true"/>إمكانية الربط مع {c.id === 3 ? "رويال" : "الكلاسيكي"}</span>
       </span>}
-      {isResort && c.id !== 3 && !c.bathSummary && !c.quickFacts?.poolJacuzzi && cardHighlights[c.id] && <span className="stay-feature-accent">{cardHighlights[c.id]}</span>}
+      {isResort && c.id !== 3 && c.id !== 9 && !c.bathSummary && !c.quickFacts?.poolJacuzzi && cardHighlights[c.id] && <span className="stay-feature-accent">{cardHighlights[c.id]}</span>}
       {isChalet && <span className="stay-feature-accent"><Waves size={16}/>مسبح أطفال</span>}
       {!isResort && !isChalet && <span className="stay-feature-accent"><Waves size={16}/>{c.id === 20 ? "مسبحان للكبار والأطفال" : "مسبح للكبار وملعب طائرة"}</span>}
      </div>
