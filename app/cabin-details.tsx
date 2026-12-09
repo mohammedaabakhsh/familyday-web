@@ -70,7 +70,15 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
       <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
       <VenueMapLink place={place} compact/>
     </div>
-    {summaryHighlights ? (
+    {cabin.id === 1 ? (
+      <section aria-label="أهم المميزات">
+        <h2>أهم المميزات</h2>
+        <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(2, minmax(0, 1fr))"}}>
+          <div><dt><Bath aria-hidden="true" />بانيو</dt><dd>داخلي بغرفة النوم</dd></div>
+          <div><dt><Waves aria-hidden="true" />جاكوزي</dt><dd>وسرير تشميس داخل المسبح</dd></div>
+        </dl>
+      </section>
+    ) : summaryHighlights ? (
       <ul className="description" style={{ listStyleType: "disc", paddingInlineStart: "1.25em" }}>
         {summaryHighlights.map(feature => <li key={feature}>{feature}</li>)}
       </ul>
