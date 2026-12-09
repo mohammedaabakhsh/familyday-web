@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
-import { ACCOMMODATION_OFFER_TERM, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
+import { ACCOMMODATION_OFFER_TERM, ALL_NIGHTS_OFFER_TERM, offerDaysTerm, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
 import reference from "./guide-reference.json";
 import cabins from "./cabins.json";
 import { OTHER_OFFERS } from "./stay-pricing";
@@ -37,7 +37,7 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
   category: offer.venue === "stay" ? "الاستراحة · خليج سلمان" : "الشاليه · المروج",
   image: offer.image,
   headline: `خصم ${offer.discount}٪`, daysLabel: offer.daysLabel,
-  terms: [`جميع ليالي الإقامة ضمن أيام العرض: ${offer.daysLabel}.`, ACCOMMODATION_OFFER_TERM],
+  terms: [offerDaysTerm(offer.daysLabel), ALL_NIGHTS_OFFER_TERM, ACCOMMODATION_OFFER_TERM],
   choose: () => onOtherChoose(offer.venue),
  })));
  const selected = offers.find(offer=>offer.id===selectedId);
@@ -52,11 +52,17 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
  if (selected) return <article className="offer-showcase-detail">
   {banner(selected)}
   <h1>{selected.title}</h1>
-  {selected.choose && <><h2>للاستفادة من العرض</h2><ul>{selected.id === "ten-hours" ? <>
-   <li>اضغط <strong>«اختيار العرض»</strong> لعرض أكواخ المنتجع.</li>
-   <li>حدّد موعدك من أعلى النتائج، ثم اختر الكوخ.</li>
-   <li>في خطوة الموعد، اضغط <strong>«استعراض العروض»</strong> واختر <strong>«عرض 10 ساعات»</strong>.</li>
-  </> : <><li>اختر العرض وحدد موعد إقامتك</li><li>راجع تفاصيل الإقامة قبل إكمال الحجز</li></>}</ul><button className="primary" onClick={selected.choose}>اختيار العرض</button></>}
+  {selected.choose && <>
+   <h2>للاستفادة من العرض</h2>
+   <ul>
+    <li>اضغط <strong>«اختيار العرض»</strong> لعرض أماكن الإقامة.</li>
+    <li>حدّد موعدك من أعلى النتائج، ثم اختر مكان الإقامة.</li>
+    {selected.venue === "resort"
+     ? <li>في خطوة الموعد، اضغط <strong>«استعراض العروض»</strong> واختر <strong>«{selected.title}»</strong>.</li>
+     : <li>راجع السعر بعد الخصم إذا طابقت تواريخ الإقامة أيام العرض.</li>}
+   </ul>
+   <button className="primary" onClick={selected.choose}>اختيار العرض</button>
+  </>}
   <h2>الشروط والأحكام</h2><ul>{selected.terms.map(term=><li key={term}>{term}</li>)}</ul>
  </article>;
  const visible = offers.filter(offer=>offer.venue===venue);
