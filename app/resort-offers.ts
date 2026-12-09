@@ -11,15 +11,15 @@ export function offerDaysTerm(daysLabel: string, suffix = "") {
  return `يسري العرض ${prefix}${daysLabel}${suffix}.`;
 }
 const ADDONS_OFFER_TERM = "لا يشمل الخصم الإضافات.";
-const HOLIDAY_OFFER_TERM = "لا تشمل العروض الإجازات الرسمية والعطلات المدرسية.";
+const HOLIDAY_OFFER_TERM = "لا يشمل العرض الإجازات الرسمية والعطلات المدرسية.";
 const GENERAL_OFFER_TERM = "تُطبّق الشروط والأحكام.";
 
 export function standardOfferTerms(daysLabel: string) {
- return [HOLIDAY_OFFER_TERM, offerDaysTerm(daysLabel), ALL_NIGHTS_OFFER_TERM, ADDONS_OFFER_TERM, ACCOMMODATION_OFFER_TERM, GENERAL_OFFER_TERM];
+ return [offerDaysTerm(daysLabel), ALL_NIGHTS_OFFER_TERM, ADDONS_OFFER_TERM, ACCOMMODATION_OFFER_TERM, HOLIDAY_OFFER_TERM, GENERAL_OFFER_TERM];
 }
 
 export const RESORT_OFFERS: ResortOffer[] = [
- { id: "ten-hours", title: "عرض 10 ساعات", discount: 45, days: [0, 1, 2, 3], shortStay: true, daysLabel: "الأحد إلى الأربعاء", timeLabel: "4 عصرًا — 2 ليلًا", terms: [HOLIDAY_OFFER_TERM, offerDaysTerm("الأحد إلى الأربعاء"), "إقامة لمدة 10 ساعات، والخروج الساعة 2 ليلًا من اليوم التالي.", "التمديد اختياري: 40 ريالًا للساعة، حتى الساعة 10 صباحًا كحد أقصى، حسب التوفر.", "لا يشمل الخصم الإضافات أو ساعات التمديد.", ACCOMMODATION_OFFER_TERM, GENERAL_OFFER_TERM] },
+ { id: "ten-hours", title: "عرض 10 ساعات", discount: 45, days: [0, 1, 2, 3], shortStay: true, daysLabel: "الأحد إلى الأربعاء", timeLabel: "4 عصرًا — 2 ليلًا", terms: [offerDaysTerm("الأحد إلى الأربعاء"), "إقامة لمدة 10 ساعات، والخروج الساعة 2 ليلًا من اليوم التالي.", "التمديد اختياري: 40 ريالًا للساعة، حتى الساعة 10 صباحًا كحد أقصى، حسب التوفر.", "لا يشمل الخصم الإضافات أو ساعات التمديد.", ACCOMMODATION_OFFER_TERM, HOLIDAY_OFFER_TERM, GENERAL_OFFER_TERM] },
  { id: "midweek", image: cabins.find(c => c.id === 2)!.images[0], title: "عرض وسط الأسبوع", discount: 20, days: [6, 0, 1, 2, 3], shortStay: false, daysLabel: "السبت إلى الأربعاء", timeLabel: "4 عصرًا — 12 ظهرًا", terms: standardOfferTerms("السبت إلى الأربعاء") },
  { id: "thursday", title: "عرض الخميس", discount: 15, days: [4], shortStay: false, daysLabel: "الخميس", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 10)!.images[0], terms: standardOfferTerms("الخميس") },
  { id: "friday", title: "عرض الجمعة", discount: 10, days: [5], shortStay: false, daysLabel: "الجمعة", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 9)!.images[0], terms: standardOfferTerms("الجمعة") },
