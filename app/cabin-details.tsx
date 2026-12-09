@@ -31,8 +31,10 @@ const resortSummaryHighlights: Partial<Record<number, string[]>> = {
 
 function FeatureList({ items }: { items: string[] }) {
   return <ul className="detail-feature-list">{items.map(item => <li key={item}><Check size={17} /><span>
-    {item.split(/(\n|\d+\s*×\s*\d+(?:\s*م)?|\d+\s*سم)/).map((part, index) => {
-      if (part === "\n") return <br key={index}/>;
+    {item.split(/((?:و|ب)?عمق(?:\s+مسبح\s+(?:الكبار|الأطفال))?\s+(?:متدرج من \d+ إلى \d+ م|\d+\s+سم)|\d+\s*×\s*\d+(?:\s*م)?|\d+\s*سم)/).map((part, index) => {
+      if (/^(?:و|ب)?عمق\s/.test(part) || /^\d+\s*سم$/.test(part)) {
+        return <span key={index} dir="rtl" style={{display:"inline-block",whiteSpace:"nowrap"}}>{part}</span>;
+      }
       return /^\d/.test(part) ? <bdi key={index} dir="ltr">{part}</bdi> : part;
     })}
   </span></li>)}</ul>;
@@ -54,7 +56,6 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
     ...(cabin.poolFacilities ?? []),
   ] : cabin.outdoor;
 
-  const poolDetails = outside.map(item => item.replace(/\s+(?:·\s+)?((?:و|ب)?عمق)(?=\s)/g, "\n$1"));
 
   const pool = cabin.outdoor.find(item => item.includes("مسبح خاص")) ?? cabin.pool ?? "";
   const size = pool.match(/(\d+\s*×\s*\d+)\s*م/);
@@ -111,7 +112,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
       </> : <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : "المنطقة الداخلية"}</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.indoor} /></AccordionContent></AccordionItem>}
       <AccordionItem value="outdoor"><AccordionTrigger><span><Armchair size={21} />المنطقة الخارجية والمسبح</span></AccordionTrigger>
-        <AccordionContent><FeatureList items={poolDetails} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
+        <AccordionContent><FeatureList items={outside} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
       <AccordionItem value="kitchen"><AccordionTrigger><span><ChefHat size={21} />تجهيزات المطبخ</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.kitchen} />{cabin.kitchenNote && <p className="detail-note"><Info size={17} />{cabin.kitchenNote}</p>}</AccordionContent></AccordionItem>
       {!!cabin.availableServices?.length && <AccordionItem value="services"><AccordionTrigger><span><UtensilsCrossed size={21} />الخدمات المتاحة</span></AccordionTrigger>
