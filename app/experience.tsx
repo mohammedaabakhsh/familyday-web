@@ -125,11 +125,11 @@ const HOME_OFFERS = [
 ];
 
 const HOME_EXPERIENCES = [
- { title: "التنسيقات", venue: "resort", section: "التنسيقات", photo: "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp", photoPosition: "center top" },
- { title: "الجلسات الخارجية", venue: "resort", section: "الجلسات الخارجية", photo: "/assets/jalsat_3.webp" },
- { title: "السينما الخاصة", venue: "resort", section: "جلسة السينما", photo: "/assets/imgs/coordination/complete/13-lighting-v4.webp" },
- { title: "طاولات الطعام", venue: "resort", section: "تجهيز طاولة الطعام", photo: "/assets/imgs/tawilat_1.webp" },
- { title: "الألعاب المائية", venue: "stay", section: "الزحليقة الهوائية الكبيرة", photo: "/assets/stay-slide.webp", subtitle: "الاستراحة" },
+ { title: "تنسيقات المناسبات", venue: "resort", section: "التنسيقات", photo: "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp", photoPosition: "center top", subtitle: "المنتجع" },
+ { title: "الجلسات الخارجية", venue: "resort", section: "الجلسات الخارجية", photo: "/assets/jalsat_3.webp", subtitle: "المنتجع" },
+ { title: "السينما الخاصة", venue: "resort", section: "جلسة السينما", photo: "/assets/imgs/coordination/complete/13-lighting-v4.webp", subtitle: "المنتجع" },
+ { title: "طاولات الطعام", venue: "resort", section: "تجهيز طاولة الطعام", photo: "/assets/imgs/tawilat_1.webp", subtitle: "المنتجع" },
+ { title: "الزحليقة الهوائية الكبيرة", venue: "stay", section: "الزحليقة الهوائية الكبيرة", photo: "/assets/stay-slide.webp", subtitle: "الاستراحة" },
 ];
 
 
@@ -540,7 +540,7 @@ export default function Experience() {
     </div>
    </section>
    <section className="home-discover-section">
-    <div className="section-heading"><h2>تجارب يوم العائلة</h2></div>
+    <div className="section-heading"><h2>تجارب يوم العائلة</h2><button type="button" className="text-button" onClick={()=>openDirectory("services","resort")}>عرض الكل <ChevronLeft size={16}/></button></div>
     <div className="home-experience-list">
      {HOME_EXPERIENCES.map(({ title, venue, section, photo, photoPosition, subtitle }) =>
       <button className="home-experience-card" key={title} type="button"
