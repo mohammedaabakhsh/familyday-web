@@ -3252,21 +3252,24 @@ small {
 .stay-info { min-width:0; }
 
 .home-contact {
-  padding:18px 16px;
-  border-radius:16px;
-  background:linear-gradient(115deg,#133548,#194759);
-  color:#fff;
+  padding-top:16px;
+  border-top:1px solid var(--border,#e3e9ec);
 }
-.home-contact .section-heading h2 { color:inherit; }
-.home-contact-links { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.home-contact-links { display:flex; flex-wrap:wrap; gap:10px; }
 .home-contact-link {
   display:grid;
   place-items:center;
-  min-height:48px;
-  border:1px solid #ffffff40;
-  border-radius:12px;
-  background:#ffffff12;
-  color:#fff;
+  width:44px;
+  height:44px;
+  border:1px solid currentColor;
+  border-radius:10px;
+  color:#133548;
+  background:#eef5f7;
 }
-.home-contact-link:hover { background:#ffffff26; }
-.home-contact-link:focus-visible { outline:2px solid #8ce6ed; outline-offset:2px; }
+.home-contact-link[aria-label="واتساب"] { color:#176942; background:#eaf7ef; border-color:#cce9d7; }
+.home-contact-link[aria-label="اتصال"] { color:#133548; border-color:#d9e6ea; }
+.home-contact-link[aria-label="إنستغرام"] { color:#a22c64; background:#fcf0f5; border-color:#f1d6e4; }
+.home-contact-link[aria-label="سناب شات"] { color:#6e5700; background:#fff8d9; border-color:#f1e3a3; }
+.home-contact-link svg { width:20px; height:20px; }
+.home-contact-link:hover { filter:brightness(.96); }
+.home-contact-link:focus-visible { outline:2px solid #133548; outline-offset:2px; }
