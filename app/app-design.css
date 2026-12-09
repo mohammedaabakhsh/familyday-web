@@ -3304,24 +3304,28 @@ small {
 .cabin-amenities { margin-block:18px 12px; min-width:0; }
 .cabin-amenities h2 { font-size:1rem; margin-block:0 8px; }
 .cabin-amenities-strip {
-  display:flex; gap:0; margin:0; padding:0 0 8px; list-style:none;
-  overflow-x:auto; scroll-snap-type:x proximity;
+  display:flex;
+  gap:8px;
+  margin:0;
+  padding:0 0 8px;
+  list-style:none;
+  overflow-x:auto;
+  scroll-snap-type:x proximity;
 }
 .cabin-amenities-strip li {
-  display:flex; flex:0 0 auto; align-items:center; gap:6px;
-  padding-block:6px; padding-inline:10px;
-  font-size:.86rem; color:var(--primary); scroll-snap-align:start;
+  display:flex;
+  flex:0 0 min(190px, calc((100% - 16px) / 2.25));
+  min-width:0;
+  align-items:center;
+  gap:8px;
+  padding:8px;
+  min-height:60px;
+  border:1px solid #dce9ec;
+  border-radius:12px;
+  background:#f5f9fa;
+  font-size:.82rem;
+  line-height:1.4;
+  color:var(--primary);
+  scroll-snap-align:start;
 }
-.cabin-amenities-strip li:first-child { padding-inline-start:0; }
-.cabin-amenities-strip li + li { border-inline-start:1px solid var(--border); }
-.cabin-amenities-strip svg { flex:none; width:17px; height:17px; color:var(--brand-text); }
-
-.cabin-amenities-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-block-end:6px; }
-.cabin-amenities-heading h2 { margin:0; }
-.cabin-amenities-controls { display:flex; align-items:center; gap:4px; }
-.cabin-amenities-controls button {
-  display:grid; place-items:center; width:36px; height:36px; padding:0;
-  border:1px solid var(--border); border-radius:50%; background:#edf6f6; color:var(--brand-text);
-}
-.cabin-amenities-controls button:disabled { opacity:.4; }
-.cabin-amenities-controls svg { width:17px; height:17px; }
+.cabin-amenities-strip svg { flex:none; width:18px; height:18px; color:var(--brand-text); }
