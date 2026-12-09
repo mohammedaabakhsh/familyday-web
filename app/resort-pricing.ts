@@ -2,7 +2,7 @@ import { differenceInCalendarDays } from "date-fns";
 import { addonLinePrice, includedUnits } from "./addon-selection";
 import type { BookingAddon } from "./booking-addons";
 import { getOtherNightlyRate, otherOffersFor, stayQuote } from "./stay-pricing";
-import { getResortOffer, getOfferIssue, ACCOMMODATION_OFFER_TERM, ALL_NIGHTS_OFFER_TERM, offerDaysTerm, nextStayDate, normalizeExtensionHours, offerCheckoutLabel, type ResortOfferId } from "./resort-offers";
+import { getResortOffer, getOfferIssue, standardOfferTerms, nextStayDate, normalizeExtensionHours, offerCheckoutLabel, type ResortOfferId } from "./resort-offers";
 
 // Owner-selected presentation rates; confirm authoritative rates before enabling payment.
 export const RESORT_RATES: Record<string, number> = {"1":800,"2":700,"3":900,"4":1000,"5":1100,"6":900,"7":1000,"8":900,"9":1400,"10":1600};
@@ -18,7 +18,7 @@ export function bookingOffersFor(cabinId: string) {
   ...offer,
   shortStay: false,
   timeLabel: "4 عصرًا — 12 ظهرًا",
-  terms: [offerDaysTerm(offer.daysLabel), ALL_NIGHTS_OFFER_TERM, ACCOMMODATION_OFFER_TERM],
+  terms: standardOfferTerms(offer.daysLabel),
  }));
 }
 
