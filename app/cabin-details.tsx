@@ -1,6 +1,8 @@
 "use client";
 
-import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, UtensilsCrossed, Waves, Wifi } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, ChevronRight, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, UtensilsCrossed, Waves, Wifi } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Exploration } from "./guide-exploration";
 import reference from "./guide-reference.json";
@@ -64,6 +66,36 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
   if (cabin.outdoor.includes("جلسة خارجية")) highlights.push("جلسة خارجية");
 
   const summaryHighlights = isResort ? resortSummaryHighlights[cabin.id] : undefined;
+  const amenitiesStrip = useRef<HTMLUListElement>(null);
+  const [amenitiesEdges, setAmenitiesEdges] = useState({ start: true, end: true });
+
+  useEffect(() => {
+    const strip = amenitiesStrip.current;
+    if (!strip) return;
+    const update = () => {
+      const offset = Math.max(0, -strip.scrollLeft);
+      const limit = strip.scrollWidth - strip.clientWidth;
+      const start = offset < 2;
+      const end = offset >= limit - 2;
+      setAmenitiesEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(strip);
+    strip.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => {
+      observer.disconnect();
+      strip.removeEventListener("scroll", update);
+    };
+  }, [cabin.id]);
+
+  function scrollAmenities(direction: 1 | -1) {
+    const strip = amenitiesStrip.current;
+    if (!strip) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    strip.scrollBy({ left: strip.clientWidth * .65 * direction, behavior: reducedMotion ? "instant" : "smooth" });
+  }
+
 
   return <div className="detail-body cabin-complete-details">
     <div className={cabin.id === 1 ? "cabin-title dome-preview-title" : "cabin-title"}>
@@ -82,8 +114,14 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
     </dl>
     {cabin.id === 1 && (
       <section className="cabin-amenities" aria-labelledby="dome-amenities-heading">
-        <h2 id="dome-amenities-heading">مميزات الإقامة</h2>
-        <ul className="cabin-amenities-strip" tabIndex={0} aria-labelledby="dome-amenities-heading">
+        <div className="cabin-amenities-heading">
+          <h2 id="dome-amenities-heading">مميزات الإقامة</h2>
+          <div className="cabin-amenities-controls" aria-label="التنقل بين المميزات">
+            <button type="button" aria-label="المميزات السابقة" disabled={amenitiesEdges.start} onClick={() => scrollAmenities(1)}><ChevronRight aria-hidden="true"/></button>
+            <button type="button" aria-label="المزيد من المميزات" disabled={amenitiesEdges.end} onClick={() => scrollAmenities(-1)}><ChevronLeft aria-hidden="true"/></button>
+          </div>
+        </div>
+        <ul className="cabin-amenities-strip" ref={amenitiesStrip} tabIndex={0} aria-labelledby="dome-amenities-heading">
           <li><Bath aria-hidden="true"/>بانيو داخلي بغرفة النوم</li>
           <li><Waves aria-hidden="true"/>جاكوزي وسرير تشميس داخل المسبح</li>
           {cabin.stayFeatures.map(feature => (

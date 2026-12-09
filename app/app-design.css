@@ -3315,3 +3315,13 @@ small {
 .cabin-amenities-strip li:first-child { padding-inline-start:0; }
 .cabin-amenities-strip li + li { border-inline-start:1px solid var(--border); }
 .cabin-amenities-strip svg { flex:none; width:17px; height:17px; color:var(--brand-text); }
+
+.cabin-amenities-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-block-end:6px; }
+.cabin-amenities-heading h2 { margin:0; }
+.cabin-amenities-controls { display:flex; align-items:center; gap:4px; }
+.cabin-amenities-controls button {
+  display:grid; place-items:center; width:36px; height:36px; padding:0;
+  border:1px solid var(--border); border-radius:50%; background:#edf6f6; color:var(--brand-text);
+}
+.cabin-amenities-controls button:disabled { opacity:.4; }
+.cabin-amenities-controls svg { width:17px; height:17px; }
