@@ -5,7 +5,6 @@ export type ResortOfferId = "ten-hours" | "midweek" | "thursday" | "friday";
 export type ResortOffer = { id: ResortOfferId; title: string; discount: number; shortStay: boolean; days: number[]; image?: string; timeLabel: string; daysLabel: string; terms: string[] };
 const resortUnitIds = new Set(cabins.filter(cabin => cabin.property === "resort").map(cabin => String(cabin.id)));
 export const ACCOMMODATION_OFFER_TERM = "الخصم على الإقامة فقط، ولا يُجمع مع عرض آخر.";
-export const ALL_NIGHTS_OFFER_TERM = "يجب أن تكون جميع ليالي الإقامة ضمن أيام العرض.";
 export function offerDaysTerm(daysLabel: string, suffix = "") {
  const prefix = daysLabel.includes(" إلى ") ? "من " : daysLabel.includes(" و") ? "يومي " : "يوم ";
  return `يسري العرض ${prefix}${daysLabel}${suffix}.`;
@@ -15,7 +14,7 @@ const HOLIDAY_OFFER_TERM = "لا يشمل العرض الإجازات الرسم
 const GENERAL_OFFER_TERM = "تُطبّق الشروط والأحكام.";
 
 export function standardOfferTerms(daysLabel: string) {
- return [offerDaysTerm(daysLabel), ALL_NIGHTS_OFFER_TERM, ADDONS_OFFER_TERM, ACCOMMODATION_OFFER_TERM, HOLIDAY_OFFER_TERM, GENERAL_OFFER_TERM];
+ return [offerDaysTerm(daysLabel), ADDONS_OFFER_TERM, ACCOMMODATION_OFFER_TERM, HOLIDAY_OFFER_TERM, GENERAL_OFFER_TERM];
 }
 
 export const RESORT_OFFERS: ResortOffer[] = [
