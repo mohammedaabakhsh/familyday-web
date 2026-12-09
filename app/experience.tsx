@@ -507,7 +507,12 @@ export default function Experience() {
       </span>}
       {isResort && c.id !== 3 && c.id !== 9 && !c.bathSummary && !c.quickFacts?.poolJacuzzi && cardHighlights[c.id] && <span className="stay-feature-accent">{cardHighlights[c.id]}</span>}
       {isChalet && <span className="stay-feature-accent"><Waves size={16}/>مسبح أطفال</span>}
-      {!isResort && !isChalet && <span className="stay-feature-accent"><Waves size={16}/>{c.id === 20 ? "مسبحان للكبار والأطفال" : "مسبح للكبار وملعب طائرة"}</span>}
+      {c.property === "stay" && <span className="stay-feature-pair">
+       <span className="stay-feature-accent"><Waves size={16} aria-hidden="true"/>مسبح الكبار</span>
+       {c.id === 20
+        ? <span className="stay-feature-accent"><Waves size={16} aria-hidden="true"/>مسبح الأطفال</span>
+        : <span className="stay-feature-accent"><Volleyball size={16} aria-hidden="true"/>ملعب كرة الطائرة</span>}
+      </span>}
      </div>
      <span className="stay-card-details">عرض التفاصيل والصور</span>
      {offers.length>0&&<div className="card-matching-offers">{offers.map(o=><span key={o.id}><Tag size={14}/>{o.title.replace(/^عرض /, "")} · خصم {o.discount}٪</span>)}</div>}

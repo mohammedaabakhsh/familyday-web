@@ -1,6 +1,6 @@
 "use client";
 
-import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, UtensilsCrossed, Waves, Wifi } from "lucide-react";
+import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, UtensilsCrossed, Waves, Wifi, Volleyball } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Exploration } from "./guide-exploration";
 import reference from "./guide-reference.json";
@@ -22,8 +22,8 @@ const resortSummaryHighlights: Partial<Record<number, string[]>> = {
   12: domeHighlights,
 };
 
-function FeatureList({ items }: { items: string[] }) {
-  return <ul className="detail-feature-list">{items.map(item => <li key={item}><Check size={17} /><span>
+function FeatureList({ items, compact }: { items: string[]; compact?: boolean }) {
+  return <ul className={compact ? "detail-feature-list detail-feature-list-compact" : "detail-feature-list"}>{items.map(item => <li key={item}><Check size={17} /><span>
     {item.split(/((?:و|ب)?عمق(?:\s+مسبح\s+(?:الكبار|الأطفال))?\s+(?:متدرج من \d+ إلى \d+ م|\d+\s+سم)|\d+\s*×\s*\d+(?:\s*م)?|\d+\s*سم)/).map((part, index) => {
       if (/^(?:و|ب)?عمق\s/.test(part) || /^\d+\s*سم$/.test(part)) {
         return <span key={index} dir="rtl" style={{display:"inline-block",whiteSpace:"nowrap"}}>{part}</span>;
@@ -68,7 +68,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
 
   const featuredAmenities = isResort ? resortSummaryHighlights[cabin.id] ?? [] : isChalet
     ? ["مسبح أطفال بزحليقة مزدوجة", "غرفة ألعاب للأطفال", "مجلس مستقل"]
-    : [cabin.id === 20 ? "مسبحان للكبار والأطفال" : "مسبح للكبار", "مجلس كبير", "جلسة خارجية", ...(cabin.id === 21 ? ["ملعب كرة طائرة"] : [])];
+    : ["مسبح الكبار", cabin.id === 20 ? "مسبح الأطفال" : "ملعب كرة الطائرة", "مجلس كبير"];
   const amenities = [...new Set([...featuredAmenities, ...cabin.stayFeatures])];
   const amenitiesHeading = `cabin-${cabin.id}-amenities-heading`;
 
@@ -87,7 +87,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
         <h2 id={amenitiesHeading}>مميزات الإقامة</h2>
         <ul className="cabin-amenities-strip" tabIndex={0} aria-labelledby={amenitiesHeading}>
           {amenities.map(feature => {
-            const Icon = feature.startsWith("واي فاي") ? Wifi : feature.includes("بانيو") ? Bath : feature.includes("مسبح") ? Waves : Check;
+            const Icon = feature.startsWith("واي فاي") ? Wifi : feature === "ملعب كرة الطائرة" ? Volleyball : feature.includes("بانيو") ? Bath : feature.includes("مسبح") ? Waves : Check;
             const soundbarSuffix = " (ساوند بار)";
             return <li key={feature}><Icon aria-hidden="true"/>
               {feature.endsWith(soundbarSuffix)
@@ -110,7 +110,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
       </> : <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : isStayGroundFloor ? "داخل القسم" : "المنطقة الداخلية"}</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.indoor} /></AccordionContent></AccordionItem>}
       <AccordionItem value="outdoor"><AccordionTrigger><span><Armchair size={21} />{isStayGroundFloor ? "المنطقة الخارجية والمسابح" : "المنطقة الخارجية والمسبح"}</span></AccordionTrigger>
-        <AccordionContent><FeatureList items={outside} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
+        <AccordionContent><FeatureList items={outside} compact={isStayGroundFloor} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
       <AccordionItem value="kitchen"><AccordionTrigger><span><ChefHat size={21} />تجهيزات المطبخ</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.kitchen} />{cabin.kitchenNote && <p className="detail-note"><Info size={17} />{cabin.kitchenNote}</p>}</AccordionContent></AccordionItem>
       {!isStayGroundFloor && !!cabin.availableServices?.length && <AccordionItem value="services"><AccordionTrigger><span><UtensilsCrossed size={21} />الخدمات المتاحة</span></AccordionTrigger>
