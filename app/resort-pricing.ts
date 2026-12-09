@@ -1,11 +1,14 @@
 import { differenceInCalendarDays } from "date-fns";
 import { addonLinePrice, includedUnits } from "./addon-selection";
 import type { BookingAddon } from "./booking-addons";
-import { getOtherNightlyRate, otherOffersFor, stayQuote } from "./stay-pricing";
+import cabins from "./cabins.json";
+import { DEMO_NIGHTLY_RATE, getOtherNightlyRate, otherOffersFor, stayQuote } from "./stay-pricing";
 import { getResortOffer, getOfferIssue, standardOfferTerms, nextStayDate, normalizeExtensionHours, offerCheckoutLabel, type ResortOfferId } from "./resort-offers";
 
-// Owner-selected presentation rates; confirm authoritative rates before enabling payment.
-export const RESORT_RATES: Record<string, number> = {"1":800,"2":700,"3":900,"4":1000,"5":1100,"6":900,"7":1000,"8":900,"9":1400,"10":1600};
+// Demo prices for every resort cabin.
+export const RESORT_RATES: Record<string, number> = Object.fromEntries(
+ cabins.filter(cabin => cabin.property === "resort").map(cabin => [String(cabin.id), DEMO_NIGHTLY_RATE])
+);
 export function getNightlyRate(cabinId?: string): number | null {
   return cabinId === undefined ? Math.min(...Object.values(RESORT_RATES)) : RESORT_RATES[cabinId] ?? getOtherNightlyRate(cabinId);
 }

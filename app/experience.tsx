@@ -29,7 +29,7 @@ import { getResortOffer, matchingResortOffers, RESORT_OFFERS, type ResortOfferId
 import { getResortPrice, nightCountLabel, calendarNightlyPrice } from "./resort-pricing";
 import { cardHighlights } from "./card-highlights";
 import { differenceInCalendarDays } from "date-fns";
-import { AccommodationCardPrice, ResortPriceSummary, ResortPriceAction, selectCardOffer } from "./resort-price";
+import { AccommodationCardPrice, ResortPriceSummary, ResortPriceAction, getAccommodationCardPrice, selectCardOffer } from "./resort-price";
 import { PROPERTIES, getProperty } from "./property-catalog";
 import { getAllowedAddons } from "./booking-addons";
 import { addonLinePrice, addonQuantity, changeAddon, EMPTY_ADDONS, includedUnits, type AddonSelection } from "./addon-selection";
@@ -464,12 +464,7 @@ export default function Experience() {
  function moveGallery(step: number) { setGallery(i => Math.max(0, Math.min(images.length - 1, i + step))); }
  const resortResults = property === "resort" && hasDates && availability.connection === "connected";
  const sortAvailability = (a:Cabin,b:Cabin) => {const order={available:0,unknown:1,unavailable:2};return order[getStayAvailability(String(a.id),availability)]-order[getStayAvailability(String(b.id),availability)];};
- const resultPrice = (key:string) => {
-  if (!hasDates) return calendarNightlyPrice(key,iso(todayInJeddah()));
-  const status=getStayAvailability(key,availability);
-  const plan=selectCardOffer(key,from,to,status==="unavailable",browseOffer);
-  return getResortPrice(from,to,[],{},{cabinId:key,offerId:plan?.id,extensionHours:plan?.id===browseOffer?browseExtension:0})?.stayAmount??null;
- };
+ const resultPrice = (key:string) => getAccommodationCardPrice(key)?.amount ?? null;
  const compareResultPrices = (a:string,b:string) => {
   const left=resultPrice(a), right=resultPrice(b);
   if(left===null)return right===null?0:1;
@@ -516,7 +511,7 @@ export default function Experience() {
   const isChalet=c.property==="chalet";
   const isResort=c.property==="resort";
   const offers=isResort ? RESORT_OFFERS : otherOffersFor(key);
-  const price = <AccommodationCardPrice cabinId={key} from={from} to={to} unavailable={status==="unavailable"} browseOffer={isResort?browseOffer:null} extensionHours={browseExtension} showTotalNote={false}/>;
+  const price = <AccommodationCardPrice cabinId={key}/>;
   return <article className="stay-card stay-card--booking" key={key} data-unit-id={key}>
    <button className="favorite-button" onClick={()=>toggleFavorite(key)} aria-pressed={favorites.includes(key)} aria-label={(favorites.includes(key)?"إزالة من المفضلة: ":"إضافة للمفضلة: ")+c.name}><Heart size={21} fill={favorites.includes(key)?"currentColor":"none"}/></button>
    <button className="stay-open" onClick={()=>openSelection(key)} aria-label={"عرض تفاصيل "+c.name}>

@@ -9,6 +9,8 @@ export type StayRates = {
   lastOfferNight: string;
 };
 
+export const DEMO_NIGHTLY_RATE = settings.demoNightly;
+
 type OtherVenue = "stay" | "chalet";
 export const OTHER_OFFERS: { id: string; venue: OtherVenue; title: string; discount: number; days: number[]; daysLabel: string; image: string }[] = [
   { id: "stay-midweek", image: "/assets/sec1_1.webp", venue: "stay", title: "عرض وسط الأسبوع", discount: 25, days: [6, 0, 1, 2, 3], daysLabel: "السبت إلى الأربعاء" },
@@ -35,7 +37,7 @@ function validRate(value: number | null): value is number {
 
 // Presentation-only rates, pending confirmation before enabling booking.
 export function getOtherNightlyRate(id: string, rates: StayRates = settings): number | null {
-  if (id === "chalet") return 800;
+  if (id === "chalet") return DEMO_NIGHTLY_RATE;
   if (id === "20") return rates.firstSectionNightly;
   if (id === "21") return rates.secondSectionNightly;
   if (id === "both" && validRate(rates.firstSectionNightly) && validRate(rates.secondSectionNightly)) return rates.firstSectionNightly + rates.secondSectionNightly;

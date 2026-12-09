@@ -1,7 +1,7 @@
-import { getNightlyRate, getResortPrice, nightCountLabel, type ResortPrice } from "./resort-pricing";
+import { getNightlyRate, nightCountLabel, type ResortPrice } from "./resort-pricing";
 import { getOtherOfferNightlyRate } from "./stay-pricing";
 import { Tag, Clock3 } from "lucide-react";
-import { getResortOffer, matchingResortOffers, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
+import { getResortOffer, matchingResortOffers, type ResortOfferId } from "./resort-offers";
 
 const number = (value: number) => new Intl.NumberFormat("ar-SA-u-nu-latn").format(value);
 
@@ -18,33 +18,24 @@ export function selectCardOffer(cabinId:string,from:string,to:string,unavailable
  return offers.find(o=>o.id===browseOffer);
 }
 
-export function AccommodationCardPrice({cabinId, from, to, unavailable, browseOffer, extensionHours = 0, showTotalNote = true}: {
- cabinId:string; from:string; to:string; unavailable:boolean; browseOffer?:ResortOfferId|null; extensionHours?:number; showTotalNote?:boolean;
-}) {
- const base = getResortPrice(from,to,[],{},{cabinId});
- const offers = unavailable ? [] : matchingResortOffers(from,to,cabinId);
- if (getResortOffer("midweek", cabinId)) {
-  const rate = getNightlyRate(cabinId);
-  const candidates = base?.stayAmount != null
-   ? [base.stayAmount, ...offers.map(offer => getResortPrice(from, to, [], {}, { cabinId, offerId: offer.id })?.stayAmount).filter((amount): amount is number => amount != null)]
-   : rate === null ? [] : [rate, ...RESORT_OFFERS.map(offer => Math.round(rate * (1 - offer.discount / 100)))];
-  return <div className="stay-price"><div>
-   <span className="nightly-price">{candidates.length > 0
-    ? <><small>يبدأ من</small><strong>{number(Math.min(...candidates))} <span>ر.س</span></strong></>
-    : <small>السعر قيد التحديد</small>}</span>
-   {showTotalNote && <small className="card-stay-total">إجمالي الإقامة حسب العرض والموعد</small>}
-  </div></div>;
- }
- const mainOffer = selectCardOffer(cabinId,from,to,unavailable,browseOffer);
- const discount = mainOffer ? getResortPrice(from,to,[],{},{cabinId,offerId:mainOffer.id,extensionHours:mainOffer.id===browseOffer?extensionHours:0}) : null;
- const short = offers.find(o=>o.shortStay&&o.id!==mainOffer?.id);
- const shortPrice = short ? getResortPrice(from,to,[],{},{cabinId,offerId:short.id}) : null;
+export function getAccommodationCardPrice(cabinId: string) {
+ const base = getNightlyRate(cabinId);
+ if (base === null) return null;
+ const tenHours = getResortOffer("ten-hours", cabinId);
+ if (tenHours) return { base, amount: base - Math.round(base * tenHours.discount) / 100, unit: "إقامة 10 ساعات" };
+ return { base, amount: getOtherOfferNightlyRate(cabinId) ?? base, unit: "/ ليلة" };
+}
+
+export function AccommodationCardPrice({ cabinId }: { cabinId: string }) {
+ const price = getAccommodationCardPrice(cabinId);
+ if (!price) return null;
  return <div className="stay-price"><div>
-  {discount?.stayAmount != null && base?.stayAmount != null ? <>
-   <div className="card-offer-price"><del>{number(base.stayAmount)} ر.س</del><strong>{number(discount.stayAmount)} <span>ر.س</span></strong></div>
-   <small className="card-stay-total">{mainOffer?.shortStay ? "إقامة 10 ساعات" : nightCountLabel(discount.nights)} · خصم {mainOffer?.discount}٪{!mainOffer?.shortStay && ` · ${number(discount.stayAmount/discount.nights)} ر.س / ليلة`}</small>
-  </> : base && base.savings > 0 && base.stayAmount !== null && base.baseStayAmount !== null ? <><div className="card-offer-price"><del>{number(base.baseStayAmount)} ر.س</del><strong>{number(base.stayAmount)} <span>ر.س</span></strong></div><small className="card-stay-total">{nightCountLabel(base.nights)} · خصم {number(base.baseStayAmount ? Math.round(base.savings/base.baseStayAmount*100) : 0)}٪ · {number(base.stayAmount/base.nights)} ر.س / ليلة</small></> : base?.stayAmount != null ? <><span className="nightly-price"><strong>{number(base.stayAmount)} <span>ر.س</span></strong><small>إجمالي الإقامة</small></span><small className="card-stay-total">{number(base.stayAmount/base.nights)} ر.س / ليلة</small></> : <NightlyPrice cabinId={cabinId}/>}
-  {shortPrice?.stayAmount != null && <small className="card-short-price">عرض 10 ساعات · {number(shortPrice.stayAmount)} ر.س (خصم {short?.discount}٪)</small>}
+  <small className="card-price-prefix">يبدأ من</small>
+  <div className="card-offer-price">
+   {price.amount < price.base && <del>{number(price.base)} ر.س</del>}
+   <strong>{number(price.amount)} <span>ر.س</span></strong>
+  </div>
+  <small className="card-price-unit">{price.unit}</small>
  </div></div>;
 }
 

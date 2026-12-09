@@ -3293,3 +3293,9 @@ small {
 .stay-card-booking-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px 12px; }
 .stay-card--booking .stay-card-booking-row .stay-price { margin:0; padding:0; border:0; min-width:0; }
 .stay-card-booking-row .primary { width:auto; min-height:42px; padding:7px 11px; font-size:.875rem; white-space:nowrap; flex:none; }
+
+/* Keep the offer estimate compact beside the booking action. */
+.stay-card-booking-row .card-price-prefix,
+.stay-card-booking-row .card-price-unit { display:block; color:var(--muted-foreground); font-size:.75rem; line-height:1.2; }
+.stay-card-booking-row .card-offer-price { gap:4px 7px; }
+.stay-card-booking-row .card-offer-price > * { white-space:nowrap; }

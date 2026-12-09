@@ -1,7 +1,8 @@
 {
-  "firstSectionNightly": 500,
-  "secondSectionNightly": 500,
-  "bothSectionsNightly": 750,
+  "firstSectionNightly": 850,
+  "secondSectionNightly": 850,
+  "bothSectionsNightly": null,
   "firstOfferNight": "",
-  "lastOfferNight": ""
+  "lastOfferNight": "",
+  "demoNightly": 850
 }
