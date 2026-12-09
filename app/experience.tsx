@@ -516,6 +516,7 @@ export default function Experience() {
   const isChalet=c.property==="chalet";
   const isResort=c.property==="resort";
   const offers=isResort ? RESORT_OFFERS : otherOffersFor(key);
+  const showBookingButton = isResort && c.id === 1;
   return <article className="stay-card" key={key} data-unit-id={key}>
    <button className="favorite-button" onClick={()=>toggleFavorite(key)} aria-pressed={favorites.includes(key)} aria-label={(favorites.includes(key)?"إزالة من المفضلة: ":"إضافة للمفضلة: ")+c.name}><Heart size={21} fill={favorites.includes(key)?"currentColor":"none"}/></button>
    <button className="stay-open" onClick={()=>openSelection(key)} aria-label={"عرض تفاصيل "+c.name}>
@@ -529,11 +530,17 @@ export default function Experience() {
       {!isResort&&!isChalet&&<><span><Waves size={16}/>{c.id===20?"مسبحان":"مسبح خاص"}</span><span><Armchair size={16}/>مساحة خارجية</span>{c.id===21&&<span><Volleyball size={16}/>ملعب طائرة</span>}</>}
      </div>
      <p className="card-highlight">{cardHighlights[c.id]??c.description.split("\n")[0]}</p>
+     {showBookingButton && <span className="stay-link" style={{textDecoration:"underline",textUnderlineOffset:3}}>عرض التفاصيل والصور</span>}
      {offers.length>0&&<div className="card-matching-offers">{offers.map(o=><span key={o.id}><Tag size={14}/>{o.title.replace(/^عرض /, "")} · خصم {o.discount}٪</span>)}</div>}
-     <AccommodationCardPrice cabinId={key} from={from} to={to} unavailable={status==="unavailable"} browseOffer={isResort?browseOffer:null} extensionHours={browseExtension}/>
-     <span className="stay-link">{status==="unavailable"?"التفاصيل ومواعيد أخرى":"عرض التفاصيل والصور"}</span>
+     <AccommodationCardPrice cabinId={key} from={from} to={to} unavailable={status==="unavailable"} browseOffer={isResort?browseOffer:null} extensionHours={browseExtension} showTotalNote={!showBookingButton}/>
+     {!showBookingButton && <span className="stay-link">{status==="unavailable"?"التفاصيل ومواعيد أخرى":"عرض التفاصيل والصور"}</span>}
     </div>
    </button>
+   {showBookingButton && <div style={{padding:"0 14px 14px"}}>
+    <button type="button" className="primary" onClick={()=>openSelection(key)} aria-label={(status === "unavailable" ? "عرض مواعيد أخرى لـ " : "ابدأ الحجز في ") + c.name}>
+     {status === "unavailable" ? "عرض مواعيد أخرى" : "ابدأ الحجز"}<ChevronLeft size={17} aria-hidden="true"/>
+    </button>
+   </div>}
   </article>;
  };
  const chaletCard = card(chalet);
