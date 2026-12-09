@@ -58,8 +58,7 @@ export default function VenueLocations({ children }: { children?: ReactNode }) {
       .app-shell:has(> .view-locations) > .app-header { flex-shrink:0; }
       .main-content.view-locations { display:flex; flex-direction:column; flex:1; }
       .branch-locations { display:flex; flex:1; flex-direction:column; gap:24px; margin-block:4px 0; }
-      .branch-location-contact { margin-block-start:auto; }
-      .branch-location-list { display:grid; gap:18px; margin:0; padding:0; list-style:none; }
+      .branch-location-list { display:grid; flex:1; align-content:space-between; gap:24px; margin:0; padding:0; list-style:none; }
       .branch-location-row { min-width:0; padding:4px 12px 6px; border:1px solid var(--border); border-radius:12px; background:#fff; }
       .branch-location-line { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:54px; }
       .branch-location-map { display:flex; align-items:center; gap:9px; min-width:0; flex:1; min-height:48px; color:var(--primary); text-decoration:none; font-size:clamp(.9rem,3.8vw,1.05rem); font-weight:700; }
