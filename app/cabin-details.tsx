@@ -70,7 +70,17 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
       <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
       <VenueMapLink place={place} compact/>
     </div>
-    {cabin.id === 1 ? (
+    {cabin.id !== 1 && (summaryHighlights ? (
+      <ul className="description" style={{ listStyleType: "disc", paddingInlineStart: "1.25em" }}>
+        {summaryHighlights.map(feature => <li key={feature}>{feature}</li>)}
+      </ul>
+    ) : <p className="description">{cabin.description}</p>)}
+    <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
+      <div><dt><UsersRound aria-hidden="true" />سعة الضيوف</dt><dd>{guests(cabin.capacity)}</dd></div>
+      <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>{cabin.rooms===1?"غرفة واحدة":"غرفتان"}</dd></div>
+      <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
+    </dl>
+    {cabin.id === 1 && (
       <section aria-label="أهم المميزات">
         <h2>أهم المميزات</h2>
         <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(2, minmax(0, 1fr))"}}>
@@ -78,16 +88,8 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
           <div><dt><Waves aria-hidden="true" />جاكوزي</dt><dd>وسرير تشميس داخل المسبح</dd></div>
         </dl>
       </section>
-    ) : summaryHighlights ? (
-      <ul className="description" style={{ listStyleType: "disc", paddingInlineStart: "1.25em" }}>
-        {summaryHighlights.map(feature => <li key={feature}>{feature}</li>)}
-      </ul>
-    ) : <p className="description">{cabin.description}</p>}
-    <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
-      <div><dt><UsersRound aria-hidden="true" />سعة الضيوف</dt><dd>{guests(cabin.capacity)}</dd></div>
-      <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>{cabin.rooms===1?"غرفة واحدة":"غرفتان"}</dd></div>
-      <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
-    </dl>
+    )}
+
     {isResort && !simplified && highlights.length > 0 && <section className="cabin-highlights" aria-label="أبرز المميزات"><h2>أبرز المميزات</h2><ul>{highlights.map(feature => <li key={feature}><Check size={16}/>{feature}</li>)}</ul></section>}
     {isResort && !simplified && cabin.tourUrl && <Exploration secondary title={`استكشفوا مرافق ${cabin.name.replace(/ [12]$/,'')} من الداخل`} url={cabin.tourUrl}/>}
     {cabin.combinedNote && <aside className="cabin-combined-note"><strong>حجز الكوخين معا</strong><p>{cabin.combinedNote}</p></aside>}
