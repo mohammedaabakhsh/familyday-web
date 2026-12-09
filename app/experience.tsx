@@ -494,7 +494,7 @@ export default function Experience() {
      <div className="stay-features">
       <span><BedDouble size={16}/>{c.rooms === 1 ? "غرفة" : "غرفتان"}</span>
       <span><Toilet size={16}/>{c.bathrooms === 1 ? "حمام واحد" : c.bathrooms === 2 ? "حمامان" : `${c.bathrooms} حمامات`}</span>
-      {isResort && c.bathSummary && <span className="stay-feature-accent"><Bath size={16}/>{c.bathSummary}</span>}
+      {isResort && c.bathSummary && <span className="stay-feature-accent"><Bath size={16}/>{c.id === 2 ? "بانيو خارجي بخصوصية كاملة" : c.bathSummary}</span>}
       {isResort && c.quickFacts?.poolJacuzzi && <span className="stay-feature-accent"><Waves size={16}/>جاكوزي بالمسبح</span>}
       {isResort && !c.bathSummary && !c.quickFacts?.poolJacuzzi && cardHighlights[c.id] && <span className="stay-feature-accent">{cardHighlights[c.id]}</span>}
       {isChalet && <span className="stay-feature-accent"><Waves size={16}/>مسبح أطفال</span>}
