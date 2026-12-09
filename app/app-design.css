@@ -3329,3 +3329,5 @@ small {
   scroll-snap-align:start;
 }
 .cabin-amenities-strip svg { flex:none; width:18px; height:18px; color:var(--brand-text); }
+
+.stay-card--booking[data-unit-id="1"] .stay-card-details { display:inline-block; margin-block-start:8px; }
