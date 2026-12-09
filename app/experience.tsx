@@ -124,6 +124,21 @@ const HOME_OFFERS = [
  })),
 ];
 
+
+function HomeContact() {
+ const phone = reference.phones.resort;
+ const linkClass = "grid min-h-14 place-items-center rounded-xl border border-border bg-white text-primary focus-visible:outline-2 focus-visible:outline-offset-2";
+ return <section className="home-discover-section" aria-labelledby="home-contact-title">
+  <div className="section-heading"><h2 id="home-contact-title">تواصل معنا</h2></div>
+  <div className="grid grid-cols-4 gap-2">
+   <a className={linkClass} href={`https://wa.me/${phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" aria-label="واتساب"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M20.8 11.8a8.8 8.8 0 0 1-13 7.8l-4.5 1.2 1.2-4.3a8.8 8.8 0 1 1 16.3-4.7Z"/><path strokeLinecap="round" strokeLinejoin="round" d="M8 7.5c-.9.3-1 1.2-.7 2.2 1 3.1 3.4 5.6 6.5 6.5.9.3 2 .1 2.4-.8l.4-1.1-2.6-1.4-.9 1.1c-1.7-.8-2.6-1.7-3.4-3.4l1-1-1.4-2.5Z"/></svg></a>
+   <a className={linkClass} href={`tel:${phone}`} aria-label="اتصال"><Phone size={22} aria-hidden="true"/></a>
+   <a className={linkClass} href="https://instagram.com/FAMILYDAYRESORT" target="_blank" rel="noopener noreferrer" aria-label="إنستغرام"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="2.6"/><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2.5"/><circle cx="17.5" cy="6.8" r="1.3" fill="currentColor"/></svg></a>
+   <a className={linkClass} href="https://www.snapchat.com/add/familyday.ksa" target="_blank" rel="noopener noreferrer" aria-label="سناب شات"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.4c-3 0-5 2.2-5 5.3v2.2c-.5.5-1.5.3-2.1.4-.9.1-.9 1-.1 1.4 1 .6 1.7 1 1.7 1.7-.3 1.5-1.7 2.5-3.3 3.2-.7.4-.6 1.1.2 1.3l2.1.4.6 1.2c1.1-.2 2.1-.1 3 .5.9.6 1.8 1.2 2.9 1.2s2-.6 2.9-1.2c.9-.6 1.9-.7 3-.5l.6-1.2 2.1-.4c.8-.2.9-.9.2-1.3-1.6-.7-3-1.7-3.3-3.2 0-.7.7-1.1 1.7-1.7.8-.4.8-1.3-.1-1.4-.6-.1-1.6.1-2.1-.4V7.7c0-3.1-2-5.3-5-5.3Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/></svg></a>
+  </div>
+ </section>;
+}
+
 const HOME_EXPERIENCES = [
  { title: "تنسيقات المناسبات", venue: "resort", section: "التنسيقات", photo: "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp", photoPosition: "center top", subtitle: "المنتجع" },
  { title: "الجلسات الخارجية", venue: "resort", section: "الجلسات الخارجية", photo: "/assets/jalsat_3.webp", subtitle: "المنتجع" },
@@ -566,6 +581,7 @@ export default function Experience() {
     </a>
    </section>
    {recent.length>0 && <section className="home-discover-section"><div className="section-heading"><h2>تصفحتها مؤخرا</h2><button className="text-button" onClick={()=>setRecent([])}>حذف</button></div><div className="home-recent-list">{recent.map(key=>{const unit=selectionUnits(key)[0];return unit&&<button key={key} type="button" className="home-recent-card" onClick={()=>openSelection(key)}><img src={unit.images[0]} alt=""/><span><strong>{selectionName(key)}</strong><small>{getProperty(selectionProperty(key))?.shortName}</small></span><ChevronLeft size={16}/></button>})}</div></section>}
+   <HomeContact/>
  </div>}
  {route.screen === "cabin" && <>{progress(0)}{images.length > 0 ? <div className="detail-layout"><div className="gallery-block"><div className="hero-gallery" onTouchStart={e => { touch.current = e.touches[0].clientX; }} onTouchEnd={e => { if (touch.current !== null) { const delta = e.changedTouches[0].clientX - touch.current; if (Math.abs(delta) > 45) moveGallery(delta > 0 ? 1 : -1); touch.current = null; } }}><div className="gallery-photo"><img src={images[gallery] ?? images[0]} alt={imageLabels[gallery]||selectedName}/></div><button className="gallery-nav previous" disabled={gallery === 0} onClick={() => moveGallery(-1)} aria-label="الصورة السابقة"><ChevronRight/></button><button className="gallery-nav next" disabled={gallery === images.length - 1} onClick={() => moveGallery(1)} aria-label="الصورة التالية"><ChevronLeft/></button><span className="gallery-count">{n(gallery + 1)} / {n(images.length)}</span><button className="favorite-button" aria-label="حفظ الإقامة في المفضلة" aria-pressed={favorites.includes(selectedKey)} onClick={() => toggleFavorite(selectedKey)}><Heart fill={favorites.includes(selectedKey) ? "currentColor" : "none"}/></button></div><div className="gallery-thumbs">{images.map((src, i) => <button key={src} aria-label={imageLabels[i]||"الصورة " + n(i + 1)} aria-pressed={gallery === i} onClick={() => setGallery(i)}><img src={src} alt=""/></button>)}</div></div><div className="specifications">
    {hasDates && selectedPlace.id !== "resort" && <button className="date-summary" onClick={() => openDates()}><CalendarDays size={19}/><span>{label(from)} — {label(to)}</span><small>تعديل</small></button>}
