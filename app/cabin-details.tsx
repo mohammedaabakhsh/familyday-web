@@ -31,8 +31,10 @@ const resortSummaryHighlights: Partial<Record<number, string[]>> = {
 
 function FeatureList({ items }: { items: string[] }) {
   return <ul className="detail-feature-list">{items.map(item => <li key={item}><Check size={17} /><span>
-    {item.split(/(\d+\s*×\s*\d+(?:\s*م)?|\d+\s*سم)/).map((part, index) =>
-      /^\d/.test(part) ? <bdi key={index} dir="ltr">{part}</bdi> : part)}
+    {item.split(/(\n|\d+\s*×\s*\d+(?:\s*م)?|\d+\s*سم)/).map((part, index) => {
+      if (part === "\n") return <br key={index}/>;
+      return /^\d/.test(part) ? <bdi key={index} dir="ltr">{part}</bdi> : part;
+    })}
   </span></li>)}</ul>;
 }
 
@@ -102,7 +104,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
       </> : <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : "المنطقة الداخلية"}</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.indoor} /></AccordionContent></AccordionItem>}
       <AccordionItem value="outdoor"><AccordionTrigger><span><Armchair size={21} />المنطقة الخارجية والمسبح</span></AccordionTrigger>
-        <AccordionContent><FeatureList items={outside} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
+        <AccordionContent><FeatureList items={(cabin.id === 1 || cabin.id === 12) ? outside.map(item => item.replace(" وعمق 140 سم.", "\nوعمق 140 سنتي")) : outside} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
       <AccordionItem value="kitchen"><AccordionTrigger><span><ChefHat size={21} />تجهيزات المطبخ</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.kitchen} />{cabin.kitchenNote && <p className="detail-note"><Info size={17} />{cabin.kitchenNote}</p>}</AccordionContent></AccordionItem>
       {!!cabin.availableServices?.length && <AccordionItem value="services"><AccordionTrigger><span><UtensilsCrossed size={21} />الخدمات المتاحة</span></AccordionTrigger>
