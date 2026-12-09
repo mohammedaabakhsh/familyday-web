@@ -22,7 +22,7 @@ export function getAccommodationCardPrice(cabinId: string) {
  const base = getNightlyRate(cabinId);
  if (base === null) return null;
  const tenHours = getResortOffer("ten-hours", cabinId);
- if (tenHours) return { base, amount: base - Math.round(base * tenHours.discount) / 100, unit: "إقامة 10 ساعات" };
+ if (tenHours) return { base, amount: base - Math.round(base * tenHours.discount) / 100, unit: "/ 10 ساعات" };
  return { base, amount: getOtherOfferNightlyRate(cabinId) ?? base, unit: "/ ليلة" };
 }
 
@@ -33,9 +33,8 @@ export function AccommodationCardPrice({ cabinId }: { cabinId: string }) {
   <small className="card-price-prefix">يبدأ من</small>
   <div className="card-offer-price">
    {price.amount < price.base && <del>{number(price.base)} ر.س</del>}
-   <strong>{number(price.amount)} <span>ر.س</span></strong>
+   <strong>{number(price.amount)} <span>ر.س</span>{" "}<small className="card-price-unit">{price.unit}</small></strong>
   </div>
-  <small className="card-price-unit">{price.unit}</small>
  </div></div>;
 }
 
