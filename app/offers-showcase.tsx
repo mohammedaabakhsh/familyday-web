@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
-import { ACCOMMODATION_OFFER_TERM, ALL_NIGHTS_OFFER_TERM, offerDaysTerm, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
+import { standardOfferTerms, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
 import reference from "./guide-reference.json";
 import cabins from "./cabins.json";
 import { OTHER_OFFERS } from "./stay-pricing";
@@ -37,7 +37,7 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
   category: offer.venue === "stay" ? "الاستراحة · خليج سلمان" : "الشاليه · المروج",
   image: offer.image,
   headline: `خصم ${offer.discount}٪`, daysLabel: offer.daysLabel,
-  terms: [offerDaysTerm(offer.daysLabel), ALL_NIGHTS_OFFER_TERM, ACCOMMODATION_OFFER_TERM],
+  terms: standardOfferTerms(offer.daysLabel),
   choose: () => onOtherChoose(offer.venue),
  })));
  const selected = offers.find(offer=>offer.id===selectedId);
