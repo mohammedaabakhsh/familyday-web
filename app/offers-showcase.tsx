@@ -52,7 +52,11 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
  if (selected) return <article className="offer-showcase-detail">
   {banner(selected)}
   <h1>{selected.title}</h1>
-  {selected.choose && <><h2>للاستفادة من العرض</h2><ul><li>اختر العرض وحدد موعد إقامتك</li><li>راجع تفاصيل الإقامة قبل إكمال الحجز</li></ul><button className="primary" onClick={selected.choose}>اختيار العرض</button></>}
+  {selected.choose && <><h2>للاستفادة من العرض</h2><ul>{selected.id === "ten-hours" ? <>
+   <li>اضغط <strong>«اختيار العرض»</strong> لعرض أكواخ المنتجع.</li>
+   <li>حدّد موعدك من أعلى النتائج، ثم اختر الكوخ.</li>
+   <li>في خطوة الموعد، اضغط <strong>«استعراض العروض»</strong> واختر <strong>«عرض 10 ساعات»</strong>.</li>
+  </> : <><li>اختر العرض وحدد موعد إقامتك</li><li>راجع تفاصيل الإقامة قبل إكمال الحجز</li></>}</ul><button className="primary" onClick={selected.choose}>اختيار العرض</button></>}
   <h2>الشروط والأحكام</h2><ul>{selected.terms.map(term=><li key={term}>{term}</li>)}</ul>
  </article>;
  const visible = offers.filter(offer=>offer.venue===venue);
