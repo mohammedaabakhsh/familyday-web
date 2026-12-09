@@ -43,7 +43,7 @@ type Props = {
 export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checkoutLabel = "12 ظهرًا", simplified = false }: Props) {
   const isResort = cabin.property === "resort";
   const isChalet = cabin.property === "chalet";
-  const detailed = isResort || isChalet;
+  
   const place = getProperty(cabin.property)!;
   // Resort records contain the complete outdoor list in the source's display order.
   const outside = cabin.pool ? [
@@ -67,28 +67,21 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
 
   return <div className="detail-body cabin-complete-details">
     <div className="cabin-title">
-      {!isResort && <VenueMapLink place={place} />}
-      {detailed ?
-        <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
-      : <>
-        <h1>{cabin.name}</h1>
-        <p>{cabin.suitable} · {guests(cabin.capacity)}</p>
-      </>}
-      {isResort && <VenueMapLink place={place} compact />}
+      <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
+      <VenueMapLink place={place} compact/>
     </div>
-    {detailed && (summaryHighlights ? (
+    {summaryHighlights ? (
       <ul className="description" style={{ listStyleType: "disc", paddingInlineStart: "1.25em" }}>
         {summaryHighlights.map(feature => <li key={feature}>{feature}</li>)}
       </ul>
-    ) : <p className="description">{cabin.description}</p>)}
-    {detailed && <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
+    ) : <p className="description">{cabin.description}</p>}
+    <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
       <div><dt><UsersRound aria-hidden="true" />سعة الضيوف</dt><dd>{guests(cabin.capacity)}</dd></div>
       <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>{cabin.rooms===1?"غرفة واحدة":"غرفتان"}</dd></div>
       <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
-    </dl>}
+    </dl>
     {isResort && !simplified && highlights.length > 0 && <section className="cabin-highlights" aria-label="أبرز المميزات"><h2>أبرز المميزات</h2><ul>{highlights.map(feature => <li key={feature}><Check size={16}/>{feature}</li>)}</ul></section>}
     {isResort && !simplified && cabin.tourUrl && <Exploration secondary title={`استكشفوا مرافق ${cabin.name.replace(/ [12]$/,'')} من الداخل`} url={cabin.tourUrl}/>}
-    {isChalet && cabin.tourUrl && <Exploration secondary title="جولة داخل الشاليه" url={cabin.tourUrl}/>}
     {cabin.combinedNote && <aside className="cabin-combined-note"><strong>حجز الكوخين معا</strong><p>{cabin.combinedNote}</p></aside>}
     <Accordion type="multiple" className="detail-accordion">
       {isChalet ? <>
@@ -111,10 +104,10 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
         </AccordionContent></AccordionItem>}
       <AccordionItem value="information"><AccordionTrigger><span><Clock3 size={21} />{isResort ? "معلومات الإقامة" : "معلومات الإقامة والسياسات"}</span></AccordionTrigger>
         <AccordionContent><div className="stay-times"><span>الدخول<strong>4 مساء</strong></span><span>الخروج<strong>{checkoutLabel}</strong></span></div>
-          {detailed ? <>{cabin.stayNotes?.map(note=><p key={note} className="detail-note"><Waves size={17}/>{note}</p>)}<button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18}/></button></> :
-            <button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18} /></button>}
+          {cabin.stayNotes?.map(note=><p key={note} className="detail-note"><Waves size={17}/>{note}</p>)}<button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18}/></button>
         </AccordionContent></AccordionItem>
     </Accordion>
+    {isChalet && cabin.tourUrl && <Exploration secondary title="جولة داخل الشاليه" url={cabin.tourUrl}/>}
     {isResort && simplified && cabin.tourUrl && <Exploration secondary title="جولة داخل الكوخ" url={cabin.tourUrl}/>}
     {isResort && <><p className="detail-note">{reference.garden.description}</p><Exploration secondary title="استكشف الحديقة المشتركة" url={reference.garden.tour}/></>}
   </div>;
