@@ -5,11 +5,16 @@ export type ResortOfferId = "ten-hours" | "midweek" | "thursday" | "friday";
 export type ResortOffer = { id: ResortOfferId; title: string; discount: number; shortStay: boolean; days: number[]; image?: string; timeLabel: string; daysLabel: string; terms: string[] };
 const resortUnitIds = new Set(cabins.filter(cabin => cabin.property === "resort").map(cabin => String(cabin.id)));
 export const ACCOMMODATION_OFFER_TERM = "الخصم على الإقامة فقط، ولا يُجمع مع عرض آخر.";
+export const ALL_NIGHTS_OFFER_TERM = "يجب أن تكون جميع ليالي الإقامة ضمن أيام العرض.";
+export function offerDaysTerm(daysLabel: string, suffix = "") {
+ const prefix = daysLabel.includes(" إلى ") ? "من " : daysLabel.includes(" و") ? "يومي " : "يوم ";
+ return `يسري العرض ${prefix}${daysLabel}${suffix}.`;
+}
 export const RESORT_OFFERS: ResortOffer[] = [
- { id: "ten-hours", title: "عرض 10 ساعات", discount: 45, days: [0, 1, 2, 3], shortStay: true, daysLabel: "الأحد إلى الأربعاء", timeLabel: "4 عصرًا — 2 ليلًا", terms: ["من الأحد إلى الأربعاء، باستثناء الإجازات.", "إقامة لمدة 10 ساعات، والخروج الساعة 2 ليلًا من اليوم التالي.", "التمديد اختياري: 40 ريالًا للساعة، حتى الساعة 10 صباحًا كحد أقصى، حسب التوفر.", ACCOMMODATION_OFFER_TERM, "لا يشمل الخصم الإضافات أو ساعات التمديد."] },
- { id: "midweek", image: cabins.find(c => c.id === 2)!.images[0], title: "عرض وسط الأسبوع", discount: 20, days: [6, 0, 1, 2, 3], shortStay: false, daysLabel: "السبت إلى الأربعاء", timeLabel: "4 عصرًا — 12 ظهرًا", terms: ["من السبت إلى الأربعاء على جميع أكواخ المنتجع.", "يجب أن تكون جميع ليالي الإقامة ضمن أيام العرض.", ACCOMMODATION_OFFER_TERM] },
- { id: "thursday", title: "عرض الخميس", discount: 15, days: [4], shortStay: false, daysLabel: "الخميس", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 10)!.images[0], terms: ["خصم 15٪ على إقامة الخميس عند اختيار العرض.", ACCOMMODATION_OFFER_TERM] },
- { id: "friday", title: "عرض الجمعة", discount: 10, days: [5], shortStay: false, daysLabel: "الجمعة", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 9)!.images[0], terms: ["خصم 10٪ على إقامة الجمعة عند اختيار العرض.", ACCOMMODATION_OFFER_TERM] },
+ { id: "ten-hours", title: "عرض 10 ساعات", discount: 45, days: [0, 1, 2, 3], shortStay: true, daysLabel: "الأحد إلى الأربعاء", timeLabel: "4 عصرًا — 2 ليلًا", terms: [offerDaysTerm("الأحد إلى الأربعاء", "، باستثناء الإجازات"), "إقامة لمدة 10 ساعات، والخروج الساعة 2 ليلًا من اليوم التالي.", "التمديد اختياري: 40 ريالًا للساعة، حتى الساعة 10 صباحًا كحد أقصى، حسب التوفر.", ACCOMMODATION_OFFER_TERM, "لا يشمل الخصم الإضافات أو ساعات التمديد."] },
+ { id: "midweek", image: cabins.find(c => c.id === 2)!.images[0], title: "عرض وسط الأسبوع", discount: 20, days: [6, 0, 1, 2, 3], shortStay: false, daysLabel: "السبت إلى الأربعاء", timeLabel: "4 عصرًا — 12 ظهرًا", terms: [offerDaysTerm("السبت إلى الأربعاء", " على جميع أكواخ المنتجع"), ALL_NIGHTS_OFFER_TERM, ACCOMMODATION_OFFER_TERM] },
+ { id: "thursday", title: "عرض الخميس", discount: 15, days: [4], shortStay: false, daysLabel: "الخميس", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 10)!.images[0], terms: [offerDaysTerm("الخميس"), ALL_NIGHTS_OFFER_TERM, ACCOMMODATION_OFFER_TERM] },
+ { id: "friday", title: "عرض الجمعة", discount: 10, days: [5], shortStay: false, daysLabel: "الجمعة", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 9)!.images[0], terms: [offerDaysTerm("الجمعة"), ALL_NIGHTS_OFFER_TERM, ACCOMMODATION_OFFER_TERM] },
 ];
 
 // Populate from the owner's authoritative holiday/blackout calendar before live booking.
