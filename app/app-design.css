@@ -3284,3 +3284,12 @@ small {
 .home-contact-link svg { width:20px; height:20px; }
 .home-contact-link:hover { filter:brightness(.96); }
 .home-contact-link:focus-visible { outline:2px solid #133548; outline-offset:2px; }
+
+.stay-card--booking .stay-open { height:auto; }
+.stay-card--booking .stay-info { padding-block-end:0; }
+.stay-card--booking .card-highlight { margin-block-end:4px; }
+.stay-card-details { color:var(--brand-text); font-size:.875rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.stay-card--booking .card-matching-offers { border-block:1px solid var(--border); margin-block:9px 0; padding-block:8px; }
+.stay-card-booking-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px 12px; }
+.stay-card--booking .stay-card-booking-row .stay-price { margin:0; padding:0; border:0; min-width:0; }
+.stay-card-booking-row .primary { width:auto; min-height:42px; padding:7px 11px; font-size:.875rem; white-space:nowrap; flex:none; }
