@@ -151,7 +151,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
        <SheetTitle>العروض المتاحة</SheetTitle><SheetDescription>اختر عرضًا لمعاينة الأسعار</SheetDescription>
        <div className="pilot-offers-content">
         {plans.map(plan => <button key={plan.id} type="button" className="pilot-offer-card" aria-pressed={offer?.id===plan.id} onClick={()=>{if(plan.shortStay && !offer?.shortStay && range?.from && range?.to && dateKey(range.to)!==nextStayDate(dateKey(range.from)) && !window.confirm("عرض 10 ساعات لإقامة واحدة. هل تريد تغيير مدة الإقامة؟"))return;selectOffer(plan.id);setOffersOpen(false);}}>
-          <span><strong>{plan.title}</strong><b>خصم {plan.discount}٪</b></span><small>{plan.daysLabel} · {plan.timeLabel}</small><small>{plan.shortStay ? "إقامة واحدة · تمديد اختياري حسب التوفر" : "جميع ليالي الإقامة ضمن أيام العرض"}</small>
+          <span><strong>{plan.title}</strong><b>خصم {plan.discount}٪</b></span><small>{plan.daysLabel} · {plan.timeLabel}</small>{plan.shortStay && <small>إقامة واحدة · تمديد اختياري حسب التوفر</small>}
         </button>)}
         <button type="button" className="pilot-offer-card" aria-pressed={!offer} onClick={()=>{selectOffer("");setOffersOpen(false);}}><span><strong>بدون عرض</strong></span><small>متابعة بالسعر الأساسي</small></button>
        </div>
