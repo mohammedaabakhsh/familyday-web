@@ -18,8 +18,8 @@ export function selectCardOffer(cabinId:string,from:string,to:string,unavailable
  return offers.find(o=>o.id===browseOffer);
 }
 
-export function AccommodationCardPrice({cabinId, from, to, unavailable, browseOffer, extensionHours = 0}: {
- cabinId:string; from:string; to:string; unavailable:boolean; browseOffer?:ResortOfferId|null; extensionHours?:number;
+export function AccommodationCardPrice({cabinId, from, to, unavailable, browseOffer, extensionHours = 0, showTotalNote = true}: {
+ cabinId:string; from:string; to:string; unavailable:boolean; browseOffer?:ResortOfferId|null; extensionHours?:number; showTotalNote?:boolean;
 }) {
  const base = getResortPrice(from,to,[],{},{cabinId});
  const offers = unavailable ? [] : matchingResortOffers(from,to,cabinId);
@@ -32,7 +32,7 @@ export function AccommodationCardPrice({cabinId, from, to, unavailable, browseOf
    <span className="nightly-price">{candidates.length > 0
     ? <><small>يبدأ من</small><strong>{number(Math.min(...candidates))} <span>ر.س</span></strong></>
     : <small>السعر قيد التحديد</small>}</span>
-   <small className="card-stay-total">إجمالي الإقامة حسب العرض والموعد</small>
+   {showTotalNote && <small className="card-stay-total">إجمالي الإقامة حسب العرض والموعد</small>}
   </div></div>;
  }
  const mainOffer = selectCardOffer(cabinId,from,to,unavailable,browseOffer);
