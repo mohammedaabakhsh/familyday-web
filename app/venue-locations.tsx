@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronLeft, Copy, MapPin, Navigation, Share2, Star } from "lucide-react";
+import { ChevronLeft, Copy, MapPin, Share2, Star } from "lucide-react";
 import { PROPERTIES, type Property } from "./property-catalog";
 export const REVIEW_LINKS: Record<string,string> = {
   resort:"https://search.google.com/local/writereview?placeid=ChIJkfXGX69nwRURYJSW6ifyHqY",
@@ -16,7 +16,7 @@ export function VenueMapLink({ place, compact = false }: { place: Property; comp
   </a>;
 }
 
-function LocationCard({ place }: { place: Property }) {
+function LocationRow({ place }: { place: Property }) {
   const [feedback, setFeedback] = useState<"copied" | "link" | null>(null);
   async function share() {
     setFeedback(null);
@@ -31,21 +31,41 @@ function LocationCard({ place }: { place: Property }) {
       if (!(error instanceof DOMException && error.name === "AbortError")) setFeedback("link");
     }
   }
-  return <article className="venue-location" style={{padding:14,border:"1px solid var(--border)",borderRadius:14,background:"#fff"}}>
-    <div className="location-title"><img src={place.image} alt="" loading="lazy" style={{width:72,height:62,objectFit:"cover",borderRadius:9,flexShrink:0}}/><div><h2>{place.name}</h2><p>{place.location}</p></div></div>
-    <div className="location-actions" style={{gridTemplateColumns:"minmax(0,1fr) 46px",marginTop:12,marginBottom:9}}>
-      <a href={place.mapUrl} target="_blank" rel="noopener noreferrer"><Navigation size={17} />فتح الخريطة</a>
-      <button type="button" onClick={share} aria-label={"مشاركة موقع " + place.name}><Share2 size={18} aria-hidden="true"/></button>
+  return <li className="branch-location-row">
+    <div className="branch-location-line">
+      <a className="branch-location-map" href={place.mapUrl} target="_blank" rel="noopener noreferrer" aria-label={"فتح خريطة " + place.name}>
+        <span className="branch-location-pin"><MapPin size={20} aria-hidden="true"/></span>
+        <span>{place.name}</span>
+      </a>
+      <div className="branch-location-tools">
+        <button type="button" className="branch-location-tool" onClick={share} aria-label={"مشاركة موقع " + place.name} title="مشاركة الموقع"><Share2 size={17} aria-hidden="true"/></button>
+        <a className="branch-location-tool" href={REVIEW_LINKS[place.id]} target="_blank" rel="noopener noreferrer" aria-label={"تقييم " + place.name + " على Google"} title="قيّم على Google"><Star size={17} aria-hidden="true"/></a>
+      </div>
     </div>
-    <a className="venue-review-link" href={REVIEW_LINKS[place.id]} target="_blank" rel="noopener noreferrer"><Star size={17}/> قيّم على Google <ChevronLeft size={15}/></a>
     {feedback === "copied" && <p role="status" className="location-feedback"><Copy size={15} />تم نسخ رابط الموقع</p>}
     {feedback === "link" && <label className="location-feedback">رابط الموقع<input dir="ltr" readOnly value={place.mapUrl} onFocus={event => event.currentTarget.select()} /></label>}
-  </article>;
+  </li>;
 }
 
 export default function VenueLocations({ children }: { children?: ReactNode }) {
-  return <section className="venue-locations" aria-label="مواقع فروعنا" style={{gap:12}}>
-    {PROPERTIES.filter(place => !place.disabled && place.mapUrl).map(place => <LocationCard key={place.id} place={place} />)}
-    <div style={{gridColumn:"1 / -1",marginTop:6}}>{children}</div>
+  return <section className="branch-locations" aria-label="مواقع فروعنا">
+    <ul className="branch-location-list">
+      {PROPERTIES.filter(place => !place.disabled && place.mapUrl).map(place => <LocationRow key={place.id} place={place} />)}
+    </ul>
+    {children}
+    <style>{`
+      .branch-locations { display:grid; gap:20px; margin-block:4px 12px; }
+      .branch-location-list { margin:0; padding:0 14px; list-style:none; border:1px solid var(--border); border-radius:14px; background:#fff; }
+      .branch-location-row + .branch-location-row { border-top:1px solid var(--border); }
+      .branch-location-line { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:66px; }
+      .branch-location-map { display:flex; align-items:center; gap:9px; min-width:0; flex:1; min-height:48px; color:var(--primary); text-decoration:none; font-size:clamp(.9rem,3.8vw,1.05rem); font-weight:700; }
+      .branch-location-map:hover { text-decoration:underline; }
+      .branch-location-pin { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:10px; color:var(--brand-text); background:#eef7f8; }
+      .branch-location-tools { display:flex; align-items:center; flex:none; }
+      .branch-location-tool { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:9px; background:transparent; color:var(--brand-text); }
+      .branch-location-tool:hover { background:#eef7f8; }
+      .branch-location-map:focus-visible, .branch-location-tool:focus-visible { outline:2px solid var(--brand-text); outline-offset:2px; }
+      .branch-location-row .location-feedback { margin-block:0 10px; }
+    `}</style>
   </section>;
 }
