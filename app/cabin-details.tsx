@@ -104,8 +104,14 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
     {cabin.combinedNote && <aside className="cabin-combined-note"><strong>حجز الكوخين معا</strong><p>{cabin.combinedNote}</p></aside>}
     <Accordion type="multiple" className="detail-accordion">
       {isChalet ? <>
-        <AccordionItem value="ground-floor"><AccordionTrigger><span><Home size={21} />الدور الأرضي</span></AccordionTrigger><AccordionContent><FeatureList items={chaletGroundFloor}/></AccordionContent></AccordionItem>
-        <AccordionItem value="upper-floor"><AccordionTrigger><span><BedDouble size={21} />الدور العلوي</span></AccordionTrigger><AccordionContent><FeatureList items={chaletUpperFloor}/></AccordionContent></AccordionItem>
+        <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />داخل الشاليه</span></AccordionTrigger>
+          <AccordionContent>
+            <h4>الدور الأرضي</h4>
+            <FeatureList items={chaletGroundFloor}/>
+            <h4>الدور العلوي</h4>
+            <FeatureList items={chaletUpperFloor}/>
+          </AccordionContent>
+        </AccordionItem>
         <AccordionItem value="independent-majlis"><AccordionTrigger><span><Armchair size={21} />المجلس المستقل</span></AccordionTrigger><AccordionContent><FeatureList items={chaletIndependentMajlis}/></AccordionContent></AccordionItem>
       </> : <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : isStayGroundFloor ? "داخل القسم" : "المنطقة الداخلية"}</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.indoor} /></AccordionContent></AccordionItem>}
@@ -119,7 +125,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
             <div key={service.title}><strong>{service.title}</strong><p>{service.detail}</p></div>)}</div>
           <button className="cabin-source-link" onClick={onBrowseServices}>تصفح خدمات {place.shortName}<ChevronLeft size={17} /></button>
         </AccordionContent></AccordionItem>}
-      <AccordionItem value="information"><AccordionTrigger><span><Clock3 size={21} />{isResort || isStayGroundFloor ? "معلومات الإقامة" : "معلومات الإقامة والسياسات"}</span></AccordionTrigger>
+      <AccordionItem value="information"><AccordionTrigger><span><Clock3 size={21} />{isResort || isStayGroundFloor || isChalet ? "معلومات الإقامة" : "معلومات الإقامة والسياسات"}</span></AccordionTrigger>
         <AccordionContent><div className="stay-times"><span>الدخول<strong>4 مساء</strong></span><span>الخروج<strong>{checkoutLabel}</strong></span></div>
           {cabin.stayNotes?.map(note=><p key={note} className="detail-note"><Waves size={17}/>{note}</p>)}<button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18}/></button>
         </AccordionContent></AccordionItem>

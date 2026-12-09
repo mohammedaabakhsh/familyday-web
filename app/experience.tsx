@@ -250,11 +250,12 @@ export default function Experience() {
  const availability = inventory?.key === inventoryKey ? inventory.result : emptyAvailability;
  const stayBlocked = hasDates && selectedPlace.id !== "resort" && sectionAvailability(selectedKey, availability) === "unavailable";
  const canSkipDate = hasDates && !resortBasePrice?.offerIssue && getStayAvailability(selectedKey, availability) !== "unavailable";
- const stayPolicy = selectedKey === "20" ? reference.policy.map(policy => ({
+ const policyAccommodation = selectedPlace.id === "chalet" ? "الشاليه" : selectedKey === "20" ? "القسم" : "الكوخ";
+ const stayPolicy = reference.policy.map(policy => ({
   ...policy,
-  answer: policy.answer.replaceAll("الكوخ", "القسم"),
- })) : reference.policy;
- const showFullStayPolicy = selectedPlace.id === "resort" || selectedKey === "20";
+  answer: policy.answer.replaceAll("الكوخ", policyAccommodation),
+ }));
+ const showFullStayPolicy = selectedPlace.id !== "stay" || selectedKey === "20";
  const activeTab = (route.screen === "availability" || isBookingStep(route.screen)) ? "home" : ["favorites", "bookings", "account-info"].includes(route.screen) ? "account" : route.screen;
  const [serviceVenue, encodedServiceSection] = (route.screen === "services" ? route.id ?? property : property).split("~", 2);
  let serviceSection: string | null = null;
