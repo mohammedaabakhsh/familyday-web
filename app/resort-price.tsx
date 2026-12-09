@@ -23,7 +23,7 @@ export function getAccommodationCardPrice(cabinId: string) {
  if (base === null) return null;
  const tenHours = getResortOffer("ten-hours", cabinId);
  if (tenHours) return { base, amount: base - Math.round(base * tenHours.discount) / 100, unit: "/ 10 ساعات" };
- return { base, amount: getOtherOfferNightlyRate(cabinId) ?? base, unit: "/ ليلة" };
+ return { base, amount: getOtherOfferNightlyRate(cabinId) ?? base, unit: "/ ليل ليلى" };
 }
 
 export function AccommodationCardPrice({ cabinId }: { cabinId: string }) {
