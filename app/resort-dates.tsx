@@ -158,7 +158,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
       </SheetContent>
     </Sheet>
    </div>}
-   {offer && <p className="calendar-caption">{offer.shortStay ? "عرض 10 ساعات من الأحد إلى الأربعاء، باستثناء الإجازات." : `ليالي العرض: ${offer.daysLabel}.`}</p>}
+   {offer && <p className="calendar-caption">{offer.shortStay ? "عرض 10 ساعات من الأحد إلى الأربعاء." : `ليالي العرض: ${offer.daysLabel}.`}</p>}
    {offer?.shortStay && <label className="offer-extension">تمديد الإقامة <span>40 ر.س لكل ساعة · حسب التوفر</span><select value={extraHours} onChange={event=>setExtraHours(normalizeExtensionHours(Number(event.target.value)))}>{Array.from({length:9},(_,hours)=><option key={hours} value={hours}>{hours===0?"بدون تمديد — الخروج 2 ليلًا":`+ ${number(hours)} ${hours===1?"ساعة":"ساعات"} — ${offerCheckoutLabel(offer,hours)} (+${number(hours*40)} ر.س)`}</option>)}</select></label>}
    {offerIssue && <p className="offer-date-issue" role="status">{offerIssue}</p>}
    {cabinId && days.connection === "connected" && days.days.some(day => day.status !== "unknown") && <div className="calendar-legend"><span><i className="available-dot"/>ليلة متاحة</span><span><i className="unavailable-dot"/>ليلة غير متاحة</span></div>}
