@@ -1,6 +1,6 @@
 "use client";
 
-import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, UtensilsCrossed, Waves } from "lucide-react";
+import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, UtensilsCrossed, Waves, Wifi } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Exploration } from "./guide-exploration";
 import reference from "./guide-reference.json";
@@ -66,7 +66,7 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
   const summaryHighlights = isResort ? resortSummaryHighlights[cabin.id] : undefined;
 
   return <div className="detail-body cabin-complete-details">
-    <div className="cabin-title">
+    <div className={cabin.id === 1 ? "cabin-title dome-preview-title" : "cabin-title"}>
       <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
       <VenueMapLink place={place} compact/>
     </div>
@@ -81,12 +81,15 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
       <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
     </dl>
     {cabin.id === 1 && (
-      <section aria-label="أهم المميزات">
-        <h2>أهم المميزات</h2>
-        <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(2, minmax(0, 1fr))"}}>
-          <div><dt><Bath aria-hidden="true" />بانيو</dt><dd>داخلي بغرفة النوم</dd></div>
-          <div><dt><Waves aria-hidden="true" />جاكوزي</dt><dd>وسرير تشميس داخل المسبح</dd></div>
-        </dl>
+      <section className="cabin-amenities" aria-labelledby="dome-amenities-heading">
+        <h2 id="dome-amenities-heading">مميزات الإقامة</h2>
+        <ul className="cabin-amenities-strip" tabIndex={0} aria-labelledby="dome-amenities-heading">
+          <li><Bath aria-hidden="true"/>بانيو داخلي بغرفة النوم</li>
+          <li><Waves aria-hidden="true"/>جاكوزي وسرير تشميس داخل المسبح</li>
+          {cabin.stayFeatures.map(feature => (
+            <li key={feature}>{feature.startsWith("واي فاي") ? <Wifi aria-hidden="true"/> : <Check aria-hidden="true"/>}{feature}</li>
+          ))}
+        </ul>
       </section>
     )}
 
@@ -104,8 +107,8 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
         <AccordionContent><FeatureList items={outside} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
       <AccordionItem value="kitchen"><AccordionTrigger><span><ChefHat size={21} />تجهيزات المطبخ</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.kitchen} />{cabin.kitchenNote && <p className="detail-note"><Info size={17} />{cabin.kitchenNote}</p>}</AccordionContent></AccordionItem>
-      <AccordionItem value="features"><AccordionTrigger><span><BedDouble size={21} />مميزات الإقامة</span></AccordionTrigger>
-        <AccordionContent><FeatureList items={cabin.stayFeatures} /></AccordionContent></AccordionItem>
+      {cabin.id !== 1 && <AccordionItem value="features"><AccordionTrigger><span><BedDouble size={21} />مميزات الإقامة</span></AccordionTrigger>
+        <AccordionContent><FeatureList items={cabin.stayFeatures} /></AccordionContent></AccordionItem>}
       {!!cabin.availableServices?.length && <AccordionItem value="services"><AccordionTrigger><span><UtensilsCrossed size={21} />الخدمات المتاحة</span></AccordionTrigger>
         <AccordionContent>
           <div className="available-service-list">{cabin.availableServices.map(service =>
