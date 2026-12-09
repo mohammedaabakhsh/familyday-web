@@ -17,7 +17,7 @@ import CabinDetails from "./cabin-details";
 import { AccountMenu, AccountInfo, BookingExample, LoginMethods, accountInfoTitles, LOYALTY_CARD_URL, type AccountSession } from "./account-pages";
 import { CabinMap, CabinComparison, StayComparison, ChaletMap } from "./guide-exploration";
 import reference from "./guide-reference.json";
-import { otherOffersFor, sectionAvailability } from "./stay-pricing";
+import { OTHER_OFFERS, otherOffersFor, sectionAvailability } from "./stay-pricing";
 import ResortAddons from "./resort-addons";
 import VenueLocations, { VenueMapLink } from "./venue-locations";
 import "./visitor-guide.css";
@@ -113,6 +113,16 @@ function DestinationIntro({ label, title, location = "خليج سلمان", icon
  </Sheet>;
 }
 
+
+const HOME_OFFERS = [
+ ...RESORT_OFFERS.map(offer => ({
+  ...offer, label: "المنتجع",
+  image: offer.image ?? (offer.shortStay ? cabinData.find(c => c.id === 1)!.images[0] : reference.destinations.resort),
+ })),
+ ...OTHER_OFFERS.filter(offer => offer.id === "stay-midweek" || offer.id === "chalet-midweek").map(offer => ({
+  ...offer, label: offer.venue === "stay" ? "الاستراحة" : "الشاليه",
+ })),
+];
 
 const HOME_EXPERIENCES = [
  { title: "التنسيقات", venue: "resort", section: "التنسيقات", photo: "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp", photoPosition: "center top" },
@@ -520,7 +530,15 @@ export default function Experience() {
  {isSearchHome && <section className="booking-controls home-search-card" aria-label="تحديد موعد الإقامة"><div className="section-heading"><h2>حدد موعد إقامتك</h2>{hasDates && <button className="text-button" onClick={()=>{setFrom("");setTo("");}}>مسح التواريخ</button>}</div><div className="date-fields"><button onClick={()=>openDates({screen:"availability",id:"all"},false,"arrival")} aria-label="اختيار تاريخ الوصول"><CalendarDays size={21}/><span><small>الوصول</small><strong>{label(from)}</strong></span></button><button onClick={()=>openDates({screen:"availability",id:"all"},false,"departure")} aria-label="اختيار تاريخ المغادرة"><CalendarDays size={21}/><span><small>المغادرة</small><strong>{label(to)}</strong></span></button></div><button className="primary home-search-button" type="button" onClick={startSearch}><Search size={20}/>بحث</button><button type="button" className="secondary home-browse-all" onClick={browseAll}>استعرض جميع أماكن الإقامة <ChevronLeft size={18}/></button></section>}
  {route.screen === "availability" && <>{hasDates ? <div className="search-date-sticky"><span><CalendarDays size={19}/><strong>{label(from)} – {label(to)} · {nightCountLabel(differenceInCalendarDays(parse(to),parse(from)))}</strong></span><button className="text-button" onClick={()=>openDates()}>تعديل الموعد</button></div> : <button className="secondary results-choose-date" onClick={()=>openDates()}><CalendarDays size={20}/>حدد موعد إقامتك<ChevronLeft size={18}/></button>}<div className="section-heading search-results-title"><h2>{hasDates?"نتائج البحث":"جميع أماكن الإقامة"}</h2><small>{hasLiveResults?"الأماكن المتاحة":"عدد الأماكن"} · {n(sortedResults.length)}</small></div><div className="filter-row search-destination-filters" role="group" aria-label="تصفية نتائج الوجهات">{[{id:"all",shortName:"الكل"}, ...PROPERTIES.filter(p => !p.disabled)].map(p => <button key={p.id} className={resultProperty === p.id ? "active" : ""} aria-pressed={resultProperty === p.id} onClick={() => {setRoomFilter("all");setSectionFilter("all");navigate("availability", p.id);}}>{p.shortName}<span className="search-result-count"> ({n(resultCount(p.id))})</span></button>)}</div><div className="search-sort"><label htmlFor="price-sort">ترتيب حسب</label><select id="price-sort" value={priceSort} onChange={event=>setPriceSort(event.target.value as typeof priceSort)}><option value="recommended">المقترحة</option><option value="asc">السعر من الأقل إلى الأعلى</option><option value="desc">السعر من الأعلى إلى الأقل</option></select></div><div aria-live="polite">{sortedResults.length===0 && <div className="empty-state"><CalendarDays size={32}/><h3>لا توجد أماكن متاحة لهذا الاختيار</h3><button className="primary" onClick={()=>openDates()}>تعديل الموعد</button></div>}{resultProperty==="all" ? <div className="stay-grid">{sortedResults.map(item=>card(item.cabin))}</div> : resultPlaces.filter(p=>resultProperty!=="all"||resultCount(p.id)>0).map(p => <section className="inventory destination-results" key={p.id} aria-label={p.shortName + " · " + p.branch}><div className="section-heading destination-results-heading"><h2>{p.id === "resort" ? "أكواخ المنتجع" : p.id === "stay" ? "أقسام الاستراحة" : "الشاليه"}</h2><small>{p.branch.replace(/^حي\s+/,"")}</small></div>{p.id==="resort" && resultProperty==="resort" && <><div className="inventory-tools"><CabinMap onSelect={openSelection}/><CabinComparison/></div><div className="filter-row result-room-filters" role="group" aria-label="عدد الغرف">{ROOMS.map(item=><button key={item.id} aria-pressed={roomFilter===item.id} className={roomFilter===item.id?"active":""} onClick={()=>setRoomFilter(item.id)}>{item.label}</button>)}</div></>}{p.id==="stay" && resultProperty==="stay" && <div className="inventory-tools"><StayComparison/></div>}{p.id==="chalet" && resultProperty==="chalet" && <div className="inventory-tools"><ChaletMap/></div>}{p.id==="stay" && resultProperty==="stay" && <div className="filter-row section-filters" role="group" aria-label="أقسام الاستراحة">{[{id:"all",label:"الكل"},...SECTIONS].map(item=><button key={item.id} aria-pressed={sectionFilter===item.id} className={sectionFilter===item.id?"active":""} onClick={()=>setSectionFilter(item.id)}>{item.label}</button>)}</div>}<div className="stay-grid">{p.id==="stay" && resultProperty==="stay" && priceSort!=="recommended" ? sortedResults.map(item=>card(item.cabin)) : p.id === "chalet" ? visibleResult("chalet") && chaletCard : cabinData.filter(c => visibleResult(String(c.id)) && matchesSection(String(c.id)) && c.property === p.id && (p.id!=="resort" || resultProperty!=="resort" || roomFilter==="all" || c.rooms===(roomFilter==="one"?1:2))).sort(priceSort==="recommended"?sortAvailability:(a,b)=>compareResultPrices(String(a.id),String(b.id))).map(card)}</div></section>)}</div></>}
  {route.screen === "home" && <div className="home-discover">
-   <section className="home-discover-section"><div className="section-heading"><h2>عروض مميزة لك</h2><button className="text-button" onClick={()=>navigate("offers")}>عرض الكل <ChevronLeft size={16}/></button></div><div className="home-offers-list">{RESORT_OFFERS.map(offer=><button key={offer.id} type="button" className="home-offer-tile" onClick={()=>navigate("offers",offer.id)}><img src={offer.image ?? (offer.shortStay ? cabinData.find(c=>c.id===1)!.images[0] : reference.destinations.resort)} alt=""/><span><small>المنتجع · {offer.daysLabel}</small><strong>{offer.title}</strong><b>خصم {offer.discount}٪</b></span></button>)}</div></section>
+   <section className="home-discover-section">
+    <div className="section-heading"><h2>عروض مميزة لك</h2><button className="text-button" onClick={()=>navigate("offers")}>عرض الكل <ChevronLeft size={16}/></button></div>
+    <div className="home-offers-list" aria-label="عروض مميزة لك">
+     {HOME_OFFERS.map(offer => <button key={offer.id} type="button" className="home-offer-tile" onClick={()=>navigate("offers",offer.id)}>
+      <img src={offer.image} alt="" loading="lazy"/>
+      <span><small>{offer.label} · {offer.daysLabel}</small><strong>{offer.title}</strong><b>خصم {offer.discount}٪</b></span>
+     </button>)}
+    </div>
+   </section>
    <section className="home-discover-section">
     <div className="section-heading"><h2>تجارب يوم العائلة</h2></div>
     <div className="home-experience-list">
