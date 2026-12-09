@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Bell, Search, TreePalm, Share2, Phone, Home, Building2, Tag, CalendarDays, UserRound, Heart, ChevronRight, ChevronLeft, X, Check, UsersRound, BedDouble, Waves, Armchair, Bath, ShowerHead, Volleyball, MapPin, Info, CircleHelp, Gift, ImageIcon, Clock3, ShieldCheck, ConciergeBell } from "lucide-react";
+import { Bell, Search, TreePalm, Share2, Phone, Home, Building2, Tag, CalendarDays, UserRound, Heart, ChevronRight, ChevronLeft, X, Check, UsersRound, BedDouble, Waves, Armchair, Bath, Toilet, Volleyball, MapPin, Info, CircleHelp, Gift, ImageIcon, Clock3, ShieldCheck, ConciergeBell } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -520,7 +520,7 @@ export default function Experience() {
      <div className="stay-heading"><h3>{isChalet?"الشاليه":c.name}</h3><span className="capacity"><UsersRound size={16}/>{capacity(c.capacity)}</span></div>
      <div className="stay-features">
       {(isResort||isChalet)&&<span><BedDouble size={16}/>{c.rooms===1?"غرفة":"غرفتان"}</span>}
-      {isResort && <span><ShowerHead size={16}/>{c.bathrooms === 1 ? "حمام واحد" : c.bathrooms === 2 ? "حمامان" : `${c.bathrooms} حمامات`}</span>}
+      {isResort && <span><Toilet size={16}/>{c.bathrooms === 1 ? "حمام واحد" : c.bathrooms === 2 ? "حمامان" : `${c.bathrooms} حمامات`}</span>}
       {isResort && c.bathSummary && <span style={{color:"var(--brand-text)"}}><Bath size={16}/>{c.bathSummary}</span>}
       {isChalet&&<><span><Bath size={16}/>3 حمامات</span><span><Waves size={16}/>مسبح أطفال</span></>}
       {!isResort&&!isChalet&&<><span><Waves size={16}/>{c.id===20?"مسبحان":"مسبح خاص"}</span><span><Armchair size={16}/>مساحة خارجية</span>{c.id===21&&<span><Volleyball size={16}/>ملعب طائرة</span>}</>}
