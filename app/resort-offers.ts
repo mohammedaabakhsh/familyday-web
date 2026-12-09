@@ -10,11 +10,17 @@ export function offerDaysTerm(daysLabel: string, suffix = "") {
  const prefix = daysLabel.includes(" إلى ") ? "من " : daysLabel.includes(" و") ? "يومي " : "يوم ";
  return `يسري العرض ${prefix}${daysLabel}${suffix}.`;
 }
+const ADDONS_OFFER_TERM = "لا يشمل الخصم الإضافات.";
+
+export function standardOfferTerms(daysLabel: string) {
+ return [offerDaysTerm(daysLabel), ALL_NIGHTS_OFFER_TERM, ADDONS_OFFER_TERM, ACCOMMODATION_OFFER_TERM];
+}
+
 export const RESORT_OFFERS: ResortOffer[] = [
  { id: "ten-hours", title: "عرض 10 ساعات", discount: 45, days: [0, 1, 2, 3], shortStay: true, daysLabel: "الأحد إلى الأربعاء", timeLabel: "4 عصرًا — 2 ليلًا", terms: [offerDaysTerm("الأحد إلى الأربعاء", "، باستثناء الإجازات"), "إقامة لمدة 10 ساعات، والخروج الساعة 2 ليلًا من اليوم التالي.", "التمديد اختياري: 40 ريالًا للساعة، حتى الساعة 10 صباحًا كحد أقصى، حسب التوفر.", "لا يشمل الخصم الإضافات أو ساعات التمديد.", ACCOMMODATION_OFFER_TERM] },
- { id: "midweek", image: cabins.find(c => c.id === 2)!.images[0], title: "عرض وسط الأسبوع", discount: 20, days: [6, 0, 1, 2, 3], shortStay: false, daysLabel: "السبت إلى الأربعاء", timeLabel: "4 عصرًا — 12 ظهرًا", terms: [offerDaysTerm("السبت إلى الأربعاء", " على جميع أكواخ المنتجع"), ALL_NIGHTS_OFFER_TERM, ACCOMMODATION_OFFER_TERM] },
- { id: "thursday", title: "عرض الخميس", discount: 15, days: [4], shortStay: false, daysLabel: "الخميس", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 10)!.images[0], terms: [offerDaysTerm("الخميس"), ALL_NIGHTS_OFFER_TERM, ACCOMMODATION_OFFER_TERM] },
- { id: "friday", title: "عرض الجمعة", discount: 10, days: [5], shortStay: false, daysLabel: "الجمعة", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 9)!.images[0], terms: [offerDaysTerm("الجمعة"), ALL_NIGHTS_OFFER_TERM, ACCOMMODATION_OFFER_TERM] },
+ { id: "midweek", image: cabins.find(c => c.id === 2)!.images[0], title: "عرض وسط الأسبوع", discount: 20, days: [6, 0, 1, 2, 3], shortStay: false, daysLabel: "السبت إلى الأربعاء", timeLabel: "4 عصرًا — 12 ظهرًا", terms: standardOfferTerms("السبت إلى الأربعاء") },
+ { id: "thursday", title: "عرض الخميس", discount: 15, days: [4], shortStay: false, daysLabel: "الخميس", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 10)!.images[0], terms: standardOfferTerms("الخميس") },
+ { id: "friday", title: "عرض الجمعة", discount: 10, days: [5], shortStay: false, daysLabel: "الجمعة", timeLabel: "4 عصرًا — 12 ظهرًا", image: cabins.find(c => c.id === 9)!.images[0], terms: standardOfferTerms("الجمعة") },
 ];
 
 // Populate from the owner's authoritative holiday/blackout calendar before live booking.
