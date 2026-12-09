@@ -41,7 +41,7 @@ function LocationRow({ place }: { place: Property }) {
         <button type="button" className="branch-location-tool" onClick={share} aria-label={"مشاركة موقع " + place.name} title="مشاركة الموقع"><Share2 size={17} aria-hidden="true"/></button>
       </div>
     </div>
-    <a className="branch-location-review" href={REVIEW_LINKS[place.id]} target="_blank" rel="noopener noreferrer" aria-label={"قيّم تجربتك في " + place.name + " على Google"}>قيّم تجربتك <span>· رأيك يهمنا</span></a>
+    <a className="branch-location-review" href={REVIEW_LINKS[place.id]} target="_blank" rel="noopener noreferrer" aria-label={"قيّم تجربتك في " + place.name + " على Google"}><span>رأيك يهمنا قيّم تجربتك</span></a>
     {feedback === "copied" && <p role="status" className="location-feedback"><Copy size={15} />تم نسخ رابط الموقع</p>}
     {feedback === "link" && <label className="location-feedback">رابط الموقع<input dir="ltr" readOnly value={place.mapUrl} onFocus={event => event.currentTarget.select()} /></label>}
   </li>;
@@ -66,8 +66,8 @@ export default function VenueLocations({ children }: { children?: ReactNode }) {
       .branch-location-pin { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:10px; color:var(--brand-text); background:#eef7f8; }
       .branch-location-name { display:grid; gap:2px; }
       .branch-location-name small { color:var(--muted-foreground); font-size:.78rem; font-weight:400; }
-      .branch-location-review { display:inline-flex; align-items:center; min-height:36px; gap:5px; margin-inline-start:45px; color:var(--brand-text); font-size:.82rem; text-decoration:underline; text-underline-offset:3px; }
-      .branch-location-review span { color:var(--muted-foreground); font-size:.76rem; }
+      .branch-location-review { display:inline-flex; align-items:center; min-height:36px; margin-inline-start:45px; color:var(--brand-text); font-size:.82rem; text-decoration:none; }
+      .branch-location-review span { white-space:nowrap; border-bottom:1px solid currentColor; }
       .branch-location-tools { display:flex; align-items:center; flex:none; }
       .branch-location-tool { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:9px; background:transparent; color:var(--brand-text); }
       .branch-location-tool:hover { background:#eef7f8; }
