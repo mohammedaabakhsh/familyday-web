@@ -3225,12 +3225,7 @@ small {
 .home-loyalty-art-stamps i { display:grid; place-items:center; width:22%; aspect-ratio:1; border:1px dashed currentColor; border-radius:50%; font-size:.62rem; font-style:normal; }
 .home-loyalty-art-stamps i:last-child { background:#133548; color:#fff; border-style:solid; }
 .home-loyalty-card:focus-visible { outline:2px solid var(--brand-text); outline-offset:2px; }
-.home-recent-list { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(225px,75%); gap:10px; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:5px; }
-.home-recent-card { display:flex; gap:10px; align-items:center; padding:0 0 0 10px; text-align:right; border:1px solid var(--border); border-radius:11px; overflow:hidden; color:var(--primary); scroll-snap-align:start; }
-.home-recent-card img { width:92px; height:85px; object-fit:cover; flex-shrink:0; }
-.home-recent-card span { flex:1; display:grid; gap:3px; }
-.home-recent-card small { color:var(--muted-foreground); font-size:.78rem; }
-@media(min-width:700px){.home-destination-intro .destination-intro-item{flex-direction:row;gap:8px;min-height:52px;font-size:1rem;text-align:right;} .home-offer-tile{min-height:190px;} .home-recent-list{grid-auto-columns:minmax(235px,32%);}}
+@media(min-width:700px){.home-destination-intro .destination-intro-item{flex-direction:row;gap:8px;min-height:52px;font-size:1rem;text-align:right;} .home-offer-tile{min-height:190px;}}
 
 /* Balanced, descriptive branch strip on the discovery homepage. */
 .app-header.home-header .home-bell { appearance:none; border:0; outline-offset:2px; background:transparent; box-shadow:none; color:#fff; width:44px; height:44px; border-radius:0; padding:0; }
@@ -3255,3 +3250,23 @@ small {
 .view-availability .inventory :is(.result-room-filters,.section-filters) button { flex:0 0 auto; min-height:36px; padding:4px 10px; border-radius:8px; font-size:.78rem; white-space:nowrap; }
 
 .stay-info { min-width:0; }
+
+.home-contact {
+  padding:18px 16px;
+  border-radius:16px;
+  background:linear-gradient(115deg,#133548,#194759);
+  color:#fff;
+}
+.home-contact .section-heading h2 { color:inherit; }
+.home-contact-links { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.home-contact-link {
+  display:grid;
+  place-items:center;
+  min-height:48px;
+  border:1px solid #ffffff40;
+  border-radius:12px;
+  background:#ffffff12;
+  color:#fff;
+}
+.home-contact-link:hover { background:#ffffff26; }
+.home-contact-link:focus-visible { outline:2px solid #8ce6ed; outline-offset:2px; }
