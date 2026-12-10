@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Bell, Search, TreePalm, Share2, Phone, Home, Building2, Tag, CalendarDays, UserRound, Heart, ChevronRight, ChevronLeft, X, Check, UsersRound, BedDouble, Waves, Armchair, DoorOpen, Bath, Toilet, Volleyball, MapPin, Info, CircleHelp, Gift, ImageIcon, Clock3, ShieldCheck, ConciergeBell } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
@@ -177,7 +177,7 @@ export default function Experience() {
  const [route, setRoute] = useState<Route>({ screen: "home", id: "resort" });
  const [property, setProperty] = useState("resort");
  const directoryReturn = useRef<Route | null>(null);
- const resultReturn = useRef<{id:string;scroll:number}|null>(null);
+ const resultReturn = useRef<{ id: string; key: string; offset: number | null; scroll: number } | null>(null);
  const editingCabin = useRef(false);
  const [selectedKey, setSelectedKey] = useState("1");
  const selectedKeyRef = useRef("1");
@@ -284,8 +284,9 @@ export default function Experience() {
   }
   setRoute(nextRoute);
   const saved=resultReturn.current;
-  if(screen==="availability"&&saved&&saved.id===(id??"all")){resultReturn.current=null;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:saved.scroll,behavior:"instant"})));}
-  else window.scrollTo({ top: 0, behavior: "instant" });
+  if (screen !== "availability" || saved?.id !== (id ?? "all")) {
+   window.scrollTo({ top: 0, behavior: "instant" });
+  }
  }, []);
  const navigate = useCallback((screen: Screen, id?: string, options: { resume?: DateReturn; field?: DateField; replace?: boolean } = {}) => {
   const hash = routeHash(screen, id, options.resume);
@@ -319,9 +320,44 @@ export default function Experience() {
   }catch{/* Storage is optional. */}
   syncLocation();
   setReady(true);
+  const previousScrollRestoration = window.history.scrollRestoration;
+  window.history.scrollRestoration = "manual";
   window.addEventListener("hashchange", syncLocation);
-  return () => window.removeEventListener("hashchange", syncLocation);
+  return () => {
+   window.history.scrollRestoration = previousScrollRestoration;
+   window.removeEventListener("hashchange", syncLocation);
+  };
  }, [syncLocation]);
+
+ useLayoutEffect(() => {
+  const saved = resultReturn.current;
+  if (route.screen !== "availability" || !saved || saved.id !== (route.id ?? "all")) return;
+  resultReturn.current = null;
+  const results = document.querySelector(".view-availability");
+  if (!results) return;
+  const restore = () => {
+   const card = results.querySelector(`[data-unit-id="${saved.key}"] .stay-info`);
+   const top = card && saved.offset !== null
+    ? window.scrollY + card.getBoundingClientRect().top - saved.offset
+    : saved.scroll;
+   if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: "instant" });
+  };
+  restore();
+
+  // Lazy images above the card can change its position as the results remount.
+  const observer = new ResizeObserver(restore);
+  observer.observe(results);
+  const input = new AbortController();
+  const stop = () => {
+   observer.disconnect();
+   input.abort();
+  };
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+   window.addEventListener(type, stop, { passive: true, signal: input.signal });
+  }
+  const timeout = window.setTimeout(stop, 1800);
+  return () => { window.clearTimeout(timeout); stop(); };
+ }, [route]);
  useEffect(() => {
   if (!ready) return;
   if ((route.screen === "addons" || route.screen === "review") && (!canSkipDate || stayBlocked)) {
@@ -347,7 +383,10 @@ export default function Experience() {
  function openSelection(key: string) {
   const preserve=editingCabin.current && selectionProperty(key)===selectedPlace.id;
   editingCabin.current=false;
-  if(route.screen==="availability") resultReturn.current={id:route.id??"all",scroll:window.scrollY};
+  if (route.screen === "availability") {
+   const card = document.querySelector(`.view-availability [data-unit-id="${key}"] .stay-info`);
+   resultReturn.current = { id: route.id ?? "all", key, offset: card?.getBoundingClientRect().top ?? null, scroll: window.scrollY };
+  }
   else if(route.screen!=="cabin"&&route.screen!=="services") resultReturn.current=null;
   if(key!==selectedKey&&!preserve)setExtras(EMPTY_ADDONS);
   if(selectionProperty(key)!=="resort"){setOfferCabinId(null);setOtherOfferId(null);}
@@ -506,7 +545,10 @@ export default function Experience() {
        <span className="stay-feature-accent"><DoorOpen size={16} aria-hidden="true"/>إمكانية الربط مع {c.id === 3 ? "رويال" : "الكلاسيكي"}</span>
       </span>}
       {isResort && c.id !== 3 && c.id !== 9 && !c.bathSummary && !c.quickFacts?.poolJacuzzi && cardHighlights[c.id] && <span className="stay-feature-accent">{cardHighlights[c.id]}</span>}
-      {isChalet && <span className="stay-feature-accent"><Waves size={16}/>مسبح أطفال</span>}
+      {isChalet && <span className="stay-feature-pair">
+       <span className="stay-feature-accent">غرفة ألعاب للأطفال</span>
+       <span className="stay-feature-accent"><Waves size={16} aria-hidden="true"/>مسبح أطفال</span>
+      </span>}
       {c.property === "stay" && <span className="stay-feature-pair">
        <span className="stay-feature-accent"><Waves size={16} aria-hidden="true"/>مسبح الكبار</span>
        {c.id === 20

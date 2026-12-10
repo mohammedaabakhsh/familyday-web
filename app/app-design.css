@@ -3339,3 +3339,7 @@ small {
 .stay-features .stay-feature-pair svg { flex:none; width:14px; height:14px; }
 
 .detail-feature-list-compact { gap:5px; }
+
+.stay-card--booking[data-unit-id="chalet"] .stay-features { column-gap:5px; font-size:.75rem; }
+.stay-card--booking[data-unit-id="chalet"] .stay-features span { gap:3px; white-space:nowrap; }
+.stay-card--booking[data-unit-id="chalet"] .stay-features svg { flex:none; width:13px; height:13px; }
