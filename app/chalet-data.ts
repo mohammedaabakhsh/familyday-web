@@ -38,7 +38,7 @@ export const chalet: typeof cabins[number] = {
   outdoor: ["مسبح أطفال بعمق 60 سم", "زحليقة مزدوجة", "كرسي تشميس", "دش خارجي"],
   kitchen: ["موقد كهربائي", "موقد غاز", "فرن", "ميكروويف", "ثلاجة", "غلاية", "أدوات مطبخ أساسية"],
   kitchenNote: "",
-  stayFeatures: ["تلفزيون ذكي", "مسبح خاص محجوب عن الأنظار من الخارج"],
+  stayFeatures: ["تلفزيون ذكي"],
   combinedNote: "",
   images: ["/assets/imgs/chalet_2.webp", "/assets/imgs/chalet_1.webp"],
   imageLabels: ["مسبح الأطفال", "المسبح والمنطقة الخارجية"],
