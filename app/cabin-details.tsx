@@ -1,6 +1,6 @@
 "use client";
 
-import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, UtensilsCrossed, Waves, Wifi, Volleyball } from "lucide-react";
+import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, Waves, Wifi, Volleyball } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Exploration } from "./guide-exploration";
 import reference from "./guide-reference.json";
@@ -38,23 +38,15 @@ function FeatureList({ items, compact }: { items: string[]; compact?: boolean })
 }
 
 type Props = {
-  cabin: Cabin; onPolicy: () => void; onBrowseServices: () => void; checkoutLabel?: string; simplified?: boolean;
+  cabin: Cabin; onPolicy: () => void; checkoutLabel?: string; simplified?: boolean;
 };
 
-export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checkoutLabel = "12 ظهرًا", simplified = false }: Props) {
+export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظهرًا", simplified = false }: Props) {
   const isResort = cabin.property === "resort";
   const isChalet = cabin.property === "chalet";
   const isStayGroundFloor = cabin.property === "stay" && cabin.id === 20;
   
   const place = getProperty(cabin.property)!;
-  // Resort records contain the complete outdoor list in the source's display order.
-  const outside = cabin.pool && !isStayGroundFloor ? [
-    ...cabin.outdoor,
-    [cabin.pool, ...(cabin.poolNotes ?? []).map(note => note.replace("عمق المسبح يصل إلى", "بعمق"))].join(" · "),
-    ...(cabin.poolFacilities ?? []),
-  ] : cabin.outdoor;
-
-
   const pool = cabin.outdoor.find(item => item.includes("مسبح خاص")) ?? cabin.pool ?? "";
   const size = pool.match(/(\d+\s*×\s*\d+)\s*م/);
   const depth = pool.match(/عمق\s*(\d+)\s*سم/);
@@ -113,19 +105,13 @@ export default function CabinDetails({ cabin, onPolicy, onBrowseServices, checko
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="independent-majlis"><AccordionTrigger><span><Armchair size={21} />المجلس المستقل</span></AccordionTrigger><AccordionContent><FeatureList items={chaletIndependentMajlis}/></AccordionContent></AccordionItem>
-      </> : <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : isStayGroundFloor ? "داخل القسم" : "المنطقة الداخلية"}</span></AccordionTrigger>
+      </> : <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />{isResort ? "داخل الكوخ" : cabin.property === "stay" ? "داخل القسم" : "المنطقة الداخلية"}</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.indoor} /></AccordionContent></AccordionItem>}
       <AccordionItem value="outdoor"><AccordionTrigger><span><Armchair size={21} />{isStayGroundFloor ? "المنطقة الخارجية والمسابح" : "المنطقة الخارجية والمسبح"}</span></AccordionTrigger>
-        <AccordionContent><FeatureList items={outside} compact={isStayGroundFloor} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
+        <AccordionContent><FeatureList items={cabin.outdoor} compact={isStayGroundFloor} />{cabin.outdoorNotes?.map(note => <p className="detail-note" key={note}><ShieldCheck size={17} />{note}</p>)}</AccordionContent></AccordionItem>
       <AccordionItem value="kitchen"><AccordionTrigger><span><ChefHat size={21} />تجهيزات المطبخ</span></AccordionTrigger>
         <AccordionContent><FeatureList items={cabin.kitchen} />{cabin.kitchenNote && <p className="detail-note"><Info size={17} />{cabin.kitchenNote}</p>}</AccordionContent></AccordionItem>
-      {!isStayGroundFloor && !!cabin.availableServices?.length && <AccordionItem value="services"><AccordionTrigger><span><UtensilsCrossed size={21} />الخدمات المتاحة</span></AccordionTrigger>
-        <AccordionContent>
-          <div className="available-service-list">{cabin.availableServices.map(service =>
-            <div key={service.title}><strong>{service.title}</strong><p>{service.detail}</p></div>)}</div>
-          <button className="cabin-source-link" onClick={onBrowseServices}>تصفح خدمات {place.shortName}<ChevronLeft size={17} /></button>
-        </AccordionContent></AccordionItem>}
-      <AccordionItem value="information"><AccordionTrigger><span><Clock3 size={21} />{isResort || isStayGroundFloor || isChalet ? "معلومات الإقامة" : "معلومات الإقامة والسياسات"}</span></AccordionTrigger>
+      <AccordionItem value="information"><AccordionTrigger><span><Clock3 size={21} />معلومات الإقامة</span></AccordionTrigger>
         <AccordionContent><div className="stay-times"><span>الدخول<strong>4 مساء</strong></span><span>الخروج<strong>{checkoutLabel}</strong></span></div>
           {cabin.stayNotes?.map(note=><p key={note} className="detail-note"><Waves size={17}/>{note}</p>)}<button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18}/></button>
         </AccordionContent></AccordionItem>
