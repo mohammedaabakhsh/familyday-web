@@ -98,9 +98,9 @@ export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظه
       {isChalet ? <>
         <AccordionItem value="indoor"><AccordionTrigger><span><Home size={21} />داخل الشاليه</span></AccordionTrigger>
           <AccordionContent>
-            <h4>الدور الأرضي</h4>
+            <h4 className="chalet-floor-heading">الدور الأرضي</h4>
             <FeatureList items={chaletGroundFloor}/>
-            <h4>الدور العلوي</h4>
+            <h4 className="chalet-floor-heading">الدور العلوي</h4>
             <FeatureList items={chaletUpperFloor}/>
           </AccordionContent>
         </AccordionItem>
