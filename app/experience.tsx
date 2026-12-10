@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Bell, Search, TreePalm, Share2, Phone, Home, Building2, Tag, CalendarDays, UserRound, Heart, ChevronRight, ChevronLeft, X, Check, UsersRound, BedDouble, Waves, Armchair, DoorOpen, Bath, Toilet, Volleyball, MapPin, Info, CircleHelp, Gift, ImageIcon, Clock3, ShieldCheck, ConciergeBell } from "lucide-react";
+import { Bell, Search, TreePalm, Share2, Phone, Home, Building2, Tag, CalendarDays, UserRound, Heart, ChevronRight, ChevronLeft, X, Check, UsersRound, BedDouble, Waves, Armchair, DoorOpen, Bath, Toilet, Volleyball, MapPin, Info, CircleHelp, Gift, ImageIcon, Clock3, ShieldCheck, ConciergeBell, Gamepad2 } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -546,7 +546,7 @@ export default function Experience() {
       </span>}
       {isResort && c.id !== 3 && c.id !== 9 && !c.bathSummary && !c.quickFacts?.poolJacuzzi && cardHighlights[c.id] && <span className="stay-feature-accent">{cardHighlights[c.id]}</span>}
       {isChalet && <span className="stay-feature-pair">
-       <span className="stay-feature-accent">غرفة ألعاب للأطفال</span>
+       <span className="stay-feature-accent"><Gamepad2 size={16} aria-hidden="true"/>غرفة ألعاب للأطفال</span>
        <span className="stay-feature-accent"><Waves size={16} aria-hidden="true"/>مسبح أطفال</span>
       </span>}
       {c.property === "stay" && <span className="stay-feature-pair">
