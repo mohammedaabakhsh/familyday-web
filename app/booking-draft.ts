@@ -2,7 +2,7 @@ import cabins from "./cabins.json";
 import { getAllowedAddons } from "./booking-addons";
 import { otherOffersFor } from "./stay-pricing";
 import { normalizeAddons } from "./addon-selection";
-import { getResortOffer, normalizeExtensionHours } from "./resort-offers";
+import { getOfferIssue, getResortOffer, normalizeExtensionHours } from "./resort-offers";
 export const DRAFT_KEY="familyday-booking-draft-v1";
 export const DRAFT_TTL=24*60*60*1000;
 export function readBookingDraft(raw:string|null,today:string,now=Date.now()) {
@@ -23,8 +23,10 @@ export function readBookingDraft(raw:string|null,today:string,now=Date.now()) {
     d.addonQuantities ?? {}, property
   );
   const forThisUnit = dates && d.offerCabinId === selectedKey;
-  const offer = forThisUnit ? getResortOffer(d.resortOfferId, selectedKey) : null;
-  const otherOffer = forThisUnit ? otherOffersFor(selectedKey).find(item => item.id === d.otherOfferId) : null;
+  const resortPlan = forThisUnit ? getResortOffer(d.resortOfferId, selectedKey) : null;
+  const otherPlan = forThisUnit ? otherOffersFor(selectedKey).find(item => item.id === d.otherOfferId) : null;
+  const offer = resortPlan && !getOfferIssue(resortPlan, d.from, d.to) ? resortPlan : null;
+  const otherOffer = otherPlan && !getOfferIssue({ ...otherPlan, shortStay: false }, d.from, d.to) ? otherPlan : null;
   return {
     selectedKey, from: dates ? d.from as string : "", to: dates ? d.to as string : "",
     addons, addonQuantities: quantities, offerCabinId: offer || otherOffer ? selectedKey : null,

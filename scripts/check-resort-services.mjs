@@ -175,6 +175,18 @@ try {
   const shortStay = restore("1", null, { resortOfferId: "ten-hours" });
   assert.equal(shortStay.resortExtensionHours, 4);
   assert.equal(shortStay.resortOfferId, "ten-hours");
+  // A saved price is only valid for the selected unit and the full date range.
+  for (const [unit, plan] of [["chalet", "chalet-midweek"], ["21", "stay-midweek"], ["1", "midweek"]]) {
+    const invalid = restore(unit, plan, { resortOfferId: plan, to: "2026-12-18" });
+    assert.equal(invalid.to, "2026-12-18");
+    assert.equal(invalid.offerCabinId, null);
+    assert.equal(invalid.otherOfferId, null);
+    assert.equal(invalid.resortOfferId, null);
+    assert.equal(invalid.resortExtensionHours, 0);
+  }
+  const extendedRange = restore("1", null, { resortOfferId: "ten-hours", to: "2026-12-15" });
+  assert.equal(extendedRange.resortOfferId, null);
+  assert.equal(extendedRange.resortExtensionHours, 0);
 
   const cabins = JSON.parse(readFileSync("app/cabins.json", "utf8")).filter(c => c.property === "resort");
   const { chalet, chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } = await vite.ssrLoadModule("/app/chalet-data.ts");

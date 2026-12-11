@@ -46,11 +46,13 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
  }, [open,from,to,cabinId,offerId,extensionHours,initialField,simplified]);
  function selectOffer(id: string) {
   const next = resolveOffer(id, cabinId);
+  if (next?.id === offer?.id) return;
   setDraftOfferId(next?.id ?? null);
   setExtraHours(0);
-  // A nightly offer must not interrupt a pending departure selection.
-  if (next?.shortStay || !range?.from || range.to) setEditing(null);
+  // Only a short stay sets checkout automatically. A nightly rate change
+  // must keep the active date field even when both dates already exist.
   if (next?.shortStay) {
+   setEditing(null);
    const arrival = range?.from;
    setRange(arrival && isOfferDay(arrival, undefined, next) ? { from: arrival, to: parseDate(nextStayDate(dateKey(arrival))) } : undefined);
   }
@@ -86,7 +88,8 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
  const departure = range?.to ? dateKey(range.to) : "";
  const complete = !!arrival && departure > arrival;
  const offerIssue = complete ? getOfferIssue(offer,arrival,departure) : null;
- const effectiveOffer = offer;
+ // A guest can also change only the rate and save the existing dates.
+ const offerChanged = draftOfferId !== offerId;
  const otherPlans = cabinId ? bookingOffersFor(cabinId) : [];
  const plans = otherPlans.length ? otherPlans : RESORT_OFFERS.filter(plan => getResortOffer(plan.id, cabinId));
  const resortOfferId = RESORT_OFFERS.find(plan => plan.id === offer?.id)?.id;
@@ -169,7 +172,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
   </div>
   <div className={cabinId?"sticky-action date-sticky-action":"calendar-sheet-footer"}>
   {cabinId ? <div className="calendar-price-footer"><div><span>{offer ? offer.title : price && rate !== null ? `${number(rate)} ر.س × ${nightCountLabel(price.nights)}` : cabinId ? "للّيلة الواحدة" : "يبدأ من · لليلة الواحدة"}</span><small>{price?.savings ? `وفّرت ${number(price.savings)} ر.س · قبل الإضافات` : offerIssue ? "الموعد خارج العرض" : offer ? "اختر موعدًا مشمولًا بالعرض" : "قبل الإضافات الاختيارية"}</small></div>{simplified && !complete ? <div className="booking-price-action"><small>سعر الإقامة</small><strong>حدد موعدك</strong></div> : <ResortPriceAction cabinId={cabinId} price={price} offerPreview={!price && offer && rate !== null ? {amount:Math.round(rate*(1-offer.discount/100))+(offer.shortStay?extraHours*40:0),label:offer.shortStay?"سعر 10 ساعات":"سعر الليلة بالعرض"} : undefined}/>}</div> : <p className="price-caption">تختلف الأسعار حسب الكوخ. اختر موعدك لعرض سعر كل إقامة.</p>}
-  <button className="primary" disabled={!!editing || !complete || !result || blocked || !!offerIssue || result.connection === "error"} onClick={()=>onConfirm(arrival,departure,effectiveOffer?.id??null,offer?.shortStay?extraHours:0)}><CalendarDays size={18}/>{confirmLabel ?? "عرض الأكواخ لهذا الموعد"}</button>
+  <button className="primary" disabled={(!!editing && !offerChanged) || !complete || !result || blocked || !!offerIssue || result.connection === "error"} onClick={()=>onConfirm(arrival,departure,offer?.id??null,offer?.shortStay?extraHours:0)}><CalendarDays size={18}/>{confirmLabel ?? "عرض الأكواخ لهذا الموعد"}</button>
   </div>
  </>;
  if (cabinId) return <section className="cabin-date-step" aria-label={title}>

@@ -260,6 +260,12 @@ export default function Experience() {
  let serviceSection: string | null = null;
  if (encodedServiceSection) { try { serviceSection = decodeURIComponent(encodedServiceSection); } catch { /* Ignore malformed links. */ } }
  const title = ({ availability: hasDates ? "نتائج البحث" : "أماكن الإقامة", home: "يوم العائلة", cabin: selectedName, dates: "موعد الإقامة", addons: "إضافات الإقامة", review: "مراجعة الحجز", favorites: "المفضلة", offers: "العروض", bookings: "حجوزاتي", account: "حسابي", "account-info": accountInfoTitles[route.id??""]??"معلومات الحساب", services: "الخدمات", locations: "مواقع فروعنا" })[route.screen];
+ const clearBookingOffer = useCallback(() => {
+  setOfferCabinId(null);
+  setResortOfferId(null);
+  setOtherOfferId(null);
+  setResortExtensionHours(0);
+ }, []);
  const syncLocation = useCallback(() => {
   const nextRoute = readRoute(window.location.hash, window.history.state?.familyDayField);
   const { screen, id } = nextRoute;
@@ -278,7 +284,10 @@ export default function Experience() {
     window.history.replaceState(null, "", routeHash("home", "resort"));
     setProperty("resort"); setRoute({ screen: "home", id: "resort" }); return;
    }
-   if (selectedKeyRef.current !== id) setExtras(EMPTY_ADDONS);
+   if (selectedKeyRef.current !== id) {
+    setExtras(EMPTY_ADDONS);
+    clearBookingOffer();
+   }
    selectedKeyRef.current = id;
    setSelectedKey(id); setProperty(selectionProperty(id)); setGallery(0);
   }
@@ -287,7 +296,7 @@ export default function Experience() {
   if (screen !== "availability" || saved?.id !== (id ?? "all")) {
    window.scrollTo({ top: 0, behavior: "instant" });
   }
- }, []);
+ }, [clearBookingOffer]);
  const navigate = useCallback((screen: Screen, id?: string, options: { resume?: DateReturn; field?: DateField; replace?: boolean } = {}) => {
   const hash = routeHash(screen, id, options.resume);
   if (hash !== window.location.hash) {
@@ -404,10 +413,16 @@ export default function Experience() {
   }
   else if(route.screen!=="cabin"&&route.screen!=="services") resultReturn.current=null;
   if(key!==selectedKey&&!preserve)setExtras(EMPTY_ADDONS);
-  if(selectionProperty(key)!=="resort"){setOfferCabinId(null);setOtherOfferId(null);}
-  if(selectionProperty(key)==="resort"){
-   const plan=selectCardOffer(key,from,to,getStayAvailability(key,availability)==="unavailable",browseOffer);
-   setOfferCabinId(key);setResortOfferId(plan?.id??null);setResortExtensionHours(plan?.id===browseOffer?browseExtension:0);
+  // Reopening the same result is not a new rate selection.
+  const keepRate = key === selectedKey && offerCabinId === key && canSkipDate;
+  if (!keepRate) {
+   clearBookingOffer();
+   const plan = selectCardOffer(key, from, to, getStayAvailability(key, availability) === "unavailable", browseOffer);
+   if (plan) {
+    setOfferCabinId(key);
+    setResortOfferId(plan.id);
+    setResortExtensionHours(plan.shortStay ? browseExtension : 0);
+   }
   }
   selectedKeyRef.current=key;setSelectedKey(key);setProperty(selectionProperty(key));setGallery(0);navigate("cabin",key);
  }
@@ -430,16 +445,31 @@ export default function Experience() {
   setCalendarProperty(all && route.screen === "availability" ? route.id ?? "all" : "all");
   setSheet(all ? "availability" : "dates");
  }
- function browseAll() { setFrom("");setTo("");setBrowseOffer(null);setBrowseExtension(0);setRoomFilter("all");setSectionFilter("all");setPriceSort("recommended");navigate("availability","all"); }
+ function clearSearchDates() {
+  setFrom(""); setTo("");
+  clearBookingOffer();
+  setBrowseOffer(null); setBrowseExtension(0);
+ }
+ function browseAll() { clearSearchDates();setRoomFilter("all");setSectionFilter("all");setPriceSort("recommended");navigate("availability","all"); }
  function startSearch() { setBrowseOffer(null);setBrowseExtension(0);setRoomFilter("all");setSectionFilter("all");setPriceSort("recommended");if(!hasDates){openDates({screen:"availability",id:"all"});return;}navigate("availability","all"); }
- function applyDates() { if (!draftRange?.from || !draftRange.to || draftRange.to <= draftRange.from) return; setFrom(iso(draftRange.from)); setTo(iso(draftRange.to)); setSheet(null); if (sheet === "availability") { setRoomFilter("all"); setSectionFilter("all"); navigate("availability", calendarProperty); } else if (dateNext) navigate(dateNext.screen, dateNext.id); setDateNext(null); }
+ function applyDates() {
+  if (!draftRange?.from || !draftRange.to || draftRange.to <= draftRange.from) return;
+  const arrival = iso(draftRange.from), departure = iso(draftRange.to);
+  if (offerCabinId === selectedKey && getResortPrice(arrival, departure, [], {}, priceContext)?.offerIssue) {
+   clearBookingOffer();
+  }
+  setFrom(arrival); setTo(departure);
+  setSheet(null);
+  if (sheet === "availability") {
+   setRoomFilter("all"); setSectionFilter("all"); navigate("availability", calendarProperty);
+  } else if (dateNext) navigate(dateNext.screen, dateNext.id);
+  setDateNext(null);
+ }
  function cancelBooking() {
   // Clear only the unconfirmed selection, not favorites or any actual bookings.
   editingCabin.current=false;
   directoryReturn.current=null;
-  setFrom(""); setTo(""); setExtras(EMPTY_ADDONS);
-  setOfferCabinId(null); setOtherOfferId(null); setResortOfferId(null); setResortExtensionHours(0);
-  setBrowseOffer(null); setPendingOffer(null); setBrowseExtension(0);
+  clearSearchDates(); setExtras(EMPTY_ADDONS); setPendingOffer(null);
   setInventory(null); setDraftRange(undefined); setDateNext(null); setSheet(null);
   setSearchDatesOpen(false); setGallery(0);
   try { localStorage.removeItem(DRAFT_KEY); } catch { /* Storage is optional. */ }
@@ -508,15 +538,6 @@ export default function Experience() {
  };
  const filtered = cabinData.filter(c => c.property === property && (property !== "resort" || roomFilter === "all" || c.rooms === (roomFilter === "one" ? 1 : 2)) && (property !== "stay" || sectionFilter === "all" || c.id === (sectionFilter === "first" ? 20 : 21))).sort((a,b)=>property==="stay"?a.id-b.id:sortAvailability(a,b));
  const availabilityCounts = summarizeAvailability(filtered.map(c=>String(c.id)),availability);
- function moveCabin(key:string) {
-  // Keep dates; extras belong to the original accommodation.
-  setExtras(EMPTY_ADDONS);
-  const plan=selectCardOffer(key,from,to,getStayAvailability(key,availability)==="unavailable",selectedOffer?.id??browseOffer);
-  setOfferCabinId(key);
-  setResortOfferId(plan?.id??null);
-  setResortExtensionHours(plan?.id===selectedOffer?.id?resortExtensionHours:plan?.id===browseOffer?browseExtension:0);
-  navigate("cabin",key);
- }
  async function shareCabin(){const url=new URL(window.location.href);url.hash=routeHash("cabin",selectedKey);try{if(navigator.share){await navigator.share({title:selectedName,url:url.href});return;}await navigator.clipboard.writeText(url.href);setShareFeedback(true);setTimeout(()=>setShareFeedback(false),2500);}catch(error){if(!(error instanceof DOMException && error.name==="AbortError"))window.prompt("رابط الكوخ",url.href);}}
  const resultProperty = route.id === "all" || PROPERTIES.some(p => p.id === route.id && !p.disabled) ? route.id! : "all";
  const resultPlaces = PROPERTIES.filter(p => !p.disabled && (resultProperty === "all" || p.id === resultProperty));
@@ -532,7 +553,7 @@ export default function Experience() {
  const resultCount = (id:string) => resultIds(id).filter(visibleResult).length;
  const isSearchHome = route.screen === "home";
  const dates = <div className="date-fields"><button onClick={() => openDates(null, false, "arrival")} aria-label="اختيار تاريخ الوصول"><CalendarDays size={21}/><span><small>{route.screen === "review" ? "الدخول · 4 عصرًا" : "الوصول"}</small><strong>{label(from)}</strong></span></button><button onClick={() => openDates(null, false, "departure")} aria-label="اختيار تاريخ المغادرة"><CalendarDays size={21}/><span><small>{route.screen === "review" ? `الخروج · ${resortBasePrice?.checkoutLabel ?? "12 ظهرًا"}` : "المغادرة"}</small><strong>{label(to)}</strong></span></button></div>;
- const summary = <section className="selection-summary">{selected ? <img src={selected.images[0]} alt=""/> : <span className="summary-placeholder"><Home/></span>}<div><small>{selectedPlace.shortName} · {selectedPlace.branch}</small><h2>{selectedName}</h2>{route.screen === "review" && selectedPlace.id==="resort" && <button className="text-button" onClick={()=>{editingCabin.current=true;setBrowseOffer(selectedOffer?.id??null);setBrowseExtension(resortExtensionHours);navigate("availability","resort");}}>تعديل الكوخ</button>}{route.screen === "addons" && <button onClick={() => openDates()} aria-label="تعديل موعد الإقامة"><CalendarDays size={16}/>{hasDates ? `${label(from)} — ${label(to)}` : "تحديد موعد الإقامة"}</button>}</div></section>;
+ const summary = <section className="selection-summary">{selected ? <img src={selected.images[0]} alt=""/> : <span className="summary-placeholder"><Home/></span>}<div><small>{selectedPlace.shortName} · {selectedPlace.branch}</small><h2>{selectedName}</h2>{route.screen === "review" && selectedPlace.id==="resort" && <button className="text-button" onClick={()=>{editingCabin.current=true;setBrowseOffer(null);setBrowseExtension(0);navigate("availability","resort");}}>تعديل الكوخ</button>}{route.screen === "addons" && <button onClick={() => openDates()} aria-label="تعديل موعد الإقامة"><CalendarDays size={16}/>{hasDates ? `${label(from)} — ${label(to)}` : "تحديد موعد الإقامة"}</button>}</div></section>;
  function progress() {
   if (!isBookingStep(route.screen)) return null;
   return <ResortBookingSteps current={route.screen} dateSelected={route.screen !== "cabin" && canSkipDate && !stayBlocked} onSelect={selectResortStep}/>;
@@ -591,7 +612,7 @@ export default function Experience() {
  }}><item.icon size={24} fill={item.id === "home" && activeTab === "home" ? "currentColor" : "none"}/><span>{item.label}</span></button>)}</nav>;
  return <div className={"app-shell"+(bookingInProgress?" booking-in-progress":"")} dir="rtl"><header className={"app-header"+(isSearchHome?" home-header":"")}>{isSearchHome ? <><div className="home-brand-row"><button className="home-logo" aria-label="يوم العائلة" onClick={()=>navigate("home",property)}><span><img src={reference.logo} alt="شعار يوم العائلة"/></span></button><button className="home-bell" aria-label="الإشعارات" onClick={()=>setDialog("notifications")}><Bell size={22}/></button></div><h2 className="home-branches-heading">خصوصية تليق بكم… وراحة تستحقونها</h2><div className="home-destination-tabs home-destination-intro" aria-label="فروع يوم العائلة">{HOME_BRANCHES.map(place=>{if(place.id==="resort") return <ResortIntro key={place.id}/>;if(place.id==="stay") return <StayIntro key={place.id}/>;if(place.id==="chalet") return <ChaletIntro key={place.id}/>;const Icon=DESTINATION_ICONS[place.id]??Home;return <div key={place.id} className={place.disabled?"destination-intro-item branch-intro-pending":"destination-intro-item"}><Icon size={23}/><span>{place.shortName}<small>{place.disabled?"قريبًا":place.branch.replace(/^حي\s+/,"")}</small></span></div>;})}</div></> : <>{(["account","locations"].includes(route.screen)&&!directoryReturn.current || route.screen==="offers"&&!route.id || route.screen==="services"&&!serviceSection&&!directoryReturn.current) ? <span aria-hidden="true" className="header-back-placeholder"/> : <button className="back-button" onClick={back} aria-label="رجوع"><ChevronRight size={25}/></button>}<h1>{title}</h1><div className="header-actions">{!(route.screen==="account-info"&&route.id==="help")&&<button className="icon-button" aria-label="المساعدة والتواصل" onClick={()=>navigate("account-info","help")}><CircleHelp size={23}/></button>}{route.screen==="cabin" && <button className="icon-button" aria-label="مشاركة الإقامة" onClick={shareCabin}>{shareFeedback?<Check size={21}/>:<Share2 size={21}/>}</button>}</div></>}{renderNavigation("desktop-nav")}</header><main className={"main-content view-" + route.screen}>
  {bookingInProgress && <div className="booking-cancel-row"><button type="button" className="text-button booking-cancel-button" onClick={()=>{if(window.confirm("هل تريد إلغاء اختيارك؟"))cancelBooking();}}>إلغاء الاختيار</button></div>}
- {isSearchHome && <section className="booking-controls home-search-card" aria-label="تحديد موعد الإقامة"><div className="section-heading"><h2>حدد موعد إقامتك</h2>{hasDates && <button className="text-button" onClick={()=>{setFrom("");setTo("");}}>مسح التواريخ</button>}</div><div className="date-fields"><button onClick={()=>openDates({screen:"availability",id:"all"},false,"arrival")} aria-label="اختيار تاريخ الوصول"><CalendarDays size={21}/><span><small>الوصول</small><strong>{label(from)}</strong></span></button><button onClick={()=>openDates({screen:"availability",id:"all"},false,"departure")} aria-label="اختيار تاريخ المغادرة"><CalendarDays size={21}/><span><small>المغادرة</small><strong>{label(to)}</strong></span></button></div><button className="primary home-search-button" type="button" onClick={startSearch}><Search size={20}/>بحث</button><button type="button" className="secondary home-browse-all" onClick={browseAll}>استعرض جميع أماكن الإقامة <ChevronLeft size={18}/></button></section>}
+ {isSearchHome && <section className="booking-controls home-search-card" aria-label="تحديد موعد الإقامة"><div className="section-heading"><h2>حدد موعد إقامتك</h2>{hasDates && <button className="text-button" onClick={clearSearchDates}>مسح التواريخ</button>}</div><div className="date-fields"><button onClick={()=>openDates({screen:"availability",id:"all"},false,"arrival")} aria-label="اختيار تاريخ الوصول"><CalendarDays size={21}/><span><small>الوصول</small><strong>{label(from)}</strong></span></button><button onClick={()=>openDates({screen:"availability",id:"all"},false,"departure")} aria-label="اختيار تاريخ المغادرة"><CalendarDays size={21}/><span><small>المغادرة</small><strong>{label(to)}</strong></span></button></div><button className="primary home-search-button" type="button" onClick={startSearch}><Search size={20}/>بحث</button><button type="button" className="secondary home-browse-all" onClick={browseAll}>استعرض جميع أماكن الإقامة <ChevronLeft size={18}/></button></section>}
  {route.screen === "availability" && <>{hasDates ? <div className="search-date-sticky"><span><CalendarDays size={19}/><strong>{label(from)} – {label(to)} · {nightCountLabel(differenceInCalendarDays(parse(to),parse(from)))}</strong></span><button className="text-button" onClick={()=>openDates()}>تعديل الموعد</button></div> : <button className="secondary results-choose-date" onClick={()=>openDates()}><CalendarDays size={20}/>حدد موعد إقامتك<ChevronLeft size={18}/></button>}<div className="section-heading search-results-title"><h2>{hasDates?"نتائج البحث":"جميع أماكن الإقامة"}</h2><small>{hasLiveResults?"الأماكن المتاحة":"عدد الأماكن"} · {n(sortedResults.length)}</small></div><div className="filter-row search-destination-filters" role="group" aria-label="تصفية نتائج الوجهات">{[{id:"all",shortName:"الكل"}, ...PROPERTIES.filter(p => !p.disabled)].map(p => <button key={p.id} className={resultProperty === p.id ? "active" : ""} aria-pressed={resultProperty === p.id} onClick={() => {setRoomFilter("all");setSectionFilter("all");navigate("availability", p.id);}}>{p.shortName}<span className="search-result-count"> ({n(resultCount(p.id))})</span></button>)}</div><div className="search-sort"><label htmlFor="price-sort">ترتيب حسب</label><select id="price-sort" value={priceSort} onChange={event=>setPriceSort(event.target.value as typeof priceSort)}><option value="recommended">المقترحة</option><option value="asc">السعر من الأقل إلى الأعلى</option><option value="desc">السعر من الأعلى إلى الأقل</option></select></div><div aria-live="polite">{sortedResults.length===0 && <div className="empty-state"><CalendarDays size={32}/><h3>لا توجد أماكن متاحة لهذا الاختيار</h3><button className="primary" onClick={()=>openDates()}>تعديل الموعد</button></div>}{resultProperty==="all" ? <div className="stay-grid">{sortedResults.map(item=>card(item.cabin))}</div> : resultPlaces.filter(p=>resultProperty!=="all"||resultCount(p.id)>0).map(p => <section className="inventory destination-results" key={p.id} aria-label={p.shortName + " · " + p.branch}><div className="section-heading destination-results-heading"><h2>{p.id === "resort" ? "أكواخ المنتجع" : p.id === "stay" ? "أقسام الاستراحة" : "الشاليه"}</h2><small>{p.branch.replace(/^حي\s+/,"")}</small></div>{p.id==="resort" && resultProperty==="resort" && <><div className="inventory-tools"><CabinMap onSelect={openSelection}/><CabinComparison/></div><div className="filter-row result-room-filters" role="group" aria-label="عدد الغرف">{ROOMS.map(item=><button key={item.id} aria-pressed={roomFilter===item.id} className={roomFilter===item.id?"active":""} onClick={()=>setRoomFilter(item.id)}>{item.label}</button>)}</div></>}{p.id==="stay" && resultProperty==="stay" && <div className="inventory-tools"><StayComparison/></div>}{p.id==="chalet" && resultProperty==="chalet" && <div className="inventory-tools"><ChaletMap/></div>}{p.id==="stay" && resultProperty==="stay" && <div className="filter-row section-filters" role="group" aria-label="أقسام الاستراحة">{[{id:"all",label:"الكل"},...SECTIONS].map(item=><button key={item.id} aria-pressed={sectionFilter===item.id} className={sectionFilter===item.id?"active":""} onClick={()=>setSectionFilter(item.id)}>{item.label}</button>)}</div>}<div className="stay-grid">{p.id==="stay" && resultProperty==="stay" && priceSort!=="recommended" ? sortedResults.map(item=>card(item.cabin)) : p.id === "chalet" ? visibleResult("chalet") && chaletCard : cabinData.filter(c => visibleResult(String(c.id)) && matchesSection(String(c.id)) && c.property === p.id && (p.id!=="resort" || resultProperty!=="resort" || roomFilter==="all" || c.rooms===(roomFilter==="one"?1:2))).sort(priceSort==="recommended"?sortAvailability:(a,b)=>compareResultPrices(String(a.id),String(b.id))).map(card)}</div></section>)}</div></>}
  {route.screen === "home" && <div className="home-discover">
    <section className="home-discover-section">
@@ -635,7 +656,7 @@ export default function Experience() {
    {units.map(c => <CabinDetails key={c.id} cabin={c} onPolicy={() => setDialog("policy")}
      simplified
      />)}
-   {selectedPlace.id==="resort" && <nav className="cabin-neighbors" aria-label="التنقل بين الأكواخ"><button className="secondary" disabled={!previousCabin} onClick={()=>previousCabin&&moveCabin(String(previousCabin.id))}><ChevronRight size={18}/><span>الكوخ السابق{previousCabin&&<small>{previousCabin.name}</small>}</span></button><button className="secondary" disabled={!nextCabin} onClick={()=>nextCabin&&moveCabin(String(nextCabin.id))}><span>الكوخ التالي{nextCabin&&<small>{nextCabin.name}</small>}</span><ChevronLeft size={18}/></button></nav>}
+   {selectedPlace.id==="resort" && <nav className="cabin-neighbors" aria-label="التنقل بين الأكواخ"><button className="secondary" disabled={!previousCabin} onClick={()=>previousCabin&&openSelection(String(previousCabin.id))}><ChevronRight size={18}/><span>الكوخ السابق{previousCabin&&<small>{previousCabin.name}</small>}</span></button><button className="secondary" disabled={!nextCabin} onClick={()=>nextCabin&&openSelection(String(nextCabin.id))}><span>الكوخ التالي{nextCabin&&<small>{nextCabin.name}</small>}</span><ChevronLeft size={18}/></button></nav>}
   </div></div> : <><div className="hero-gallery"><div className="gallery-photo"><img src={reference.destinations.chalet} alt="شاليه يوم العائلة"/></div></div><div className="chalet-details"><h1>{selectedName}</h1><VenueMapLink place={selectedPlace} compact/></div></>}<div className="sticky-action resort-sticky-action"><button className="primary" onClick={chooseStay}>التالي</button></div></>}
  {route.screen === "dates" && <>
   {progress()}
@@ -685,6 +706,7 @@ export default function Experience() {
  </main>{renderNavigation("bottom-nav")}
 
  <ResortDates open={searchDatesOpen} from={from} to={to} offerId={browseOffer} extensionHours={browseExtension} onClose={() => setSearchDatesOpen(false)} onConfirm={(arrival, departure, offer, hours) => {
+  clearBookingOffer();
   setFrom(arrival); setTo(departure); setBrowseOffer(RESORT_OFFERS.find(plan => plan.id === offer)?.id ?? null); setBrowseExtension(hours); setSearchDatesOpen(false);
   navigate("availability","resort");
  }}/>
