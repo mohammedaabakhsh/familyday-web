@@ -315,7 +315,15 @@ export default function Experience() {
     const { screen, id } = readRoute(location.hash);
     const differentCabin = isBookingStep(screen) && id && id !== draft.selectedKey;
     setFrom(draft.from);setTo(draft.to);
-    if(!differentCabin && validSelection(draft.selectedKey)){selectedKeyRef.current=draft.selectedKey;setSelectedKey(draft.selectedKey);setExtras({ ids: draft.addons, quantities: draft.addonQuantities });setOfferCabinId(draft.offerCabinId);setResortOfferId(draft.resortOfferId);setResortExtensionHours(draft.resortExtensionHours);}
+    if (!differentCabin && validSelection(draft.selectedKey)) {
+     selectedKeyRef.current = draft.selectedKey;
+     setSelectedKey(draft.selectedKey);
+     setExtras({ ids: draft.addons, quantities: draft.addonQuantities });
+     setOfferCabinId(draft.offerCabinId);
+     setResortOfferId(draft.resortOfferId);
+     setOtherOfferId(draft.otherOfferId);
+     setResortExtensionHours(draft.resortExtensionHours);
+    }
    }else localStorage.removeItem(DRAFT_KEY);
   }catch{/* Storage is optional. */}
   syncLocation();
@@ -365,12 +373,19 @@ export default function Experience() {
    }
   }, [ready, route.screen, canSkipDate, stayBlocked, selectedKey, navigate]);
  useEffect(() => { if (ready) try { localStorage.setItem("familyday-favorites", JSON.stringify(favorites)); } catch { /* Storage is optional. */ } }, [favorites, ready]);
- useEffect(()=>{
-  if(!ready)return;
-  try {if(selectedPlace.id!=="resort" || (!from && !to && activeAddons.length === 0 && !resortOfferId)){localStorage.removeItem(DRAFT_KEY);return;}
-   localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,savedAt:Date.now(),selectedKey,from,to,addons:activeAddons,addonQuantities,offerCabinId,resortOfferId,resortExtensionHours}));
-  }catch{/* Storage is optional. */}
- },[ready,selectedKey,selectedPlace.id,from,to,addons,addonQuantities,offerCabinId,resortOfferId,resortExtensionHours]);
+ useEffect(() => {
+  if (!ready) return;
+  try {
+   if (!from && !to && !addons.length && !resortOfferId && !otherOfferId) {
+    localStorage.removeItem(DRAFT_KEY);
+    return;
+   }
+   localStorage.setItem(DRAFT_KEY, JSON.stringify({
+    version: 1, savedAt: Date.now(), selectedKey, from, to, addons, addonQuantities,
+    offerCabinId, resortOfferId, otherOfferId, resortExtensionHours,
+   }));
+  } catch { /* Storage is optional. */ }
+ }, [ready, selectedKey, from, to, addons, addonQuantities, offerCabinId, resortOfferId, otherOfferId, resortExtensionHours]);
  useEffect(() => { const controller = new AbortController(); if (hasDates) loadAvailability({ arrival: from, departure: to, ...(availabilityCabinId ? {cabinId:availabilityCabinId} : {}), arrivalTime:"16:00",departureTime:availabilityDepartureTime }, controller.signal).then(result => { if (!controller.signal.aborted) setInventory({key:inventoryKey,result}); }).catch(() => { if (!controller.signal.aborted) setInventory({key:inventoryKey,result:{ connection: "error", stays: [] }}); }); return () => controller.abort(); }, [from, to, hasDates, availabilityCabinId, availabilityDepartureTime, inventoryKey]);
  useEffect(() => {
   const ctx = (document as Document & { modelContext?: { registerTool: (tool: unknown, options?: unknown) => unknown } }).modelContext;

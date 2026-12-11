@@ -48,7 +48,8 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
   const next = resolveOffer(id, cabinId);
   setDraftOfferId(next?.id ?? null);
   setExtraHours(0);
-  setEditing(null);
+  // A nightly offer must not interrupt a pending departure selection.
+  if (next?.shortStay || !range?.from || range.to) setEditing(null);
   if (next?.shortStay) {
    const arrival = range?.from;
    setRange(arrival && isOfferDay(arrival, undefined, next) ? { from: arrival, to: parseDate(nextStayDate(dateKey(arrival))) } : undefined);

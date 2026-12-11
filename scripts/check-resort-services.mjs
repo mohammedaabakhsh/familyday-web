@@ -12,7 +12,7 @@ const vite = await createServer({
 try {
   const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/booking-addons.ts");
   const { changeAddon, EMPTY_ADDONS, addonLinePrice, includedUnits } = await vite.ssrLoadModule("/app/addon-selection.ts");
-  const { readBookingDraft } = await vite.ssrLoadModule("/app/booking-draft.ts");
+  const { readBookingDraft, DRAFT_TTL } = await vite.ssrLoadModule("/app/booking-draft.ts");
   const { getResortPrice, getNightlyRate, calendarNightlyPrice } = await vite.ssrLoadModule("/app/resort-pricing.ts");
   assert.equal(calendarNightlyPrice("1","2026-12-06"),850);
   assert.equal(calendarNightlyPrice("1","2026-12-06","ten-hours"),467.5);
@@ -150,6 +150,31 @@ try {
   assert.deepEqual(recovered.addons, ["ice-box"]);
   assert.deepEqual(recovered.addonQuantities, { "ice-box": 2 });
   assert.equal(recovered.from, "2026-11-22");
+
+  const restore = (selectedKey, otherOfferId, changes = {}, now = 1100) => readBookingDraft(JSON.stringify({
+    version: 1, savedAt: 1000, selectedKey, offerCabinId: selectedKey, otherOfferId,
+    from: "2026-12-13", to: "2026-12-14", addons: ["water-game", "ice-box", "water-game"],
+    addonQuantities: { "ice-box": 2 }, resortExtensionHours: 4, ...changes,
+  }), "2026-12-11", now);
+  const upper = restore("21", "stay-midweek");
+  assert.deepEqual(upper.addons, ["water-game"]);
+  assert.deepEqual(upper.addonQuantities, {});
+  assert.equal(upper.otherOfferId, "stay-midweek");
+  assert.equal(upper.offerCabinId, "21");
+  assert.equal(upper.resortExtensionHours, 0);
+  assert.deepEqual(restore("20", "stay-midweek").addons, []);
+  const chaletDraft = restore("chalet", "chalet-midweek");
+  assert.deepEqual(chaletDraft.addons, []);
+  assert.equal(chaletDraft.otherOfferId, "chalet-midweek");
+  assert.equal(chaletDraft.to, "2026-12-14");
+  assert.equal(restore("21", "chalet-midweek").otherOfferId, null);
+  assert.equal(restore("21", "stay-midweek", { offerCabinId: "20" }).otherOfferId, null);
+  assert.equal(restore("chalet", "chalet-midweek", { from: "2026-12-10" }).otherOfferId, null);
+  assert.equal(restore("21", null, {}, 1000 + DRAFT_TTL), null);
+  assert.equal(restore("unknown", null), null);
+  const shortStay = restore("1", null, { resortOfferId: "ten-hours" });
+  assert.equal(shortStay.resortExtensionHours, 4);
+  assert.equal(shortStay.resortOfferId, "ten-hours");
 
   const cabins = JSON.parse(readFileSync("app/cabins.json", "utf8")).filter(c => c.property === "resort");
   const { chalet, chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } = await vite.ssrLoadModule("/app/chalet-data.ts");
