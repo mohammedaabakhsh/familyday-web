@@ -174,7 +174,7 @@ export default function ServiceDirectory({ venue, selected, onVenueChange, onSel
     <section key={place.id} aria-label={"خدمات "+place.shortName}>
       <ServiceSelection.Provider value={{selected,select}}><div className={selected===null?"guide-service-list":"guide-service-selected"}>
       {place.id === "resort" ? <ResortGuide /> : place.id === "chalet" ? <Leisure chalet /> : guide.restHouse.map(item =>
-        <Section key={item.id} title={item.title} subtitle={<><span className="guide-price">{item.priceLabel}</span><br/>{item.description}</>} icon={item.id === "inflatable-slide" ? InflatableSlideIcon : ConciergeBell}>
+        <Section key={item.id} title={item.title} subtitle={<><span className="guide-price">{currency(item.price)}</span><br/>{item.description}</>} icon={item.id === "inflatable-slide" ? InflatableSlideIcon : ConciergeBell}>
           {item.image && <img className="guide-section-photo" src={item.image} alt={item.title + " في القسم الثاني"} loading="lazy" />}
         </Section>)}</div></ServiceSelection.Provider>
     </section>

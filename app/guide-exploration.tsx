@@ -72,6 +72,17 @@ export function CabinComparison() {
 }
 
 const staySections = cabins.filter(c=>c.property==="stay").sort((a,b)=>a.id-b.id);
+function stayPoolComparison(c: Cabin) {
+ return [c.pool, ...(c.poolNotes ?? [])].map(item => item && (
+  <span className="compare-line" key={item}>
+   {item.split(/(\d+ × \d+ م|\d+ إلى \d+ م|\d+ سم)/).map((part, index) => {
+    if (index % 2 === 0) return part;
+    const size = part.match(/^(\d+ × \d+) م$/);
+    return <span key={index} style={{whiteSpace:"nowrap"}}>{size ? <><bdi dir="ltr">{size[1]}</bdi> م</> : part}</span>;
+   })}
+  </span>
+ ));
+}
 export function StayComparison() {
  const lines=(items:string[])=>items.length?items.map(item=><span className="compare-line" key={item}>{item}</span>):"—";
  return <Dialog>
@@ -83,9 +94,9 @@ export function StayComparison() {
     {title:"السعة",read:(c:Cabin)=>`حتى ${c.capacity} ضيفًا`},
     {title:"غرف النوم",read:(c:Cabin)=>c.rooms===1?"غرفة واحدة":"غرفتان"},
     {title:"الأسرّة",read:(c:Cabin)=>lines(c.indoor.filter(t=>t.includes("سرير")||t.includes("أسرّة")))},
-    {title:"الحمامات",read:(c:Cabin)=>lines([...c.indoor,...c.outdoor].filter(t=>/حمام|دورة مياه/.test(t)))},
-    {title:"المسابح",read:(c:Cabin)=>lines([c.pool??"",...(c.poolNotes??[])].filter(Boolean))},
-    {title:"المنطقة الخارجية",read:(c:Cabin)=>lines(c.outdoor.filter(t=>!t.includes("دورة مياه")))},
+    {title:"الحمامات",read:(c:Cabin)=>lines(c.indoor.filter(t=>/حمام|دورة مياه/.test(t)))},
+    {title:"المسابح",read:stayPoolComparison},
+    {title:"المنطقة الخارجية",read:(c:Cabin)=>lines(c.outdoor.filter(t=>!t.startsWith("مسبح ")))},
     {title:"الخدمات الخاصة",read:(c:Cabin)=>lines((c.availableServices??[]).filter(t=>!t.title.includes("الفحم")).map(t=>t.title))},
    ].map(row=><tr key={row.title}><th scope="row">{row.title}</th>{staySections.map(c=><td key={c.id}>{row.read(c)}</td>)}</tr>)}</tbody></table>
   </DialogContent>

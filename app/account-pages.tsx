@@ -4,47 +4,11 @@ import { useState } from "react";
 import { Bell, CalendarDays, ChevronLeft, CircleHelp, FileText, Gift, Heart, Info, ShieldCheck, UserRound, Phone, Search, Star, MapPin, LogOut } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import reference from "./guide-reference.json";
+import { faqCategories, guestFaq, type FaqCategory, type FaqVenue } from "./guest-faq";
 import { PROPERTIES } from "./property-catalog";
 import { REVIEW_LINKS } from "./venue-locations";
 
 export const LOYALTY_CARD_URL = "https://loyapro.com/c/MjUyNg==";
-
-type Destination = "resort" | "stay" | "chalet";
-type Fact = { question: string; answer: string };
-const fact = (question:string,answer:string):Fact => ({question,answer});
-const common = [
- fact("كيف أحجز وأعرف السعر؟", "اختر الوجهة وتاريخ الوصول والمغادرة، ثم استعرض أماكن الإقامة وأسعارها واختر المناسب لك. تختلف الأسعار حسب الموعد والمكان."),
- fact("ما أوقات الدخول والخروج؟", "الدخول الساعة 4 مساء، والخروج الساعة 12 ظهرا في اليوم التالي. قد تختلف الأوقات عند اختيار عرض خاص."),
- reference.policy[1],
- reference.policy[2],
- reference.policy[3],
- fact("ما تعليمات استخدام المسبح؟", "يرجى إشراف الأهل على الأطفال في المسبح طوال الوقت."),
- fact("كيف أتواصل مع يوم العائلة؟", "يمكنك الاتصال أو التواصل عبر واتساب على الرقم 0556156693 من قسم المساعدة والتواصل."),
-];
-const venueFacts: Record<Destination, Fact[]> = {
- resort: [
-  fact("أين يقع المنتجع؟", "في جدة، خليج سلمان."),
-  fact("كيف أختار الكوخ المناسب؟", "تتوفر أكواخ بغرفة نوم واحدة أو غرفتين، وتختلف في السعة والتصميم والمميزات. يمكنك استخدام خريطة الأكواخ وجدول المقارنة."),
-  fact("هل توجد حديقة مشتركة؟", "نعم، حديقة مشتركة وسط الأكواخ تضم ألعاب الأطفال وشاشة عرض مشتركة."),
-  fact("هل يمكن تجهيز الكوخ لمناسبة خاصة؟", "نعم، تتوفر باقات تنسيق المناسبات والجلسات والضيافة. يمكن اختيارها ضمن إضافات الحجز."),
-  fact("هل يوجد مطعم؟", "نعم، يقدم مطعم المنتجع وجبات ومشروبات، من 9 صباحا إلى 1 بعد منتصف الليل."),
-  fact("هل يسمح بإحضار سماعات خارجية؟", "لا يسمح بإحضار سماعات خارجية، وتتوفر سماعات داخلية في الأكواخ."),
-  fact("هل يسمح بإحضار الحيوانات الأليفة؟", "لا يسمح بإحضار الحيوانات الأليفة إلى المنتجع."),
- ],
- stay: [
-  fact("أين تقع الاستراحة؟", "في جدة، خليج سلمان."),
-  fact("ما الفرق بين القسمين؟", "القسم الأول يضم مسبحا للكبار وآخر للأطفال، والقسم الثاني يضم مسبحا للكبار وملعب كرة طائرة. استعرض تفاصيل كل قسم للمزيد."),
-  fact("هل توجد ألعاب للأطفال؟", "يوجد مسبح للأطفال في القسم الأول، وتتوفر الزحليقة الهوائية الكبيرة في القسم الثاني برسوم إضافية."),
-  fact("هل لكل قسم مدخل مستقل؟", "نعم، لكل قسم مدخل مستقل ومرافق خاصة به."),
- ],
- chalet: [
-  fact("أين يقع الشاليه؟", "في جدة، حي المروج."),
-  fact("كم عدد الضيوف؟", "يتسع الشاليه لـ15 ضيفا، ويمكن استقبال حتى 25 ضيفا برسوم إضافية."),
-  fact("كم عدد غرف النوم والحمامات؟", "غرفتان للنوم وثلاثة حمامات، منها حمام خاص بغرفة النوم الرئيسية وحمام بالمجلس المستقل."),
-  fact("هل يوجد مسبح للأطفال؟", "نعم، بعمق 60 سم مع زحليقة مزدوجة، بالإضافة إلى غرفة ألعاب للأطفال."),
-  fact("هل يوجد مجلس مستقل؟", "نعم، مجلس يتسع لـ10 أشخاص، بمدخل خاص وحمام خاص."),
- ],
-};
 
 export const accountInfoTitles: Record<string,string> = {
  help:"المساعدة والتواصل", faq:"الأسئلة الشائعة", policies:"سياسات الحجز والإلغاء", about:"من نحن", bio:"نبذة عن يوم العائلة", privacy:"سياسة الخصوصية", terms:"الشروط والأحكام", loyalty:"برنامج الولاء", feedback:"رأيك يهمنا", reviews:"تقييم تجربتك في وجهاتنا", appRating:"تقييم التطبيق", profile:"البيانات الشخصية", login:"تسجيل الدخول", notifications:"إعدادات الإشعارات", cookieSettings:"إعدادات الخصوصية",
@@ -97,14 +61,9 @@ export function LoginMethods({phone=""}:{phone?:string}) {
  return <div className="shared-login"><div className="booking-login-methods" role="group" aria-label="طريقة تسجيل الدخول">{([{id:"phone",label:"رقم الجوال"},{id:"apple",label:"Apple"},{id:"google",label:"Google"}] as const).map(item=><button type="button" key={item.id} className="secondary" aria-pressed={method===item.id} onClick={()=>setMethod(item.id)}>{item.id==="phone"&&<Phone size={18}/>} {item.label}</button>)}</div>{method==="phone"&&<label className="booking-login-phone">رقم الجوال<input type="tel" inputMode="tel" placeholder="05XXXXXXXX" autoComplete="tel" dir="ltr" defaultValue={phone}/></label>}<button className="primary" disabled>{method==="apple"?"المتابعة باستخدام Apple":method==="google"?"المتابعة باستخدام Google":"متابعة"}</button></div>;
 }
 export function AccountInfo({id,onHelp,onBrowse,onFaq,onInfo,onLocations,initialVenue,session,onSession}: {id?:string;onHelp:()=>void;onBrowse:()=>void;onFaq:()=>void;onInfo:(id:string)=>void;onLocations:()=>void;initialVenue:string;session:AccountSession;onSession:(s:AccountSession)=>void;onDone:()=>void}) {
- const [venue,setVenue]=useState<Destination>(initialVenue==="stay"||initialVenue==="chalet"?initialVenue:"resort");
- const [query,setQuery]=useState("");
- const [category,setCategory]=useState(0);
- const groups=[{title:"الحجز والدفع",items:[common[0],common[2],...(venue==="stay"?[venueFacts.stay[1]]:[])]},{title:"المرافق والتجهيزات",items:venue==="resort"?[venueFacts.resort[1],venueFacts.resort[2],common[4]]:venue==="stay"?[venueFacts.stay[2],venueFacts.stay[4]]:venueFacts.chalet.slice(1)},{title:"الخدمات الإضافية",items:venue==="resort"?venueFacts.resort.slice(3,5):venue==="stay"?[venueFacts.stay[3]]:[fact("أين أجد تفاصيل الشاليه؟","استعرض تفاصيل الشاليه ومرافقه من الصفحة الرئيسية.")]},{title:"معلومات الإقامة",items:[common[1],common[3],common[5],venueFacts[venue][0],...(venue==="resort"?venueFacts.resort.slice(5):[]),common[6]]}];
- const facts=groups[category].items.filter(item=>`${item.question} ${item.answer}`.includes(query.trim()));
  if(id==="help")return <SupportPage onFaq={onFaq} onLocations={onLocations}/>;
  return <div className="account-info-page">
-  {id==="faq"&&<><div className="filter-row account-faq-tabs" role="group" aria-label="الوجهة">{PROPERTIES.filter(p=>!p.disabled).map(p=><button key={p.id} aria-pressed={venue===p.id} className={venue===p.id?"active":""} onClick={()=>{setVenue(p.id as Destination);setCategory(0);setQuery("");}}>{p.shortName}</button>)}</div><div className="filter-row account-faq-categories" role="group" aria-label="أقسام الأسئلة الشائعة">{groups.map((g,i)=><button key={g.title} type="button" aria-pressed={category===i} className={category===i?"active":""} onClick={()=>{setCategory(i);setQuery("");}}>{g.title}</button>)}</div><label className="account-faq-search"><Search size={20}/><input type="search" placeholder="ابحث في هذا القسم" value={query} onChange={e=>setQuery(e.target.value)} aria-label="ابحث في القسم المختار"/></label>{facts.length>0?<Accordion key={venue+category} type="multiple" className="account-faq-list">{facts.map(item=><AccordionItem key={item.question} value={item.question}><AccordionTrigger>{item.question}</AccordionTrigger><AccordionContent><p>{item.answer}</p></AccordionContent></AccordionItem>)}</Accordion>:<p className="account-no-faq">لا توجد نتائج لهذا البحث.</p>}<button className="secondary account-contact-action" onClick={onHelp}>لم تجد إجابتك؟ تواصل معنا</button></>}
+  {id==="faq"&&<GuestFaq initialVenue={initialVenue} onHelp={onHelp}/>}
   {id==="policies"&&<div className="account-info-card">{policySections.map(item=><div key={item.question}><h3>{item.question}</h3><p>{item.answer}</p></div>)}<button className="secondary" onClick={onHelp}>استفسر عن حجزك</button></div>}
   {id==="terms"&&<div className="account-info-card">
    <p>ملخص الشروط الرسمية ليوم العائلة. للاطلاع على جميع البنود، اقرأ النص الكامل أدناه.</p>
@@ -138,6 +97,43 @@ export function AccountInfo({id,onHelp,onBrowse,onFaq,onInfo,onLocations,initial
   {id==="loyalty"&&<div className="account-info-card loyalty-info"><Gift size={38}/><h2>بطاقة ولاء يوم العائلة</h2><p>اختم 3 حجوزات… والرابع علينا</p><div className="loyalty-stamps">{[1,2,3,4].map(n=><span key={n}>{n===4?<Gift size={22}/>:n}<small>{n===4?"مجانا":"حجز"}</small></span>)}</div><p>استمتع بالعروض والخصومات الحصرية مع بطاقة الولاء.</p><a className="primary" href={LOYALTY_CARD_URL} target="_blank" rel="noopener noreferrer">بطاقة الولاء</a></div>}
   {!id || !accountInfoTitles[id] ? <button className="secondary" onClick={onHelp}>المساعدة والتواصل</button>:null}
  </div>;
+}
+
+const isFaqVenue = (id: string): id is FaqVenue => Object.hasOwn(guestFaq, id);
+
+function normalizeSearch(text: string) {
+ return text.replace(/[أإآ]/g, "ا").replace(/[ً-ْـ]/g, "").replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660)).trim();
+}
+
+function GuestFaq({initialVenue, onHelp}: {initialVenue: string; onHelp: () => void}) {
+ const [venue, setVenue] = useState<FaqVenue>(isFaqVenue(initialVenue) ? initialVenue : "resort");
+ const [category, setCategory] = useState<FaqCategory>("الحجز والدفع");
+ const [query, setQuery] = useState("");
+ const search = normalizeSearch(query);
+ const facts = guestFaq[venue][category].filter(item => normalizeSearch(item.question + " " + item.answer).includes(search));
+
+ return <>
+  <div className="filter-row account-faq-tabs" role="group" aria-label="الوجهة">
+   {PROPERTIES.map(({id, disabled, shortName}) => !disabled && isFaqVenue(id) &&
+    <button key={id} type="button" aria-pressed={venue === id} className={venue === id ? "active" : ""}
+     onClick={() => {setVenue(id); setCategory("الحجز والدفع"); setQuery("");}}>{shortName}</button>)}
+  </div>
+  <div className="filter-row account-faq-categories" role="group" aria-label="أقسام الأسئلة الشائعة">
+   {faqCategories.map(title =>
+    <button key={title} type="button" aria-pressed={category === title} className={category === title ? "active" : ""}
+     onClick={() => {setCategory(title); setQuery("");}}>{title}</button>)}
+  </div>
+  <label className="account-faq-search"><Search size={20}/>
+   <input type="search" placeholder="ابحث في هذا القسم" value={query} onChange={e => setQuery(e.target.value)} aria-label="ابحث في القسم المختار"/>
+  </label>
+  {facts.length > 0 ? <Accordion key={venue + category} type="multiple" className="account-faq-list">
+   {facts.map(item => <AccordionItem key={item.question} value={item.question}>
+    <AccordionTrigger>{item.question}</AccordionTrigger>
+    <AccordionContent><p>{item.answer}</p></AccordionContent>
+   </AccordionItem>)}
+  </Accordion> : <p className="account-no-faq">لا توجد نتائج لهذا البحث.</p>}
+  <button className="secondary account-contact-action" onClick={onHelp}>لم تجد إجابتك؟ تواصل معنا</button>
+ </>;
 }
 
 function SupportPage({onFaq,onLocations}:{onFaq:()=>void;onLocations:()=>void}) {

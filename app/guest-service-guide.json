@@ -243,8 +243,8 @@
     {
       "id": "inflatable-slide",
       "title": "الزحليقة الهوائية الكبيرة",
-      "description": "متوفرة في القسم الثاني فقط",
-      "priceLabel": "450 ر.س",
+      "description": "متوفرة في القسم الثاني (الدور العلوي) فقط",
+      "price": 450,
       "image": "/assets/stay-slide.webp"
     }
   ],

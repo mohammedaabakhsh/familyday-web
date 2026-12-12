@@ -10,6 +10,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { arSA } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
+import { capturePosition, restorePosition } from "./browsing-position";
 import { DRAFT_KEY, readBookingDraft } from "./booking-draft";
 import cabinData from "./cabins.json";
 import { chalet } from "./chalet-data";
@@ -19,9 +20,11 @@ import { CabinMap, CabinComparison, StayComparison, ChaletMap } from "./guide-ex
 import reference from "./guide-reference.json";
 import { OTHER_OFFERS, otherOffersFor, sectionAvailability } from "./stay-pricing";
 import ResortAddons from "./resort-addons";
+import AddonItem from "./addon-item";
 import VenueLocations, { VenueMapLink } from "./venue-locations";
 import "./visitor-guide.css";
 import ResortDates from "./resort-dates";
+import { dateKey as iso, parseDate as parse, pickNightlyDate, todayInJeddah } from "./booking-dates";
 import ResortBookingSteps from "./resort-booking-steps";
 import { isBookingStep, readRoute, routeHash, type DateField, type DateReturn, type ResortStep, type Route, type Screen } from "./booking-navigation";
 import OffersShowcase from "./offers-showcase";
@@ -63,12 +66,12 @@ function ResortIntro() {
 function StayIntro() {
  return <DestinationIntro label="الاستراحة" title="استراحة يوم العائلة" icon={Building2}
   image={reference.destinations.stay} imageAlt="استراحة يوم العائلة">
-  <p>استراحة خاصة للتجمعات العائلية الكبيرة، تضم قسمين مستقلين في الدور الأرضي والدور العلوي. لكل قسم مجلس واسع، وركن مطبخ، ومسبح خاص، وجلسة خارجية. ويمكنكم حجز القسمين معًا.</p>
+  <p>استراحة خاصة للتجمعات العائلية الكبيرة، تضم قسمين مستقلين في الدور الأول والدور العلوي. لكل قسم مجلس واسع، وركن مطبخ، ومسبح خاص، وجلسة خارجية. ويمكنكم حجز القسمين معًا.</p>
   <section>
    <h3 style={{color:"var(--primary)", fontWeight:700, marginBottom:4}}>مميزات القسمين</h3>
    <ul style={{display:"grid", gap:8}}>
-    <li><strong>القسم الأول (الدور الأرضي)</strong> — مسبح للكبار ومسبح مستقل للأطفال.</li>
-    <li><strong>القسم الثاني (الدور العلوي)</strong> — مسبح للكبار وملعب كرة طائرة، مع إمكانية طلب الزحليقة الهوائية الكبيرة.</li>
+    <li><strong>{selectionName("20")}</strong> — مسبح للكبار ومسبح مستقل للأطفال.</li>
+    <li><strong>{selectionName("21")}</strong> — مسبح للكبار وملعب كرة طائرة، مع إمكانية طلب الزحليقة الهوائية الكبيرة.</li>
    </ul>
   </section>
  </DestinationIntro>;
@@ -157,8 +160,6 @@ const NAV = [{ id: "home", label: "الرئيسية", icon: Home }, { id: "locat
 const ROOMS = [{ id: "all", label: "الكل" }, { id: "one", label: "غرفة" }, { id: "two", label: "غرفتان" }];
 const SECTIONS = [{ id: "first", label: "القسم الأول" }, { id: "second", label: "القسم الثاني" }];
 const n = (v: number) => new Intl.NumberFormat("ar-SA-u-nu-latn").format(v);
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const parse = (s: string) => new Date(`${s}T12:00:00`);
 const label = (s: string) => s ? parse(s).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "short" }) : "اختر التاريخ";
 const cabinCount = (count: number) => {
  if (count === 1) return "كوخ واحد";
@@ -166,7 +167,6 @@ const cabinCount = (count: number) => {
  return n(count) + (count <= 10 ? " أكواخ" : " كوخا");
 };
 const capacity = (v: number) => v === 2 ? "حتى ضيفين" : `حتى ${n(v)} ${v <= 10 ? "ضيوف" : "ضيف"}`;
-const todayInJeddah = () => parse(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()));
 const selectionUnits = (key: string) => key === "chalet" ? [chalet] : cabinData.filter(c => String(c.id) === key);
 const selectionProperty = (key: string) => key === "chalet" ? "chalet" : selectionUnits(key)[0]?.property ?? "resort";
 const selectionName = (key: string) => key === "chalet" ? "الشاليه" : selectionUnits(key)[0]?.name ?? "بيت الدوم";
@@ -176,8 +176,7 @@ const emptyAvailability: AvailabilityResult = { connection: "not_configured", st
 export default function Experience() {
  const [route, setRoute] = useState<Route>({ screen: "home", id: "resort" });
  const [property, setProperty] = useState("resort");
- const directoryReturn = useRef<Route | null>(null);
- const resultReturn = useRef<{ id: string; key: string; offset: number | null; scroll: number } | null>(null);
+ const [nestedPage, setNestedPage] = useState(false);
  const editingCabin = useRef(false);
  const [selectedKey, setSelectedKey] = useState("1");
  const selectedKeyRef = useRef("1");
@@ -202,6 +201,7 @@ export default function Experience() {
  const [shareFeedback,setShareFeedback] = useState(false);
  const [sheet, setSheet] = useState<"dates" | "availability" | null>(null);
  const [draftRange, setDraftRange] = useState<DateRange>();
+ const [searchField, setSearchField] = useState<DateField | null>(null);
  const [month, setMonth] = useState(new Date());
  const [dateNext, setDateNext] = useState<Route | null>(null);
  const [calendarProperty, setCalendarProperty] = useState("all");
@@ -253,7 +253,9 @@ export default function Experience() {
  const policyAccommodation = selectedPlace.id === "chalet" ? "الشاليه" : selectedPlace.id === "stay" ? "القسم" : "الكوخ";
  const stayPolicy = reference.policy.map(policy => ({
   ...policy,
-  answer: policy.answer.replaceAll("الكوخ", policyAccommodation),
+  answer: policy.id === "stay-times" && resortBasePrice
+   ? `الدخول الساعة 4 عصرًا، والخروج الساعة ${resortBasePrice.checkoutLabel}${resortBasePrice.offer?.shortStay ? " في اليوم التالي" : ""}.`
+   : policy.answer.replaceAll("الكوخ", policyAccommodation),
  }));
  const activeTab = (route.screen === "availability" || isBookingStep(route.screen)) ? "home" : ["favorites", "bookings", "account-info"].includes(route.screen) ? "account" : route.screen;
  const [serviceVenue, encodedServiceSection] = (route.screen === "services" ? route.id ?? property : property).split("~", 2);
@@ -269,6 +271,14 @@ export default function Experience() {
  const syncLocation = useCallback(() => {
   const nextRoute = readRoute(window.location.hash, window.history.state?.familyDayField);
   const { screen, id } = nextRoute;
+  const state = window.history.state;
+  setNestedPage(!!state?.familyDayNested);
+  if (screen === "availability" && state?.familyDayFilters) {
+   const filters = state.familyDayFilters;
+   setRoomFilter(filters.rooms);
+   setSectionFilter(filters.section);
+   setPriceSort(filters.sort);
+  }
   if(screen!=="dates") setPendingOffer(null);
   if (screen === "home") {
    const place = id ? getProperty(id) : undefined;
@@ -289,26 +299,32 @@ export default function Experience() {
     clearBookingOffer();
    }
    selectedKeyRef.current = id;
-   setSelectedKey(id); setProperty(selectionProperty(id)); setGallery(0);
+   setSelectedKey(id); setProperty(selectionProperty(id));
+   setGallery(screen === "cabin" ? state?.familyDayGallery ?? 0 : 0);
   }
   setRoute(nextRoute);
-  const saved=resultReturn.current;
-  if (screen !== "availability" || saved?.id !== (id ?? "all")) {
-   window.scrollTo({ top: 0, behavior: "instant" });
-  }
  }, [clearBookingOffer]);
- const navigate = useCallback((screen: Screen, id?: string, options: { resume?: DateReturn; field?: DateField; replace?: boolean } = {}) => {
+ const navigate = useCallback((screen: Screen, id?: string, options: {
+  resume?: DateReturn; field?: DateField; replace?: boolean; nested?: boolean; unit?: string;
+ } = {}) => {
   const hash = routeHash(screen, id, options.resume);
-  if (hash !== window.location.hash) {
-   const history = window.history;
-   if (options.replace) {
-    history.replaceState({ ...history.state, familyDayField: options.field }, "", hash);
-   } else {
-    history.pushState({ familyDayPrevious: window.location.hash, familyDayField: options.field }, "", hash);
-   }
+  const { history, location } = window;
+  if (hash === location.hash) return;
+  if (options.replace) {
+   // Switching filters is still the same visit to the results list.
+   history.replaceState({ ...history.state, familyDayField: options.field,
+    familyDayFilters: undefined, familyDayPosition: undefined, familyDayGallery: undefined }, "", hash);
+  } else {
+   history.replaceState({
+    ...history.state, familyDayPosition: capturePosition(options.unit),
+    familyDayFilters: { rooms:roomFilter, section:sectionFilter, sort:priceSort },
+    familyDayGallery: gallery,
+   }, "");
+   history.pushState({ familyDayPrevious: location.hash, familyDayField: options.field,
+    familyDayNested: options.nested }, "", hash);
   }
   syncLocation();
- }, [syncLocation]);
+ }, [syncLocation, roomFilter, sectionFilter, priceSort, gallery]);
 
  // Use an existing booking entry when going back, including the browser's Back gesture.
  function returnTo(screen: Screen, id?: string) {
@@ -347,34 +363,8 @@ export default function Experience() {
  }, [syncLocation]);
 
  useLayoutEffect(() => {
-  const saved = resultReturn.current;
-  if (route.screen !== "availability" || !saved || saved.id !== (route.id ?? "all")) return;
-  resultReturn.current = null;
-  const results = document.querySelector(".view-availability");
-  if (!results) return;
-  const restore = () => {
-   const card = results.querySelector(`[data-unit-id="${saved.key}"] .stay-info`);
-   const top = card && saved.offset !== null
-    ? window.scrollY + card.getBoundingClientRect().top - saved.offset
-    : saved.scroll;
-   if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: "instant" });
-  };
-  restore();
-
-  // Lazy images above the card can change its position as the results remount.
-  const observer = new ResizeObserver(restore);
-  observer.observe(results);
-  const input = new AbortController();
-  const stop = () => {
-   observer.disconnect();
-   input.abort();
-  };
-  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
-   window.addEventListener(type, stop, { passive: true, signal: input.signal });
-  }
-  const timeout = window.setTimeout(stop, 1800);
-  return () => { window.clearTimeout(timeout); stop(); };
- }, [route]);
+  if (ready) return restorePosition(window.history.state?.familyDayPosition);
+ }, [route, ready]);
  useEffect(() => {
   if (!ready) return;
   if ((route.screen === "addons" || route.screen === "review") && (!canSkipDate || stayBlocked)) {
@@ -407,11 +397,6 @@ export default function Experience() {
  function openSelection(key: string) {
   const preserve=editingCabin.current && selectionProperty(key)===selectedPlace.id;
   editingCabin.current=false;
-  if (route.screen === "availability") {
-   const card = document.querySelector(`.view-availability [data-unit-id="${key}"] .stay-info`);
-   resultReturn.current = { id: route.id ?? "all", key, offset: card?.getBoundingClientRect().top ?? null, scroll: window.scrollY };
-  }
-  else if(route.screen!=="cabin"&&route.screen!=="services") resultReturn.current=null;
   if(key!==selectedKey&&!preserve)setExtras(EMPTY_ADDONS);
   // Reopening the same result is not a new rate selection.
   const keepRate = key === selectedKey && offerCabinId === key && canSkipDate;
@@ -424,7 +409,7 @@ export default function Experience() {
     setResortExtensionHours(plan.shortStay ? browseExtension : 0);
    }
   }
-  selectedKeyRef.current=key;setSelectedKey(key);setProperty(selectionProperty(key));setGallery(0);navigate("cabin",key);
+  selectedKeyRef.current=key;setSelectedKey(key);setProperty(selectionProperty(key));setGallery(0);navigate("cabin",key,{unit:key});
  }
  function chooseProperty(id: string) { if (getProperty(id)?.disabled) return; editingCabin.current=false; setBrowseOffer(null); setProperty(id); setRoomFilter("all"); setSectionFilter("all"); navigate(route.screen === "availability" ? "availability" : "home", id); }
  function toggleFavorite(key: string) { setFavorites(prev => prev.includes(key) ? prev.filter(x => x !== key) : [...prev, key]); }
@@ -440,10 +425,21 @@ export default function Experience() {
    return;
   }
   setDraftRange(hasDates ? { from: parse(from), to: parse(to) } : undefined);
-  setMonth(hasDates ? parse(from) : todayInJeddah());
+  setSearchField(hasDates ? field ?? null : "arrival");
+  setMonth(hasDates ? parse(field === "departure" ? to : from) : todayInJeddah());
   setDateNext(next);
   setCalendarProperty(all && route.screen === "availability" ? route.id ?? "all" : "all");
   setSheet(all ? "availability" : "dates");
+ }
+ function editSearchDate(field: DateField) {
+  setSearchField(field);
+  const day = field === "departure" ? draftRange?.to ?? draftRange?.from : draftRange?.from;
+  if (day) setMonth(day);
+ }
+ function selectSearchDate(day: Date) {
+  const next = pickNightlyDate(draftRange, searchField, day);
+  setDraftRange(next);
+  setSearchField(next.to ? null : "departure");
  }
  function clearSearchDates() {
   setFrom(""); setTo("");
@@ -468,7 +464,6 @@ export default function Experience() {
  function cancelBooking() {
   // Clear only the unconfirmed selection, not favorites or any actual bookings.
   editingCabin.current=false;
-  directoryReturn.current=null;
   clearSearchDates(); setExtras(EMPTY_ADDONS); setPendingOffer(null);
   setInventory(null); setDraftRange(undefined); setDateNext(null); setSheet(null);
   setSearchDatesOpen(false); setGallery(0);
@@ -477,7 +472,7 @@ export default function Experience() {
  }
  function chooseStay() { navigate("dates", selectedKey); }
  function review() {
-  if (hasDates && !stayBlocked && canSkipDate) navigate("review", selectedKey);
+  if (hasDates && !stayBlocked && canSkipDate) continueBooking("review");
   else openDates({ screen: "review", id: selectedKey });
  }
  function confirmCabinDates(arrival: string, departure: string, offer: string | null, extension: number) {
@@ -488,7 +483,11 @@ export default function Experience() {
   setOtherOfferId(selectedPlace.id === "resort" ? null : offer);
   setResortExtensionHours(extension);
   if (route.resume) returnTo(route.resume, selectedKey);
-  else navigate("addons", selectedKey);
+  else continueBooking("addons");
+ }
+ function continueBooking(step: "addons" | "review") {
+  if (window.history.state?.familyDayPrevious === routeHash(step, selectedKey)) window.history.back();
+  else navigate(step, selectedKey);
  }
  function selectResortStep(step: ResortStep) {
   if (step === "dates") navigate("dates", selectedKey, { resume: route.screen === "review" ? "review" : undefined });
@@ -499,37 +498,29 @@ export default function Experience() {
   const item = allowed.find(addon => addon.id === id);
   if (item) setExtras(previous => changeAddon(previous, item, previous.ids.includes(id) ? 0 : 1));
  }
- function openDirectory(screen: "services" | "locations", id?: string) {
-  if (route.screen !== "services" && route.screen !== "locations") directoryReturn.current = route;
-  navigate(screen, id);
+ function openDirectory(screen: "services" | "locations" | "offers", id?: string) {
+  navigate(screen, id, { nested:true });
  }
  function back() {
   setPendingOffer(null);
-  if (route.screen === "offers" && route.id) { returnTo("offers"); return; }
-  if (route.screen === "services" && serviceSection) { returnTo("services", serviceVenue); return; }
-  if ((route.screen === "services" || route.screen === "locations") && directoryReturn.current) {
-   const previous = directoryReturn.current;
-   directoryReturn.current = null;
-   navigate(previous.screen, previous.id, { resume: previous.resume, field: previous.field });
+  // Only go back through an entry we pushed. An empty hash is the real home page.
+  if (typeof window.history.state?.familyDayPrevious === "string") {
+   window.history.back();
    return;
   }
-  if (route.screen === "dates") {
-   returnTo(route.resume === "review" && canSkipDate ? "review" : "cabin", selectedKey);
-   return;
-  }
-  if (route.screen === "addons") returnTo("dates", selectedKey);
+  // A shared link opened directly has no in-app predecessor.
+  if (route.screen === "offers" && route.id) returnTo("offers");
+  else if (route.screen === "services" && serviceSection) returnTo("services", serviceVenue);
+  else if (route.screen === "dates") returnTo(route.resume === "review" && canSkipDate ? "review" : "cabin", selectedKey);
+  else if (route.screen === "addons") returnTo("dates", selectedKey);
   else if (route.screen === "review") returnTo("addons", selectedKey);
-  else if (route.screen === "account-info" && window.history.state?.familyDayPrevious) window.history.back();
-  else if (route.screen === "favorites" || route.screen === "bookings" || route.screen === "account-info") navigate("account");
-  else if (route.screen==="cabin"&&resultReturn.current) returnTo("availability",resultReturn.current.id);
-  else if (route.screen === "cabin" && window.history.state?.familyDayPrevious?.startsWith("#availability/")) window.history.back();
-  else if(route.screen==="availability") returnTo("home",property);
-  else navigate("home", property);
+  else if (route.screen === "favorites" || route.screen === "bookings" || route.screen === "account-info") returnTo("account");
+  else returnTo("home", property);
  }
  function moveGallery(step: number) { setGallery(i => Math.max(0, Math.min(images.length - 1, i + step))); }
  const resortResults = property === "resort" && hasDates && availability.connection === "connected";
  const sortAvailability = (a:Cabin,b:Cabin) => {const order={available:0,unknown:1,unavailable:2};return order[getStayAvailability(String(a.id),availability)]-order[getStayAvailability(String(b.id),availability)];};
- const resultPrice = (key:string) => getAccommodationCardPrice(key)?.amount ?? null;
+ const resultPrice = (key:string) => getAccommodationCardPrice(key,from,to)?.amount ?? null;
  const compareResultPrices = (a:string,b:string) => {
   const left=resultPrice(a), right=resultPrice(b);
   if(left===null)return right===null?0:1;
@@ -564,7 +555,7 @@ export default function Experience() {
   const isChalet=c.property==="chalet";
   const isResort=c.property==="resort";
   const offers=isResort ? RESORT_OFFERS : otherOffersFor(key);
-  const price = <AccommodationCardPrice cabinId={key}/>;
+  const price = <AccommodationCardPrice cabinId={key} from={from} to={to}/>;
   return <article className="stay-card stay-card--booking" key={key} data-unit-id={key}>
    <button className="favorite-button" onClick={()=>toggleFavorite(key)} aria-pressed={favorites.includes(key)} aria-label={(favorites.includes(key)?"إزالة من المفضلة: ":"إضافة للمفضلة: ")+c.name}><Heart size={21} fill={favorites.includes(key)?"currentColor":"none"}/></button>
    <button className="stay-open" onClick={()=>openSelection(key)} aria-label={"عرض تفاصيل "+c.name}>
@@ -607,16 +598,16 @@ export default function Experience() {
  const chaletCard = card(chalet);
 
  const renderNavigation = (className: string) => !bookingInProgress && !(route.screen==="account-info"&&route.id==="help") && <nav className={className} aria-label="التنقل الرئيسي">{NAV.map(item => <button key={item.id} aria-current={activeTab === item.id ? "page" : undefined} className={activeTab === item.id ? "active" : ""} onClick={() => {
-  if (item.id === "services" || item.id === "locations") { directoryReturn.current=null; navigate(item.id, item.id === "services" ? property : undefined); }
+  if (item.id === "services" || item.id === "locations") { navigate(item.id, item.id === "services" ? property : undefined); }
   else navigate(item.id, item.id === "home" ? property : undefined);
  }}><item.icon size={24} fill={item.id === "home" && activeTab === "home" ? "currentColor" : "none"}/><span>{item.label}</span></button>)}</nav>;
- return <div className={"app-shell"+(bookingInProgress?" booking-in-progress":"")} dir="rtl"><header className={"app-header"+(isSearchHome?" home-header":"")}>{isSearchHome ? <><div className="home-brand-row"><button className="home-logo" aria-label="يوم العائلة" onClick={()=>navigate("home",property)}><span><img src={reference.logo} alt="شعار يوم العائلة"/></span></button><button className="home-bell" aria-label="الإشعارات" onClick={()=>setDialog("notifications")}><Bell size={22}/></button></div><h2 className="home-branches-heading">خصوصية تليق بكم… وراحة تستحقونها</h2><div className="home-destination-tabs home-destination-intro" aria-label="فروع يوم العائلة">{HOME_BRANCHES.map(place=>{if(place.id==="resort") return <ResortIntro key={place.id}/>;if(place.id==="stay") return <StayIntro key={place.id}/>;if(place.id==="chalet") return <ChaletIntro key={place.id}/>;const Icon=DESTINATION_ICONS[place.id]??Home;return <div key={place.id} className={place.disabled?"destination-intro-item branch-intro-pending":"destination-intro-item"}><Icon size={23}/><span>{place.shortName}<small>{place.disabled?"قريبًا":place.branch.replace(/^حي\s+/,"")}</small></span></div>;})}</div></> : <>{(["account","locations"].includes(route.screen)&&!directoryReturn.current || route.screen==="offers"&&!route.id || route.screen==="services"&&!serviceSection&&!directoryReturn.current) ? <span aria-hidden="true" className="header-back-placeholder"/> : <button className="back-button" onClick={back} aria-label="رجوع"><ChevronRight size={25}/></button>}<h1>{title}</h1><div className="header-actions">{!(route.screen==="account-info"&&route.id==="help")&&<button className="icon-button" aria-label="المساعدة والتواصل" onClick={()=>navigate("account-info","help")}><CircleHelp size={23}/></button>}{route.screen==="cabin" && <button className="icon-button" aria-label="مشاركة الإقامة" onClick={shareCabin}>{shareFeedback?<Check size={21}/>:<Share2 size={21}/>}</button>}</div></>}{renderNavigation("desktop-nav")}</header><main className={"main-content view-" + route.screen}>
+ return <div className={"app-shell"+(bookingInProgress?" booking-in-progress":"")} dir="rtl"><header className={"app-header"+(isSearchHome?" home-header":"")}>{isSearchHome ? <><div className="home-brand-row"><button className="home-logo" aria-label="يوم العائلة" onClick={()=>navigate("home",property)}><span><img src={reference.logo} alt="شعار يوم العائلة"/></span></button><button className="home-bell" aria-label="الإشعارات" onClick={()=>setDialog("notifications")}><Bell size={22}/></button></div><h2 className="home-branches-heading">خصوصية تليق بكم… وراحة تستحقونها</h2><div className="home-destination-tabs home-destination-intro" aria-label="فروع يوم العائلة">{HOME_BRANCHES.map(place=>{if(place.id==="resort") return <ResortIntro key={place.id}/>;if(place.id==="stay") return <StayIntro key={place.id}/>;if(place.id==="chalet") return <ChaletIntro key={place.id}/>;const Icon=DESTINATION_ICONS[place.id]??Home;return <div key={place.id} className={place.disabled?"destination-intro-item branch-intro-pending":"destination-intro-item"}><Icon size={23}/><span>{place.shortName}<small>{place.disabled?"قريبًا":place.branch.replace(/^حي\s+/,"")}</small></span></div>;})}</div></> : <>{(!nestedPage && (["account","locations"].includes(route.screen) || route.screen==="offers"&&!route.id || route.screen==="services"&&!serviceSection)) ? <span aria-hidden="true" className="header-back-placeholder"/> : <button className="back-button" onClick={back} aria-label="رجوع"><ChevronRight size={25}/></button>}<h1>{title}</h1><div className="header-actions">{!(route.screen==="account-info"&&route.id==="help")&&<button className="icon-button" aria-label="المساعدة والتواصل" onClick={()=>navigate("account-info","help")}><CircleHelp size={23}/></button>}{route.screen==="cabin" && <button className="icon-button" aria-label="مشاركة الإقامة" onClick={shareCabin}>{shareFeedback?<Check size={21}/>:<Share2 size={21}/>}</button>}</div></>}{renderNavigation("desktop-nav")}</header><main className={"main-content view-" + route.screen}>
  {bookingInProgress && <div className="booking-cancel-row"><button type="button" className="text-button booking-cancel-button" onClick={()=>{if(window.confirm("هل تريد إلغاء اختيارك؟"))cancelBooking();}}>إلغاء الاختيار</button></div>}
  {isSearchHome && <section className="booking-controls home-search-card" aria-label="تحديد موعد الإقامة"><div className="section-heading"><h2>حدد موعد إقامتك</h2>{hasDates && <button className="text-button" onClick={clearSearchDates}>مسح التواريخ</button>}</div><div className="date-fields"><button onClick={()=>openDates({screen:"availability",id:"all"},false,"arrival")} aria-label="اختيار تاريخ الوصول"><CalendarDays size={21}/><span><small>الوصول</small><strong>{label(from)}</strong></span></button><button onClick={()=>openDates({screen:"availability",id:"all"},false,"departure")} aria-label="اختيار تاريخ المغادرة"><CalendarDays size={21}/><span><small>المغادرة</small><strong>{label(to)}</strong></span></button></div><button className="primary home-search-button" type="button" onClick={startSearch}><Search size={20}/>بحث</button><button type="button" className="secondary home-browse-all" onClick={browseAll}>استعرض جميع أماكن الإقامة <ChevronLeft size={18}/></button></section>}
- {route.screen === "availability" && <>{hasDates ? <div className="search-date-sticky"><span><CalendarDays size={19}/><strong>{label(from)} – {label(to)} · {nightCountLabel(differenceInCalendarDays(parse(to),parse(from)))}</strong></span><button className="text-button" onClick={()=>openDates()}>تعديل الموعد</button></div> : <button className="secondary results-choose-date" onClick={()=>openDates()}><CalendarDays size={20}/>حدد موعد إقامتك<ChevronLeft size={18}/></button>}<div className="section-heading search-results-title"><h2>{hasDates?"نتائج البحث":"جميع أماكن الإقامة"}</h2><small>{hasLiveResults?"الأماكن المتاحة":"عدد الأماكن"} · {n(sortedResults.length)}</small></div><div className="filter-row search-destination-filters" role="group" aria-label="تصفية نتائج الوجهات">{[{id:"all",shortName:"الكل"}, ...PROPERTIES.filter(p => !p.disabled)].map(p => <button key={p.id} className={resultProperty === p.id ? "active" : ""} aria-pressed={resultProperty === p.id} onClick={() => {setRoomFilter("all");setSectionFilter("all");navigate("availability", p.id);}}>{p.shortName}<span className="search-result-count"> ({n(resultCount(p.id))})</span></button>)}</div><div className="search-sort"><label htmlFor="price-sort">ترتيب حسب</label><select id="price-sort" value={priceSort} onChange={event=>setPriceSort(event.target.value as typeof priceSort)}><option value="recommended">المقترحة</option><option value="asc">السعر من الأقل إلى الأعلى</option><option value="desc">السعر من الأعلى إلى الأقل</option></select></div><div aria-live="polite">{sortedResults.length===0 && <div className="empty-state"><CalendarDays size={32}/><h3>لا توجد أماكن متاحة لهذا الاختيار</h3><button className="primary" onClick={()=>openDates()}>تعديل الموعد</button></div>}{resultProperty==="all" ? <div className="stay-grid">{sortedResults.map(item=>card(item.cabin))}</div> : resultPlaces.filter(p=>resultProperty!=="all"||resultCount(p.id)>0).map(p => <section className="inventory destination-results" key={p.id} aria-label={p.shortName + " · " + p.branch}><div className="section-heading destination-results-heading"><h2>{p.id === "resort" ? "أكواخ المنتجع" : p.id === "stay" ? "أقسام الاستراحة" : "الشاليه"}</h2><small>{p.branch.replace(/^حي\s+/,"")}</small></div>{p.id==="resort" && resultProperty==="resort" && <><div className="inventory-tools"><CabinMap onSelect={openSelection}/><CabinComparison/></div><div className="filter-row result-room-filters" role="group" aria-label="عدد الغرف">{ROOMS.map(item=><button key={item.id} aria-pressed={roomFilter===item.id} className={roomFilter===item.id?"active":""} onClick={()=>setRoomFilter(item.id)}>{item.label}</button>)}</div></>}{p.id==="stay" && resultProperty==="stay" && <div className="inventory-tools"><StayComparison/></div>}{p.id==="chalet" && resultProperty==="chalet" && <div className="inventory-tools"><ChaletMap/></div>}{p.id==="stay" && resultProperty==="stay" && <div className="filter-row section-filters" role="group" aria-label="أقسام الاستراحة">{[{id:"all",label:"الكل"},...SECTIONS].map(item=><button key={item.id} aria-pressed={sectionFilter===item.id} className={sectionFilter===item.id?"active":""} onClick={()=>setSectionFilter(item.id)}>{item.label}</button>)}</div>}<div className="stay-grid">{p.id==="stay" && resultProperty==="stay" && priceSort!=="recommended" ? sortedResults.map(item=>card(item.cabin)) : p.id === "chalet" ? visibleResult("chalet") && chaletCard : cabinData.filter(c => visibleResult(String(c.id)) && matchesSection(String(c.id)) && c.property === p.id && (p.id!=="resort" || resultProperty!=="resort" || roomFilter==="all" || c.rooms===(roomFilter==="one"?1:2))).sort(priceSort==="recommended"?sortAvailability:(a,b)=>compareResultPrices(String(a.id),String(b.id))).map(card)}</div></section>)}</div></>}
+ {route.screen === "availability" && <>{hasDates ? <div className="search-date-sticky"><span><CalendarDays size={19}/><strong>{label(from)} – {label(to)} · {nightCountLabel(differenceInCalendarDays(parse(to),parse(from)))}</strong></span><button className="text-button" onClick={()=>openDates()}>تعديل الموعد</button></div> : <button className="secondary results-choose-date" onClick={()=>openDates()}><CalendarDays size={20}/>حدد موعد إقامتك<ChevronLeft size={18}/></button>}<div className="section-heading search-results-title"><h2>{hasDates?"نتائج البحث":"جميع أماكن الإقامة"}</h2><small>{hasLiveResults?"الأماكن المتاحة":"عدد الأماكن"} · {n(sortedResults.length)}</small></div><div className="filter-row search-destination-filters" role="group" aria-label="تصفية نتائج الوجهات">{[{id:"all",shortName:"الكل"}, ...PROPERTIES.filter(p => !p.disabled)].map(p => <button key={p.id} className={resultProperty === p.id ? "active" : ""} aria-pressed={resultProperty === p.id} onClick={() => {setRoomFilter("all");setSectionFilter("all");navigate("availability", p.id, {replace:true});}}>{p.shortName}<span className="search-result-count"> ({n(resultCount(p.id))})</span></button>)}</div><div className="search-sort"><label htmlFor="price-sort">ترتيب حسب</label><select id="price-sort" value={priceSort} onChange={event=>setPriceSort(event.target.value as typeof priceSort)}><option value="recommended">المقترحة</option><option value="asc">السعر من الأقل إلى الأعلى</option><option value="desc">السعر من الأعلى إلى الأقل</option></select></div><div aria-live="polite">{sortedResults.length===0 && <div className="empty-state"><CalendarDays size={32}/><h3>لا توجد أماكن متاحة لهذا الاختيار</h3><button className="primary" onClick={()=>openDates()}>تعديل الموعد</button></div>}{resultProperty==="all" ? <div className="stay-grid">{sortedResults.map(item=>card(item.cabin))}</div> : resultPlaces.filter(p=>resultProperty!=="all"||resultCount(p.id)>0).map(p => <section className="inventory destination-results" key={p.id} aria-label={p.shortName + " · " + p.branch}><div className="section-heading destination-results-heading"><h2>{p.id === "resort" ? "أكواخ المنتجع" : p.id === "stay" ? "أقسام الاستراحة" : "الشاليه"}</h2><small>{p.branch.replace(/^حي\s+/,"")}</small></div>{p.id==="resort" && resultProperty==="resort" && <><div className="inventory-tools"><CabinMap onSelect={openSelection}/><CabinComparison/></div><div className="filter-row result-room-filters" role="group" aria-label="عدد الغرف">{ROOMS.map(item=><button key={item.id} aria-pressed={roomFilter===item.id} className={roomFilter===item.id?"active":""} onClick={()=>setRoomFilter(item.id)}>{item.label}</button>)}</div></>}{p.id==="stay" && resultProperty==="stay" && <div className="inventory-tools"><StayComparison/></div>}{p.id==="chalet" && resultProperty==="chalet" && <div className="inventory-tools"><ChaletMap/></div>}{p.id==="stay" && resultProperty==="stay" && <div className="filter-row section-filters" role="group" aria-label="أقسام الاستراحة">{[{id:"all",label:"الكل"},...SECTIONS].map(item=><button key={item.id} aria-pressed={sectionFilter===item.id} className={sectionFilter===item.id?"active":""} onClick={()=>setSectionFilter(item.id)}>{item.label}</button>)}</div>}<div className="stay-grid">{p.id==="stay" && resultProperty==="stay" && priceSort!=="recommended" ? sortedResults.map(item=>card(item.cabin)) : p.id === "chalet" ? visibleResult("chalet") && chaletCard : cabinData.filter(c => visibleResult(String(c.id)) && matchesSection(String(c.id)) && c.property === p.id && (p.id!=="resort" || resultProperty!=="resort" || roomFilter==="all" || c.rooms===(roomFilter==="one"?1:2))).sort(priceSort==="recommended"?sortAvailability:(a,b)=>compareResultPrices(String(a.id),String(b.id))).map(card)}</div></section>)}</div></>}
  {route.screen === "home" && <div className="home-discover">
    <section className="home-discover-section">
-    <div className="section-heading"><h2>عروض مميزة لك</h2><button className="text-button" onClick={()=>navigate("offers")}>عرض الكل <ChevronLeft size={16}/></button></div>
+    <div className="section-heading"><h2>عروض مميزة لك</h2><button className="text-button" onClick={()=>openDirectory("offers")}>عرض الكل <ChevronLeft size={16}/></button></div>
     <div className="home-offers-list" aria-label="عروض مميزة لك">
      {HOME_OFFERS.map(offer => <button key={offer.id} type="button" className="home-offer-tile" onClick={()=>navigate("offers",offer.id)}>
       <img src={offer.image} alt="" loading="lazy"/>
@@ -653,7 +644,7 @@ export default function Experience() {
    <HomeContact/>
  </div>}
  {route.screen === "cabin" && <>{progress()}{images.length > 0 ? <div className="detail-layout"><div className="gallery-block"><div className="hero-gallery" onTouchStart={e => { touch.current = e.touches[0].clientX; }} onTouchEnd={e => { if (touch.current !== null) { const delta = e.changedTouches[0].clientX - touch.current; if (Math.abs(delta) > 45) moveGallery(delta > 0 ? 1 : -1); touch.current = null; } }}><div className="gallery-photo"><img src={images[gallery] ?? images[0]} alt={imageLabels[gallery]||selectedName}/></div><button className="gallery-nav previous" disabled={gallery === 0} onClick={() => moveGallery(-1)} aria-label="الصورة السابقة"><ChevronRight/></button><button className="gallery-nav next" disabled={gallery === images.length - 1} onClick={() => moveGallery(1)} aria-label="الصورة التالية"><ChevronLeft/></button><span className="gallery-count">{n(gallery + 1)} / {n(images.length)}</span><button className="favorite-button" aria-label="حفظ الإقامة في المفضلة" aria-pressed={favorites.includes(selectedKey)} onClick={() => toggleFavorite(selectedKey)}><Heart fill={favorites.includes(selectedKey) ? "currentColor" : "none"}/></button></div></div><div className="specifications">
-   {units.map(c => <CabinDetails key={c.id} cabin={c} onPolicy={() => setDialog("policy")}
+   {units.map(c => <CabinDetails key={c.id} cabin={c} checkoutLabel={resortBasePrice?.checkoutLabel} onPolicy={() => setDialog("policy")}
      simplified
      />)}
    {selectedPlace.id==="resort" && <nav className="cabin-neighbors" aria-label="التنقل بين الأكواخ"><button className="secondary" disabled={!previousCabin} onClick={()=>previousCabin&&openSelection(String(previousCabin.id))}><ChevronRight size={18}/><span>الكوخ السابق{previousCabin&&<small>{previousCabin.name}</small>}</span></button><button className="secondary" disabled={!nextCabin} onClick={()=>nextCabin&&openSelection(String(nextCabin.id))}><span>الكوخ التالي{nextCabin&&<small>{nextCabin.name}</small>}</span><ChevronLeft size={18}/></button></nav>}
@@ -668,13 +659,17 @@ export default function Experience() {
 
  {route.screen === "addons" && <>
   {progress()}{summary}
-  {selectedPlace.id === "resort" ? <>
+  {selectedPlace.id === "resort" || selectedPlace.id === "chalet" ? <>
    <h2 className="addons-page-title">أضف إلى إقامتك</h2><p className="addons-intro">اختر ما يناسب إقامتك، أو تابع بدون إضافات</p>
-   <ResortAddons selection={extras} onChange={setExtras}/>
+   {selectedPlace.id === "resort" ? <ResortAddons selection={extras} onChange={setExtras}/> :
+    <section className="addon-card" aria-label="إضافات الشاليه">{allowed.map(item =>
+     <AddonItem key={item.id} addon={item} count={activeAddons.includes(item.id) ? 1 : 0} covered={0}
+      onCount={count => setExtras(previous => changeAddon(previous, item, count))}/>
+    )}</section>}
   </> : allowed.length > 0 ? <section className="addon-section">{allowed.map(a =>
    <div key={a.id} className={"addon-card " + (activeAddons.includes(a.id) ? "chosen" : "")}>
     <label className="addon-choice"><Checkbox checked={activeAddons.includes(a.id)} onCheckedChange={() => toggleAddon(a.id)}/>
-     <span><strong>{a.title}</strong><small>{a.description}</small></span><Waves size={26}/>
+     <span><strong>{a.title}</strong>{a.price !== undefined && <small className="extra-price">{n(a.price)} ر.س</small>}<small>{a.description}</small></span><Waves size={26}/>
     </label>
    </div>)}</section> : <p className="browse-hint">تقدر تتابع إلى مراجعة الحجز بدون إضافات.</p>}
   <div className="sticky-action">
@@ -697,7 +692,7 @@ export default function Experience() {
 
  {route.screen === "favorites" && <><div className="page-intro"><h1>أماكنك المفضلة</h1><p>كل الأماكن التي حفظتها للرجوع إليها</p></div>{favorites.length ? <div className="stay-grid">{cabinData.filter(c => favorites.includes(String(c.id))).map(card)}{favorites.includes("chalet") && chaletCard}</div> : <div className="empty-state"><Heart size={40}/><h2>لا توجد أماكن في المفضلة</h2><p>احفظ مكانك المفضل بالضغط على أيقونة القلب</p><button className="primary" onClick={browseAll}>استعرض الأماكن</button></div>}</>}
  {route.screen === "locations" && <VenueLocations><HomeContact/></VenueLocations>}
- {route.screen === "services" && <Suspense fallback={<p role="status">جار عرض الخدمات…</p>}><ServiceDirectory venue={serviceVenue} selected={serviceSection} onVenueChange={id => navigate("services", id)} onSelect={title => navigate("services", title ? serviceVenue + "~" + encodeURIComponent(title) : serviceVenue)}/></Suspense>}
+ {route.screen === "services" && <Suspense fallback={<p role="status">جار عرض الخدمات…</p>}><ServiceDirectory venue={serviceVenue} selected={serviceSection} onVenueChange={id => navigate("services", id, {replace:true})} onSelect={title => navigate("services", title ? serviceVenue + "~" + encodeURIComponent(title) : serviceVenue)}/></Suspense>}
  {route.screen === "offers" && <OffersShowcase selectedId={route.id} onDetails={id=>navigate("offers",id)} onResortChoose={()=>{setBrowseOffer(null);setBrowseExtension(0);setRoomFilter("all");setPriceSort("recommended");navigate("availability","resort");}} onOtherChoose={venue=>{setBrowseOffer(null);setBrowseExtension(0);setSectionFilter("all");setPriceSort("recommended");navigate("availability",venue);}}/>} 
  {route.screen === "bookings" && <><div className="filter-row booking-history-tabs" role="group" aria-label="حجوزاتي">{([{id:"upcoming",label:"القادمة"},{id:"past",label:"السابقة"},{id:"cancelled",label:"الملغاة"}] as const).map(item=><button key={item.id} className={bookingTab===item.id?"active":""} aria-pressed={bookingTab===item.id} onClick={()=>setBookingTab(item.id)}>{item.label}</button>)}</div>{!accountSession.signedIn&&<div className="empty-state"><CalendarDays size={42}/><h1>{bookingTab==="upcoming"?"لا توجد حجوزات قادمة":bookingTab==="past"?"لا توجد حجوزات سابقة":"لا توجد حجوزات ملغاة"}</h1><p>{bookingTab==="upcoming"?"تظهر هنا حجوزاتك القادمة.":bookingTab==="past"?"تظهر هنا إقاماتك السابقة.":"تظهر هنا الحجوزات التي تم إلغاؤها."}</p>{bookingTab==="upcoming"&&<button className="primary" onClick={browseAll}>استعرض الأماكن</button>}</div>}</>}
  {route.screen === "bookings" && accountSession.signedIn && <BookingExample key={bookingTab} tab={bookingTab}/>}
@@ -710,7 +705,18 @@ export default function Experience() {
   setFrom(arrival); setTo(departure); setBrowseOffer(RESORT_OFFERS.find(plan => plan.id === offer)?.id ?? null); setBrowseExtension(hours); setSearchDatesOpen(false);
   navigate("availability","resort");
  }}/>
- <Sheet open={!!sheet} onOpenChange={open => { if (!open) { setSheet(null); setDateNext(null); } }}><SheetContent side="bottom" className="date-sheet" showCloseButton={false} dir="rtl"><div className="sheet-handle"/><SheetClose asChild><button className="sheet-close icon-button" aria-label="إغلاق التقويم"><X size={23}/></button></SheetClose><SheetTitle>{sheet === "availability" ? "المواعيد المتاحة" : "حدد موعد إقامتك"}</SheetTitle><SheetDescription>{(isSearchHome || route.screen==="availability") ? "كل وجهات يوم العائلة" : `${current.shortName} · ${current.branch}`}</SheetDescription><div className="sheet-scroll">{sheet === "availability" && <RadioGroup dir="rtl" className="calendar-places" value={calendarProperty} onValueChange={setCalendarProperty}>{[{ id: "all", name: "كل الوجهات" }, ...PROPERTIES.filter(p => !p.disabled).map(p => ({ id: p.id, name: p.shortName }))].map(p => <label key={p.id} className={calendarProperty === p.id ? "active" : ""}><RadioGroupItem value={p.id}/>{p.name}</label>)}</RadioGroup>}<div className="sheet-date-labels"><span>الوصول<strong>{draftRange?.from ? label(iso(draftRange.from)) : "اختر اليوم"}</strong></span><span>المغادرة<strong>{draftRange?.to ? label(iso(draftRange.to)) : "اختر اليوم"}</strong></span></div><Calendar dayPrice={specificCalendar ? d=>{const key=iso(d);const status=otherCalendar?.key===otherCalendarKey&&otherCalendar.result.connection==="connected"?otherCalendar.result.days.find(day=>day.date===key)?.status:undefined;if(key<iso(todayInJeddah())||status==="unavailable")return null;const amount=calendarNightlyPrice(specificCalendar,key);return amount===null?null:`${n(amount)} ر.س`;} : undefined} dir="rtl" mode="range" min={1} selected={draftRange} onSelect={setDraftRange} month={month} onMonthChange={setMonth} locale={arSA} numerals="latn" disabled={{ before: todayInJeddah() }} formatters={{ formatDay: d => n(d.getDate()), formatCaption: d => d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { month: "long", year: "numeric" }) }} labels={{ labelNext: () => "الشهر التالي", labelPrevious: () => "الشهر السابق", labelNav: () => "التنقل بين الأشهر" }} className="fd-calendar"/>{sheet === "availability" && <><div className="calendar-inventory" aria-live="polite">{PROPERTIES.filter(p => !p.disabled && (calendarProperty === "all" || p.id === calendarProperty)).flatMap(p => (p.id === "chalet" ? [{id:"chalet",name:"الشاليه"}] : cabinData.filter(c => c.property === p.id)).map(c => <div key={c.id}><strong>{c.name}<small>{p.shortName} · {p.branch}</small></strong></div>))}</div></>}</div><button className="primary" disabled={!draftRange?.from || !draftRange.to || draftRange.to <= draftRange.from} onClick={applyDates}>{sheet === "availability" || dateNext?.screen==="availability" ? "عرض الأماكن المتاحة" : "تأكيد التواريخ"}</button></SheetContent></Sheet>
+ <Sheet open={!!sheet} onOpenChange={open => { if (!open) { setSheet(null); setDateNext(null); } }}><SheetContent side="bottom" className="date-sheet" showCloseButton={false} dir="rtl"><div className="sheet-handle"/><SheetClose asChild><button className="sheet-close icon-button" aria-label="إغلاق التقويم"><X size={23}/></button></SheetClose><SheetTitle>{sheet === "availability" ? "المواعيد المتاحة" : "حدد موعد إقامتك"}</SheetTitle><SheetDescription>{(isSearchHome || route.screen==="availability") ? "كل وجهات يوم العائلة" : `${current.shortName} · ${current.branch}`}</SheetDescription><div className="sheet-scroll">{sheet === "availability" && <RadioGroup dir="rtl" className="calendar-places" value={calendarProperty} onValueChange={setCalendarProperty}>{[{ id: "all", name: "كل الوجهات" }, ...PROPERTIES.filter(p => !p.disabled).map(p => ({ id: p.id, name: p.shortName }))].map(p => <label key={p.id} className={calendarProperty === p.id ? "active" : ""}><RadioGroupItem value={p.id}/>{p.name}</label>)}</RadioGroup>}
+  <div className="sheet-date-labels cabin-date-fields">
+   <button type="button" aria-label="تعديل تاريخ الوصول" aria-pressed={searchField === "arrival"} onClick={() => editSearchDate("arrival")}>
+    الوصول<strong>{draftRange?.from ? label(iso(draftRange.from)) : "اختر اليوم"}</strong>
+   </button>
+   <button type="button" aria-label="تعديل تاريخ المغادرة" aria-pressed={searchField === "departure"} disabled={!draftRange?.from} onClick={() => editSearchDate("departure")}>
+    المغادرة<strong>{draftRange?.to ? label(iso(draftRange.to)) : "اختر اليوم"}</strong>
+   </button>
+  </div>
+  <Calendar dayPrice={specificCalendar ? d=>{const key=iso(d);const status=otherCalendar?.key===otherCalendarKey&&otherCalendar.result.connection==="connected"?otherCalendar.result.days.find(day=>day.date===key)?.status:undefined;if(key<iso(todayInJeddah())||status==="unavailable")return null;const amount=calendarNightlyPrice(specificCalendar,key);return amount===null?null:`${n(amount)} ر.س`;} : undefined} dir="rtl" mode="range" min={1} selected={draftRange} onSelect={(_, day) => selectSearchDate(day)}
+    month={month} onMonthChange={setMonth} locale={arSA} numerals="latn"
+    disabled={searchField === "departure" && draftRange?.from ? [{ before: draftRange.from }, draftRange.from] : { before: todayInJeddah() }} formatters={{ formatDay: d => n(d.getDate()), formatCaption: d => d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { month: "long", year: "numeric" }) }} labels={{ labelNext: () => "الشهر التالي", labelPrevious: () => "الشهر السابق", labelNav: () => "التنقل بين الأشهر" }} className="fd-calendar"/>{sheet === "availability" && <><div className="calendar-inventory" aria-live="polite">{PROPERTIES.filter(p => !p.disabled && (calendarProperty === "all" || p.id === calendarProperty)).flatMap(p => (p.id === "chalet" ? [{id:"chalet",name:"الشاليه"}] : cabinData.filter(c => c.property === p.id)).map(c => <div key={c.id}><strong>{c.name}<small>{p.shortName} · {p.branch}</small></strong></div>))}</div></>}</div><button className="primary" disabled={!draftRange?.from || !draftRange.to || draftRange.to <= draftRange.from} onClick={applyDates}>{sheet === "availability" || dateNext?.screen==="availability" ? "عرض الأماكن المتاحة" : "تأكيد التواريخ"}</button></SheetContent></Sheet>
  <Dialog open={loginOpen} onOpenChange={setLoginOpen}><DialogContent className="fd-dialog booking-login-dialog" showCloseButton={false} dir="rtl"><DialogClose asChild><button className="dialog-close icon-button" aria-label="إغلاق"><X size={23}/></button></DialogClose><DialogTitle>تسجيل الدخول</DialogTitle><DialogDescription>اختر طريقة تسجيل الدخول لإكمال حجزك</DialogDescription><LoginMethods phone={accountSession.phone}/></DialogContent></Dialog>
  <Dialog open={!!dialog} onOpenChange={open => { if (!open) setDialog(null); }}><DialogContent className="fd-dialog" showCloseButton={false} dir="rtl"><DialogClose asChild><button className="dialog-close icon-button" aria-label="إغلاق"><X size={23}/></button></DialogClose><DialogTitle>{dialog === "policy" ? "معلومات الإقامة" : "الإشعارات"}</DialogTitle><DialogDescription>{dialog === "policy" ? "معلومات الإقامة والسياسات" : "لا توجد إشعارات جديدة"}</DialogDescription>{dialog === "notifications" && <div className="notification-empty"><Bell size={36}/><p>ستظهر هنا إشعارات الحجوزات والتحديثات عند توفرها.</p></div>}{dialog === "policy" && <div className="policy-content">{stayPolicy.map(p=><div key={p.question}><strong>{p.question}</strong><p>{p.answer}</p></div>)}</div>}</DialogContent></Dialog>
  </div>;

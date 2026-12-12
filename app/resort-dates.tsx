@@ -8,14 +8,12 @@ import { Calendar } from "@/components/ui/calendar";
 import { getNightlyRate, getResortPrice, nightCountLabel, calendarNightlyPrice, bookingOffersFor } from "./resort-pricing";
 import { RESORT_OFFERS, getResortOffer, getOfferIssue, isOfferDay, nextStayDate, normalizeExtensionHours, offerCheckoutLabel } from "./resort-offers";
 import { ResortPriceAction } from "./resort-price";
+import { dateKey, parseDate, pickNightlyDate, todayInJeddah as today } from "./booking-dates";
 import type { DateField } from "./booking-navigation";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose } from "@/components/ui/sheet";
 import { loadAvailability, loadCabinCalendar, getStayAvailability, type AvailabilityResult, type CabinCalendarResult } from "./availability";
 
 const number = (v: number) => new Intl.NumberFormat("ar-SA-u-nu-latn").format(v);
-const dateKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const parseDate = (s: string) => new Date(`${s}T12:00:00`);
-const today = () => parseDate(new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()));
 const dateLabel = (d?: Date) => d ? d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", {day:"numeric",month:"short"}) : "اختر اليوم";
 const emptyCalendar: CabinCalendarResult = { connection:"not_configured", days:[] };
 const resolveOffer = (id?: string|null, cabinId?: string) => cabinId
@@ -67,13 +65,10 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
   if (offer?.shortStay) {
    setRange({ from: day, to: parseDate(nextStayDate(dateKey(day))) });
    setEditing(null);
-  } else if (editing === "departure" && range?.from) {
-   if (day <= range.from) return;
-   setRange({ from: range.from, to: day });
-   setEditing(null);
   } else {
-   setRange({ from: day, to: undefined });
-   setEditing("departure");
+   const next = pickNightlyDate(range, editing, day);
+   setRange(next);
+   setEditing(next.to ? null : "departure");
   }
  }
  const monthKey = dateKey(new Date(month.getFullYear(),month.getMonth(),1));
@@ -88,8 +83,9 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
  const departure = range?.to ? dateKey(range.to) : "";
  const complete = !!arrival && departure > arrival;
  const offerIssue = complete ? getOfferIssue(offer,arrival,departure) : null;
- // A guest can also change only the rate and save the existing dates.
- const offerChanged = draftOfferId !== offerId;
+ // Rate or extension changes can use the existing dates, even with a date field open.
+ const rateChanged = draftOfferId !== offerId ||
+  (offer?.shortStay && extraHours !== normalizeExtensionHours(extensionHours));
  const otherPlans = cabinId ? bookingOffersFor(cabinId) : [];
  const plans = otherPlans.length ? otherPlans : RESORT_OFFERS.filter(plan => getResortOffer(plan.id, cabinId));
  const resortOfferId = RESORT_OFFERS.find(plan => plan.id === offer?.id)?.id;
@@ -172,7 +168,7 @@ export default function ResortDates({open,simplified = false,cabinId,cabinName,f
   </div>
   <div className={cabinId?"sticky-action date-sticky-action":"calendar-sheet-footer"}>
   {cabinId ? <div className="calendar-price-footer"><div><span>{offer ? offer.title : price && rate !== null ? `${number(rate)} ر.س × ${nightCountLabel(price.nights)}` : cabinId ? "للّيلة الواحدة" : "يبدأ من · لليلة الواحدة"}</span><small>{price?.savings ? `وفّرت ${number(price.savings)} ر.س · قبل الإضافات` : offerIssue ? "الموعد خارج العرض" : offer ? "اختر موعدًا مشمولًا بالعرض" : "قبل الإضافات الاختيارية"}</small></div>{simplified && !complete ? <div className="booking-price-action"><small>سعر الإقامة</small><strong>حدد موعدك</strong></div> : <ResortPriceAction cabinId={cabinId} price={price} offerPreview={!price && offer && rate !== null ? {amount:Math.round(rate*(1-offer.discount/100))+(offer.shortStay?extraHours*40:0),label:offer.shortStay?"سعر 10 ساعات":"سعر الليلة بالعرض"} : undefined}/>}</div> : <p className="price-caption">تختلف الأسعار حسب الكوخ. اختر موعدك لعرض سعر كل إقامة.</p>}
-  <button className="primary" disabled={(!!editing && !offerChanged) || !complete || !result || blocked || !!offerIssue || result.connection === "error"} onClick={()=>onConfirm(arrival,departure,offer?.id??null,offer?.shortStay?extraHours:0)}><CalendarDays size={18}/>{confirmLabel ?? "عرض الأكواخ لهذا الموعد"}</button>
+  <button className="primary" disabled={(!!editing && !rateChanged) || !complete || !result || blocked || !!offerIssue || result.connection === "error"} onClick={()=>onConfirm(arrival,departure,offer?.id??null,offer?.shortStay?extraHours:0)}><CalendarDays size={18}/>{confirmLabel ?? "عرض الأكواخ لهذا الموعد"}</button>
   </div>
  </>;
  if (cabinId) return <section className="cabin-date-step" aria-label={title}>

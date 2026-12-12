@@ -1,7 +1,7 @@
-import { getNightlyRate, nightCountLabel, type ResortPrice } from "./resort-pricing";
+import { bookingOffersFor, getNightlyRate, nightCountLabel, RESORT_RATES, type ResortPrice } from "./resort-pricing";
 import { getOtherOfferNightlyRate } from "./stay-pricing";
 import { Tag, Clock3 } from "lucide-react";
-import { getResortOffer, matchingResortOffers, type ResortOfferId } from "./resort-offers";
+import { getOfferIssue, matchingResortOffers, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
 
 const number = (value: number) => new Intl.NumberFormat("ar-SA-u-nu-latn").format(value);
 
@@ -18,16 +18,20 @@ export function selectCardOffer(cabinId:string,from:string,to:string,unavailable
  return offers.find(o=>o.id===browseOffer);
 }
 
-export function getAccommodationCardPrice(cabinId: string) {
+export function getAccommodationCardPrice(cabinId: string, from = "", to = "") {
  const base = getNightlyRate(cabinId);
  if (base === null) return null;
- const tenHours = getResortOffer("ten-hours", cabinId);
- if (tenHours) return { base, amount: base - Math.round(base * tenHours.discount) / 100, unit: "/ 10 ساعات" };
- return { base, amount: getOtherOfferNightlyRate(cabinId) ?? base, unit: "/ ليلة" };
+ // A card estimates the lowest eligible rate. The guest still chooses a plan in the calendar.
+ const offers = Object.hasOwn(RESORT_RATES, cabinId) ? RESORT_OFFERS : bookingOffersFor(cabinId);
+ const [best] = offers
+  .filter(offer => !from || !to || !getOfferIssue(offer, from, to))
+  .sort((a, b) => b.discount - a.discount);
+ const amount = base - Math.round(base * (best?.discount ?? 0)) / 100;
+ return { base, amount, unit: best?.shortStay ? "/ 10 ساعات" : "/ ليلة" };
 }
 
-export function AccommodationCardPrice({ cabinId }: { cabinId: string }) {
- const price = getAccommodationCardPrice(cabinId);
+export function AccommodationCardPrice({ cabinId, from, to }: { cabinId: string; from?: string; to?: string }) {
+ const price = getAccommodationCardPrice(cabinId, from, to);
  if (!price) return null;
  return <div className="stay-price"><div>
   <small className="card-price-prefix">يبدأ من</small>

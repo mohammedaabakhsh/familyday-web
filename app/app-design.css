@@ -470,6 +470,8 @@ small {
 .stay-image img {
   width:100%;
   height:auto;
+  /* Reserve the cover space before lazy loading so returning to a card stays stable. */
+  aspect-ratio:auto 1 / 1;
   object-fit:contain;
   background:transparent;
 }
@@ -3150,7 +3152,8 @@ small {
   display:grid;
   grid-template-rows:repeat(2,auto);
   grid-auto-flow:column;
-  grid-auto-columns:calc((100% - 22px) / 2);
+  /* Two full offers, two gaps and a quarter of the next column. */
+  grid-auto-columns:calc((100% - 20px + 3px) / 2.25);
   gap:10px;
   overflow-x:auto;
   scroll-snap-type:x proximity;
