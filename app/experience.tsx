@@ -50,7 +50,7 @@ function ResortIntro() {
   { title: "الترفيه", detail: "تتوفر جلسة سينما خاصة في الكوخ، وطاولات ألعاب، وألعاب جماعية مثل الجاكارو، بالإضافة إلى ألعاب للمسبح." },
   { title: "مستلزمات الإقامة", detail: "يمكنكم طلب أرواب الاستحمام ومستلزمات الاستحمام وحافظات الثلج خلال إقامتكم." },
  ];
- return <DestinationIntro label="المنتجع" title="منتجع يوم العائلة" icon={TreePalm}
+ return <DestinationIntro label="المنتجع" title="منتجع يوم العائلة" icon={TreePalm} showChevron
   image={reference.destinations.resort} imageAlt="البيت البانورامي في المنتجع">
   <div>
    <p><strong>لكل كوخ مسبح وجلسة خارجية خاصة</strong></p>
@@ -92,17 +92,18 @@ function ChaletIntro() {
  </DestinationIntro>;
 }
 
-function DestinationIntro({ label, title, location = "خليج سلمان", icon: Icon, image, imageAlt, children }: {
+function DestinationIntro({ label, title, location = "خليج سلمان", icon: Icon, image, imageAlt, showChevron = false, children }: {
  label: string;
  title: string;
  location?: string;
  icon: typeof TreePalm;
  image: string;
  imageAlt: string;
+ showChevron?: boolean;
  children: ReactNode;
 }) {
  return <Sheet>
-  <SheetTrigger asChild><button type="button" className="destination-intro-item" aria-label={"نبذة عن " + title}><Icon size={23}/><span>{label}<small>{location}</small></span></button></SheetTrigger>
+  <SheetTrigger asChild><button type="button" className="destination-intro-item" aria-label={"نبذة عن " + title}><Icon size={23}/><span>{label}<small>{location}</small></span>{showChevron && <span className="destination-intro-chevron" aria-hidden="true"><ChevronLeft size={13}/></span>}</button></SheetTrigger>
   <SheetContent side="bottom" className="date-sheet" showCloseButton={false} dir="rtl">
    <div className="sheet-handle"/>
    <SheetTitle>{title}</SheetTitle>
