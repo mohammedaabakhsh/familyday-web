@@ -144,8 +144,7 @@
 .location-feedback input { width: 100%; }
 .cabin-complete-details .description { white-space: pre-line; }
 .cabin-source-link { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-text); min-height: 44px; font-weight: 650; }
-.cabin-combined-note { margin: 14px 0; padding-inline-start: 13px; border-inline-start: 2px solid var(--brand-light); }
-.cabin-combined-note strong { color: var(--primary); }
+.cabin-combined-note { margin: 14px 0; padding-inline-start: 13px; border-inline-start: 2px solid var(--brand-light); font-size: .9rem; color: var(--primary); }
 @media(min-width:700px) {
   .guide-section > summary { min-height: 83px; }
 }

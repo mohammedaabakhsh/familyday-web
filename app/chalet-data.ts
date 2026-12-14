@@ -3,6 +3,8 @@ import cabins from "./cabins.json";
 export const chaletGroundFloor = [
   "غرفة نوم بسريرين مفردين",
   "الصالة الداخلية تتسع لـ15 شخصًا مع إطلالة على المسبح",
+  "باب مباشر من الصالة إلى ساحة المسبح",
+  "تلفزيون ذكي في الصالة",
   "طاولة طعام لـ8 أشخاص",
   "غرفة ألعاب الأطفال بإطلالة على المسبح",
   "مطبخ",
@@ -12,12 +14,14 @@ export const chaletGroundFloor = [
 export const chaletUpperFloor = [
   "غرفة النوم الرئيسية بسرير مزدوج",
   "حمام خاص داخل غرفة النوم الرئيسية",
+  "تلفزيون ذكي في غرفة النوم الرئيسية",
 ];
 
 export const chaletIndependentMajlis = [
   "يتسع لـ10 أشخاص",
   "مدخل خاص",
   "حمام خاص بالمجلس المستقل",
+  "تلفزيون ذكي في المجلس",
 ];
 
 // Details and photo order from the approved Family Day guide.

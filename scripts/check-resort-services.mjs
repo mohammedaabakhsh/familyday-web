@@ -232,11 +232,34 @@ try {
   assert.equal(extendedRange.resortOfferId, null);
   assert.equal(extendedRange.resortExtensionHours, 0);
 
-  const cabins = JSON.parse(readFileSync("app/cabins.json", "utf8")).filter(c => c.property === "resort");
+  const units = JSON.parse(readFileSync("app/cabins.json", "utf8"));
+  const cabins = units.filter(c => c.property === "resort");
   const { chalet, chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } = await vite.ssrLoadModule("/app/chalet-data.ts");
+  const { stayHighlights, stayFacts } = await vite.ssrLoadModule("/app/stay-summary.ts");
+  const stays = [...units, chalet];
+  assert.deepEqual(Object.keys(stayHighlights).sort(), stays.map(unit => String(unit.id)).sort());
+  for (const unit of stays) {
+    const highlights = stayHighlights[unit.id];
+    assert.ok(highlights.length >= 1 && highlights.length <= 2, unit.name);
+    for (const { icon, label, detail } of highlights) {
+      assert.ok(icon && label.trim(), unit.name);
+      assert.doesNotMatch([label, detail].join(" "), /شواية|جلسة خارجية|غرفة سائق/);
+    }
+    assert.equal(stayFacts(unit).length, 3, unit.name);
+    assert.equal(unit.stayNotes.join(" ").match(/إشراف/g)?.length, 1, unit.name);
+    assert.equal(unit.images.length, unit.imageLabels.length, unit.name);
+  }
+  assert.deepEqual(stayHighlights[1], stayHighlights[12]);
+  assert.deepEqual(stayHighlights[4], stayHighlights[13]);
+  assert.match(stayHighlights[1][1].detail, /جاكوزي في المسبح/);
+  assert.match(stayHighlights[10][1].detail, /جاكوزي في غرفة النوم/);
+  for (const section of units.filter(c => c.property === "stay")) {
+    assert.equal(section.bathrooms, 4);
+    assert.ok(section.indoor.includes("3 حمامات داخلية") && section.outdoor.includes("حمام خارجي"));
+    assert.equal(section.outdoorNotes.some(note => /الزحليقة.*برسوم إضافية/.test(note)), section.id === 21);
+  }
   assert.deepEqual([chalet.capacity, chalet.rooms, chalet.bathrooms], [15, 2, 3]);
   assert.equal(chalet.images.length, 2);
-  assert.equal(chalet.images.length, chalet.imageLabels.length);
   assert.ok(chalet.images.every(image => image.startsWith("/assets/imgs/chalet_") && existsSync("public" + image)));
   assert.ok(existsSync("public" + chalet.tourUrl.split("?")[0]));
   for (const file of ["cabins.json", "chalet-data.ts", "guide-reference.json", "guest-service-guide.json", "resort-service-catalog.json"]) {
@@ -276,7 +299,6 @@ try {
     assert.ok(unit.outdoor.some(fact => fact.includes("140 سم")), unit.name);
     assert.ok(unit.indoor.some(fact => fact.includes("حمام")), unit.name);
     assert.ok(unit.images.length === 2 && unit.images.every(path => path.startsWith("/assets/imgs/") && existsSync("public" + path)), unit.name);
-    assert.equal(unit.images.length, unit.imageLabels.length, unit.name);
     assert.ok(unit.imageLabels.every(Boolean), unit.name);
     assert.ok(unit.tourUrl.startsWith("/assets/site/visuals/") && existsSync("public" + unit.tourUrl.split("?")[0]), unit.name);
     assert.equal(Boolean(unit.combinedNote), [3,9].includes(unit.id));
@@ -288,7 +310,6 @@ try {
       assert.equal(unit.quickFacts.poolJacuzzi, true, unit.name);
       assert.equal(unit.quickFacts.poolDimensions, "7 × 4", unit.name);
       assert.ok(unit.outdoor.some(item => /مسبح خاص.*جاكوزي.*7 × 4 م.*عمق 140 سم/.test(item)), unit.name);
-      assert.equal(unit.stayNotes.join(" ").match(/إشراف/g)?.length, 1, unit.name);
     }
   }
   for (const id of ["12", "13"]) {

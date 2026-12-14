@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Bell, Search, TreePalm, Share2, Phone, Home, Building2, Tag, CalendarDays, UserRound, Heart, ChevronRight, ChevronLeft, X, Check, UsersRound, BedDouble, Waves, Armchair, DoorOpen, Bath, Toilet, Volleyball, MapPin, Info, CircleHelp, Gift, ImageIcon, Clock3, ShieldCheck, ConciergeBell, ToyBrick } from "lucide-react";
+import { Bell, Search, TreePalm, Share2, Phone, Home, Building2, Tag, CalendarDays, UserRound, Heart, ChevronRight, ChevronLeft, X, Check, UsersRound, Waves, MapPin, Info, CircleHelp, Gift, ImageIcon, Clock3, ShieldCheck, ConciergeBell } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -30,7 +30,7 @@ import { isBookingStep, readRoute, routeHash, type DateField, type DateReturn, t
 import OffersShowcase from "./offers-showcase";
 import { getResortOffer, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
 import { getResortPrice, nightCountLabel, calendarNightlyPrice } from "./resort-pricing";
-import { cardHighlights } from "./card-highlights";
+import { capacity, stayFacts, stayHighlights } from "./stay-summary";
 import { differenceInCalendarDays } from "date-fns";
 import { AccommodationCardPrice, ResortPriceSummary, getAccommodationCardPrice, selectCardOffer } from "./resort-price";
 import { PROPERTIES, getProperty } from "./property-catalog";
@@ -66,12 +66,12 @@ function ResortIntro() {
 function StayIntro() {
  return <DestinationIntro label="الاستراحة" title="استراحة يوم العائلة" icon={Building2}
   image={reference.destinations.stay} imageAlt="استراحة يوم العائلة">
-  <p>استراحة خاصة للتجمعات العائلية الكبيرة، تضم قسمين مستقلين في الدور الأول والدور العلوي. لكل قسم مجلس واسع، وركن مطبخ، ومسبح خاص، وجلسة خارجية. ويمكنكم حجز القسمين معًا.</p>
+  <p>استراحة خاصة للتجمعات العائلية الكبيرة، تضم قسمين مستقلين في الدور الأرضي والدور العلوي. لكل قسم مجلس واسع، وركن مطبخ، ومسبح خاص، وجلسة خارجية. ويمكنكم حجز القسمين معًا.</p>
   <section>
    <h3 style={{color:"var(--primary)", fontWeight:700, marginBottom:4}}>مميزات القسمين</h3>
    <ul style={{display:"grid", gap:8}}>
     <li><strong>{selectionName("20")}</strong> — مسبح للكبار ومسبح مستقل للأطفال.</li>
-    <li><strong>{selectionName("21")}</strong> — مسبح للكبار وملعب كرة طائرة، مع إمكانية طلب الزحليقة الهوائية الكبيرة.</li>
+    <li><strong>{selectionName("21")}</strong> — مسبح للكبار وملعب كرة طائرة، مع إمكانية طلب الزحليقة الهوائية الكبيرة برسوم إضافية.</li>
    </ul>
   </section>
  </DestinationIntro>;
@@ -85,7 +85,7 @@ function ChaletIntro() {
    <h3 style={{color:"var(--primary)", fontWeight:700, marginBottom:4}}>مميزات الشاليه</h3>
    <ul style={{display:"grid", gap:8}}>
     <li><strong>الدور الأرضي</strong> — غرفة نوم، وصالة مطلّة على المسبح، ومطبخ وطاولة طعام.</li>
-    <li><strong>الدور الأول</strong> — غرفة النوم الرئيسية بحمام خاص.</li>
+    <li><strong>الدور العلوي</strong> — غرفة النوم الرئيسية بحمام خاص.</li>
     <li><strong>المجلس المستقل</strong> — له مدخل وحمام خاصان.</li>
    </ul>
   </section>
@@ -174,7 +174,6 @@ const cabinCount = (count: number) => {
  if (count === 2) return "كوخان";
  return n(count) + (count <= 10 ? " أكواخ" : " كوخا");
 };
-const capacity = (v: number) => v === 2 ? "حتى ضيفين" : `حتى ${n(v)} ${v <= 10 ? "ضيوف" : "ضيف"}`;
 const selectionUnits = (key: string) => key === "chalet" ? [chalet] : cabinData.filter(c => String(c.id) === key);
 const selectionProperty = (key: string) => key === "chalet" ? "chalet" : selectionUnits(key)[0]?.property ?? "resort";
 const selectionName = (key: string) => key === "chalet" ? "الشاليه" : selectionUnits(key)[0]?.name ?? "بيت الدوم";
@@ -552,7 +551,7 @@ export default function Experience() {
  const resultCount = (id:string) => resultIds(id).filter(visibleResult).length;
  const isSearchHome = route.screen === "home";
  const dates = <div className="date-fields"><button onClick={() => openDates(null, false, "arrival")} aria-label="اختيار تاريخ الوصول"><CalendarDays size={21}/><span><small>{route.screen === "review" ? "الدخول · 4 عصرًا" : "الوصول"}</small><strong>{label(from)}</strong></span></button><button onClick={() => openDates(null, false, "departure")} aria-label="اختيار تاريخ المغادرة"><CalendarDays size={21}/><span><small>{route.screen === "review" ? `الخروج · ${resortBasePrice?.checkoutLabel ?? "12 ظهرًا"}` : "المغادرة"}</small><strong>{label(to)}</strong></span></button></div>;
- const showReviewMap = route.screen === "review" && selected?.kind === "dome" && Boolean(selectedPlace.mapUrl);
+ const showReviewMap = route.screen === "review" && Boolean(selectedPlace.mapUrl);
  const summary = <section className="selection-summary">
   {selected ? <img src={selected.images[0]} alt=""/> : <span className="summary-placeholder"><Home/></span>}
   <div>
@@ -571,12 +570,6 @@ export default function Experience() {
   const status=hasDates?getStayAvailability(key,availability):"unknown";
   const isChalet=c.property==="chalet";
   const isResort=c.property==="resort";
-  const isDome=c.kind==="dome";
-  const guestLimit=<span className="capacity"><UsersRound size={16}/>{capacity(c.capacity)}</span>;
-  const waterFeatures=isResort && <>
-   {c.bathSummary && <span className="stay-feature-accent"><Bath size={16}/>{c.id === 2 ? "بانيو خارجي بخصوصية كاملة" : c.bathSummary}</span>}
-   {c.quickFacts?.poolJacuzzi && <span className="stay-feature-accent"><Waves size={16}/>جاكوزي بالمسبح</span>}
-  </>;
   const offers=isResort ? RESORT_OFFERS : otherOffersFor(key);
   const price = <AccommodationCardPrice cabinId={key} from={from} to={to}/>;
   return <article className="stay-card stay-card--booking" key={key} data-unit-id={key}>
@@ -586,28 +579,13 @@ export default function Experience() {
     <div className="stay-info">
      <div className="stay-heading">
       <h3>{isChalet?"الشاليه":c.name}</h3>
-      {isDome ? <span className="stay-audience">{c.suitable}</span> : guestLimit}
+      <span className="stay-audience">{c.suitable}</span>
      </div>
-     <div className={isDome ? "stay-features dome-facts" : "stay-features"}>
-      {isDome && guestLimit}
-      <span><BedDouble size={16}/>{c.rooms === 1 ? (isDome ? "غرفة نوم" : "غرفة") : "غرفتان"}</span>
-      <span><Toilet size={16}/>{c.bathrooms === 1 ? "حمام واحد" : c.bathrooms === 2 ? "حمامان" : `${c.bathrooms} حمامات`}</span>
-      {isDome ? <span className="dome-highlights">{waterFeatures}</span> : waterFeatures}
-      {isResort && (c.id === 3 || c.id === 9) && <span className="stay-feature-pair">
-       <span className="stay-feature-accent">{c.id === 3 ? <><Armchair size={16} aria-hidden="true"/>صالة واسعة</> : <><Home size={16} aria-hidden="true"/>أكبر كوخ في المنتجع</>}</span>
-       <span className="stay-feature-accent"><DoorOpen size={16} aria-hidden="true"/>إمكانية الربط مع {c.id === 3 ? "رويال" : "الكلاسيكي"}</span>
-      </span>}
-      {isResort && c.id !== 3 && c.id !== 9 && !c.bathSummary && !c.quickFacts?.poolJacuzzi && cardHighlights[c.id] && <span className="stay-feature-accent">{cardHighlights[c.id]}</span>}
-      {isChalet && <span className="stay-feature-pair">
-       <span className="stay-feature-accent"><ToyBrick size={16} aria-hidden="true"/>غرفة ألعاب للأطفال</span>
-       <span className="stay-feature-accent"><Waves size={16} aria-hidden="true"/>مسبح أطفال</span>
-      </span>}
-      {c.property === "stay" && <span className="stay-feature-pair">
-       <span className="stay-feature-accent"><Waves size={16} aria-hidden="true"/>مسبح الكبار</span>
-       {c.id === 20
-        ? <span className="stay-feature-accent"><Waves size={16} aria-hidden="true"/>مسبح الأطفال</span>
-        : <span className="stay-feature-accent"><Volleyball size={16} aria-hidden="true"/>ملعب كرة الطائرة</span>}
-      </span>}
+     <div className="stay-facts">
+      {stayFacts(c).map(({icon: Icon, title, value}) => <span key={title}><Icon size={16} aria-hidden="true"/>{value}</span>)}
+     </div>
+     <div className="stay-highlights">
+      {stayHighlights[c.id].map(({icon: Icon, label}) => <span key={label}><Icon size={16} aria-hidden="true"/>{label}</span>)}
      </div>
      <span className="stay-card-details">عرض التفاصيل والصور</span>
      {offers.length>0&&<div className="card-matching-offers">{offers.map(o=><span key={o.id}><Tag size={14}/>{o.title.replace(/^عرض /, "")} · خصم {o.discount}٪</span>)}</div>}
@@ -670,11 +648,9 @@ export default function Experience() {
    <HomeContact/>
  </div>}
  {route.screen === "cabin" && <>{progress()}{images.length > 0 ? <div className="detail-layout"><div className="gallery-block"><div className="hero-gallery" onTouchStart={e => { touch.current = e.touches[0].clientX; }} onTouchEnd={e => { if (touch.current !== null) { const delta = e.changedTouches[0].clientX - touch.current; if (Math.abs(delta) > 45) moveGallery(delta > 0 ? 1 : -1); touch.current = null; } }}><div className="gallery-photo"><img src={images[gallery] ?? images[0]} alt={imageLabels[gallery]||selectedName}/></div><button className="gallery-nav previous" disabled={gallery === 0} onClick={() => moveGallery(-1)} aria-label="الصورة السابقة"><ChevronRight/></button><button className="gallery-nav next" disabled={gallery === images.length - 1} onClick={() => moveGallery(1)} aria-label="الصورة التالية"><ChevronLeft/></button><span className="gallery-count">{n(gallery + 1)} / {n(images.length)}</span><button className="favorite-button" aria-label="حفظ الإقامة في المفضلة" aria-pressed={favorites.includes(selectedKey)} onClick={() => toggleFavorite(selectedKey)}><Heart fill={favorites.includes(selectedKey) ? "currentColor" : "none"}/></button></div></div><div className="specifications">
-   {units.map(c => <CabinDetails key={c.id} cabin={c} checkoutLabel={resortBasePrice?.checkoutLabel} onPolicy={() => setDialog("policy")}
-     simplified
-     />)}
+   {units.map(c => <CabinDetails key={c.id} cabin={c} checkoutLabel={resortBasePrice?.checkoutLabel} onPolicy={() => setDialog("policy")}/>)}
    {selectedPlace.id==="resort" && <nav className="cabin-neighbors" aria-label="التنقل بين الأكواخ"><button className="secondary" disabled={!previousCabin} onClick={()=>previousCabin&&openSelection(String(previousCabin.id))}><ChevronRight size={18}/><span>الكوخ السابق{previousCabin&&<small>{previousCabin.name}</small>}</span></button><button className="secondary" disabled={!nextCabin} onClick={()=>nextCabin&&openSelection(String(nextCabin.id))}><span>الكوخ التالي{nextCabin&&<small>{nextCabin.name}</small>}</span><ChevronLeft size={18}/></button></nav>}
-  </div></div> : <><div className="hero-gallery"><div className="gallery-photo"><img src={reference.destinations.chalet} alt="شاليه يوم العائلة"/></div></div><div className="chalet-details"><h1>{selectedName}</h1><VenueMapLink place={selectedPlace} compact/></div></>}<div className="sticky-action resort-sticky-action"><button className="primary" onClick={chooseStay}>التالي</button></div></>}
+  </div></div> : <><div className="hero-gallery"><div className="gallery-photo"><img src={reference.destinations.chalet} alt="شاليه يوم العائلة"/></div></div><div className="chalet-details"><h1>{selectedName}</h1></div></>}<div className="sticky-action resort-sticky-action"><button className="primary" onClick={chooseStay}>التالي</button></div></>}
  {route.screen === "dates" && <>
   {progress()}
   <ResortDates key={selectedKey} open cabinId={selectedKey} cabinName={selectedName} simplified from={from} to={to}

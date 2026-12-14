@@ -94,9 +94,9 @@ export function StayComparison() {
     {title:"السعة",read:(c:Cabin)=>`حتى ${c.capacity} ضيفًا`},
     {title:"غرف النوم",read:(c:Cabin)=>c.rooms===1?"غرفة واحدة":"غرفتان"},
     {title:"الأسرّة",read:(c:Cabin)=>lines(c.indoor.filter(t=>t.includes("سرير")||t.includes("أسرّة")))},
-    {title:"الحمامات",read:(c:Cabin)=>lines(c.indoor.filter(t=>/حمام|دورة مياه/.test(t)))},
+    {title:"الحمامات",read:(c:Cabin)=>lines([...c.indoor,...c.outdoor].filter(t=>/حمام|دورة مياه/.test(t)))},
     {title:"المسابح",read:stayPoolComparison},
-    {title:"المنطقة الخارجية",read:(c:Cabin)=>lines(c.outdoor.filter(t=>!t.startsWith("مسبح ")))},
+    {title:"المنطقة الخارجية",read:(c:Cabin)=>lines(c.outdoor.filter(t=>!t.startsWith("مسبح ") && !t.includes("حمام")))},
     {title:"الخدمات الخاصة",read:(c:Cabin)=>lines((c.availableServices??[]).filter(t=>!t.title.includes("الفحم")).map(t=>t.title))},
    ].map(row=><tr key={row.title}><th scope="row">{row.title}</th>{staySections.map(c=><td key={c.id}>{row.read(c)}</td>)}</tr>)}</tbody></table>
   </DialogContent>

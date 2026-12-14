@@ -516,26 +516,29 @@ small {
   gap: 10px;
   flex-wrap: wrap;
 }
-.capacity {
-  font-size: .875rem;
+.stay-facts, .stay-highlights {
   display: flex;
   align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-  color: var(--primary);
-}
-.stay-features {
-  display: flex;
   flex-wrap: wrap;
-  gap: 7px 13px;
-  margin-top: 6px;
-  color: #6b7683;
-  font-size: .875rem;
 }
-.stay-features span {
+.stay-facts {
+  gap: 6px 14px;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.stay-facts span, .stay-highlights > span, .stay-amenities li {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+}
+.stay-facts span { gap: 4px; }
+.stay-facts svg, .stay-highlights svg, .stay-equipment svg { flex: none; }
+.stay-highlights { font-weight: 600; color: #0c7480; }
+.stay-info .stay-highlights {
+  margin-top: 6px;
+  gap: 5px 16px;
+  font-size: 14px;
 }
 .stay-link {
   display: block;
@@ -851,33 +854,30 @@ small {
 }
 .cabin-summary-facts {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(4px, 1.5vw, 9px);
-  margin: 16px 0 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 14px 0 0;
+  padding-block: 10px;
+  background: #f1f7f8;
+  border-radius: 13px;
 }
 .cabin-summary-facts > div {
-  background: #f5f9fa;
-  border: 1px solid #dee8ea;
-  border-radius: 12px;
   text-align: center;
-  padding: 10px 2px;
+  padding: 0 2px;
 }
-.cabin-summary-facts dt {
-  color: #536874;
-  font-size: .76rem;
-}
+.cabin-summary-facts > div + div { border-inline-start: 1px solid #d5e6e9; }
 .cabin-summary-facts svg {
   width: 20px;
   height: 20px;
-  margin: 0 auto 5px;
+  margin: 0 auto 4px;
   display: block;
-  color: #347b85;
+  color: var(--brand-text);
 }
 .cabin-summary-facts dd {
-  color: #183748;
-  font-size: .86rem;
+  color: var(--primary);
+  font-size: clamp(12px, 3.35vw, 14px);
   font-weight: 700;
-  margin: 2px 0 0;
+  line-height: 1.6;
+  margin: 0;
 }
 .cabin-title .eyebrow {
   display: flex;
@@ -1611,12 +1611,6 @@ small {
   .stay-heading h3 {
     font-size: 1.05rem;
   }
-  .capacity {
-    font-size: .8125rem;
-  }
-  .stay-features {
-    font-size: .8125rem;
-  }
   .date-fields strong {
     font-size: 1.05rem;
   }
@@ -1666,9 +1660,6 @@ small {
   }
   .stay-heading h3 {
     font-size: 1.0625rem;
-  }
-  .capacity {
-    font-size: .8125rem;
   }
   .flow-progress {
     gap: 11px;
@@ -3005,11 +2996,6 @@ small {
 .home-search-card .home-search-button { background:var(--primary); border-color:var(--primary); color:#fff; }
 .home-search-card .home-search-button:hover { background:#22485c; }
 .account-sign-in { background:var(--primary); color:#fff; border:1px solid #fff; }
-.cabin-highlights { margin:14px 0 18px; }
-.cabin-highlights h2 { color:var(--primary); font-size:1rem; margin-bottom:8px; }
-.cabin-highlights ul { list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; }
-.cabin-highlights li { display:flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid var(--border); border-radius:8px; font-size:.86rem; color:var(--primary); }
-.cabin-highlights li svg { color:var(--brand-text); }
 @media (min-width:1024px) {
   .bottom-nav { display:none; }
   .app-header:not(.home-header) { height:auto; padding-bottom:12px; }
@@ -3268,7 +3254,7 @@ small {
 .view-availability .inventory :is(.result-room-filters,.section-filters) { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
 .view-availability .inventory :is(.result-room-filters,.section-filters) button { flex:0 0 auto; min-height:36px; padding:4px 10px; border-radius:8px; font-size:.78rem; white-space:nowrap; }
 
-.stay-info { min-width:0; }
+.stay-info { min-width:0; container-type:inline-size; }
 
 .home-contact {
   padding-top:16px;
@@ -3309,58 +3295,7 @@ small {
 .stay-card-booking-row .card-offer-price > * { white-space:nowrap; }
 
 .cabin-complete-details .cabin-title h1 { font-size:1.3rem; }
-.cabin-amenities { margin-block:18px 12px; min-width:0; }
-.cabin-amenities h2 { font-size:1rem; margin-block:0 8px; }
-.cabin-amenities-strip {
-  display:flex;
-  gap:8px;
-  margin:0;
-  padding:0 0 8px;
-  list-style:none;
-  overflow-x:auto;
-  scroll-snap-type:x proximity;
-}
-.cabin-amenities-strip li {
-  display:flex;
-  flex:0 0 min(190px, calc((100% - 16px) / 2.25));
-  min-width:0;
-  align-items:center;
-  gap:8px;
-  padding:8px;
-  min-height:60px;
-  border:1px solid #dce9ec;
-  border-radius:12px;
-  background:#f5f9fa;
-  font-size:.82rem;
-  line-height:1.4;
-  color:var(--primary);
-  scroll-snap-align:start;
-}
-.cabin-amenities-strip svg { flex:none; width:18px; height:18px; color:var(--brand-text); }
-
-/* Dome search cards and detail pages share a two-feature summary. */
-.dome-facts { align-items:center; gap:6px 14px; font-size:13px; }
-.dome-facts .capacity { color:var(--muted-foreground); font-size:inherit; }
-.dome-facts .dome-highlights { flex-basis:100%; gap:16px; font-size:14px; }
-.dome-highlights, .dome-highlights > span, .dome-amenities li {
-  display:flex;
-  align-items:center;
-  gap:5px;
-}
-.dome-highlights { flex-wrap:wrap; font-weight:600; color:#0c7480; }
-.dome-details .cabin-summary-facts {
-  margin-top:14px;
-  padding-block:10px;
-  gap:0;
-  background:#f1f7f8;
-  border-radius:13px;
-}
-.dome-details .cabin-summary-facts > div { background:none; border:0; border-radius:0; padding:0 2px; }
-.dome-details .cabin-summary-facts > div + div { border-inline-start:1px solid #d5e6e9; }
-.dome-details .cabin-summary-facts dt span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-.dome-details .cabin-summary-facts svg { margin-bottom:4px; color:var(--brand-text); }
-.dome-details .cabin-summary-facts dd { margin:0; color:var(--primary); font-size:clamp(12px, 3.35vw, 14px); line-height:1.6; }
-.dome-tour .explore-action {
+.stay-tour .explore-action {
   gap:6px;
   margin:3px auto 0;
   width:auto;
@@ -3372,19 +3307,19 @@ small {
   font-weight:600;
   color:var(--brand-text);
 }
-.dome-tour .explore-action:hover { text-decoration:underline; }
-.dome-tour .explore-action svg { width:17px; }
-.dome-tour .explore-action svg:last-child { width:14px; }
-.dome-amenities { container-type:inline-size; margin:10px 0; }
-.dome-amenities h2 { margin-bottom:9px; font-size:16px; font-weight:700; }
-.dome-amenities .dome-highlights {
+.stay-tour .explore-action:hover { text-decoration:underline; }
+.stay-tour .explore-action svg { width:17px; }
+.stay-tour .explore-action svg:last-child { width:14px; }
+.stay-amenities { container-type:inline-size; margin:10px 0; }
+.stay-amenities h2 { margin-bottom:9px; font-size:16px; font-weight:700; }
+.stay-amenities .stay-highlights {
   gap:4px clamp(10px, 4.5cqi, 24px);
   font-size:clamp(12px, 3.95cqi, 15.6px);
   line-height:1.55;
 }
-.dome-amenities .dome-highlights svg { width:1.3em; height:1.3em; }
-.dome-amenities svg { color:var(--brand-text); }
-.dome-amenities .dome-equipment {
+.stay-amenities .stay-highlights svg { width:1.3em; height:1.3em; }
+.stay-amenities svg { color:var(--brand-text); }
+.stay-amenities .stay-equipment {
   display:flex;
   flex-wrap:wrap;
   gap:9px 14px;
@@ -3392,33 +3327,26 @@ small {
   padding-top:12px;
   border-top:1px solid #e3ecef;
 }
-.dome-equipment li { font-size:13px; color:#425f6d; }
-.dome-details .detail-accordion { margin-top:16px; border-top:1px solid var(--border); }
-.dome-details .detail-accordion [data-slot=accordion-trigger] { min-height:52px; padding:15px 0; }
+.stay-equipment li { font-size:13px; color:#425f6d; }
+.cabin-complete-details .detail-accordion { margin-top:16px; border-top:1px solid var(--border); }
+.cabin-complete-details .detail-accordion [data-slot=accordion-trigger] { min-height:52px; padding:15px 0; }
+@container (max-width:310px) {
+  .stay-facts { column-gap:9px; font-size:12px; }
+  .stay-info .stay-highlights { column-gap:9px; font-size:13px; }
+  .stay-card .stay-heading h3 { font-size:1rem; }
+  .stay-audience { padding-inline:7px; }
+}
 @media (max-width:369px) {
-  .dome-facts { column-gap:9px; font-size:12px; }
-  .dome-amenities .dome-equipment { gap:6px; }
+  .stay-amenities .stay-equipment { gap:6px; }
 }
 @media (max-width:699px) {
   /* Leave room for the title above the fixed booking controls. */
-  .detail-layout:has(.dome-details) .gallery-block {
+  .detail-layout:has(.cabin-complete-details) .gallery-block {
     margin-inline:auto;
     max-width:clamp(176px, calc(100svh - 386px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 100%);
   }
 }
 
 .stay-card--booking .stay-card-details { display:inline-block; margin-block-start:8px; }
-.stay-features .stay-feature-accent { color:var(--brand-text); }
-
-.stay-card--booking:is([data-unit-id="3"], [data-unit-id="9"], [data-unit-id="20"], [data-unit-id="21"]) .stay-features { column-gap:6px; font-size:.8125rem; }
-.stay-features .stay-feature-pair { gap:6px; white-space:nowrap; }
-.stay-features .stay-feature-pair > span { gap:3px; }
-.stay-features .stay-feature-pair svg { flex:none; width:14px; height:14px; }
-
 .detail-feature-list-compact { gap:5px; }
-
-.stay-card--booking[data-unit-id="chalet"] .stay-features { column-gap:5px; font-size:.75rem; }
-.stay-card--booking[data-unit-id="chalet"] .stay-features span { gap:3px; white-space:nowrap; }
-.stay-card--booking[data-unit-id="chalet"] .stay-features svg { flex:none; width:13px; height:13px; }
-
 .chalet-floor-heading { color:var(--brand-text); }
