@@ -266,6 +266,7 @@ try {
   assert.equal(chaletTotal(changeAddon(bothExtras, chaletExtras[0], 0).ids), 772.5);
   assert.deepEqual(restore("21", null, { addons: bothExtras.ids }).addons, []);
   assert.deepEqual(cabins.map(c => c.id), [1,12,2,3,4,13,5,6,7,8,10,9]);
+  assert.deepEqual(cabins.filter(c => c.kind === "dome").map(c => c.id), [1, 12]);
   for (const unit of cabins) {
     assert.ok(!unit.description.includes(unit.suitable), unit.name);
     assert.ok(unit.stayFeatures.includes("غرفة سائق خارجية متاحة حسب التوفر"), unit.name);
@@ -279,7 +280,16 @@ try {
     assert.ok(unit.imageLabels.every(Boolean), unit.name);
     assert.ok(unit.tourUrl.startsWith("/assets/site/visuals/") && existsSync("public" + unit.tourUrl.split("?")[0]), unit.name);
     assert.equal(Boolean(unit.combinedNote), [3,9].includes(unit.id));
-    if ([1,12].includes(unit.id)) assert.ok(unit.indoor.includes("صالة داخلية مدمجة مع غرفة النوم"));
+    if (unit.kind === "dome") {
+      assert.deepEqual([unit.capacity, unit.rooms, unit.bathrooms], [2, 1, 1], unit.name);
+      assert.ok(unit.indoor.includes("صالة داخلية مدمجة مع غرفة النوم"), unit.name);
+      assert.equal(unit.bathSummary, "بانيو داخلي", unit.name);
+      assert.ok(unit.indoor.some(item => item.includes("بانيو") && item.includes("غرفة النوم")), unit.name);
+      assert.equal(unit.quickFacts.poolJacuzzi, true, unit.name);
+      assert.equal(unit.quickFacts.poolDimensions, "7 × 4", unit.name);
+      assert.ok(unit.outdoor.some(item => /مسبح خاص.*جاكوزي.*7 × 4 م.*عمق 140 سم/.test(item)), unit.name);
+      assert.equal(unit.stayNotes.join(" ").match(/إشراف/g)?.length, 1, unit.name);
+    }
   }
   for (const id of ["12", "13"]) {
     assert.equal(getNightlyRate(id), 850, "uniform demo rate for both duplicate cabins");

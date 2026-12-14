@@ -842,7 +842,7 @@ small {
   align-items: center;
   gap: 10px;
 }
-.cabin-summary-heading span {
+.cabin-summary-heading span, .stay-audience {
   background: #edf6f6;
   color: #266872;
   border-radius: 20px;
@@ -1043,6 +1043,8 @@ small {
   margin-top: 6px;
   font-size: .9375rem;
 }
+.view-review .page-intro:has(.venue-map-link) { margin-bottom:12px; }
+.view-review .page-intro .venue-map-link { margin:2px 0 0; }
 .selection-summary {
   padding: 13px;
   border: 1px solid var(--border);
@@ -3335,6 +3337,75 @@ small {
   scroll-snap-align:start;
 }
 .cabin-amenities-strip svg { flex:none; width:18px; height:18px; color:var(--brand-text); }
+
+/* Dome search cards and detail pages share a two-feature summary. */
+.dome-facts { align-items:center; gap:6px 14px; font-size:13px; }
+.dome-facts .capacity { color:var(--muted-foreground); font-size:inherit; }
+.dome-facts .dome-highlights { flex-basis:100%; gap:16px; font-size:14px; }
+.dome-highlights, .dome-highlights > span, .dome-amenities li {
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+.dome-highlights { flex-wrap:wrap; font-weight:600; color:#0c7480; }
+.dome-details .cabin-summary-facts {
+  margin-top:14px;
+  padding-block:10px;
+  gap:0;
+  background:#f1f7f8;
+  border-radius:13px;
+}
+.dome-details .cabin-summary-facts > div { background:none; border:0; border-radius:0; padding:0 2px; }
+.dome-details .cabin-summary-facts > div + div { border-inline-start:1px solid #d5e6e9; }
+.dome-details .cabin-summary-facts dt span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.dome-details .cabin-summary-facts svg { margin-bottom:4px; color:var(--brand-text); }
+.dome-details .cabin-summary-facts dd { margin:0; color:var(--primary); font-size:clamp(12px, 3.35vw, 14px); line-height:1.6; }
+.dome-tour .explore-action {
+  gap:6px;
+  margin:3px auto 0;
+  width:auto;
+  padding:0 8px;
+  border:0;
+  background:none;
+  min-height:44px;
+  font-size:.9375rem;
+  font-weight:600;
+  color:var(--brand-text);
+}
+.dome-tour .explore-action:hover { text-decoration:underline; }
+.dome-tour .explore-action svg { width:17px; }
+.dome-tour .explore-action svg:last-child { width:14px; }
+.dome-amenities { container-type:inline-size; margin:10px 0; }
+.dome-amenities h2 { margin-bottom:9px; font-size:16px; font-weight:700; }
+.dome-amenities .dome-highlights {
+  gap:4px clamp(10px, 4.5cqi, 24px);
+  font-size:clamp(12px, 3.95cqi, 15.6px);
+  line-height:1.55;
+}
+.dome-amenities .dome-highlights svg { width:1.3em; height:1.3em; }
+.dome-amenities svg { color:var(--brand-text); }
+.dome-amenities .dome-equipment {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px 14px;
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid #e3ecef;
+}
+.dome-equipment li { font-size:13px; color:#425f6d; }
+.dome-details .detail-accordion { margin-top:16px; border-top:1px solid var(--border); }
+.dome-details .detail-accordion [data-slot=accordion-trigger] { min-height:52px; padding:15px 0; }
+@media (max-width:369px) {
+  .dome-facts { column-gap:9px; font-size:12px; }
+  .dome-amenities .dome-equipment { gap:6px; }
+}
+@media (max-width:699px) {
+  /* Leave room for the title above the fixed booking controls. */
+  .detail-layout:has(.dome-details) .gallery-block {
+    margin-inline:auto;
+    max-width:clamp(176px, calc(100svh - 386px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 100%);
+  }
+}
 
 .stay-card--booking .stay-card-details { display:inline-block; margin-block-start:8px; }
 .stay-features .stay-feature-accent { color:var(--brand-text); }

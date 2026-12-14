@@ -1,6 +1,6 @@
 "use client";
 
-import { Armchair, Bath, BedDouble, Map, Check, ChefHat, ChevronLeft, Clock3, DoorOpen, UsersRound, Home, Info, ShieldCheck, Waves, Wifi, Volleyball } from "lucide-react";
+import { Armchair, Bath, BedDouble, Car, Check, ChefHat, ChevronLeft, Clock3, Home, Info, ShieldCheck, Speaker, Toilet, Tv, UsersRound, Volleyball, Waves, Wifi } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Exploration } from "./guide-exploration";
 import reference from "./guide-reference.json";
@@ -12,15 +12,30 @@ import { chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } from "./
 type Cabin = typeof cabinData[number];
 const guests = (value: number) => value === 2 ? "حتى ضيفين" : `حتى ${value} ${value <= 10 ? "ضيوف" : "ضيفًا"}`;
 
-const domeHighlights = ["بانيو داخلي بغرفة النوم", "جاكوزي وسرير تشميس داخل المسبح"];
 const resortSummaryHighlights: Partial<Record<number, string[]>> = {
-  1: domeHighlights,
   2: ["بانيو خارجي بخصوصية كاملة"],
   3: ["صالة داخلية واسعة", "باب داخلي يربط برويال"],
   9: ["أكبر أكواخ المنتجع", "باب داخلي يربط بالكلاسيكي"],
   10: ["واجهات زجاجية تطل على الحديقة الخاصة", "جاكوزي داخلي بغرفة النوم"],
-  12: domeHighlights,
 };
+
+function DomeAmenities({ cabin, headingId }: { cabin: Cabin; headingId: string }) {
+  return <section className="dome-amenities" aria-labelledby={headingId}>
+    <h2 id={headingId}>مميزات الإقامة</h2>
+    <ul className="dome-highlights">
+      <li><Bath size={18}/>بانيو في غرفة النوم</li>
+      <li><Waves size={18}/>جاكوزي في المسبح الخاص</li>
+    </ul>
+    <ul className="dome-equipment">
+      {cabin.stayFeatures.map(feature => {
+        if (feature.startsWith("غرفة سائق")) return null;
+        const soundbar = feature.includes("ساوند بار");
+        const Icon = feature.startsWith("واي فاي") ? Wifi : feature.startsWith("تلفزيون") ? Tv : soundbar ? Speaker : Check;
+        return <li key={feature}><Icon size={16}/>{soundbar ? "ساوند بار" : feature}</li>;
+      })}
+    </ul>
+  </section>;
+}
 
 function FeatureList({ items, compact }: { items: string[]; compact?: boolean }) {
   return <ul className={compact ? "detail-feature-list detail-feature-list-compact" : "detail-feature-list"}>{items.map(item => <li key={item}><Check size={17} /><span>
@@ -43,6 +58,9 @@ type Props = {
 
 export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظهرًا", simplified = false }: Props) {
   const isResort = cabin.property === "resort";
+  const isDome = cabin.kind === "dome";
+  const driverRoom = isDome && cabin.stayFeatures.find(feature => feature.startsWith("غرفة سائق"));
+  const BathroomIcon = isDome ? Toilet : Bath;
   const isChalet = cabin.property === "chalet";
   const isStayGroundFloor = cabin.property === "stay" && cabin.id === 20;
   
@@ -64,17 +82,22 @@ export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظه
   const amenities = [...new Set([...featuredAmenities, ...cabin.stayFeatures])];
   const amenitiesHeading = `cabin-${cabin.id}-amenities-heading`;
 
-  return <div className="detail-body cabin-complete-details">
+  return <div className={`detail-body cabin-complete-details${isDome ? " dome-details" : ""}`}>
     <div className="cabin-title">
       <div className="cabin-summary-heading"><h1>{cabin.name}</h1><span>{cabin.suitable}</span></div>
-      <VenueMapLink place={place} compact/>
+      {!isDome && <VenueMapLink place={place} compact/>}
     </div>
     <dl className="cabin-summary-facts" style={{gridTemplateColumns: "repeat(3, minmax(0, 1fr))"}}>
-      <div><dt><UsersRound aria-hidden="true" />سعة الضيوف</dt><dd>{guests(cabin.capacity)}</dd></div>
-      <div><dt><BedDouble aria-hidden="true" />غرف النوم</dt><dd>{cabin.rooms===1?"غرفة واحدة":"غرفتان"}</dd></div>
-      <div><dt><Bath aria-hidden="true" />الحمامات</dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
+      <div><dt><UsersRound aria-hidden="true" /><span>سعة الضيوف</span></dt><dd>{guests(cabin.capacity)}</dd></div>
+      <div><dt><BedDouble aria-hidden="true" /><span>غرف النوم</span></dt><dd>{cabin.rooms===1 ? (isDome ? "غرفة نوم" : "غرفة واحدة") : "غرفتان"}</dd></div>
+      <div><dt><BathroomIcon aria-hidden="true" /><span>الحمامات</span></dt><dd>{cabin.bathrooms===1?"حمام واحد":cabin.bathrooms===2?"حمامان":`${cabin.bathrooms} حمامات`}</dd></div>
     </dl>
-    {amenities.length > 0 && (
+    {isDome ? <>
+      {cabin.tourUrl && <div className="dome-tour">
+        <Exploration secondary title="جولة داخل الكوخ" url={cabin.tourUrl}/>
+      </div>}
+      <DomeAmenities cabin={cabin} headingId={amenitiesHeading}/>
+    </> : amenities.length > 0 && (
       <section className="cabin-amenities" aria-labelledby={amenitiesHeading}>
         <h2 id={amenitiesHeading}>مميزات الإقامة</h2>
         <ul className="cabin-amenities-strip" tabIndex={0} aria-labelledby={amenitiesHeading}>
@@ -91,8 +114,8 @@ export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظه
       </section>
     )}
 
-    {isResort && !simplified && highlights.length > 0 && <section className="cabin-highlights" aria-label="أبرز المميزات"><h2>أبرز المميزات</h2><ul>{highlights.map(feature => <li key={feature}><Check size={16}/>{feature}</li>)}</ul></section>}
-    {isResort && !simplified && cabin.tourUrl && <Exploration secondary title={`استكشفوا مرافق ${cabin.name.replace(/ [12]$/,'')} من الداخل`} url={cabin.tourUrl}/>}
+    {isResort && !isDome && !simplified && highlights.length > 0 && <section className="cabin-highlights" aria-label="أبرز المميزات"><h2>أبرز المميزات</h2><ul>{highlights.map(feature => <li key={feature}><Check size={16}/>{feature}</li>)}</ul></section>}
+    {isResort && !isDome && !simplified && cabin.tourUrl && <Exploration secondary title={`استكشفوا مرافق ${cabin.name.replace(/ [12]$/,'')} من الداخل`} url={cabin.tourUrl}/>}
     {cabin.combinedNote && <aside className="cabin-combined-note"><strong>حجز الكوخين معا</strong><p>{cabin.combinedNote}</p></aside>}
     <Accordion type="multiple" className="detail-accordion">
       {isChalet ? <>
@@ -113,11 +136,12 @@ export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظه
         <AccordionContent><FeatureList items={cabin.kitchen} />{cabin.kitchenNote && <p className="detail-note"><Info size={17} />{cabin.kitchenNote}</p>}</AccordionContent></AccordionItem>
       <AccordionItem value="information"><AccordionTrigger><span><Clock3 size={21} />معلومات الإقامة</span></AccordionTrigger>
         <AccordionContent><div className="stay-times"><span>الدخول<strong>4 مساء</strong></span><span>الخروج<strong>{checkoutLabel}</strong></span></div>
+          {driverRoom && <p className="detail-note"><Car size={17}/>{driverRoom}</p>}
           {cabin.stayNotes?.map(note=><p key={note} className="detail-note"><Waves size={17}/>{note}</p>)}<button className="policy-row" onClick={onPolicy}>السياسات ومعلومات الإقامة <ChevronLeft size={18}/></button>
         </AccordionContent></AccordionItem>
     </Accordion>
     {isChalet && cabin.tourUrl && <Exploration secondary title="جولة داخل الشاليه" url={cabin.tourUrl}/>}
-    {isResort && simplified && cabin.tourUrl && <Exploration secondary title="جولة داخل الكوخ" url={cabin.tourUrl}/>}
+    {isResort && !isDome && simplified && cabin.tourUrl && <Exploration secondary title="جولة داخل الكوخ" url={cabin.tourUrl}/>}
     {isResort && <><p className="detail-note">{reference.garden.description}</p><Exploration secondary title="استكشف الحديقة المشتركة" url={reference.garden.tour}/></>}
   </div>;
 }

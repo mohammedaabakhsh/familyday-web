@@ -552,7 +552,16 @@ export default function Experience() {
  const resultCount = (id:string) => resultIds(id).filter(visibleResult).length;
  const isSearchHome = route.screen === "home";
  const dates = <div className="date-fields"><button onClick={() => openDates(null, false, "arrival")} aria-label="اختيار تاريخ الوصول"><CalendarDays size={21}/><span><small>{route.screen === "review" ? "الدخول · 4 عصرًا" : "الوصول"}</small><strong>{label(from)}</strong></span></button><button onClick={() => openDates(null, false, "departure")} aria-label="اختيار تاريخ المغادرة"><CalendarDays size={21}/><span><small>{route.screen === "review" ? `الخروج · ${resortBasePrice?.checkoutLabel ?? "12 ظهرًا"}` : "المغادرة"}</small><strong>{label(to)}</strong></span></button></div>;
- const summary = <section className="selection-summary">{selected ? <img src={selected.images[0]} alt=""/> : <span className="summary-placeholder"><Home/></span>}<div><small>{selectedPlace.shortName} · {selectedPlace.branch}</small><h2>{selectedName}</h2>{route.screen === "review" && selectedPlace.id==="resort" && <button className="text-button" onClick={()=>{editingCabin.current=true;setBrowseOffer(null);setBrowseExtension(0);navigate("availability","resort");}}>تعديل الكوخ</button>}{route.screen === "addons" && <button onClick={() => openDates()} aria-label="تعديل موعد الإقامة"><CalendarDays size={16}/>{hasDates ? `${label(from)} — ${label(to)}` : "تحديد موعد الإقامة"}</button>}</div></section>;
+ const showReviewMap = route.screen === "review" && selected?.kind === "dome" && Boolean(selectedPlace.mapUrl);
+ const summary = <section className="selection-summary">
+  {selected ? <img src={selected.images[0]} alt=""/> : <span className="summary-placeholder"><Home/></span>}
+  <div>
+   {!showReviewMap && <small>{selectedPlace.shortName} · {selectedPlace.branch}</small>}
+   <h2>{selectedName}</h2>
+   {route.screen === "review" && selectedPlace.id==="resort" && <button className="text-button" onClick={()=>{editingCabin.current=true;setBrowseOffer(null);setBrowseExtension(0);navigate("availability","resort");}}>تعديل الكوخ</button>}
+   {route.screen === "addons" && <button onClick={() => openDates()} aria-label="تعديل موعد الإقامة"><CalendarDays size={16}/>{hasDates ? `${label(from)} — ${label(to)}` : "تحديد موعد الإقامة"}</button>}
+  </div>
+ </section>;
  function progress() {
   if (!isBookingStep(route.screen)) return null;
   return <ResortBookingSteps current={route.screen} dateSelected={route.screen !== "cabin" && canSkipDate && !stayBlocked} onSelect={selectResortStep}/>;
@@ -562,6 +571,12 @@ export default function Experience() {
   const status=hasDates?getStayAvailability(key,availability):"unknown";
   const isChalet=c.property==="chalet";
   const isResort=c.property==="resort";
+  const isDome=c.kind==="dome";
+  const guestLimit=<span className="capacity"><UsersRound size={16}/>{capacity(c.capacity)}</span>;
+  const waterFeatures=isResort && <>
+   {c.bathSummary && <span className="stay-feature-accent"><Bath size={16}/>{c.id === 2 ? "بانيو خارجي بخصوصية كاملة" : c.bathSummary}</span>}
+   {c.quickFacts?.poolJacuzzi && <span className="stay-feature-accent"><Waves size={16}/>جاكوزي بالمسبح</span>}
+  </>;
   const offers=isResort ? RESORT_OFFERS : otherOffersFor(key);
   const price = <AccommodationCardPrice cabinId={key} from={from} to={to}/>;
   return <article className="stay-card stay-card--booking" key={key} data-unit-id={key}>
@@ -569,12 +584,15 @@ export default function Experience() {
    <button className="stay-open" onClick={()=>openSelection(key)} aria-label={"عرض تفاصيل "+c.name}>
     <div className="stay-image"><img src={c.images[0]} alt={c.name} loading={c.id===1||c.id===20?"eager":"lazy"}/>{hasDates&&status!=="unknown"&&<span className={"availability-badge "+status}>{status==="available"?"متاح":"غير متاح"}</span>}</div>
     <div className="stay-info">
-     <div className="stay-heading"><h3>{isChalet?"الشاليه":c.name}</h3><span className="capacity"><UsersRound size={16}/>{capacity(c.capacity)}</span></div>
-     <div className="stay-features">
-      <span><BedDouble size={16}/>{c.rooms === 1 ? "غرفة" : "غرفتان"}</span>
+     <div className="stay-heading">
+      <h3>{isChalet?"الشاليه":c.name}</h3>
+      {isDome ? <span className="stay-audience">{c.suitable}</span> : guestLimit}
+     </div>
+     <div className={isDome ? "stay-features dome-facts" : "stay-features"}>
+      {isDome && guestLimit}
+      <span><BedDouble size={16}/>{c.rooms === 1 ? (isDome ? "غرفة نوم" : "غرفة") : "غرفتان"}</span>
       <span><Toilet size={16}/>{c.bathrooms === 1 ? "حمام واحد" : c.bathrooms === 2 ? "حمامان" : `${c.bathrooms} حمامات`}</span>
-      {isResort && c.bathSummary && <span className="stay-feature-accent"><Bath size={16}/>{c.id === 2 ? "بانيو خارجي بخصوصية كاملة" : c.bathSummary}</span>}
-      {isResort && c.quickFacts?.poolJacuzzi && <span className="stay-feature-accent"><Waves size={16}/>جاكوزي بالمسبح</span>}
+      {isDome ? <span className="dome-highlights">{waterFeatures}</span> : waterFeatures}
       {isResort && (c.id === 3 || c.id === 9) && <span className="stay-feature-pair">
        <span className="stay-feature-accent">{c.id === 3 ? <><Armchair size={16} aria-hidden="true"/>صالة واسعة</> : <><Home size={16} aria-hidden="true"/>أكبر كوخ في المنتجع</>}</span>
        <span className="stay-feature-accent"><DoorOpen size={16} aria-hidden="true"/>إمكانية الربط مع {c.id === 3 ? "رويال" : "الكلاسيكي"}</span>
@@ -690,7 +708,14 @@ export default function Experience() {
   </div>
  </>}
 
- {route.screen === "review" && <>{progress()}<div className="page-intro"><h1>راجع اختياراتك</h1><p>المكان والموعد والإضافات في مكان واحد</p></div>{summary}<div className="review-grid"><section className="review-panel"><div className="section-heading"><h2>الموعد</h2>
+ {route.screen === "review" && <>{progress()}
+  <div className="page-intro">
+   <h1>راجع اختياراتك</h1>
+   <p>المكان والموعد والإضافات في مكان واحد</p>
+   {showReviewMap && <VenueMapLink place={selectedPlace}/>}
+  </div>
+  {summary}
+  <div className="review-grid"><section className="review-panel"><div className="section-heading"><h2>الموعد</h2>
     <button className="text-button" onClick={() => openDates()}>تعديل الموعد والعروض</button>
    </div>{dates}{selected && <div className="review-spec"><UsersRound size={20}/>{capacity(selected.capacity)}</div>}</section><section className="review-panel"><div className="section-heading"><h2>إضافاتك</h2><button className="text-button" onClick={() => navigate("addons", selectedKey)}>تعديل الإضافات</button></div>{activeAddons.length ? <ul className="addon-list">{selectedServices.map(item => {
  const quantity = addonQuantity(item, addonQuantities);

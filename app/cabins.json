@@ -2,6 +2,7 @@
   {
     "id": 1,
     "name": "بيت الدوم 1",
+    "kind": "dome",
     "quickFacts": {
       "beds": "سرير مزدوج",
       "poolDimensions": "7 × 4",
@@ -56,12 +57,13 @@
     ],
     "tourUrl": "/assets/site/visuals/dome-tour/index.html?from=details&cabin=1",
     "stayNotes": [
-      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
+      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
   },
   {
     "id": 12,
     "name": "بيت الدوم 2",
+    "kind": "dome",
     "quickFacts": {
       "beds": "سرير مزدوج",
       "poolDimensions": "7 × 4",
@@ -116,7 +118,7 @@
     ],
     "tourUrl": "/assets/site/visuals/dome-tour/index.html?from=details&cabin=12",
     "stayNotes": [
-      "يُسمح للأطفال باستخدام مسبح الكوخ بإشراف أهلهم. يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت"
+      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
   },
   {
