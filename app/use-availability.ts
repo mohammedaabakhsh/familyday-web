@@ -1,0 +1,24 @@
+import { useState, useEffect } from "react";
+import { loadAvailability, type AvailabilityResult } from "./availability";
+const emptyAvailability: AvailabilityResult = { connection: "not_configured", stays: [] };
+
+export function useAvailability(from: string, to: string, cabinId?: string, departureTime = "12:00") {
+  const [inventory, setInventory] = useState<{ key: string; result: AvailabilityResult } | null>(null);
+
+  const key = [from, to, cabinId ?? "", departureTime].join("/");
+  useEffect(() => {
+    if (!from || !to || from >= to) return;
+    const controller = new AbortController();
+    const update = (result: AvailabilityResult) => {
+      if (!controller.signal.aborted) setInventory({ key, result });
+    };
+    loadAvailability(
+      { arrival: from, departure: to, cabinId, arrivalTime: "16:00", departureTime },
+      controller.signal,
+    )
+      .then(update)
+      .catch(() => update({ connection: "error", stays: [] }));
+    return () => controller.abort();
+  }, [from, to, cabinId, departureTime, key]);
+  return inventory?.key === key ? inventory.result : emptyAvailability;
+}

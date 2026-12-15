@@ -12,16 +12,56 @@ export type StayRates = {
 export const DEMO_NIGHTLY_RATE = settings.demoNightly;
 
 type OtherVenue = "stay" | "chalet";
-export const OTHER_OFFERS: { id: string; venue: OtherVenue; title: string; discount: number; days: number[]; daysLabel: string; image: string }[] = [
-  { id: "stay-midweek", image: "/assets/sec1_1.webp", venue: "stay", title: "عرض وسط الأسبوع", discount: 25, days: [6, 0, 1, 2, 3], daysLabel: "السبت إلى الأربعاء" },
-  { id: "stay-thursday", image: "/assets/sec2_1.webp", venue: "stay", title: "عرض الخميس", discount: 10, days: [4], daysLabel: "الخميس" },
-  { id: "chalet-midweek", image: "/assets/imgs/chalet_2.webp", venue: "chalet", title: "عرض وسط الأسبوع", discount: 15, days: [6, 0, 1, 2, 3], daysLabel: "السبت إلى الأربعاء" },
-  { id: "chalet-weekend", image: "/assets/imgs/chalet_1.webp", venue: "chalet", title: "عرض نهاية الأسبوع", discount: 10, days: [4, 5], daysLabel: "الخميس والجمعة" },
+export const OTHER_OFFERS: {
+  id: string;
+  venue: OtherVenue;
+  title: string;
+  discount: number;
+  days: number[];
+  daysLabel: string;
+  image: string;
+}[] = [
+  {
+    id: "stay-midweek",
+    image: "/assets/sec1_1.webp",
+    venue: "stay",
+    title: "عرض وسط الأسبوع",
+    discount: 25,
+    days: [6, 0, 1, 2, 3],
+    daysLabel: "السبت إلى الأربعاء",
+  },
+  {
+    id: "stay-thursday",
+    image: "/assets/sec2_1.webp",
+    venue: "stay",
+    title: "عرض الخميس",
+    discount: 10,
+    days: [4],
+    daysLabel: "الخميس",
+  },
+  {
+    id: "chalet-midweek",
+    image: "/assets/imgs/chalet_2.webp",
+    venue: "chalet",
+    title: "عرض وسط الأسبوع",
+    discount: 15,
+    days: [6, 0, 1, 2, 3],
+    daysLabel: "السبت إلى الأربعاء",
+  },
+  {
+    id: "chalet-weekend",
+    image: "/assets/imgs/chalet_1.webp",
+    venue: "chalet",
+    title: "عرض نهاية الأسبوع",
+    discount: 10,
+    days: [4, 5],
+    daysLabel: "الخميس والجمعة",
+  },
 ];
 
 export function otherOffersFor(id: string) {
   const venue = id === "chalet" ? "chalet" : id === "20" || id === "21" ? "stay" : null;
-  return OTHER_OFFERS.filter(offer => offer.venue === venue);
+  return OTHER_OFFERS.filter((offer) => offer.venue === venue);
 }
 
 const day = 86_400_000;
@@ -40,46 +80,39 @@ export function getOtherNightlyRate(id: string, rates: StayRates = settings): nu
   if (id === "chalet") return DEMO_NIGHTLY_RATE;
   if (id === "20") return rates.firstSectionNightly;
   if (id === "21") return rates.secondSectionNightly;
-  if (id === "both" && validRate(rates.firstSectionNightly) && validRate(rates.secondSectionNightly)) return rates.firstSectionNightly + rates.secondSectionNightly;
+  if (id === "both" && validRate(rates.firstSectionNightly) && validRate(rates.secondSectionNightly))
+    return Math.round((rates.firstSectionNightly + rates.secondSectionNightly) * 100) / 100;
   return null;
 }
 
-// Display the active nightly offer before dates are selected; date-bound offers stay at the base rate until dates are known.
-export function getOtherOfferNightlyRate(id: string, rates: StayRates = settings): number | null {
-  const base = getOtherNightlyRate(id, rates);
-  if (!validRate(base)) return null;
-  const offers = otherOffersFor(id);
-  if (offers.length) return Math.round(base * (100 - Math.max(...offers.map(offer => offer.discount)))) / 100;
-  if (id === "both" && !rates.firstOfferNight && !rates.lastOfferNight && validRate(rates.bothSectionsNightly)) return Math.min(base, rates.bothSectionsNightly);
-  return base;
-}
-
 export function stayQuote(id: string, from: string, to: string, rates: StayRates = settings) {
-  const arrival = dateNumber(from), departure = dateNumber(to);
+  const arrival = dateNumber(from),
+    departure = dateNumber(to);
   const nights = departure - arrival;
   if (!(nights > 0)) return null;
   const base = getOtherNightlyRate(id, rates);
   if (!validRate(base)) return null;
   const original = Math.round(base * nights * 100) / 100;
   const special = rates.bothSectionsNightly;
-  const discount = otherOffersFor(id).find(offer => {
-    for (let night = arrival; night < departure; night++) {
-      if (!offer.days.includes(new Date(night * day).getUTCDay())) return false;
-    }
-    return true;
-  })?.discount ?? 0;
+  const discount =
+    otherOffersFor(id).find((offer) => {
+      for (let night = arrival; night < departure; night++) {
+        if (!offer.days.includes(new Date(night * day).getUTCDay())) return false;
+      }
+      return true;
+    })?.discount ?? 0;
   let savings = Math.round(original * discount) / 100;
   if (id === "both" && validRate(special) && special < base) {
     const start = rates.firstOfferNight ? Math.max(arrival, dateNumber(rates.firstOfferNight)) : arrival;
     const end = rates.lastOfferNight ? Math.min(departure, dateNumber(rates.lastOfferNight) + 1) : departure;
     if (end > start) savings = Math.round((end - start) * (base - special) * 100) / 100;
   }
-  return {original, savings, amount: Math.round((original - savings) * 100) / 100};
+  return { original, savings, amount: Math.round((original - savings) * 100) / 100 };
 }
 
 export function sectionAvailability(id: string, result: AvailabilityResult) {
   if (id !== "both") return getStayAvailability(id, result);
-  const states = ["20", "21"].map(key => getStayAvailability(key, result));
+  const states = ["20", "21"].map((key) => getStayAvailability(key, result));
   if (states.includes("unavailable")) return "unavailable";
-  return states.every(state => state === "available") ? "available" : "unknown";
+  return states.every((state) => state === "available") ? "available" : "unknown";
 }

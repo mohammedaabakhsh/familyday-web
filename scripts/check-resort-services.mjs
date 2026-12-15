@@ -11,21 +11,31 @@ const vite = await createServer({
 });
 try {
   const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/booking-addons.ts");
-  const { changeAddon, EMPTY_ADDONS, addonLinePrice, includedUnits } = await vite.ssrLoadModule("/app/addon-selection.ts");
+  const { changeAddon, EMPTY_ADDONS, addonLinePrice, includedUnits } =
+    await vite.ssrLoadModule("/app/addon-selection.ts");
   const { readBookingDraft, DRAFT_TTL } = await vite.ssrLoadModule("/app/booking-draft.ts");
-  const { getResortPrice, getNightlyRate, calendarNightlyPrice } = await vite.ssrLoadModule("/app/resort-pricing.ts");
+  const { getResortPrice, getNightlyRate, calendarNightlyPrice } =
+    await vite.ssrLoadModule("/app/resort-pricing.ts");
   const { pickNightlyDate, parseDate } = await vite.ssrLoadModule("/app/booking-dates.ts");
   const range = { from: parseDate("2026-12-20"), to: parseDate("2026-12-24") };
-  const day = n => new Date(2026, 11, n);
+  const day = (n) => new Date(2026, 11, n);
   assert.deepEqual(pickNightlyDate(range, "arrival", day(21)), { from: day(21), to: range.to });
   assert.deepEqual(pickNightlyDate(range, "departure", day(23)), { from: range.from, to: day(23) });
   assert.deepEqual(pickNightlyDate(range, "departure", day(20)), range);
   assert.equal(pickNightlyDate(range, "arrival", day(24)).to, undefined);
   assert.equal(pickNightlyDate(range, null, day(19)).to, undefined);
   for (const [extensionHours, checkoutLabel, extensionAmount] of [
-    [0, "2 ليلًا", 0], [3, "5 صباحًا", 120], [8, "10 صباحًا", 320],
+    [0, "2 ليلًا", 0],
+    [3, "5 صباحًا", 120],
+    [8, "10 صباحًا", 320],
   ]) {
-    const quote = getResortPrice("2026-12-20", "2026-12-21", [], {}, { cabinId: "1", offerId: "ten-hours", extensionHours });
+    const quote = getResortPrice(
+      "2026-12-20",
+      "2026-12-21",
+      [],
+      {},
+      { cabinId: "1", offerId: "ten-hours", extensionHours },
+    );
     assert.equal(quote.checkoutLabel, checkoutLabel);
     assert.equal(quote.extensionAmount, extensionAmount);
     assert.equal(quote.total, 467.5 + extensionAmount);
@@ -43,19 +53,36 @@ try {
       }
     }
   }
-  assert.equal(calendarNightlyPrice("1","2026-12-06"),850);
-  assert.equal(calendarNightlyPrice("1","2026-12-06","ten-hours"),467.5);
-  assert.equal(calendarNightlyPrice("1","2026-12-06","midweek"),680);
-  assert.equal(calendarNightlyPrice("1","2026-12-10","midweek"),850);
-  assert.equal(calendarNightlyPrice("both","2026-12-06"),1700);
-  assert.equal(calendarNightlyPrice("chalet","2026-12-06"),722.5);
-  assert.equal(calendarNightlyPrice("12","2026-12-06"),850);
+  assert.equal(calendarNightlyPrice("1", "2026-12-06"), 850);
+  assert.equal(calendarNightlyPrice("1", "2026-12-06", "ten-hours"), 467.5);
+  assert.equal(calendarNightlyPrice("1", "2026-12-06", "midweek"), 680);
+  assert.equal(calendarNightlyPrice("1", "2026-12-10", "midweek"), 850);
+  const settings = JSON.parse(readFileSync("app/stay-offer.json", "utf8"));
+  const firstRate = settings.firstSectionNightly,
+    secondRate = settings.secondSectionNightly;
+  for (const rate of [firstRate, secondRate, settings.demoNightly])
+    assert.ok(Number.isFinite(rate) && rate > 0);
+  const round = (value) => Math.round(value * 100) / 100;
+  const combinedRate = round(firstRate + secondRate);
+  const afterDiscount = (rate, pct) => round(rate - Math.round(rate * pct) / 100);
+  const baseFor = (id) => (id === "20" ? firstRate : id === "21" ? secondRate : 850);
+  assert.equal(getResortPrice("2026-02-30", "2026-03-04", [], {}, { cabinId: "1" }), null);
+  assert.equal(calendarNightlyPrice("1", "2026-02-30"), null);
+  assert.equal(calendarNightlyPrice("chalet", "2026-12-06"), 722.5);
+  assert.equal(calendarNightlyPrice("12", "2026-12-06"), 850);
   const { stayQuote, sectionAvailability } = await vite.ssrLoadModule("/app/stay-pricing.ts");
-  const { summarizeAvailability } = await vite.ssrLoadModule("/app/availability.ts");
-  const { selectCardOffer, getAccommodationCardPrice } = await vite.ssrLoadModule("/app/resort-price.tsx");
-  for (const [id, amount] of [["1",467.5],["12",467.5],["13",467.5],["20",637.5],["21",637.5],["chalet",722.5]]) {
+  const { getStayAvailability } = await vite.ssrLoadModule("/app/availability.ts");
+  const { eligibleCardOffers, getAccommodationCardPrice } = await vite.ssrLoadModule("/app/resort-price.tsx");
+  for (const [id, amount] of [
+    ["1", 467.5],
+    ["12", 467.5],
+    ["13", 467.5],
+    ["20", afterDiscount(firstRate, 25)],
+    ["21", afterDiscount(secondRate, 25)],
+    ["chalet", 722.5],
+  ]) {
     const card = getAccommodationCardPrice(id);
-    assert.equal(card.base, 850);
+    assert.equal(card.base, baseFor(id));
     assert.equal(card.amount, amount);
   }
   // A single offer must cover all nights. The departure day itself is excluded.
@@ -66,55 +93,148 @@ try {
     ["1", "2026-12-18", "2026-12-19", 765],
     ["1", "2026-12-19", "2026-12-20", 680],
     ["1", "2026-12-17", "2026-12-19", 850],
-    ["20", "2026-12-17", "2026-12-18", 765],
-    ["21", "2026-12-18", "2026-12-19", 850],
+    ["20", "2026-12-17", "2026-12-18", afterDiscount(firstRate, 10)],
+    ["21", "2026-12-18", "2026-12-19", secondRate],
     ["chalet", "2026-12-17", "2026-12-19", 765],
     ["chalet", "2026-12-18", "2026-12-20", 850],
   ]) {
-    assert.deepEqual(getAccommodationCardPrice(id, start, end), { base: 850, amount, unit });
+    assert.deepEqual(getAccommodationCardPrice(id, start, end), { base: baseFor(id), amount, unit });
   }
-  assert.equal(selectCardOffer("1","2026-12-06","2026-12-07",false),undefined);
-  assert.equal(selectCardOffer("1","2026-12-06","2026-12-07",false,"midweek")?.id,"midweek");
+  assert.deepEqual(eligibleCardOffers("20", "2026-12-18", "2026-12-19"), []);
+  assert.deepEqual(
+    eligibleCardOffers("chalet", "2026-12-17", "2026-12-19").map((o) => o.id),
+    ["chalet-weekend"],
+  );
   const { matchingResortOffers } = await vite.ssrLoadModule("/app/resort-offers.ts");
-  assert.deepEqual(summarizeAvailability(["1","2","3"],{connection:"connected",stays:[{id:"1",status:"available"},{id:"2",status:"unavailable"}]}),{available:1,unavailable:1,unknown:1});
-  assert.deepEqual(summarizeAvailability(["1","2"],{connection:"not_configured",stays:[]}),{available:0,unavailable:0,unknown:2});
-  assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-07","1").map(o=>o.id),["ten-hours","midweek"]);
-  assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-08","1").map(o=>o.id),["midweek"]);
-  assert.deepEqual(matchingResortOffers("2026-12-12","2026-12-13","1").map(o=>o.id),["midweek"]);
-  assert.deepEqual(matchingResortOffers("2026-12-11","2026-12-12","1").map(o=>o.id),["friday"]);
-  assert.deepEqual(matchingResortOffers("2026-12-06","2026-12-07","20"),[]);
-  assert.equal(getResortPrice("2026-12-06","2026-12-07",[],{},{cabinId:"1",offerId:"midweek"}).total,680);
-  assert.equal(calendarNightlyPrice("1","2026-12-10","thursday"),722.5);
-  assert.equal(calendarNightlyPrice("1","2026-12-11","friday"),765);
-  assert.deepEqual(matchingResortOffers("2026-12-10","2026-12-11","1").map(o=>o.id),["thursday"]);
-  assert.deepEqual(matchingResortOffers("2026-12-10","2026-12-12","1"),[]);
-  assert.equal(stayQuote("20","2026-12-10","2026-12-11").amount,765);
-  assert.equal(stayQuote("21","2026-12-10","2026-12-11").amount,765);
-  assert.equal(stayQuote("chalet","2026-12-10","2026-12-12").amount,1530);
-  assert.equal(getResortPrice("2026-12-10","2026-12-11",[],{},{cabinId:"20",otherOfferId:null}).total,850);
-  assert.equal(getResortPrice("2026-12-10","2026-12-11",[],{},{cabinId:"20",otherOfferId:"stay-thursday"}).total,765);
-  assert.ok(getResortPrice("2026-12-10","2026-12-11",[],{},{cabinId:"20",otherOfferId:"stay-midweek"}).offerIssue);
-  assert.equal(getResortPrice("2026-12-10","2026-12-12",[],{},{cabinId:"chalet",otherOfferId:"chalet-weekend"}).total,1530);
-  assert.equal(getResortPrice("2026-12-10","2026-12-12",[],{},{cabinId:"chalet",otherOfferId:null}).total,1700);
-  assert.equal(getResortPrice("2026-12-10","2026-12-11",[],{},{cabinId:"20",otherOfferId:"chalet-weekend"}).total,850);
-  const rates = { firstSectionNightly: 400, secondSectionNightly: 450, bothSectionsNightly: 700, firstOfferNight: "2027-01-01", lastOfferNight: "2027-01-02" };
-  assert.deepEqual(stayQuote("both","2026-12-31","2027-01-04",rates),{original:3400,savings:300,amount:3100});
-  assert.equal(stayQuote("both","2027-01-03","2027-01-04",rates).amount,850);
-  assert.equal(stayQuote("20","2027-01-01","2027-01-02",rates).amount,400);
-  assert.equal(stayQuote("both","2027-01-01","2027-01-02",{...rates,firstSectionNightly:null}),null);
-  for (const [id, rate] of [["20",850],["21",850],["both",1700],["chalet",850]]) {
-    assert.equal(getNightlyRate(id),rate);
-    const price = getResortPrice("2026-12-06","2026-12-08",[],{},{cabinId:id,offerId:"midweek"});
-    assert.equal(price.total,id==="both"?3400:id==="chalet"?1445:1275);
-    assert.equal(price.offer,null);
-    assert.equal(price.preview,true);
+  const inventory = {
+    connection: "connected",
+    stays: [
+      { id: "1", status: "available" },
+      { id: "2", status: "unavailable" },
+    ],
+  };
+  assert.deepEqual(
+    ["1", "2", "3"].map((id) => getStayAvailability(id, inventory)),
+    ["available", "unavailable", "unknown"],
+  );
+  assert.equal(getStayAvailability("1", { ...inventory, connection: "error" }), "unknown");
+  assert.equal(getStayAvailability("1", { ...inventory, connection: "not_configured" }), "unknown");
+  assert.deepEqual(
+    matchingResortOffers("2026-12-06", "2026-12-07", "1").map((o) => o.id),
+    ["ten-hours", "midweek"],
+  );
+  assert.deepEqual(
+    matchingResortOffers("2026-12-06", "2026-12-08", "1").map((o) => o.id),
+    ["midweek"],
+  );
+  assert.deepEqual(
+    matchingResortOffers("2026-12-12", "2026-12-13", "1").map((o) => o.id),
+    ["midweek"],
+  );
+  assert.deepEqual(
+    matchingResortOffers("2026-12-11", "2026-12-12", "1").map((o) => o.id),
+    ["friday"],
+  );
+  assert.deepEqual(matchingResortOffers("2026-12-06", "2026-12-07", "20"), []);
+  assert.equal(
+    getResortPrice("2026-12-06", "2026-12-07", [], {}, { cabinId: "1", offerId: "midweek" }).total,
+    680,
+  );
+  assert.equal(calendarNightlyPrice("1", "2026-12-10", "thursday"), 722.5);
+  assert.equal(calendarNightlyPrice("1", "2026-12-11", "friday"), 765);
+  assert.deepEqual(
+    matchingResortOffers("2026-12-10", "2026-12-11", "1").map((o) => o.id),
+    ["thursday"],
+  );
+  assert.deepEqual(matchingResortOffers("2026-12-10", "2026-12-12", "1"), []);
+  assert.equal(stayQuote("20", "2026-12-10", "2026-12-11").amount, afterDiscount(firstRate, 10));
+  assert.equal(stayQuote("21", "2026-12-10", "2026-12-11").amount, afterDiscount(secondRate, 10));
+  assert.equal(stayQuote("chalet", "2026-12-10", "2026-12-12").amount, 1530);
+  assert.equal(
+    getResortPrice("2026-12-10", "2026-12-11", [], {}, { cabinId: "20", otherOfferId: null }).total,
+    firstRate,
+  );
+  assert.equal(
+    getResortPrice("2026-12-10", "2026-12-11", [], {}, { cabinId: "20", otherOfferId: "stay-thursday" })
+      .total,
+    afterDiscount(firstRate, 10),
+  );
+  assert.ok(
+    getResortPrice("2026-12-10", "2026-12-11", [], {}, { cabinId: "20", otherOfferId: "stay-midweek" })
+      .offerIssue,
+  );
+  assert.equal(
+    getResortPrice("2026-12-10", "2026-12-12", [], {}, { cabinId: "chalet", otherOfferId: "chalet-weekend" })
+      .total,
+    1530,
+  );
+  assert.equal(
+    getResortPrice("2026-12-10", "2026-12-12", [], {}, { cabinId: "chalet", otherOfferId: null }).total,
+    1700,
+  );
+  assert.equal(
+    getResortPrice("2026-12-10", "2026-12-11", [], {}, { cabinId: "20", otherOfferId: "chalet-weekend" })
+      .total,
+    firstRate,
+  );
+  const rates = {
+    firstSectionNightly: 400,
+    secondSectionNightly: 450,
+    bothSectionsNightly: 700,
+    firstOfferNight: "2027-01-01",
+    lastOfferNight: "2027-01-02",
+  };
+  assert.deepEqual(stayQuote("both", "2026-12-31", "2027-01-04", rates), {
+    original: 3400,
+    savings: 300,
+    amount: 3100,
+  });
+  assert.equal(stayQuote("both", "2027-01-03", "2027-01-04", rates).amount, 850);
+  assert.equal(stayQuote("20", "2027-01-01", "2027-01-02", rates).amount, 400);
+  assert.equal(stayQuote("both", "2027-01-01", "2027-01-02", { ...rates, firstSectionNightly: null }), null);
+  for (const [id, rate] of [
+    ["20", firstRate],
+    ["21", secondRate],
+    ["both", combinedRate],
+    ["chalet", 850],
+  ]) {
+    assert.equal(getNightlyRate(id), rate);
+    const price = getResortPrice("2026-12-06", "2026-12-08", [], {}, { cabinId: id, offerId: "midweek" });
+    assert.equal(
+      price.total,
+      id === "both"
+        ? stayQuote(id, "2026-12-06", "2026-12-08").amount
+        : id === "chalet"
+          ? 1445
+          : afterDiscount(round(rate * 2), 25),
+    );
+    assert.equal(price.offer, null);
+    assert.equal(price.preview, true);
   }
-  for (const [first,second,expected] of [["available","available","available"],["available","unknown","unknown"],["unknown","unavailable","unavailable"]]) {
-    assert.equal(sectionAvailability("both",{connection:"connected",stays:[{id:"20",status:first},{id:"21",status:second}]}),expected);
+  for (const [first, second, expected] of [
+    ["available", "available", "available"],
+    ["available", "unknown", "unknown"],
+    ["unknown", "unavailable", "unavailable"],
+  ]) {
+    assert.equal(
+      sectionAvailability("both", {
+        connection: "connected",
+        stays: [
+          { id: "20", status: first },
+          { id: "21", status: second },
+        ],
+      }),
+      expected,
+    );
   }
   const { readRoute, routeHash, isBookingStep } = await vite.ssrLoadModule("/app/booking-navigation.ts");
   for (const resume of [undefined, "review", "cabin"]) {
-    assert.deepEqual(readRoute(routeHash("dates", "1", resume), "departure"), { screen: "dates", id: "1", resume, field: "departure" });
+    assert.deepEqual(readRoute(routeHash("dates", "1", resume), "departure"), {
+      screen: "dates",
+      id: "1",
+      resume,
+      field: "departure",
+    });
   }
   assert.equal(readRoute("#dates/1/other", "invalid").resume, undefined);
   assert.deepEqual(readRoute(routeHash("account-info", "faq")), { screen: "account-info", id: "faq" });
@@ -123,14 +243,14 @@ try {
   assert.deepEqual(readRoute("#addons/12"), { screen: "addons", id: "12" });
   assert.ok(isBookingStep("dates"));
   assert.ok(!isBookingStep("services"));
-  const catalog = new Map(BOOKING_ADDONS.map(item => [item.id, item]));
+  const catalog = new Map(BOOKING_ADDONS.map((item) => [item.id, item]));
   let selection = EMPTY_ADDONS;
   function choose(id, count = 1) {
     assert.ok(catalog.has(id), id);
     selection = changeAddon(selection, catalog.get(id), count);
   }
   function checkExtras(expected) {
-    const items = selection.ids.map(id => catalog.get(id));
+    const items = selection.ids.map((id) => catalog.get(id));
     const included = includedUnits(items, selection.quantities);
     const review = items.reduce((sum, item) => sum + addonLinePrice(item, selection.quantities, included), 0);
     const price = getResortPrice("2026-11-22", "2026-11-24", items, selection.quantities, { cabinId: "1" });
@@ -141,15 +261,33 @@ try {
 
   choose("saudi-hospitality");
   choose("ice-box");
-  const oneNight = getResortPrice("2026-11-22", "2026-11-23", selection.ids.map(id => catalog.get(id)), selection.quantities, { cabinId: "1" });
+  const oneNight = getResortPrice(
+    "2026-11-22",
+    "2026-11-23",
+    selection.ids.map((id) => catalog.get(id)),
+    selection.quantities,
+    { cabinId: "1" },
+  );
   assert.deepEqual([oneNight.stayAmount, oneNight.extrasAmount, oneNight.total], [850, 84, 934]);
-  const twoNights = getResortPrice("2026-11-22", "2026-11-24", selection.ids.map(id => catalog.get(id)), selection.quantities, { cabinId: "1" });
+  const twoNights = getResortPrice(
+    "2026-11-22",
+    "2026-11-24",
+    selection.ids.map((id) => catalog.get(id)),
+    selection.quantities,
+    { cabinId: "1" },
+  );
   assert.deepEqual([twoNights.stayAmount, twoNights.extrasAmount, twoNights.total], [1700, 84, 1784]);
   choose("ice-box", 0);
   checkExtras(59);
   choose("saudi-hospitality", 0);
   checkExtras(0);
 
+  choose("tent");
+  choose("seating-cake");
+  choose("seating-8");
+  assert.deepEqual([...selection.ids].sort(), ["seating-8", "seating-cake"]);
+  choose("seating-8", 0);
+  assert.deepEqual(selection.ids, []);
   choose("dining-6-plain");
   choose("dining-12-decorated");
   assert.deepEqual(selection.ids, ["dining-12-decorated"]);
@@ -187,19 +325,42 @@ try {
   choose("cinema-late");
   checkExtras(270);
 
-  const draft = JSON.stringify({ version: 1, savedAt: 1000, selectedKey: "1", from: "2026-11-22", to: "2026-11-24",
+  const draft = JSON.stringify({
+    version: 1,
+    savedAt: 1000,
+    selectedKey: "1",
+    from: "2026-11-22",
+    to: "2026-11-24",
     addons: ["hospitality-complete", "decor", "extra-bed", "ice-box", "ice-box", "unknown", "water-game"],
-    addonQuantities: { "ice-box": 2 } });
+    addonQuantities: { "ice-box": 2 },
+  });
   const recovered = readBookingDraft(draft, "2026-11-18", 1100);
   assert.deepEqual(recovered.addons, ["ice-box"]);
   assert.deepEqual(recovered.addonQuantities, { "ice-box": 2 });
   assert.equal(recovered.from, "2026-11-22");
 
-  const restore = (selectedKey, otherOfferId, changes = {}, now = 1100) => readBookingDraft(JSON.stringify({
-    version: 1, savedAt: 1000, selectedKey, offerCabinId: selectedKey, otherOfferId,
-    from: "2026-12-13", to: "2026-12-14", addons: ["water-game", "ice-box", "water-game"],
-    addonQuantities: { "ice-box": 2 }, resortExtensionHours: 4, ...changes,
-  }), "2026-12-11", now);
+  const restore = (selectedKey, otherOfferId, changes = {}, now = 1100) =>
+    readBookingDraft(
+      JSON.stringify({
+        version: 1,
+        savedAt: 1000,
+        selectedKey,
+        offerCabinId: selectedKey,
+        otherOfferId,
+        from: "2026-12-13",
+        to: "2026-12-14",
+        addons: ["water-game", "ice-box", "water-game"],
+        addonQuantities: { "ice-box": 2 },
+        resortExtensionHours: 4,
+        ...changes,
+      }),
+      "2026-12-11",
+      now,
+    );
+  assert.deepEqual(
+    restore("1", null, { addons: ["games-box", "games-table", "bbq-chicken-coal", "ice-box"] }).addons,
+    ["ice-box"],
+  );
   const upper = restore("21", "stay-midweek");
   assert.deepEqual(upper.addons, ["water-game"]);
   assert.deepEqual(upper.addonQuantities, {});
@@ -214,13 +375,21 @@ try {
   assert.equal(restore("21", "chalet-midweek").otherOfferId, null);
   assert.equal(restore("21", "stay-midweek", { offerCabinId: "20" }).otherOfferId, null);
   assert.equal(restore("chalet", "chalet-midweek", { from: "2026-12-10" }).otherOfferId, null);
+  const stale = restore("21", null, { from: "2026-12-10" });
+  assert.equal(stale.from, "");
+  assert.deepEqual(stale.addons, []);
+  assert.deepEqual(stale.addonQuantities, {});
   assert.equal(restore("21", null, {}, 1000 + DRAFT_TTL), null);
   assert.equal(restore("unknown", null), null);
   const shortStay = restore("1", null, { resortOfferId: "ten-hours" });
   assert.equal(shortStay.resortExtensionHours, 4);
   assert.equal(shortStay.resortOfferId, "ten-hours");
   // A saved price is only valid for the selected unit and the full date range.
-  for (const [unit, plan] of [["chalet", "chalet-midweek"], ["21", "stay-midweek"], ["1", "midweek"]]) {
+  for (const [unit, plan] of [
+    ["chalet", "chalet-midweek"],
+    ["21", "stay-midweek"],
+    ["1", "midweek"],
+  ]) {
     const invalid = restore(unit, plan, { resortOfferId: plan, to: "2026-12-18" });
     assert.equal(invalid.to, "2026-12-18");
     assert.equal(invalid.offerCabinId, null);
@@ -233,11 +402,34 @@ try {
   assert.equal(extendedRange.resortExtensionHours, 0);
 
   const units = JSON.parse(readFileSync("app/cabins.json", "utf8"));
-  const cabins = units.filter(c => c.property === "resort");
-  const { chalet, chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } = await vite.ssrLoadModule("/app/chalet-data.ts");
+  const cabins = units.filter((c) => c.property === "resort");
+  const { chalet, chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } =
+    await vite.ssrLoadModule("/app/chalet-data.ts");
   const { stayHighlights, stayFacts } = await vite.ssrLoadModule("/app/stay-summary.ts");
   const stays = [...units, chalet];
-  assert.deepEqual(Object.keys(stayHighlights).sort(), stays.map(unit => String(unit.id)).sort());
+  // Cover each arrival weekday and 1–8 nights for every bookable unit.
+  const dateKey = (i) => new Date(Date.UTC(2026, 11, 6 + i)).toISOString().slice(0, 10);
+  for (const unit of stays) {
+    const id = unit.property === "chalet" ? "chalet" : String(unit.id);
+    for (let start = 0; start < 7; start++)
+      for (let nights = 1; nights <= 8; nights++) {
+        const from = dateKey(start),
+          to = dateKey(start + nights);
+        const offers = eligibleCardOffers(id, from, to);
+        const [best] = offers.sort((a, b) => b.discount - a.discount);
+        const card = getAccommodationCardPrice(id, from, to);
+        const context =
+          unit.property === "resort"
+            ? { cabinId: id, offerId: best?.id ?? null }
+            : { cabinId: id, otherOfferId: best?.id ?? null };
+        const review = getResortPrice(from, to, [], {}, context);
+        assert.equal(review.offerIssue, null, unit.name);
+        assert.equal(card.amount, afterDiscount(card.base, best?.discount ?? 0), unit.name);
+        assert.equal(review.total, afterDiscount(round(card.base * nights), best?.discount ?? 0), unit.name);
+        assert.equal(review.nights, nights);
+      }
+  }
+  assert.deepEqual(Object.keys(stayHighlights).sort(), stays.map((unit) => String(unit.id)).sort());
   for (const unit of stays) {
     const highlights = stayHighlights[unit.id];
     assert.ok(highlights.length >= 1 && highlights.length <= 2, unit.name);
@@ -253,19 +445,31 @@ try {
   assert.deepEqual(stayHighlights[4], stayHighlights[13]);
   assert.match(stayHighlights[1][1].detail, /جاكوزي في المسبح/);
   assert.match(stayHighlights[10][1].detail, /جاكوزي في غرفة النوم/);
-  for (const section of units.filter(c => c.property === "stay")) {
+  for (const section of units.filter((c) => c.property === "stay")) {
     assert.equal(section.bathrooms, 4);
     assert.ok(section.indoor.includes("3 حمامات داخلية") && section.outdoor.includes("حمام خارجي"));
-    assert.equal(section.outdoorNotes.some(note => /الزحليقة.*برسوم إضافية/.test(note)), section.id === 21);
+    assert.equal(
+      section.outdoorNotes.some((note) => /الزحليقة.*برسوم إضافية/.test(note)),
+      section.id === 21,
+    );
   }
   assert.deepEqual([chalet.capacity, chalet.rooms, chalet.bathrooms], [15, 2, 3]);
   assert.equal(chalet.images.length, 2);
-  assert.ok(chalet.images.every(image => image.startsWith("/assets/imgs/chalet_") && existsSync("public" + image)));
+  assert.ok(
+    chalet.images.every((image) => image.startsWith("/assets/imgs/chalet_") && existsSync("public" + image)),
+  );
   assert.ok(existsSync("public" + chalet.tourUrl.split("?")[0]));
-  for (const file of ["cabins.json", "chalet-data.ts", "guide-reference.json", "guest-service-guide.json", "resort-service-catalog.json"]) {
+  for (const file of [
+    "cabins.json",
+    "chalet-data.ts",
+    "guide-reference.json",
+    "guest-service-guide.json",
+    "resort-service-catalog.json",
+  ]) {
     const source = readFileSync("app/" + file, "utf8");
     assert.ok(!source.includes("familydaystay.com"), file + " must not load the guide site");
-    for (const [, asset] of source.matchAll(/"(\/assets\/[^"?\s]+)(?:\?[^"\s]*)?"/g)) assert.ok(existsSync("public" + asset), asset);
+    for (const [, asset] of source.matchAll(/"(\/assets\/[^"?\s]+)(?:\?[^"\s]*)?"/g))
+      assert.ok(existsSync("public" + asset), asset);
   }
   const packages = JSON.parse(readFileSync("app/resort-service-catalog.json", "utf8"));
   function checkPhotos(value) {
@@ -275,46 +479,94 @@ try {
   }
   checkPhotos(packages);
   assert.ok(chalet.outdoor.includes("مسبح أطفال بعمق 60 سم"));
-  assert.ok(chaletGroundFloor.some(item => item.includes("سريرين مفردين")));
-  assert.ok(chaletUpperFloor.some(item => item.includes("سرير مزدوج")));
+  assert.ok(chaletGroundFloor.some((item) => item.includes("سريرين مفردين")));
+  assert.ok(chaletUpperFloor.some((item) => item.includes("سرير مزدوج")));
   assert.ok(chaletIndependentMajlis.includes("مدخل خاص"));
   const chaletExtras = getAllowedAddons("chalet", "chalet");
-  assert.deepEqual(chaletExtras.map(item => [item.title, item.price]), [["باقة ألعاب مائية", 50], ["بوكس الألعاب", 50]]);
+  assert.deepEqual(
+    chaletExtras.map((item) => [item.title, item.price]),
+    [
+      ["باقة ألعاب مائية", 50],
+      ["بوكس الألعاب", 50],
+    ],
+  );
   const bothExtras = chaletExtras.reduce((current, item) => changeAddon(current, item, 1), EMPTY_ADDONS);
-  const restored = restore("chalet", "chalet-midweek", { addons: [...bothExtras.ids, "water-game", "games-table"] });
-  assert.deepEqual(restored.addons, chaletExtras.map(item => item.id));
-  const chaletTotal = ids => getResortPrice(restored.from, restored.to, ids.map(id => catalog.get(id)), {},
-    { cabinId: "chalet", otherOfferId: restored.otherOfferId }).total;
+  const restored = restore("chalet", "chalet-midweek", {
+    addons: [...bothExtras.ids, "water-game", "games-table"],
+  });
+  assert.deepEqual(
+    restored.addons,
+    chaletExtras.map((item) => item.id),
+  );
+  const chaletTotal = (ids) =>
+    getResortPrice(
+      restored.from,
+      restored.to,
+      ids.map((id) => catalog.get(id)),
+      {},
+      { cabinId: "chalet", otherOfferId: restored.otherOfferId },
+    ).total;
   assert.equal(chaletTotal(restored.addons), 822.5);
   assert.equal(chaletTotal(changeAddon(bothExtras, chaletExtras[0], 0).ids), 772.5);
   assert.deepEqual(restore("21", null, { addons: bothExtras.ids }).addons, []);
-  assert.deepEqual(cabins.map(c => c.id), [1,12,2,3,4,13,5,6,7,8,10,9]);
-  assert.deepEqual(cabins.filter(c => c.kind === "dome").map(c => c.id), [1, 12]);
+  assert.deepEqual(
+    cabins.map((c) => c.id),
+    [1, 12, 2, 3, 4, 13, 5, 6, 7, 8, 10, 9],
+  );
+  assert.deepEqual(
+    cabins.filter((c) => c.kind === "dome").map((c) => c.id),
+    [1, 12],
+  );
   for (const unit of cabins) {
     assert.ok(!unit.description.includes(unit.suitable), unit.name);
     assert.ok(unit.stayFeatures.includes("غرفة سائق خارجية متاحة حسب التوفر"), unit.name);
     assert.ok(unit.indoor.includes("غرفة النوم الرئيسية بسرير مزدوج"), unit.name);
     if (unit.rooms === 2) assert.ok(unit.indoor.includes("غرفة النوم الثانية بسريرين مفردين"), unit.name);
     assert.equal(unit.outdoor.at(-1), "شواية", unit.name);
-    assert.ok(unit.outdoor.some(fact => fact.includes("140 سم")), unit.name);
-    assert.ok(unit.indoor.some(fact => fact.includes("حمام")), unit.name);
-    assert.ok(unit.images.length === 2 && unit.images.every(path => path.startsWith("/assets/imgs/") && existsSync("public" + path)), unit.name);
+    assert.ok(
+      unit.outdoor.some((fact) => fact.includes("140 سم")),
+      unit.name,
+    );
+    assert.ok(
+      unit.indoor.some((fact) => fact.includes("حمام")),
+      unit.name,
+    );
+    assert.ok(
+      unit.images.length === 2 &&
+        unit.images.every((path) => path.startsWith("/assets/imgs/") && existsSync("public" + path)),
+      unit.name,
+    );
     assert.ok(unit.imageLabels.every(Boolean), unit.name);
-    assert.ok(unit.tourUrl.startsWith("/assets/site/visuals/") && existsSync("public" + unit.tourUrl.split("?")[0]), unit.name);
-    assert.equal(Boolean(unit.combinedNote), [3,9].includes(unit.id));
+    assert.ok(
+      unit.tourUrl.startsWith("/assets/site/visuals/") && existsSync("public" + unit.tourUrl.split("?")[0]),
+      unit.name,
+    );
+    assert.equal(Boolean(unit.combinedNote), [3, 9].includes(unit.id));
     if (unit.kind === "dome") {
       assert.deepEqual([unit.capacity, unit.rooms, unit.bathrooms], [2, 1, 1], unit.name);
       assert.ok(unit.indoor.includes("صالة داخلية مدمجة مع غرفة النوم"), unit.name);
       assert.equal(unit.bathSummary, "بانيو داخلي", unit.name);
-      assert.ok(unit.indoor.some(item => item.includes("بانيو") && item.includes("غرفة النوم")), unit.name);
+      assert.ok(
+        unit.indoor.some((item) => item.includes("بانيو") && item.includes("غرفة النوم")),
+        unit.name,
+      );
       assert.equal(unit.quickFacts.poolJacuzzi, true, unit.name);
       assert.equal(unit.quickFacts.poolDimensions, "7 × 4", unit.name);
-      assert.ok(unit.outdoor.some(item => /مسبح خاص.*جاكوزي.*7 × 4 م.*عمق 140 سم/.test(item)), unit.name);
+      assert.ok(
+        unit.outdoor.some((item) => /مسبح خاص.*جاكوزي.*7 × 4 م.*عمق 140 سم/.test(item)),
+        unit.name,
+      );
     }
   }
   for (const id of ["12", "13"]) {
     assert.equal(getNightlyRate(id), 850, "uniform demo rate for both duplicate cabins");
-    const price = getResortPrice("2026-11-22", "2026-11-24", [catalog.get("ice-box")], {}, {cabinId: id, offerId: "midweek"});
+    const price = getResortPrice(
+      "2026-11-22",
+      "2026-11-24",
+      [catalog.get("ice-box")],
+      {},
+      { cabinId: id, offerId: "midweek" },
+    );
     assert.equal(price.nightlyRate, 850);
     assert.equal(price.stayAmount, 1360);
     assert.equal(price.total, 1385);
@@ -327,9 +579,10 @@ try {
   assert.equal(getAllowedAddons("stay", "21")[0].price, 450);
   const guide = JSON.parse(readFileSync("app/guest-service-guide.json", "utf8"));
   assert.ok(guide.notes.driver.includes("حسب التوفر"));
-  const menu = guide.menu.flatMap(group => group.items);
+  const menu = guide.menu.flatMap((group) => group.items);
   assert.equal(menu.length, 47);
-  for (const item of menu) assert.ok((item.bookingId ? catalog.get(item.bookingId)?.price : item.price) > 0, item.name);
+  for (const item of menu)
+    assert.ok((item.bookingId ? catalog.get(item.bookingId)?.price : item.price) > 0, item.name);
   const { leisure } = JSON.parse(readFileSync("app/resort-service-catalog.json", "utf8"));
   assert.equal(leisure.games.contents.length, 6);
   assert.deepEqual(catalog.get("games-table").details, leisure.games.contents);

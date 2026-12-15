@@ -1,11 +1,12 @@
-.view-services, .view-locations {
+.view-services,
+.view-locations {
   width: 100%;
   max-width: 820px;
   margin-inline: auto;
 }
 .guide-venues {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(90px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
   gap: 3px;
   padding: 4px;
   background: var(--secondary);
@@ -22,76 +23,156 @@
   background: var(--primary);
   color: white;
 }
-.guide-venues strong, .guide-venues small { display: block; }
-.guide-venues small { font-size: .82rem; line-height:1.4; }
-.guide-venues strong {font-size:.98rem;line-height:1.5;}
-.guide-venues .guide-venue-branch {font-size:.73rem;line-height:1.5;margin-top:3px;white-space:normal;}
-.guide-booking-hint {margin:16px 0 20px;color:var(--brand-text);font-size:.9rem;line-height:1.7;text-align:center;}
+.guide-venues strong,
+.guide-venues small {
+  display: block;
+}
+.guide-venues small {
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.guide-venues strong {
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.guide-venues .guide-venue-branch {
+  font-size: 0.73rem;
+  line-height: 1.5;
+  margin-top: 3px;
+  white-space: normal;
+}
+.guide-booking-hint {
+  margin: 16px 0 20px;
+  color: var(--brand-text);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  text-align: center;
+}
 .service-directory h2 {
   margin: 26px 0 12px;
   color: var(--primary);
   font-size: 1.4rem;
 }
 .guide-service-list {
-  border-top:1px solid var(--border);
+  border-top: 1px solid var(--border);
 }
-.guide-service-group {margin:0 0 24px;}
-.guide-service-group h3 {font-size:.98rem;font-weight:700;color:var(--primary);margin:12px 4px 9px;}
-.guide-service-group-rows {border-top:1px solid var(--border);}
-.guide-service-list:has(.guide-service-group) {border-top:0;}
+.guide-service-group {
+  margin: 0 0 24px;
+}
+.guide-service-group h3 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 12px 4px 9px;
+}
+.guide-service-group-rows {
+  border-top: 1px solid var(--border);
+}
+.guide-service-list:has(.guide-service-group) {
+  border-top: 0;
+}
 .guide-service-row {
-  display:flex;
-  align-items:center;
-  gap:14px;
-  min-height:60px;
-  width:100%;
-  padding:13px 5px;
-  text-align:right;
-  color:var(--primary);
-  background:#fff;
-  border-bottom:1px solid var(--border);
-}
-.guide-service-row svg { color:var(--brand-text);flex-shrink:0; }
-.guide-service-row svg:last-child {margin-inline-start:auto;color:var(--muted-foreground);}
-.guide-service-row strong {font-size:.98rem;font-weight:500;line-height:1.5;}
-.guide-service-row:hover { background:var(--secondary); }
-.guide-service-row:focus-visible,.guide-service-back:focus-visible {outline:2px solid var(--brand-text);outline-offset:-2px;}
-.guide-service-back {display:flex;align-items:center;gap:7px;color:var(--brand-text);font-weight:600;min-height:44px;}
-.guide-service-title {display:flex;align-items:center;gap:12px;padding:14px 0 18px;color:var(--primary);}
-.guide-service-title>svg {color:var(--brand-text);flex-shrink:0;}
-.guide-service-title h3 {font-size:1.15rem;font-weight:700;}
-.guide-service-title p {color:var(--muted-foreground);font-size:.9rem;margin-top:3px;}
-.guide-section { border-bottom: 1px solid var(--border); }
-.guide-section > summary, .guide-item > summary {
   display: flex;
   align-items: center;
-  gap: 13px;
-  cursor: pointer;
-  list-style: none;
+  gap: 14px;
+  min-height: 60px;
+  width: 100%;
+  padding: 13px 5px;
+  text-align: right;
+  color: var(--primary);
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.guide-service-row svg {
+  color: var(--brand-text);
+  flex-shrink: 0;
+}
+.guide-service-row svg:last-child {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+}
+.guide-service-row strong {
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.guide-service-row:hover {
+  background: var(--secondary);
+}
+.guide-service-row:focus-visible,
+.guide-item > summary:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: -2px;
+}
+.guide-service-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 18px;
   color: var(--primary);
 }
-.guide-section > summary::-webkit-details-marker, .guide-item > summary::-webkit-details-marker { display: none; }
-.guide-section summary:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; border-radius: 8px; }
-.guide-section > summary { min-height: 76px; padding: 13px 4px; }
-.guide-category-icon { color: var(--brand-text); }
-.guide-section-label, .guide-item-name { flex: 1; min-width: 0; }
-.guide-section-label strong, .guide-item-name strong, .guide-simple-item strong { display: block; }
-.guide-section-label strong { font-size: 1.1rem; }
-.guide-section-label small, .guide-item-name small, .guide-simple-item small, .guide-menu-list small {
-  display: block;
+.guide-service-title > svg {
+  color: var(--brand-text);
+  flex-shrink: 0;
+}
+.guide-service-title h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.guide-service-title p {
   color: var(--muted-foreground);
-  font-size: .9rem;
+  font-size: 0.9rem;
   margin-top: 3px;
 }
-.guide-chevron { margin-inline-start: auto; color: var(--brand-text); }
-.guide-section[open] > summary > .guide-chevron, .guide-item[open] > summary > .guide-chevron { transform: rotate(180deg); }
+.guide-item > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.guide-item > summary::-webkit-details-marker {
+  display: none;
+}
+.guide-item-name {
+  flex: 1;
+  min-width: 0;
+}
+.guide-item-name strong,
+.guide-simple-item strong {
+  display: block;
+}
+.guide-item-name small,
+.guide-simple-item small,
+.guide-menu-list small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  margin-top: 3px;
+}
+.guide-chevron {
+  margin-inline-start: auto;
+  color: var(--brand-text);
+}
+.guide-item[open] > summary > .guide-chevron {
+  transform: rotate(180deg);
+}
 
-.guide-content { padding: 0 4px 19px; }
+.guide-content {
+  padding: 0 4px 19px;
+}
 
-.guide-content > p, .guide-item-body { color: var(--primary); }
-.guide-item, .guide-simple-item { border-bottom: 1px solid #e8edef; }
-.guide-item:last-child, .guide-simple-item:last-child { border-bottom: 0; }
-.guide-item > summary, .guide-simple-item {
+.guide-content > p,
+.guide-item-body {
+  color: var(--primary);
+}
+.guide-item,
+.guide-simple-item {
+  border-bottom: 1px solid #e8edef;
+}
+.guide-item:last-child,
+.guide-simple-item:last-child {
+  border-bottom: 0;
+}
+.guide-item > summary,
+.guide-simple-item {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -99,64 +180,183 @@
   padding: 10px 0;
   color: var(--primary);
 }
-.guide-thumb { flex-shrink:0; width:55px; height:55px; border-radius:9px; object-fit:contain; background:transparent; }
-.guide-item-name .guide-seating-capacity {display:block;white-space:nowrap;color:var(--brand-text);font-size:.9rem;font-weight:600;margin-top:2px;}
-.guide-optional-title {font-size:.88rem;font-weight:600;color:var(--muted-foreground);margin:17px 0 4px;}
-.guide-price { margin-inline-start: auto; color: var(--brand-text); font-size: .94rem; font-weight: 700; white-space: nowrap; }
-.guide-item > summary > .guide-chevron { margin-inline-start: 0; }
-.guide-note { display: flex; align-items: baseline; gap: 8px; margin-block: 1px 13px; font-size: .94rem; }
-.guide-note svg { align-self: flex-start; margin-top: 4px; color: var(--brand-text); }
-.guide-text, .guide-item-body p { margin-top: 8px; }
-.guide-item-body { padding: 3px 0 14px; }
-.guide-item-body ul, .guide-bullets { list-style: disc; padding-inline-start: 1.3em; }
-.guide-item-body li, .guide-bullets li { padding-block: 2px; }
-.guide-item-body .package-photos, .guide-section-photo { width: 100%; max-width: 33rem; margin: 5px auto 14px; }
-.guide-section-photo { display:block; height:auto; max-height:none; object-fit:contain; border-radius:12px; background:transparent; }
-.guide-pricing-table { width: 100%; text-align: right; border-collapse: collapse; color: var(--primary); }
-.guide-pricing-table caption { text-align: start; padding-bottom: 7px; font-weight: 700; }
-.guide-pricing-table th, .guide-pricing-table td { padding: 9px 5px; border-bottom: 1px solid var(--border); font-size: .91rem; }
-.guide-pricing-table thead th { color: var(--muted-foreground); }
-.menu-category { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
-.menu-category label { font-weight: 700; color: var(--primary); }
-.menu-category select, .location-feedback input { min-height: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: white; }
-.guide-menu-list { list-style: none; margin: 0; padding: 0; }
-.guide-menu-list li { display: flex; align-items: center; gap: 15px; padding: 11px 0; border-bottom: 1px solid var(--border); }
-.venue-map-link, .location-actions a, .location-actions button, .location-feedback { display: inline-flex; align-items: center; gap: 7px; }
-.venue-map-link { min-height: 44px; margin: 4px 0; color: var(--brand-text); font-weight: 600; font-size: .94rem; }
-.venue-map-link:hover, .location-actions a:hover, .location-actions button:hover { text-decoration: underline; }
-.venue-locations { display: grid; gap: 0; margin-block: 4px 12px; }
-.venue-location { padding: 16px 0; border-bottom: 1px solid var(--border); }
-@media (max-width: 699px) { .venue-location:not(:last-child) { border-bottom: 1px solid var(--primary); } }
-.location-title { display: flex; align-items: center; gap: 10px; color: var(--primary); }
-.location-title h2 { font-size: 1.12rem; line-height: 1.45; }
-.location-title p { font-size: .85rem; margin-top: 2px; }
-.location-title > svg { width: 20px; height: 20px; }
-.location-title > svg { color: var(--brand-text); }
-.location-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
-.location-actions a, .location-actions button { min-height: 44px; justify-content: center; font-size: .86rem; font-weight: 600; padding: 6px; border-radius: 9px; color: var(--brand-text); text-align: center; }
-.location-actions:not(.contact-actions) a { background: var(--primary); color: #fff; }
-.location-actions:not(.contact-actions) button { border: 1px solid var(--border); }
-.location-actions.contact-actions { margin-top: 4px; }
-.location-actions.contact-actions a { background: transparent; color: var(--brand-text); }
-.venue-location .venue-review-link { border-top: 1px solid var(--border); padding: 9px 0 0; font-size: .85rem; min-height: 40px; }
-@media (min-width: 700px) { .venue-locations { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; } .venue-location { padding: 16px; border: 1px solid var(--border); border-radius: 12px; } }
-.location-feedback { margin-top: 8px; flex-wrap: wrap; color: var(--brand-text); }
-.location-feedback input { width: 100%; }
-.cabin-complete-details .description { white-space: pre-line; }
-.cabin-source-link { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-text); min-height: 44px; font-weight: 650; }
-.cabin-combined-note { margin: 14px 0; padding-inline-start: 13px; border-inline-start: 2px solid var(--brand-light); font-size: .9rem; color: var(--primary); }
-@media(min-width:700px) {
-  .guide-section > summary { min-height: 83px; }
+.guide-item-name .guide-seating-capacity {
+  display: block;
+  white-space: nowrap;
+  color: var(--brand-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.guide-optional-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  margin: 17px 0 4px;
+}
+.guide-price {
+  margin-inline-start: auto;
+  color: var(--brand-text);
+  font-size: 0.94rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.guide-item > summary > .guide-chevron {
+  margin-inline-start: 0;
+}
+.guide-text,
+.guide-item-body p {
+  margin-top: 8px;
+}
+.guide-item-body {
+  padding: 3px 0 14px;
+}
+.guide-item-body ul,
+.guide-bullets {
+  list-style: disc;
+  padding-inline-start: 1.3em;
+}
+.guide-item-body li,
+.guide-bullets li {
+  padding-block: 2px;
+}
+.guide-item-body .package-photos,
+.guide-section-photo {
+  width: 100%;
+  max-width: 33rem;
+  margin: 5px auto 14px;
+}
+.guide-section-photo {
+  display: block;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 12px;
+  background: transparent;
+}
+.guide-pricing-table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  color: var(--primary);
+}
+.guide-pricing-table caption {
+  text-align: start;
+  padding-bottom: 7px;
+  font-weight: 700;
+}
+.guide-pricing-table th,
+.guide-pricing-table td {
+  padding: 9px 5px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.91rem;
+}
+.guide-pricing-table thead th {
+  color: var(--muted-foreground);
+}
+.location-feedback input {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  width: 100%;
+}
+.guide-menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.guide-menu-list li {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.venue-map-link,
+.location-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.venue-map-link {
+  min-height: 44px;
+  margin: 4px 0;
+  color: var(--brand-text);
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.venue-map-link:hover {
+  text-decoration: underline;
+}
+.location-feedback {
+  margin-top: 8px;
+  flex-wrap: wrap;
+  color: var(--brand-text);
+}
+.cabin-combined-note {
+  margin: 14px 0;
+  padding-inline-start: 13px;
+  border-inline-start: 2px solid var(--brand-light);
+  font-size: 0.9rem;
+  color: var(--primary);
 }
 
-.guide-dining-inclusions-title {font-size:.98rem;font-weight:700;color:var(--primary);margin:20px 0 10px;}
-.guide-dining-inclusions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;list-style:none;padding:0;margin:0 0 12px;}
-.guide-dining-inclusions li {display:flex;align-items:center;justify-content:center;text-align:center;min-height:58px;padding:8px 4px;border:1px solid var(--border);border-radius:9px;font-size:.78rem;line-height:1.5;color:var(--primary);background:#fff;overflow-wrap:break-word;}
+.guide-dining-inclusions-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 20px 0 10px;
+}
+.guide-dining-inclusions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.guide-dining-inclusions li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 58px;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--primary);
+  background: #fff;
+  overflow-wrap: break-word;
+}
 
-.restaurant-menu-categories {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px;}
-.restaurant-menu-categories button {min-height:46px;padding:9px 4px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--primary);font-size:.86rem;font-weight:600;line-height:1.4;text-align:center;}
-.restaurant-menu-categories button[aria-pressed="true"] {background:var(--primary);border-color:var(--primary);color:#fff;}
-.restaurant-menu-categories button:focus-visible {outline:2px solid var(--brand-text);outline-offset:2px;}
-
-.locations-shared-contact { grid-column: 1 / -1; padding: 16px 0; }
-.locations-shared-contact h2 { font-size: 1rem; color: var(--primary); }
+.restaurant-menu-categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.restaurant-menu-categories button {
+  min-height: 46px;
+  padding: 9px 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+.restaurant-menu-categories button[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.restaurant-menu-categories button:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}

@@ -11,7 +11,7 @@ if (!/^\/(?:[A-Za-z0-9._-]+\/)*$/.test(base)) {
 }
 
 export default defineConfig({
-  root: path.join(projectRoot, "pages"),
+  root: path.join(projectRoot, "static-site"),
   base,
   publicDir: path.join(projectRoot, "public"),
   resolve: { alias: { "@": projectRoot } },
@@ -24,7 +24,10 @@ export default defineConfig({
         const filename = id.split("?")[0].replaceAll("\\", "/");
         // Catalog image URLs are public URLs, not JavaScript imports. Prefix only
         // their literal asset paths for project Pages; Sites source stays intact.
-        if (filename.startsWith(projectRoot.replaceAll("\\", "/") + "app/") && /\.(?:tsx?|json)$/.test(filename)) {
+        if (
+          filename.startsWith(projectRoot.replaceAll("\\", "/") + "app/") &&
+          /\.(?:tsx?|json)$/.test(filename)
+        ) {
           return code.replace(/(["'])\/assets\//g, `$1${base}assets/`);
         }
       },
@@ -33,7 +36,10 @@ export default defineConfig({
         const manifest = JSON.parse(readFileSync(filename, "utf8"));
         manifest.start_url = base;
         manifest.scope = base;
-        manifest.icons = manifest.icons.map((icon: { src: string }) => ({ ...icon, src: base + icon.src.replace(/^\//, "") }));
+        manifest.icons = manifest.icons.map((icon: { src: string }) => ({
+          ...icon,
+          src: base + icon.src.replace(/^\//, ""),
+        }));
         writeFileSync(filename, JSON.stringify(manifest, null, 2) + "\n");
         writeFileSync(path.join(projectRoot, "dist-pages/.nojekyll"), "");
       },

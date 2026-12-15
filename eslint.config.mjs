@@ -2,27 +2,31 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-const eslintConfig = defineConfig([
+export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  // Deployment output, imported self-contained static tours and vendor UI.
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
+    ".sites-runtime/**",
+    ".wrangler/**",
     "out/**",
-    "build/**",
+    "dist/**",
+    "dist-pages/**",
+    "public/assets/site/visuals/**",
     "next-env.d.ts",
   ]),
   {
+    files: ["app/**/*.tsx"],
+    // Both entry points serve local, pre-compressed images. Pages has no Next image server.
+    rules: { "@next/next/no-img-element": "off" },
+  },
+  {
     files: ["components/ui/**/*.{ts,tsx}"],
     rules: {
-      // These files are vendored verbatim from shadcn@4.17.0. Keep the
-      // registry source intact while applying the stricter rules to Site code.
       "@typescript-eslint/no-unused-vars": "off",
       "react-hooks/purity": "off",
       "react-hooks/set-state-in-effect": "off",
     },
   },
 ]);
-
-export default eslintConfig;

@@ -4,7 +4,7 @@ export type AddonSelection = { ids: string[]; quantities: Record<string, number>
 export const EMPTY_ADDONS: AddonSelection = { ids: [], quantities: {} };
 export const MAX_ADDON_QUANTITY = 99;
 
-const catalog = new Map(BOOKING_ADDONS.map(item => [item.id, item]));
+const catalog = new Map(BOOKING_ADDONS.map((item) => [item.id, item]));
 
 export function addonQuantity(item: BookingAddon, quantities: AddonSelection["quantities"]) {
   const value = quantities[item.id];
@@ -23,14 +23,22 @@ export function includedUnits(items: BookingAddon[], quantities: AddonSelection[
   return included;
 }
 
-export function addonLinePrice(item: BookingAddon, quantities: AddonSelection["quantities"], included: Record<string, number>) {
+export function addonLinePrice(
+  item: BookingAddon,
+  quantities: AddonSelection["quantities"],
+  included: Record<string, number>,
+) {
   if (item.price === undefined) return undefined;
   // Counted extras are units explicitly ordered beyond anything in a package.
   if (!item.quantity && included[item.id]) return 0;
   return item.price * addonQuantity(item, quantities);
 }
 
-export function normalizeAddons(ids: string[], quantities: AddonSelection["quantities"], property: string): AddonSelection {
+export function normalizeAddons(
+  ids: string[],
+  quantities: AddonSelection["quantities"],
+  property: string,
+): AddonSelection {
   const groups = new Set<string>();
   const selected: BookingAddon[] = [];
   for (const id of new Set(ids)) {
@@ -39,26 +47,38 @@ export function normalizeAddons(ids: string[], quantities: AddonSelection["quant
     if (item.variantGroup) groups.add(item.variantGroup);
     selected.push(item);
   }
-  const valid = selected.filter(item => !item.requiresGroup || groups.has(item.requiresGroup));
+  const valid = selected.filter((item) => !item.requiresGroup || groups.has(item.requiresGroup));
   return {
-    ids: valid.map(item => item.id),
-    quantities: Object.fromEntries(valid.filter(item => item.quantity).map(item => [item.id, addonQuantity(item, quantities)])),
+    ids: valid.map((item) => item.id),
+    quantities: Object.fromEntries(
+      valid.filter((item) => item.quantity).map((item) => [item.id, addonQuantity(item, quantities)]),
+    ),
   };
 }
 
 export function changeAddon(selection: AddonSelection, item: BookingAddon, count: number): AddonSelection {
-  const ids = selection.ids.filter(id => id !== item.id && !(count > 0 && item.variantGroup && catalog.get(id)?.variantGroup === item.variantGroup));
+  const ids = selection.ids.filter(
+    (id) =>
+      id !== item.id &&
+      !(count > 0 && item.variantGroup && catalog.get(id)?.variantGroup === item.variantGroup),
+  );
   if (count > 0) ids.push(item.id);
   const next = normalizeAddons(ids, { ...selection.quantities, [item.id]: count }, item.property);
   if (item.group !== "hospitality" && item.group !== "decor") return next;
 
-  const before = includedUnits(BOOKING_ADDONS.filter(addon => selection.ids.includes(addon.id)), selection.quantities);
-  const after = includedUnits(BOOKING_ADDONS.filter(addon => next.ids.includes(addon.id)), next.quantities);
+  const before = includedUnits(
+    BOOKING_ADDONS.filter((addon) => selection.ids.includes(addon.id)),
+    selection.quantities,
+  );
+  const after = includedUnits(
+    BOOKING_ADDONS.filter((addon) => next.ids.includes(addon.id)),
+    next.quantities,
+  );
   // A newly added package fulfils matching units already on the order.
   // Removing a package must never turn its contents into paid extras.
   for (const id of next.ids) {
     if (!catalog.get(id)?.quantity && before[id] && !after[id]) {
-      next.ids = next.ids.filter(selected => selected !== id);
+      next.ids = next.ids.filter((selected) => selected !== id);
       continue;
     }
     const absorbed = (after[id] ?? 0) - (before[id] ?? 0);
@@ -66,7 +86,7 @@ export function changeAddon(selection: AddonSelection, item: BookingAddon, count
     const extra = next.quantities[id] - absorbed;
     if (extra > 0) next.quantities[id] = extra;
     else {
-      next.ids = next.ids.filter(selected => selected !== id);
+      next.ids = next.ids.filter((selected) => selected !== id);
       delete next.quantities[id];
     }
   }

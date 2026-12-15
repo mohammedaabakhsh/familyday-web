@@ -1,6 +1,19 @@
 import {
-  Armchair, Bath, BedDouble, DoorOpen, House, Landmark, Leaf, PanelsTopLeft,
-  Toilet, ToyBrick, TreePalm, UsersRound, Volleyball, Waves, type LucideIcon,
+  Armchair,
+  Bath,
+  BedDouble,
+  DoorOpen,
+  House,
+  Landmark,
+  Leaf,
+  PanelsTopLeft,
+  Toilet,
+  ToyBrick,
+  TreePalm,
+  UsersRound,
+  Volleyball,
+  Waves,
+  type LucideIcon,
 } from "lucide-react";
 
 type Highlight = { icon: LucideIcon; label: string; detail?: string };
@@ -35,26 +48,37 @@ export const stayHighlights: Record<number, Highlight[]> = {
     { icon: PanelsTopLeft, label: "واجهات بانورامية", detail: "واجهات زجاجية تطل على حديقة خاصة" },
     { icon: Bath, label: "جاكوزي بغرفة النوم", detail: "بانيو مع جاكوزي في غرفة النوم" },
   ],
-  20: [
-    adultPool,
-    { icon: Waves, label: "مسبح مستقل للأطفال" },
-  ],
-  21: [
-    adultPool,
-    { icon: Volleyball, label: "ملعب كرة طائرة" },
-  ],
+  20: [adultPool, { icon: Waves, label: "مسبح مستقل للأطفال" }],
+  21: [adultPool, { icon: Volleyball, label: "ملعب كرة طائرة" }],
   30: [
     { icon: ToyBrick, label: "غرفة ألعاب للأطفال" },
     { icon: Waves, label: "مسبح أطفال بزحليقة", detail: "مسبح أطفال بزحليقة مزدوجة" },
   ],
 };
 
-export const capacity = (count: number) => count === 2 ? "حتى ضيفين" : `حتى ${count} ${count <= 10 ? "ضيوف" : "ضيفًا"}`;
+export const capacity = (count: number) =>
+  count === 2 ? "حتى ضيفين" : `حتى ${count} ${count <= 10 ? "ضيوف" : "ضيفًا"}`;
 
-export function stayFacts({ capacity: count, rooms, bathrooms }: { capacity: number; rooms: number; bathrooms: number }) {
+export function stayFacts({
+  capacity: count,
+  rooms,
+  bathrooms,
+}: {
+  capacity: number;
+  rooms: number;
+  bathrooms: number;
+}) {
   return [
     { icon: UsersRound, title: "سعة الضيوف", value: capacity(count) },
-    { icon: BedDouble, title: "غرف النوم", value: rooms === 1 ? "غرفة نوم" : rooms === 2 ? "غرفتا نوم" : `${rooms} غرف نوم` },
-    { icon: Toilet, title: "الحمامات", value: bathrooms === 1 ? "حمام واحد" : bathrooms === 2 ? "حمامان" : `${bathrooms} حمامات` },
+    {
+      icon: BedDouble,
+      title: "غرف النوم",
+      value: rooms === 1 ? "غرفة نوم" : rooms === 2 ? "غرفتا نوم" : `${rooms} غرف نوم`,
+    },
+    {
+      icon: Toilet,
+      title: "الحمامات",
+      value: bathrooms === 1 ? "حمام واحد" : bathrooms === 2 ? "حمامان" : `${bathrooms} حمامات`,
+    },
   ];
 }

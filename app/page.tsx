@@ -1,3 +1,5 @@
 "use client";
 import Experience from "./experience";
-export default function Page(){return <Experience/>;}
+export default function Page() {
+  return <Experience />;
+}
