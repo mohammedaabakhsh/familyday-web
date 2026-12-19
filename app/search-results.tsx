@@ -45,6 +45,7 @@ export function StayCard({
   const key = stayKey(c);
   const status = hasDates ? getStayAvailability(key, availability) : "unknown";
   const isChalet = c.property === "chalet";
+  const highlights = stayHighlights[c.id];
 
   const offers = eligibleCardOffers(key, from, to);
   const price = <AccommodationCardPrice cabinId={key} from={from} to={to} />;
@@ -89,14 +90,16 @@ export function StayCard({
               </span>
             ))}
           </div>
-          <div className="stay-highlights">
-            {stayHighlights[c.id].map(({ icon: Icon, label }) => (
-              <span key={label}>
-                <Icon size={16} aria-hidden="true" />
-                {label}
-              </span>
-            ))}
-          </div>
+          {highlights.length > 0 && (
+            <div className="stay-highlights">
+              {highlights.map(({ icon: Icon, label }) => (
+                <span key={label}>
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
           <span className="stay-card-details">عرض التفاصيل والصور</span>
           {offers.length > 0 && (
             <div className="card-matching-offers">

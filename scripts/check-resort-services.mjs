@@ -432,7 +432,12 @@ try {
   assert.deepEqual(Object.keys(stayHighlights).sort(), stays.map((unit) => String(unit.id)).sort());
   for (const unit of stays) {
     const highlights = stayHighlights[unit.id];
-    assert.ok(highlights.length >= 1 && highlights.length <= 2, unit.name);
+    if ([4, 13, 5, 6, 7, 8].includes(unit.id)) {
+      assert.equal(highlights.length, 0, unit.name);
+      assert.equal(unit.stayFeatures[0], "واي فاي مجاني", unit.name);
+    } else {
+      assert.ok(highlights.length >= 1 && highlights.length <= 2, unit.name);
+    }
     for (const { icon, label, detail } of highlights) {
       assert.ok(icon && label.trim(), unit.name);
       assert.doesNotMatch([label, detail].join(" "), /شواية|جلسة خارجية|غرفة سائق/);

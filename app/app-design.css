@@ -4068,6 +4068,8 @@ html:has(.booking-in-progress) {
   display: flex;
   flex-wrap: wrap;
   gap: 9px 14px;
+}
+.stay-amenities .stay-highlights + .stay-equipment {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid #e3ecef;

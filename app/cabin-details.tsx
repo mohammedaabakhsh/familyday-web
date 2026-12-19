@@ -26,17 +26,20 @@ type Cabin = (typeof cabinData)[number];
 
 function StayAmenities({ cabin }: { cabin: Cabin }) {
   const headingId = `cabin-${cabin.id}-amenities-heading`;
+  const highlights = stayHighlights[cabin.id];
   return (
     <section className="stay-amenities" aria-labelledby={headingId}>
       <h2 id={headingId}>مميزات الإقامة</h2>
-      <ul className="stay-highlights">
-        {stayHighlights[cabin.id].map(({ icon: Icon, label, detail }) => (
-          <li key={label}>
-            <Icon size={18} aria-hidden="true" />
-            {detail ?? label}
-          </li>
-        ))}
-      </ul>
+      {highlights.length > 0 && (
+        <ul className="stay-highlights">
+          {highlights.map(({ icon: Icon, label, detail }) => (
+            <li key={label}>
+              <Icon size={18} aria-hidden="true" />
+              {detail ?? label}
+            </li>
+          ))}
+        </ul>
+      )}
       <ul className="stay-equipment">
         {cabin.stayFeatures.map((feature) => {
           if (feature.startsWith("غرفة سائق")) return null;

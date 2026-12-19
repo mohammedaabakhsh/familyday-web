@@ -4,12 +4,9 @@ import {
   BedDouble,
   DoorOpen,
   House,
-  Landmark,
-  Leaf,
   PanelsTopLeft,
   Toilet,
   ToyBrick,
-  TreePalm,
   UsersRound,
   Volleyball,
   Waves,
@@ -23,7 +20,6 @@ const dome = [
   { icon: Waves, label: "جاكوزي بالمسبح", detail: "جاكوزي في المسبح الخاص" },
 ];
 const adultPool = { icon: Waves, label: "مسبح للكبار" };
-const greek = [{ icon: Landmark, label: "واجهات بيضاء بأقواس زرقاء" }];
 
 // Keep the short search labels and their longer descriptions together.
 export const stayHighlights: Record<number, Highlight[]> = {
@@ -34,12 +30,12 @@ export const stayHighlights: Record<number, Highlight[]> = {
     { icon: Armchair, label: "صالة واسعة", detail: "صالة داخلية واسعة" },
     { icon: DoorOpen, label: "إمكانية الربط برويال", detail: "باب داخلي يربط بكوخ رويال" },
   ],
-  4: greek,
-  13: greek,
-  5: [{ icon: TreePalm, label: "طابع أفريقي بالخشب والبامبو والقش" }],
-  6: [{ icon: Leaf, label: "مظلة من القش بجوار المسبح" }],
-  7: [{ icon: PanelsTopLeft, label: "واجهة زجاجية بإطار أبيض" }],
-  8: [{ icon: House, label: "صالة بسقف خشبي مائل" }],
+  4: [],
+  13: [],
+  5: [],
+  6: [],
+  7: [],
+  8: [],
   9: [
     { icon: House, label: "أكبر أكواخ المنتجع" },
     { icon: DoorOpen, label: "إمكانية الربط بالكلاسيكي", detail: "باب داخلي يربط بالكوخ الكلاسيكي" },

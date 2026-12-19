@@ -6,6 +6,7 @@ import { preview } from "vite";
 
 const cabins = JSON.parse(readFileSync("app/cabins.json", "utf8"));
 const units = [...cabins, { id: "chalet", name: "الشاليه", property: "chalet" }];
+const cabinsWithoutHighlights = [4, 5, 6, 7, 8, 13];
 const maps = {
   resort: "FLmawLadNaa3uYpJ8",
   stay: "i7BhZbfkRLyV68eFA",
@@ -60,14 +61,17 @@ async function checkSearch(page, click) {
   const filter = (name) =>
     page.locator(".search-destination-filters button").filter({ hasText: name }).click();
   const count = async (n) => {
-    await page.waitForFunction(
-      (n) => document.querySelectorAll(".stay-card .stay-highlights").length === n,
-      n,
-    );
+    await page.waitForFunction((n) => document.querySelectorAll(".stay-card").length === n, n);
     assert.equal(await page.locator("#price-sort").inputValue(), "desc");
   };
   await page.selectOption("#price-sort", "desc");
   await count(units.length);
+  const plainCards = page.locator(".stay-card:not(:has(.stay-highlights))");
+  const ids = await plainCards.evaluateAll((cards) => cards.map((card) => Number(card.dataset.unitId)));
+  assert.deepEqual(
+    ids.sort((a, b) => a - b),
+    cabinsWithoutHighlights,
+  );
   await filter("المنتجع");
   await count(12);
   await page.locator(".result-room-filters button").filter({ hasText: "غرفتان" }).click();
@@ -90,6 +94,15 @@ async function checkUnit(unit) {
     const map = page.locator('a[href*="maps.app.goo.gl"]');
     await page.locator(".cabin-title").waitFor();
     assert.equal(await map.count(), 0);
+    if (cabinsWithoutHighlights.includes(unit.id)) {
+      assert.deepEqual(await page.locator(".stay-amenities li").allTextContents(), [
+        "واي فاي مجاني",
+        "تلفزيون ذكي",
+        "ساوند بار",
+      ]);
+    } else {
+      assert.ok(await page.locator(".stay-amenities .stay-highlights li").count(), unit.name);
+    }
     await click("التالي");
     const days = page
       .locator('[data-slot="calendar"] button[data-day]:enabled:not([aria-disabled="true"])')
