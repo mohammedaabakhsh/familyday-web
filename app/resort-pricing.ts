@@ -2,7 +2,7 @@ import { formatNumber } from "./format";
 import { isDateKey, stayNights } from "./booking-dates";
 import { addonLinePrice, includedUnits } from "./addon-selection";
 import type { BookingAddon } from "./booking-addons";
-import cabins from "./cabins.json";
+import { resortCabins, stayKey } from "./stays";
 import { DEMO_NIGHTLY_RATE, getOtherNightlyRate, otherOffersFor, stayQuote } from "./stay-pricing";
 import {
   EXTENSION_HOURLY_RATE,
@@ -17,7 +17,7 @@ import {
 
 // Demo prices for every resort cabin.
 export const RESORT_RATES: Record<string, number> = Object.fromEntries(
-  cabins.filter((cabin) => cabin.property === "resort").map((cabin) => [String(cabin.id), DEMO_NIGHTLY_RATE]),
+  resortCabins.map((cabin) => [stayKey(cabin), DEMO_NIGHTLY_RATE]),
 );
 export function getNightlyRate(cabinId?: string): number | null {
   return cabinId === undefined

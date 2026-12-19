@@ -11,7 +11,7 @@ import {
   MapPin,
 } from "lucide-react";
 import type { Route, Screen } from "./booking-navigation";
-import { isBookingStep } from "./booking-navigation";
+import { isBookingStep, isBookingInProgress } from "./booking-navigation";
 import { HomeHeader } from "./home";
 const NAV = [
   { id: "home", label: "الرئيسية", icon: Home },
@@ -120,8 +120,6 @@ export function SiteNav({
   navigate,
   className,
 }: Pick<Props, "route" | "property" | "navigate"> & { className: string }) {
-  const bookingInProgress =
-    route.screen === "dates" || route.screen === "addons" || route.screen === "review";
   const activeTab =
     route.screen === "availability" || isBookingStep(route.screen)
       ? "home"
@@ -129,7 +127,7 @@ export function SiteNav({
         ? "account"
         : route.screen;
   return (
-    !bookingInProgress &&
+    !isBookingInProgress(route.screen) &&
     !(route.screen === "account-info" && route.id === "help") && (
       <nav className={className} aria-label="التنقل الرئيسي">
         {NAV.map((item) => (
@@ -137,11 +135,9 @@ export function SiteNav({
             key={item.id}
             aria-current={activeTab === item.id ? "page" : undefined}
             className={activeTab === item.id ? "active" : ""}
-            onClick={() => {
-              if (item.id === "services" || item.id === "locations") {
-                navigate(item.id, item.id === "services" ? property : undefined);
-              } else navigate(item.id, item.id === "home" ? property : undefined);
-            }}
+            onClick={() =>
+              navigate(item.id, item.id === "services" || item.id === "home" ? property : undefined)
+            }
           >
             <item.icon
               size={24}

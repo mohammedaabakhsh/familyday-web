@@ -263,8 +263,7 @@ export default function Experience() {
               <OffersShowcase
                 selectedId={route.id}
                 onDetails={(id) => navigate("offers", id)}
-                onResortChoose={() => navigate("availability", "resort")}
-                onOtherChoose={(id) => navigate("availability", id)}
+                onChoose={(id) => navigate("availability", id)}
               />
             )}
             {route.screen === "bookings" && (

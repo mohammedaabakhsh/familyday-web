@@ -46,6 +46,10 @@ export function routeHash(screen: Screen, id?: string, resume?: DateReturn) {
   return "#" + [screen, id, screen === "dates" ? resume : undefined].filter(Boolean).join("/");
 }
 
+export function isBookingInProgress(screen: Screen) {
+  return screen === "dates" || screen === "addons" || screen === "review";
+}
+
 export function isBookingStep(screen: Screen): screen is ResortStep {
-  return screen === "cabin" || screen === "dates" || screen === "addons" || screen === "review";
+  return screen === "cabin" || isBookingInProgress(screen);
 }

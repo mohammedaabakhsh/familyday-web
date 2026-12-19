@@ -1,23 +1,21 @@
 import { formatNumber } from "./format";
 import { addDays } from "date-fns";
 import { parseDate, dateKey, stayNights } from "./booking-dates";
-import cabins from "./cabins.json";
+import { resortCabins, selectedStay, stayKey } from "./stays";
 
 export type ResortOfferId = "ten-hours" | "midweek" | "thursday" | "friday";
-export type ResortOffer = {
+type ResortOffer = {
   id: ResortOfferId;
   title: string;
   discount: number;
   shortStay: boolean;
   days: number[];
-  image?: string;
+  image: string;
   timeLabel: string;
   daysLabel: string;
   terms: string[];
 };
-const resortUnitIds = new Set(
-  cabins.filter((cabin) => cabin.property === "resort").map((cabin) => String(cabin.id)),
-);
+const resortUnitIds = new Set(resortCabins.map(stayKey));
 export const EXTENSION_HOURLY_RATE = 40;
 export const MAX_EXTENSION_HOURS = 8;
 const ACCOMMODATION_OFFER_TERM = "الخصم على الإقامة فقط، ولا يُجمع مع عرض آخر.";
@@ -42,6 +40,7 @@ export function standardOfferTerms(daysLabel: string) {
 export const RESORT_OFFERS: ResortOffer[] = [
   {
     id: "ten-hours",
+    image: selectedStay("1").images[0],
     title: "عرض 10 ساعات",
     discount: 45,
     days: [0, 1, 2, 3],
@@ -60,7 +59,7 @@ export const RESORT_OFFERS: ResortOffer[] = [
   },
   {
     id: "midweek",
-    image: cabins.find((c) => c.id === 2)!.images[0],
+    image: selectedStay("2").images[0],
     title: "عرض وسط الأسبوع",
     discount: 20,
     days: [6, 0, 1, 2, 3],
@@ -77,7 +76,7 @@ export const RESORT_OFFERS: ResortOffer[] = [
     shortStay: false,
     daysLabel: "الخميس",
     timeLabel: "4 عصرًا — 12 ظهرًا",
-    image: cabins.find((c) => c.id === 10)!.images[0],
+    image: selectedStay("10").images[0],
     terms: standardOfferTerms("الخميس"),
   },
   {
@@ -88,7 +87,7 @@ export const RESORT_OFFERS: ResortOffer[] = [
     shortStay: false,
     daysLabel: "الجمعة",
     timeLabel: "4 عصرًا — 12 ظهرًا",
-    image: cabins.find((c) => c.id === 9)!.images[0],
+    image: selectedStay("9").images[0],
     terms: standardOfferTerms("الجمعة"),
   },
 ];

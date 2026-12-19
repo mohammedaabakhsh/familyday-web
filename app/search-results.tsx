@@ -20,7 +20,7 @@ const SECTIONS = [
   { id: "second", label: "القسم الثاني" },
 ];
 
-export type SearchFilters = { rooms: string; section: string; sort: "recommended" | "asc" | "desc" };
+type SearchFilters = { rooms: string; section: string; sort: "recommended" | "asc" | "desc" };
 export const initialFilters: SearchFilters = { rooms: "all", section: "all", sort: "recommended" };
 
 type CardProps = {
@@ -46,6 +46,7 @@ export function StayCard({
   const status = hasDates ? getStayAvailability(key, availability) : "unknown";
   const isChalet = c.property === "chalet";
   const highlights = stayHighlights[c.id];
+  const favorite = favorites.includes(key);
 
   const offers = eligibleCardOffers(key, from, to);
   const price = <AccommodationCardPrice cabinId={key} from={from} to={to} />;
@@ -54,10 +55,10 @@ export function StayCard({
       <button
         className="favorite-button"
         onClick={() => toggleFavorite(key)}
-        aria-pressed={favorites.includes(key)}
-        aria-label={(favorites.includes(key) ? "إزالة من المفضلة: " : "إضافة للمفضلة: ") + c.name}
+        aria-pressed={favorite}
+        aria-label={(favorite ? "إزالة من المفضلة: " : "إضافة للمفضلة: ") + c.name}
       >
-        <Heart size={21} fill={favorites.includes(key) ? "currentColor" : "none"} />
+        <Heart size={21} fill={favorite ? "currentColor" : "none"} />
       </button>
       <button
         className="stay-open"
@@ -71,7 +72,7 @@ export function StayCard({
             alt={c.name}
             loading={c.id === 1 || c.id === 20 || isChalet ? "eager" : "lazy"}
           />
-          {hasDates && status !== "unknown" && (
+          {status !== "unknown" && (
             <span className={"availability-badge " + status}>
               {status === "available" ? "متاح" : "غير متاح"}
             </span>
@@ -214,9 +215,7 @@ export function SearchResults({ venue, filters, onFilters, onDates, onVenue, ...
             key={p.id}
             className={venue === p.id ? "active" : ""}
             aria-pressed={venue === p.id}
-            onClick={() => {
-              onVenue(p.id);
-            }}
+            onClick={() => onVenue(p.id)}
           >
             {p.shortName}
             <span className="search-result-count"> ({n(resultCount(p.id))})</span>

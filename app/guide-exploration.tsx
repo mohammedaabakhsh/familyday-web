@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronLeft, Map, Rows3, X } from "lucide-react";
 import {
   Dialog,
@@ -11,25 +11,34 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import reference from "./guide-reference.json";
-import cabins from "./cabins.json";
+import { resortCabins as resort, stays, type Stay as Cabin } from "./stays";
+import { capacity } from "./stay-summary";
 import { chalet } from "./chalet-data";
 
 export function Exploration({
   title,
   url,
-  secondary = false,
+  compact = false,
+  description = "استكشف المرافق ثم ارجع إلى الحجز.",
 }: {
   title: string;
   url: string;
-  secondary?: boolean;
+  compact?: boolean;
+  description?: string;
 }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button type="button" className={secondary ? "secondary explore-action" : "primary explore-action"}>
-          <Map size={21} />
-          <span>{title}</span>
-          <ChevronLeft size={19} />
+        <button type="button" className={compact ? "text-button" : "secondary explore-action"}>
+          <Map size={compact ? 17 : 21} />
+          {compact ? (
+            title
+          ) : (
+            <>
+              <span>{title}</span>
+              <ChevronLeft size={19} />
+            </>
+          )}
         </button>
       </DialogTrigger>
       <DialogContent
@@ -46,7 +55,7 @@ export function Exploration({
             </button>
           </DialogClose>
         </header>
-        <DialogDescription className="sr-only">استكشف المرافق ثم ارجع إلى الحجز.</DialogDescription>
+        <DialogDescription className="sr-only">{description}</DialogDescription>
         <iframe
           title={title}
           src={url}
@@ -59,8 +68,6 @@ export function Exploration({
   );
 }
 
-const resort = cabins.filter((c) => c.property === "resort");
-type Cabin = (typeof resort)[number];
 function poolComparison(c: Cabin) {
   const pool = c.outdoor.find((t) => t.includes("مسبح خاص")) ?? "";
   const dimensions = pool.match(/(\d+\s*×\s*\d+)\s*م/);
@@ -88,14 +95,18 @@ function compareSpecials(c: Cabin) {
   if (pool.includes("جاكوزي")) features.push("جاكوزي داخل المسبح");
   if (c.combinedNote)
     features.push(c.id === 3 ? "باب داخلي للربط مع كوخ رويال" : "باب داخلي للربط مع الكوخ الكلاسيكي");
-  return features.length
-    ? features.map((t) => (
-        <span key={t} className="compare-line">
-          {t}
+  return lines(features);
+}
+
+const lines = (items: string[]) =>
+  items.length
+    ? items.map((item) => (
+        <span className="compare-line" key={item}>
+          {item}
         </span>
       ))
     : "—";
-}
+
 export function CabinMap({ onSelect }: { onSelect: (id: string) => void }) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -118,21 +129,23 @@ export function CabinMap({ onSelect }: { onSelect: (id: string) => void }) {
         <DialogDescription>اختر الكوخ من الخريطة لاستعراض تفاصيله.</DialogDescription>
         <div className="guide-map">
           <img src={reference.map.image} alt="خريطة منتجع يوم العائلة من الأعلى" />
-          {reference.map.locations
-            .filter((p) => p.cabinId !== 11)
-            .map((p) => (
+          {reference.map.locations.map((p) => {
+            const cabin = resort.find((c) => c.id === p.cabinId);
+            if (!cabin) return null;
+            return (
               <button
                 type="button"
                 key={p.cabinId}
                 className={selected === p.cabinId ? "selected" : ""}
                 style={{ left: `${p.x}%`, top: `${p.y}%` }}
                 onClick={() => setSelected(p.cabinId)}
-                aria-label={resort.find((c) => c.id === p.cabinId)?.name}
+                aria-label={cabin.name}
                 aria-pressed={selected === p.cabinId}
               >
-                {resort.find((c) => c.id === p.cabinId)?.name.replace(/^(بيت |البيت |الكوخ |كوخ )/, "")}
+                {cabin.name.replace(/^(بيت |البيت |الكوخ |كوخ )/, "")}
               </button>
-            ))}
+            );
+          })}
         </div>
         {unit && (
           <div className="map-selected">
@@ -160,12 +173,50 @@ export function CabinMap({ onSelect }: { onSelect: (id: string) => void }) {
   );
 }
 
+function ComparisonTable({
+  units,
+  rows,
+}: {
+  units: Cabin[];
+  rows: { title: string; read: (c: Cabin) => ReactNode }[];
+}) {
+  return (
+    <table className="guide-pricing-table comparison-table">
+      <colgroup>
+        <col className="comparison-label-col" />
+        <col />
+        <col />
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">المواصفات</th>
+          {units.map((c) => (
+            <th scope="col" key={c.id}>
+              {c.name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.title}>
+            <th scope="row">{row.title}</th>
+            {units.map((c) => (
+              <td key={c.id}>{row.read(c)}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function CabinComparison() {
   const [ids, setIds] = useState<number[]>([
     resort[0].id,
     resort.find((c) => c.name.includes("الهرمي"))?.id ?? resort[1].id,
   ]);
-  const rows = ids.map((id) => resort.find((c) => c.id === id)!);
+  const selectedCabins = ids.map((id) => resort.find((c) => c.id === id)!);
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -200,75 +251,50 @@ export function CabinComparison() {
             </select>
           ))}
         </div>
-        <table className="guide-pricing-table comparison-table">
-          <colgroup>
-            <col className="comparison-label-col" />
-            <col />
-            <col />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">المواصفات</th>
-              {rows.map((c) => (
-                <th scope="col" key={c.id}>
-                  {c.name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              {
-                title: "سعة الضيوف",
-                read: (c: Cabin) =>
-                  c.capacity === 2 ? "حتى ضيفين" : `حتى ${c.capacity} ${c.capacity <= 10 ? "ضيوف" : "ضيفًا"}`,
-              },
-              { title: "لمن يناسب", read: (c: Cabin) => c.suitable.replace(/^مناسب\s+/, "") },
-              { title: "غرف النوم", read: (c: Cabin) => (c.rooms === 1 ? "غرفة واحدة" : "غرفتان") },
-              {
-                title: "الأسرّة",
-                read: (c: Cabin) => (
-                  <>
-                    <span className="compare-line">سرير مزدوج</span>
-                    {c.indoor.some((t) => t.includes("سريرين مفردين")) && (
-                      <span className="compare-line">سريران مفردان</span>
-                    )}
-                  </>
-                ),
-              },
-              {
-                title: "الصالة الداخلية",
-                read: (c: Cabin) =>
-                  c.indoor.some((t) => t.includes("مدمجة"))
-                    ? "مدمجة مع غرفة النوم"
-                    : c.indoor.some((t) => t.includes("صالة داخلية"))
-                      ? "متوفرة"
-                      : "غير متوفرة",
-              },
-              {
-                title: "طاولة الطعام",
-                read: (c: Cabin) =>
-                  c.indoor.some((t) => t.includes("طاولة طعام")) ? "متوفرة" : "غير متوفرة",
-              },
-              { title: "الحمامات", read: (c: Cabin) => (c.bathrooms === 1 ? "حمام واحد" : "حمامان") },
-              { title: "المسبح", read: poolComparison },
-              { title: "مميزات خاصة", read: compareSpecials },
-            ].map((row) => (
-              <tr key={row.title}>
-                <th scope="row">{row.title}</th>
-                {rows.map((c) => (
-                  <td key={c.id}>{row.read(c)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ComparisonTable
+          units={selectedCabins}
+          rows={[
+            {
+              title: "سعة الضيوف",
+              read: (c) => capacity(c.capacity),
+            },
+            { title: "لمن يناسب", read: (c) => c.suitable.replace(/^مناسب\s+/, "") },
+            { title: "غرف النوم", read: (c) => (c.rooms === 1 ? "غرفة واحدة" : "غرفتان") },
+            {
+              title: "الأسرّة",
+              read: (c) => (
+                <>
+                  <span className="compare-line">سرير مزدوج</span>
+                  {c.indoor.some((t) => t.includes("سريرين مفردين")) && (
+                    <span className="compare-line">سريران مفردان</span>
+                  )}
+                </>
+              ),
+            },
+            {
+              title: "الصالة الداخلية",
+              read: (c) =>
+                c.indoor.some((t) => t.includes("مدمجة"))
+                  ? "مدمجة مع غرفة النوم"
+                  : c.indoor.some((t) => t.includes("صالة داخلية"))
+                    ? "متوفرة"
+                    : "غير متوفرة",
+            },
+            {
+              title: "طاولة الطعام",
+              read: (c) => (c.indoor.some((t) => t.includes("طاولة طعام")) ? "متوفرة" : "غير متوفرة"),
+            },
+            { title: "الحمامات", read: (c) => (c.bathrooms === 1 ? "حمام واحد" : "حمامان") },
+            { title: "المسبح", read: poolComparison },
+            { title: "مميزات خاصة", read: compareSpecials },
+          ]}
+        />
       </DialogContent>
     </Dialog>
   );
 }
 
-const staySections = cabins.filter((c) => c.property === "stay").sort((a, b) => a.id - b.id);
+const staySections = stays.filter((c) => c.property === "stay").sort((a, b) => a.id - b.id);
 function stayPoolComparison(c: Cabin) {
   return [c.pool, ...(c.poolNotes ?? [])].map(
     (item) =>
@@ -294,14 +320,6 @@ function stayPoolComparison(c: Cabin) {
   );
 }
 export function StayComparison() {
-  const lines = (items: string[]) =>
-    items.length
-      ? items.map((item) => (
-          <span className="compare-line" key={item}>
-            {item}
-          </span>
-        ))
-      : "—";
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -318,94 +336,42 @@ export function StayComparison() {
         </DialogClose>
         <DialogTitle>مقارنة القسمين للاستراحة</DialogTitle>
         <DialogDescription>قارن بين القسم الأول والثاني</DialogDescription>
-        <table className="guide-pricing-table comparison-table">
-          <colgroup>
-            <col className="comparison-label-col" />
-            <col />
-            <col />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">المواصفات</th>
-              {staySections.map((c) => (
-                <th scope="col" key={c.id}>
-                  {c.name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              { title: "السعة", read: (c: Cabin) => `حتى ${c.capacity} ضيفًا` },
-              { title: "غرف النوم", read: (c: Cabin) => (c.rooms === 1 ? "غرفة واحدة" : "غرفتان") },
-              {
-                title: "الأسرّة",
-                read: (c: Cabin) => lines(c.indoor.filter((t) => t.includes("سرير") || t.includes("أسرّة"))),
-              },
-              {
-                title: "الحمامات",
-                read: (c: Cabin) =>
-                  lines([...c.indoor, ...c.outdoor].filter((t) => /حمام|دورة مياه/.test(t))),
-              },
-              { title: "المسابح", read: stayPoolComparison },
-              {
-                title: "المنطقة الخارجية",
-                read: (c: Cabin) =>
-                  lines(c.outdoor.filter((t) => !t.startsWith("مسبح ") && !t.includes("حمام"))),
-              },
-              {
-                title: "الخدمات الخاصة",
-                read: (c: Cabin) =>
-                  lines(
-                    (c.availableServices ?? []).filter((t) => !t.title.includes("الفحم")).map((t) => t.title),
-                  ),
-              },
-            ].map((row) => (
-              <tr key={row.title}>
-                <th scope="row">{row.title}</th>
-                {staySections.map((c) => (
-                  <td key={c.id}>{row.read(c)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ComparisonTable
+          units={staySections}
+          rows={[
+            { title: "السعة", read: (c) => `حتى ${c.capacity} ضيفًا` },
+            { title: "غرف النوم", read: (c) => (c.rooms === 1 ? "غرفة واحدة" : "غرفتان") },
+            {
+              title: "الأسرّة",
+              read: (c) => lines(c.indoor.filter((t) => t.includes("سرير") || t.includes("أسرّة"))),
+            },
+            {
+              title: "الحمامات",
+              read: (c) => lines([...c.indoor, ...c.outdoor].filter((t) => /حمام|دورة مياه/.test(t))),
+            },
+            { title: "المسابح", read: stayPoolComparison },
+            {
+              title: "المنطقة الخارجية",
+              read: (c) => lines(c.outdoor.filter((t) => !t.startsWith("مسبح ") && !t.includes("حمام"))),
+            },
+            {
+              title: "الخدمات الخاصة",
+              read: (c) => lines(c.availableServices ?? []),
+            },
+          ]}
+        />
       </DialogContent>
     </Dialog>
   );
 }
 export function ChaletMap() {
+  if (!chalet.tourUrl) return null;
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <button type="button" className="text-button">
-          <Map size={17} />
-          خريطة الشاليه
-        </button>
-      </DialogTrigger>
-      <DialogContent
-        showCloseButton={false}
-        dir="rtl"
-        className="exploration-dialog"
-        style={{ maxWidth: "100vw" }}
-      >
-        <header className="exploration-header">
-          <DialogTitle>خريطة الشاليه</DialogTitle>
-          <DialogClose asChild>
-            <button type="button" className="exploration-close">
-              رجوع
-            </button>
-          </DialogClose>
-        </header>
-        <DialogDescription className="sr-only">استكشف توزيع مرافق الشاليه</DialogDescription>
-        <iframe
-          title="خريطة الشاليه"
-          src={chalet.tourUrl}
-          sandbox="allow-scripts allow-same-origin"
-          allow="fullscreen; xr-spatial-tracking"
-          className="exploration-frame"
-        />
-      </DialogContent>
-    </Dialog>
+    <Exploration
+      compact
+      title="خريطة الشاليه"
+      url={chalet.tourUrl}
+      description="استكشف توزيع مرافق الشاليه"
+    />
   );
 }

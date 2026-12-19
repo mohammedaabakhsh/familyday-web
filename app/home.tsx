@@ -27,7 +27,6 @@ import { selectionName } from "./stays";
 import { dateLabel as label } from "./format";
 import type { DateField } from "./booking-navigation";
 import reference from "./guide-reference.json";
-import cabinData from "./cabins.json";
 import { chalet } from "./chalet-data";
 function ResortIntro() {
   const sections = [
@@ -204,9 +203,6 @@ const HOME_OFFERS = [
   ...RESORT_OFFERS.map((offer) => ({
     ...offer,
     label: "المنتجع",
-    image:
-      offer.image ??
-      (offer.shortStay ? cabinData.find((c) => c.id === 1)!.images[0] : reference.destinations.resort),
   })),
   ...OTHER_OFFERS.filter((offer) => offer.id === "stay-midweek" || offer.id === "chalet-midweek").map(
     (offer) => ({

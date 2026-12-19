@@ -18,11 +18,9 @@ import {
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Exploration } from "./guide-exploration";
 import reference from "./guide-reference.json";
-import cabinData from "./cabins.json";
+import type { Stay as Cabin } from "./stays";
 import { stayFacts, stayHighlights } from "./stay-summary";
 import { chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } from "./chalet-data";
-
-type Cabin = (typeof cabinData)[number];
 
 function StayAmenities({ cabin }: { cabin: Cabin }) {
   const headingId = `cabin-${cabin.id}-amenities-heading`;
@@ -133,11 +131,7 @@ export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظه
       </dl>
       {cabin.tourUrl && (
         <div className="stay-tour">
-          <Exploration
-            secondary
-            title={isChalet ? "جولة داخل الشاليه" : "جولة داخل الكوخ"}
-            url={cabin.tourUrl}
-          />
+          <Exploration title={isChalet ? "جولة داخل الشاليه" : "جولة داخل الكوخ"} url={cabin.tourUrl} />
         </div>
       )}
       <StayAmenities cabin={cabin} />
@@ -255,7 +249,7 @@ export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظه
       {isResort && (
         <>
           <p className="detail-note">{reference.garden.description}</p>
-          <Exploration secondary title="استكشف الحديقة المشتركة" url={reference.garden.tour} />
+          <Exploration title="استكشف الحديقة المشتركة" url={reference.garden.tour} />
         </>
       )}
     </div>

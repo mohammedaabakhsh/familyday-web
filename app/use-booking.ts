@@ -3,6 +3,7 @@ import { DRAFT_KEY, readBookingDraft } from "./booking-draft";
 import { capturePosition, restorePosition } from "./browsing-position";
 import {
   isBookingStep,
+  isBookingInProgress,
   readRoute,
   routeHash,
   type Screen,
@@ -51,8 +52,6 @@ export function useBooking() {
   const selectedPlace = getProperty(selected.property)!;
   const selectedName = selectionName(selectedKey);
   const hasDates = !!from && !!to && to > from;
-  const bookingInProgress =
-    route.screen === "dates" || route.screen === "addons" || route.screen === "review";
   const selectedOffer = getResortOffer(offerCabinId === selectedKey ? resortOfferId : null, selectedKey);
   const priceContext = {
     cabinId: selectedKey,
@@ -489,7 +488,6 @@ export function useBooking() {
     selected,
     selectedPlace,
     selectedName,
-    hasDates,
     from,
     to,
     filters,
@@ -498,7 +496,7 @@ export function useBooking() {
     setCalendar,
     dialog,
     setDialog,
-    bookingInProgress,
+    bookingInProgress: isBookingInProgress(route.screen),
     canSkipDate,
     serviceVenue,
     serviceSection,

@@ -1,0 +1,22 @@
+/* Approved Bohemian single-card design: no nested outer frame. */
+#ov .dt-tour .dt-details:not(.is-empty) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+#ov .dt-tour .dt-details .dt-card {
+  background: #176078 !important;
+  border: 1px solid #48b5ca !important;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  color: #fff;
+}
+#ov .dt-tour .dt-details .dt-card svg {
+  color: #a4edf7;
+  stroke: #a4edf7;
+}
+#ov .dt-tour .dt-details .dt-card strong,
+#ov .dt-tour .dt-details .dt-card span {
+  color: #fff;
+}

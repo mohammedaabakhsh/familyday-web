@@ -1,776 +1,559 @@
-// Approved resort content. Cards, cabin details and map read these same fields.
-// Keep public cabin IDs and booking URLs unchanged. The rest house has its own data.
-const data = {
-  "resort": {
-    "items": [
+// Coordinates are fractions of each illustration. Mobile label rows run right to left.
+const resortTours = {
+  dome: {
+    alt: "رسم توضيحي لتوزيع بيت الدوم ومرافقه",
+    images: {
+      1: "imgs/dome-tour-15-clarity-v1.lossless.webp",
+      12: "imgs/dome-tour-16-clarity-v1.lossless.webp",
+    },
+    guests: 2,
+    suitable: "مناسب للأزواج",
+    parts: [
       {
-        "id": 1,
-        "livingRoom": "integrated",
-        "img": 12,
-        "name": "بيت الدوم 1",
-        "type": "قبة للأزواج بصالة مدمجة مع غرفة النوم وبانيو داخلي وجاكوزي داخل المسبح",
-        "suitable": "مناسب للأزواج",
-        "rooms": 1,
-        "guests": 2,
-        "bathroom": 1,
-        "bathroomDetails": [
-          "حمام خاص داخل غرفة النوم الرئيسية"
-        ],
-        "badge": "تجربة فريدة",
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "صالة داخلية مدمجة مع غرفة النوم",
-            "بانيو داخلي بغرفة النوم",
-            "ركن المطبخ"
-          ],
-          "outdoor": [
-            "جلسة خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار مع جاكوزي بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "depthInLabel": true,
-          "facilities": [
-            "سرير تشميس داخل المسبح",
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthUnit": "سم"
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "بانيو داخلي",
-          "outdoorPrivacy": false
-        },
-        "description": "تجربة إقامة مختلفة داخل قبة تجمع غرفة النوم والصالة في مساحة واحدة\nمناسب للأزواج حتى ضيفين\nويتميّز ببانيو داخل غرفة النوم وجاكوزي داخل المسبح الخاص"
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.5,
+        y: 0.34,
       },
       {
-        "id": 12,
-        "livingRoom": "integrated",
-        "img": 12,
-        "name": "بيت الدوم 2",
-        "type": "قبة للأزواج بصالة مدمجة مع غرفة النوم وبانيو داخلي وجاكوزي داخل المسبح",
-        "suitable": "مناسب للأزواج",
-        "rooms": 1,
-        "guests": 2,
-        "bathroom": 1,
-        "bathroomDetails": [
-          "حمام خاص داخل غرفة النوم الرئيسية"
-        ],
-        "badge": "تجربة فريدة",
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "صالة داخلية مدمجة مع غرفة النوم",
-            "بانيو داخلي بغرفة النوم",
-            "ركن المطبخ"
-          ],
-          "outdoor": [
-            "جلسة خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار مع جاكوزي بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "depthInLabel": true,
-          "facilities": [
-            "سرير تشميس داخل المسبح",
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthUnit": "سم"
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "بانيو داخلي",
-          "outdoorPrivacy": false
-        },
-        "description": "تجربة إقامة مختلفة داخل قبة تجمع غرفة النوم والصالة في مساحة واحدة\nمناسب للأزواج حتى ضيفين\nويتميّز ببانيو داخل غرفة النوم وجاكوزي داخل المسبح الخاص"
+        id: "bathroom",
+        ar: "الحمام",
+        x: 0.55,
+        y: 0.26,
       },
       {
-        "id": 2,
-        "img": 2,
-        "name": "الكوخ الهرمي",
-        "type": "كوخ هرمي بطابع خشبي للأزواج مع بانيو خارجي بخصوصية كاملة",
-        "suitable": "مناسب للأزواج",
-        "rooms": 1,
-        "guests": 2,
-        "bathroom": 1,
-        "bathroomDetails": [
-          "حمام خاص داخل غرفة النوم الرئيسية"
-        ],
-        "hall": true,
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "بانيو خارجي بخصوصية كاملة",
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 4 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true,
-          "depthUnit": "سم"
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "بانيو خارجي",
-          "outdoorPrivacy": true,
-          "privacyInLabel": true
-        },
-        "description": "إقامة بطابع خشبي داخل كوخ بتصميم هرمي\nمناسب للأزواج حتى ضيفين\nويتميّز ببانيو خارجي بخصوصية كاملة"
+        id: "living",
+        ar: "الصالة الداخلية المدمجة مع غرفة النوم",
+        x: 0.43,
+        y: 0.39,
       },
       {
-        "id": 3,
-        "img": 1,
-        "name": "الكوخ الكلاسيكي",
-        "type": "كوخ للعائلات حتى 15 ضيفًا مع صالة داخلية واسعة وغرفة نوم واحدة وإمكانية الربط برويال",
-        "suitable": "مناسب للعائلات",
-        "rooms": 1,
-        "guests": 15,
-        "bathroom": 1,
-        "bathroomDetails": [
-          "حمام خاص داخل غرفة النوم الرئيسية"
-        ],
-        "hall": true,
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "",
-          "outdoorPrivacy": false
-        },
-        "description": "صالة داخلية واسعة وجلسات خارجية لجمعاتكم مع غرفة نوم واحدة بسرير مزدوج\nمناسب للتجمعات العائلية حتى 15 ضيفًا\nويمكن ربطه بكوخ رويال عبر باب داخلي عند حجزهما معًا بسعة إجمالية حتى 35 ضيفًا"
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.44,
+        y: 0.29,
       },
       {
-        "id": 4,
-        "img": 5,
-        "name": "البيت اليوناني 1",
-        "type": "كوخ بطابع يوناني للعائلات حتى 10 ضيوف؛ غرفتان للنوم",
-        "suitable": "مناسب للعائلات",
-        "rooms": 2,
-        "guests": 10,
-        "bathroom": 2,
-        "hall": true,
-        "bathroomDetails": [
-          "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
-        ],
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "غرفة النوم الثانية بسريرين مفردين",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true,
-          "depthUnit": "سم"
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "",
-          "outdoorPrivacy": false
-        },
-        "description": "طابع يوناني يجمع اللمسات التراثية والبساطة الحديثة\nمناسب للعائلات حتى 10 ضيوف\nغرفتان للنوم وحمامان"
+        id: "tub",
+        ar: "البانيو الداخلي",
+        x: 0.4,
+        y: 0.37,
       },
       {
-        "id": 13,
-        "img": 5,
-        "name": "البيت اليوناني 2",
-        "type": "كوخ بطابع يوناني للعائلات حتى 10 ضيوف؛ غرفتان للنوم",
-        "suitable": "مناسب للعائلات",
-        "rooms": 2,
-        "guests": 10,
-        "bathroom": 2,
-        "hall": true,
-        "bathroomDetails": [
-          "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
-        ],
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "غرفة النوم الثانية بسريرين مفردين",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true,
-          "depthUnit": "سم"
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "",
-          "outdoorPrivacy": false
-        },
-        "description": "طابع يوناني يجمع اللمسات التراثية والبساطة الحديثة\nمناسب للعائلات حتى 10 ضيوف\nغرفتان للنوم وحمامان"
+        id: "pool",
+        ar: "المسبح",
+        x: 0.24,
+        y: 0.53,
       },
       {
-        "id": 5,
-        "img": 4,
-        "name": "كوخ بالم بيتش",
-        "type": "طابع أفريقي بالخشب والبامبو والقش للعائلات حتى 10 ضيوف؛ غرفتان للنوم",
-        "suitable": "مناسب للعائلات",
-        "rooms": 2,
-        "guests": 10,
-        "bathroom": 2,
-        "hall": true,
-        "bathroomDetails": [
-          "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
-        ],
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "غرفة النوم الثانية بسريرين مفردين",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "",
-          "outdoorPrivacy": false
-        },
-        "description": "أجواء بطابع أفريقي تجمع الخشب والبامبو والقش\nمناسب للعائلات حتى 10 ضيوف\nغرفتان للنوم وحمامان"
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.82,
+        y: 0.55,
+      },
+    ],
+    rows: [["living", "kitchen"], ["bathroom", "tub"], ["bedroom"]],
+    tub: "بانيو داخلي بغرفة النوم",
+  },
+  pyramid: {
+    alt: "رسم توضيحي لتوزيع الكوخ الهرمي ومرافقه",
+    images: {
+      2: "imgs/pyramid-tour-17-clarity-v1.lossless.webp",
+    },
+    guests: 2,
+    suitable: "مناسب للأزواج",
+    parts: [
+      {
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.553,
+        y: 0.337,
       },
       {
-        "id": 6,
-        "img": 0,
-        "name": "الكوخ البوهيمي",
-        "type": "طابع بوهيمي مستوحى من الطبيعة للعائلات حتى 10 ضيوف؛ غرفتان للنوم",
-        "suitable": "مناسب للعائلات",
-        "rooms": 2,
-        "guests": 10,
-        "bathroom": 2,
-        "hall": true,
-        "bathroomDetails": [
-          "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
-        ],
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "غرفة النوم الثانية بسريرين مفردين",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "",
-          "outdoorPrivacy": false
-        },
-        "description": "طابع بوهيمي بسيط بلمسات مستوحاة من الطبيعة\nمناسب للعائلات حتى 10 ضيوف\nغرفتان للنوم وحمامان"
+        id: "bathroom",
+        ar: "الحمام",
+        x: 0.544,
+        y: 0.23,
       },
       {
-        "id": 7,
-        "img": 1,
-        "name": "الكوخ الفرنسي",
-        "type": "كوخ خشبي بطابع فرنسي للعائلات حتى 10 ضيوف؛ غرفتان للنوم",
-        "suitable": "مناسب للعائلات",
-        "rooms": 2,
-        "guests": 10,
-        "bathroom": 2,
-        "hall": true,
-        "bathroomDetails": [
-          "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
-        ],
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "غرفة النوم الثانية بسريرين مفردين",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "",
-          "outdoorPrivacy": false
-        },
-        "description": "كوخ خشبي بطابع فرنسي ولمسات أنيقة\nمناسب للعائلات حتى 10 ضيوف\nغرفتان للنوم وحمامان"
+        id: "living",
+        ar: "الصالة الداخلية",
+        x: 0.334,
+        y: 0.356,
       },
       {
-        "id": 8,
-        "img": 2,
-        "name": "الكوخ الريفي",
-        "type": "طابع ريفي أوروبي للعائلات حتى 10 ضيوف؛ غرفتان للنوم",
-        "suitable": "مناسب للعائلات",
-        "rooms": 2,
-        "guests": 10,
-        "bathroom": 2,
-        "hall": true,
-        "bathroomDetails": [
-          "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
-        ],
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "غرفة النوم الثانية بسريرين مفردين",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "",
-          "outdoorPrivacy": false
-        },
-        "description": "أجواء ريفية مستوحاة من الطراز الأوروبي\nمناسب للعائلات حتى 10 ضيوف\nغرفتان للنوم وحمامان"
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.411,
+        y: 0.235,
       },
       {
-        "id": 9,
-        "img": 3,
-        "name": "كوخ رويال",
-        "type": "أكبر أكواخ المنتجع للعائلات حتى 20 ضيفًا؛ غرفتان للنوم وإمكانية الربط بالكلاسيكي",
-        "suitable": "مناسب للعائلات",
-        "rooms": 2,
-        "guests": 20,
-        "bathroom": 2,
-        "hall": true,
-        "bathroomDetails": [
-          "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
-        ],
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "غرفة النوم الثانية بسريرين مفردين",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "",
-          "outdoorPrivacy": false
-        },
-        "description": "أكبر أكواخ المنتجع بطابع خشبي أنيق ومساحات واسعة لجمعاتكم\nمناسب للتجمعات العائلية حتى 20 ضيفًا؛ غرفتان للنوم وحمامان\nويمكن ربطه بالكوخ الكلاسيكي عبر باب داخلي عند حجزهما معًا بسعة إجمالية حتى 35 ضيفًا"
+        id: "tub",
+        ar: "البانيو الخارجي",
+        x: 0.664,
+        y: 0.337,
       },
       {
-        "id": 10,
-        "img": 4,
-        "name": "البيت البانورامي",
-        "type": "واجهات زجاجية بانورامية وجاكوزي داخلي للعائلات حتى 15 ضيفًا؛ غرفتان للنوم",
-        "suitable": "مناسب للعائلات",
-        "rooms": 2,
-        "guests": 15,
-        "bathroom": 2,
-        "hall": true,
-        "bathroomDetails": [
-          "حمام خاص بغرفة النوم الرئيسية وحمام مشترك"
-        ],
-        "badge": null,
-        
-        "features": {
-          "indoor": [
-            "غرفة النوم الرئيسية بسرير مزدوج",
-            "غرفة النوم الثانية بسريرين مفردين",
-            "بانيو مع جاكوزي بغرفة النوم",
-            "صالة داخلية",
-            "ركن المطبخ",
-            "طاولة طعام"
-          ],
-          "outdoor": [
-            "جلسات خارجية",
-            "شواية"
-          ],
-          "kitchen": [
-            "موقد كهربائي",
-            "ميكروويف",
-            "ثلاجة",
-            "غلاية",
-            "ماكينة قهوة",
-            "أدوات مطبخ أساسية",
-            "ميني بار"
-          ],
-          "stay": [
-            "واي فاي مجاني",
-            "تلفزيون ذكي",
-            "سماعات داخلية (ساوند بار)"
-          ]
-        },
-        "pool": {
-          "label": "مسبح خاص للكبار بمقاس 7 × 4 م",
-          "depthCm": 140,
-          "facilities": [
-            "كراسي تشميس",
-            "دش خارجي"
-          ],
-          "depthInLabel": true
-        },
-        "minibar": true,
-        "bath": {
-          "summary": "جاكوزي داخلي",
-          "outdoorPrivacy": false
-        },
-        "description": "واجهات زجاجية بانورامية تطل على حديقتكم الخاصة\nمناسب للعائلات حتى 15 ضيفًا؛ غرفتان للنوم وحمامان\nويتميّز ببانيو مع جاكوزي داخل غرفة النوم"
+        id: "pool",
+        ar: "المسبح",
+        x: 0.814,
+        y: 0.684,
       },
       {
-        "id": 11,
-        "img": 4,
-        "name": "الحديقة المشتركة",
-        "type": "حديقة مشتركة لجميع ضيوف المنتجع تضم ألعاب أطفال وشاشة عرض",
-        "suitable": "مناسب للجميع",
-        "rooms": 0,
-        "guests": 0,
-        "bathroom": 0,
-        "hall": false,
-        "badge": "مشترك",
-        "tags": [
-          "ألعاب أطفال متنوعة",
-          "|",
-          "شاشة عرض مشتركة للأطفال",
-          "|",
-          "جلسات خارجية"
-        ],
-        "description": "حديقة مشتركة وسط الأكواخ متاحة لجميع ضيوف المنتجع\nتضم ألعاب أطفال وشاشة عرض\nولكل كوخ باب خاص يفتح على الحديقة مباشرة"
-      }
-    ]
-  }
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.75,
+        y: 0.523,
+      },
+    ],
+    rows: [["bedroom", "living"], ["tub", "kitchen"], ["bathroom"]],
+    tub: "بانيو خارجي بخصوصية كاملة",
+    poolSize: "4 × 4 م",
+  },
+  classic: {
+    alt: "رسم توضيحي لتوزيع الكوخ الكلاسيكي ومرافقه",
+    images: {
+      3: "imgs/classic-tour-18-clarity-v1.lossless.webp",
+    },
+    guests: 15,
+    suitable: "مناسب للعائلات",
+    parts: [
+      {
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.205,
+        y: 0.2,
+      },
+      {
+        id: "bathroom",
+        ar: "الحمام",
+        x: 0.355,
+        y: 0.211,
+      },
+      {
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.437,
+        y: 0.216,
+      },
+      {
+        id: "living",
+        ar: "الصالة الداخلية",
+        x: 0.35,
+        y: 0.314,
+      },
+      {
+        id: "pool",
+        ar: "المسبح",
+        x: 0.755,
+        y: 0.346,
+      },
+      {
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.808,
+        y: 0.716,
+      },
+    ],
+    eager: true,
+    linked: true,
+    rows: [
+      ["bedroom", "living"],
+      ["bathroom", "kitchen"],
+    ],
+  },
+  greek: {
+    alt: "رسم توضيحي لتوزيع البيت اليوناني ومرافقه",
+    images: {
+      4: "imgs/greek-tour-10-clarity-v1.lossless.webp",
+      13: "imgs/greek-tour-11-clarity-v1.lossless.webp",
+    },
+    guests: 10,
+    suitable: "مناسب للعائلات",
+    parts: [
+      {
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.255,
+        y: 0.29,
+      },
+      {
+        id: "bathroom",
+        ar: "الحمامات",
+        x: 0.358,
+        y: 0.236,
+      },
+      {
+        id: "twin",
+        ar: "غرفة النوم الثانية",
+        x: 0.747,
+        y: 0.296,
+      },
+      {
+        id: "living",
+        ar: "الصالة الداخلية",
+        x: 0.575,
+        y: 0.392,
+      },
+      {
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.438,
+        y: 0.297,
+      },
+      {
+        id: "pool",
+        ar: "المسبح",
+        x: 0.255,
+        y: 0.606,
+      },
+      {
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.735,
+        y: 0.632,
+      },
+    ],
+    rows: [["twin", "bedroom"], ["living", "kitchen"], ["bathroom"]],
+    sharedBathroom: true,
+  },
+  palm: {
+    alt: "رسم توضيحي لتوزيع كوخ بالم بيتش ومرافقه",
+    images: {
+      5: "imgs/palm-tour-12-clarity-v1.lossless.webp",
+    },
+    guests: 10,
+    suitable: "مناسب للعائلات",
+    parts: [
+      {
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.35,
+        y: 0.14,
+      },
+      {
+        id: "bathroom",
+        ar: "الحمامات",
+        x: 0.5,
+        y: 0.15,
+      },
+      {
+        id: "twin",
+        ar: "غرفة النوم الثانية",
+        x: 0.69,
+        y: 0.15,
+      },
+      {
+        id: "living",
+        ar: "الصالة الداخلية",
+        x: 0.49,
+        y: 0.29,
+      },
+      {
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.65,
+        y: 0.29,
+      },
+      {
+        id: "pool",
+        ar: "المسبح",
+        x: 0.25,
+        y: 0.59,
+      },
+      {
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.78,
+        y: 0.65,
+      },
+    ],
+    rows: [["twin", "bedroom"], ["kitchen", "living"], ["bathroom"]],
+    sharedBathroom: true,
+  },
+  bohemian: {
+    alt: "رسم توضيحي لتوزيع الكوخ البوهيمي ومرافقه",
+    images: {
+      6: "imgs/bohemian-tour-20-clarity-v1.lossless.webp",
+    },
+    guests: 10,
+    suitable: "مناسب للعائلات",
+    parts: [
+      {
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.664,
+        y: 0.342,
+      },
+      {
+        id: "bathroom",
+        ar: "الحمامات",
+        x: 0.602,
+        y: 0.293,
+      },
+      {
+        id: "twin",
+        ar: "غرفة النوم الثانية",
+        x: 0.651,
+        y: 0.176,
+      },
+      {
+        id: "living",
+        ar: "الصالة الداخلية",
+        x: 0.332,
+        y: 0.308,
+      },
+      {
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.313,
+        y: 0.156,
+      },
+      {
+        id: "pool",
+        ar: "المسبح",
+        x: 0.716,
+        y: 0.674,
+      },
+      {
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.215,
+        y: 0.654,
+      },
+    ],
+    rows: [["bedroom", "twin"], ["living", "kitchen"], ["bathroom"]],
+    sharedBathroom: true,
+  },
+  french: {
+    alt: "رسم توضيحي لتوزيع الكوخ الفرنسي ومرافقه",
+    images: {
+      7: "imgs/french-tour-13-clarity-v1.lossless.webp",
+    },
+    guests: 10,
+    suitable: "مناسب للعائلات",
+    parts: [
+      {
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.644,
+        y: 0.382,
+      },
+      {
+        id: "bathroom",
+        ar: "الحمامات",
+        x: 0.561,
+        y: 0.375,
+      },
+      {
+        id: "twin",
+        ar: "غرفة النوم الثانية",
+        x: 0.624,
+        y: 0.252,
+      },
+      {
+        id: "living",
+        ar: "الصالة الداخلية",
+        x: 0.35,
+        y: 0.37,
+      },
+      {
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.407,
+        y: 0.245,
+      },
+      {
+        id: "pool",
+        ar: "المسبح",
+        x: 0.228,
+        y: 0.698,
+      },
+      {
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.819,
+        y: 0.763,
+      },
+    ],
+    rows: [["bedroom", "twin"], ["living", "kitchen"], ["bathroom"]],
+    sharedBathroom: true,
+  },
+  rustic: {
+    alt: "رسم توضيحي لتوزيع الكوخ الريفي ومرافقه",
+    images: {
+      8: "imgs/rustic-tour-14-clarity-v1.lossless.webp",
+    },
+    guests: 10,
+    suitable: "مناسب للعائلات",
+    parts: [
+      {
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.61,
+        y: 0.36,
+      },
+      {
+        id: "bathroom",
+        ar: "الحمامات",
+        x: 0.714,
+        y: 0.336,
+      },
+      {
+        id: "twin",
+        ar: "غرفة النوم الثانية",
+        x: 0.602,
+        y: 0.233,
+      },
+      {
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.38,
+        y: 0.218,
+      },
+      {
+        id: "living",
+        ar: "الصالة الداخلية",
+        x: 0.35,
+        y: 0.354,
+      },
+      {
+        id: "pool",
+        ar: "المسبح",
+        x: 0.755,
+        y: 0.636,
+      },
+      {
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.245,
+        y: 0.712,
+      },
+    ],
+    eager: true,
+    rows: [["bedroom", "twin"], ["living", "kitchen"], ["bathroom"]],
+    sharedBathroom: true,
+  },
+  panoramic: {
+    alt: "رسم توضيحي لتوزيع البيت البانورامي ومرافقه",
+    images: {
+      10: "imgs/panoramic-tour-21-clarity-v1.lossless.webp",
+    },
+    guests: 15,
+    suitable: "مناسب للعائلات",
+    parts: [
+      {
+        id: "twin",
+        ar: "غرفة النوم الثانية",
+        x: 0.31,
+        y: 0.169,
+      },
+      {
+        id: "bathroom",
+        ar: "الحمامات",
+        x: 0.429,
+        y: 0.327,
+      },
+      {
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.65,
+        y: 0.202,
+      },
+      {
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.331,
+        y: 0.325,
+      },
+      {
+        id: "tub",
+        ar: "البانيو الداخلي",
+        x: 0.301,
+        y: 0.394,
+      },
+      {
+        id: "living",
+        ar: "الصالة الداخلية",
+        x: 0.722,
+        y: 0.455,
+      },
+      {
+        id: "pool",
+        ar: "المسبح",
+        x: 0.28,
+        y: 0.6,
+      },
+      {
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.696,
+        y: 0.669,
+      },
+    ],
+    eager: true,
+    rows: [
+      ["bedroom", "twin"],
+      ["living", "bathroom"],
+      ["kitchen", "tub"],
+    ],
+    sharedBathroom: true,
+    tub: "بانيو مع جاكوزي بغرفة النوم",
+  },
+  royal: {
+    alt: "رسم توضيحي لتوزيع كوخ رويال ومرافقه",
+    images: {
+      9: "imgs/royal-tour-19-clarity-v1.lossless.webp",
+    },
+    guests: 20,
+    suitable: "مناسب للعائلات",
+    parts: [
+      {
+        id: "bedroom",
+        ar: "غرفة النوم الرئيسية",
+        x: 0.292,
+        y: 0.39,
+      },
+      {
+        id: "bathroom",
+        ar: "الحمامات",
+        x: 0.333,
+        y: 0.307,
+      },
+      {
+        id: "twin",
+        ar: "غرفة النوم الثانية",
+        x: 0.285,
+        y: 0.178,
+      },
+      {
+        id: "kitchen",
+        ar: "ركن المطبخ",
+        x: 0.383,
+        y: 0.16,
+      },
+      {
+        id: "living",
+        ar: "الصالة الداخلية",
+        x: 0.53,
+        y: 0.397,
+      },
+      {
+        id: "pool",
+        ar: "المسبح",
+        x: 0.792,
+        y: 0.355,
+      },
+      {
+        id: "outdoor",
+        ar: "المنطقة الخارجية",
+        x: 0.792,
+        y: 0.725,
+      },
+    ],
+    eager: true,
+    linked: true,
+    rows: [["bedroom", "twin"], ["living", "kitchen"], ["bathroom"]],
+    sharedBathroom: true,
+  },
 };
-
-// Physical units have independent records, including those with matching specifications.
-function resortGuestText(count) {
-  return count === 2 ? 'حتى ضيفين' : 'حتى ' + count + (count <= 10 ? ' ضيوف' : ' ضيفًا');
-}
-function resortRoomText(count) {
-  return count === 1 ? 'غرفة واحدة' : count === 2 ? 'غرفتان' : count + ' غرف';
-}
-function resortBathroomText(count) {
-  return count === 1 ? 'حمام واحد' : count === 2 ? 'حمامان' : count + ' حمامات';
-}
-
-// Keep measurement pairs in their approved order inside Arabic descriptions.
-function localizeSpecificationUnits(text) {
-  return text.replace(/\bcm\b/g, 'سم').replace(/\bm\b/g, 'م');
-}
-function formatSpecificationText(text) {
-  return window.FD_MEASUREMENTS.formatEscaped(localizeSpecificationUnits(text));
-}
-
-// One factual source for the detail cards and illustrated room specifications.
-function resortTourCards(cabin, part) {
-  var indoor = cabin.features.indoor;
-  if (part === 'living') {
-    var rank = function(text){return /تلفزيون/.test(text)?0:/سماعات/.test(text)?1:2;};
-    return cabin.features.stay.slice().sort(function(a,b){return rank(a)-rank(b);}).map(function(text){
-      return {value:text,icon:/تلفزيون/.test(text)?'tv':/سماعات/.test(text)?'speaker':'wifi'};
-    });
-  }
-  if (part === 'bathroom') return cabin.bathroomDetails.flatMap(function(text){
-    var values=text==='حمام خاص بغرفة النوم الرئيسية وحمام مشترك' ? ['حمام خاص داخل غرفة النوم الرئيسية','حمام مشترك'] : text.replace(/^حمامان:\s*/, '').split(' – ');
-    return values.map(function(value){return {value:value,icon:'shower'};});
-  });
-  if (part === 'tub') return indoor.concat(cabin.features.outdoor).filter(function(text){return /بانيو/.test(text);}).map(function(text){return {value:text,icon:'tub'};});
-  var label = part === 'twin' ? 'غرفة النوم الثانية' : 'غرفة النوم الرئيسية';
-  return indoor.filter(function(text){return text.indexOf(label)===0;}).map(function(text){
-    var value=text.slice(label.length).trim().replace(/^بـ?/, '').replace(/^سريرين مفردين$/, 'سريران مفردان');
-    return {value:value,icon:'bed'};
-  });
-}
-function resortCombinedGuests() {
-  return [3,9].reduce(function(total,id){return total+data.resort.items.find(function(c){return c.id===id;}).guests;},0);
-}
-
-// Owner-approved shared wording; venue-specific facts remain independent.
-var FD_RESORT_NOTES = Object.freeze({driverRoom:'غرفة سائق خارجية متاحة حسب التوفر',minibarTitle:'ميني بار',minibarContents:'مشروبات وسناكس',minibarFee:'برسوم إضافية'});

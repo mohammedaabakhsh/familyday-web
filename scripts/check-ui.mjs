@@ -159,6 +159,25 @@ async function checkAccount(page, click) {
   }
 }
 
+async function checkIllustratedTour(page, unit) {
+  await page.locator(".stay-tour button").click();
+  const frame = page.frameLocator("iframe.exploration-frame");
+  const photo = frame.locator(".dt-image, .cm-image");
+  await photo.waitFor();
+  await photo.evaluate((img) => img.decode());
+  const markers = frame.locator(".dt-label, .cm-marker");
+  const count = await markers.count();
+  assert.ok(count > 0, unit.name);
+  for (let i = 0; i < count; i++) {
+    const marker = markers.nth(i);
+    await marker.click();
+    assert.equal(await marker.getAttribute("aria-pressed"), "true", unit.name);
+    assert.ok((await frame.locator(".dt-details, .cm-details").innerText()).trim(), unit.name);
+  }
+  await page.locator(".exploration-close").click();
+  await page.locator("iframe.exploration-frame").waitFor({ state: "detached" });
+}
+
 async function checkUnit(unit) {
   await visit("cabin/" + unit.id, 390, async (page, click) => {
     const map = page.locator('a[href*="maps.app.goo.gl"]');
@@ -173,6 +192,7 @@ async function checkUnit(unit) {
     } else {
       assert.ok(await page.locator(".stay-amenities .stay-highlights li").count(), unit.name);
     }
+    if (unit.property !== "stay") await checkIllustratedTour(page, unit);
     await click("التالي");
     const days = page
       .locator('[data-slot="calendar"] button[data-day]:enabled:not([aria-disabled="true"])')
@@ -219,7 +239,7 @@ try {
   for (const width of [320, 390, 1440]) await visit("home", width, checkSearch);
   for (let i = 0; i < units.length; i += 3) await Promise.all(units.slice(i, i + 3).map(checkUnit));
   console.log(
-    "Passed sign-in options, profile, desktop offers, search, sorting, filters, back navigation and review for",
+    "Passed sign-in options, profile, desktop offers, search, sorting, filters, tours, back navigation and review for",
     units.length,
     "units.",
   );

@@ -1,0 +1,68 @@
+/* Layout specific to this tour; common presentation is in tour-page.css. */
+@media (min-width: 600px) {
+  #ov .dt-stage {
+    padding: 54px 0 0;
+  }
+  #ov .dt-image {
+    width: 78%;
+  }
+  #ov .dt-label {
+    width: 26%;
+    font-size: 13px;
+  }
+  #ov .dt-label--bedroom {
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: auto;
+  }
+  #ov .dt-label--bathroom {
+    left: 37%;
+    right: auto;
+    top: 0;
+    bottom: auto;
+  }
+  #ov .dt-label--twin {
+    left: auto;
+    right: 0;
+    top: 0;
+    bottom: auto;
+  }
+  #ov .dt-label--kitchen {
+    left: 0;
+    right: auto;
+    top: 29%;
+    bottom: auto;
+    width: 21%;
+  }
+  #ov .dt-label--living {
+    left: auto;
+    right: 0;
+    top: 34%;
+    bottom: auto;
+    width: 21%;
+  }
+  #ov .dt-label--pool {
+    left: 0;
+    right: auto;
+    top: 65%;
+    bottom: auto;
+    width: 20%;
+  }
+  #ov .dt-label--outdoor {
+    left: auto;
+    right: 0;
+    top: 72%;
+    bottom: auto;
+    width: 21%;
+  }
+}
+@media (max-width: 599px) {
+  #ov .dt-labels .dt-label:last-child {
+    grid-column: 2;
+  }
+  #ov .dt-image {
+    width: 96%;
+    margin-top: 8px;
+  }
+}

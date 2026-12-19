@@ -3,24 +3,21 @@
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { getProperty } from "./property-catalog";
-import { standardOfferTerms, RESORT_OFFERS, type ResortOfferId } from "./resort-offers";
+import { standardOfferTerms, RESORT_OFFERS } from "./resort-offers";
 import { OTHER_OFFERS } from "./stay-pricing";
-import cabins from "./cabins.json";
 
 const venues = ["resort", "stay", "chalet"] as const;
 type Venue = (typeof venues)[number];
 type Props = {
   selectedId?: string;
   onDetails: (id: string) => void;
-  onResortChoose: (id: ResortOfferId) => void;
-  onOtherChoose: (venue: "stay" | "chalet") => void;
+  onChoose: (venue: Venue) => void;
 };
 
 const offers = [
   ...RESORT_OFFERS.map((offer) => ({
     ...offer,
     venue: "resort" as const,
-    image: offer.image ?? cabins.find((c) => c.id === 1)!.images[0],
   })),
   ...OTHER_OFFERS.map((offer) => ({
     ...offer,
@@ -49,7 +46,7 @@ function OfferBanner({ offer, detailed = false }: { offer: Offer; detailed?: boo
   );
 }
 
-export default function OffersShowcase({ selectedId, onDetails, onResortChoose, onOtherChoose }: Props) {
+export default function OffersShowcase({ selectedId, onDetails, onChoose }: Props) {
   const selected = offers.find((offer) => offer.id === selectedId);
   const [venue, setVenue] = useState<Venue>(selected?.venue ?? "resort");
   if (selected)
@@ -68,13 +65,7 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
               .
             </li>
           </ul>
-          <button
-            type="button"
-            className="primary"
-            onClick={() =>
-              selected.venue === "resort" ? onResortChoose(selected.id) : onOtherChoose(selected.venue)
-            }
-          >
+          <button type="button" className="primary" onClick={() => onChoose(selected.venue)}>
             اختيار العرض
           </button>
         </div>

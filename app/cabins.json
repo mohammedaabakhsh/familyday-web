@@ -2,19 +2,11 @@
   {
     "id": 1,
     "name": "بيت الدوم 1",
-    "kind": "dome",
-    "quickFacts": {
-      "beds": "سرير مزدوج",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": true
-    },
     "property": "resort",
-    "description": "إقامة هادئة للأزواج داخل قبة بتصميم مختلف\nتجمع غرفة النوم والصالة في مساحة واحدة مع بانيو داخلي وجاكوزي في المسبح الخاص",
     "suitable": "مناسب للأزواج",
     "capacity": 2,
     "rooms": 1,
     "bathrooms": 1,
-    "bathSummary": "بانيو داخلي",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "صالة داخلية مدمجة مع غرفة النوم",
@@ -55,7 +47,7 @@
       "غرفة النوم والصالة",
       "الجلسة الخارجية"
     ],
-    "tourUrl": "/assets/site/visuals/dome-tour/index.html?from=details&cabin=1",
+    "tourUrl": "/assets/site/visuals/dome-tour/index.html?cabin=1",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -63,19 +55,11 @@
   {
     "id": 12,
     "name": "بيت الدوم 2",
-    "kind": "dome",
-    "quickFacts": {
-      "beds": "سرير مزدوج",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": true
-    },
     "property": "resort",
-    "description": "إقامة هادئة للأزواج داخل قبة بتصميم مختلف\nتجمع غرفة النوم والصالة في مساحة واحدة مع بانيو داخلي وجاكوزي في المسبح الخاص",
     "suitable": "مناسب للأزواج",
     "capacity": 2,
     "rooms": 1,
     "bathrooms": 1,
-    "bathSummary": "بانيو داخلي",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "صالة داخلية مدمجة مع غرفة النوم",
@@ -116,7 +100,7 @@
       "غرفة النوم",
       "غرفة النوم والصالة"
     ],
-    "tourUrl": "/assets/site/visuals/dome-tour/index.html?from=details&cabin=12",
+    "tourUrl": "/assets/site/visuals/dome-tour/index.html?cabin=12",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -124,18 +108,11 @@
   {
     "id": 2,
     "name": "الكوخ الهرمي",
-    "quickFacts": {
-      "beds": "سرير مزدوج",
-      "poolDimensions": "4 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "إقامة للأزواج بطابع خشبي وتصميم هرمي مميز\nمع مسبح خاص وبانيو خارجي بخصوصية كاملة",
     "suitable": "مناسب للأزواج",
     "capacity": 2,
     "rooms": 1,
     "bathrooms": 1,
-    "bathSummary": "بانيو خارجي",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "صالة داخلية",
@@ -176,7 +153,7 @@
       "المنطقة الخارجية والمسبح",
       "الجلسة الخارجية"
     ],
-    "tourUrl": "/assets/site/visuals/pyramid-tour/index.html?from=details&v=map-return-20261028-v3",
+    "tourUrl": "/assets/site/visuals/pyramid-tour/index.html?cabin=2",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -184,18 +161,11 @@
   {
     "id": 3,
     "name": "الكوخ الكلاسيكي",
-    "quickFacts": {
-      "beds": "سرير مزدوج",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "صالة داخلية واسعة بأجواء كلاسيكية هادئة\nلجمعات الأهل والأصدقاء وأوقات تستمتعون بها معًا",
     "suitable": "مناسب للعائلات",
     "capacity": 15,
     "rooms": 1,
     "bathrooms": 1,
-    "bathSummary": "",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "صالة داخلية",
@@ -235,7 +205,7 @@
       "الصالة الداخلية الواسعة",
       "المسبح وكراسي التشميس"
     ],
-    "tourUrl": "/assets/site/visuals/classic-tour/index.html?from=details&cabin=3",
+    "tourUrl": "/assets/site/visuals/classic-tour/index.html?cabin=3",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -243,18 +213,11 @@
   {
     "id": 4,
     "name": "البيت اليوناني 1",
-    "quickFacts": {
-      "beds": "مزدوج + سريران مفردان",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "طابع يوناني يجمع اللمسات التراثية والبساطة الحديثة",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
-    "bathSummary": "",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "غرفة النوم الثانية بسريرين مفردين",
@@ -295,7 +258,7 @@
       "واجهة الكوخ",
       "المسبح"
     ],
-    "tourUrl": "/assets/site/visuals/greek-tour/index.html?from=details&cabin=4",
+    "tourUrl": "/assets/site/visuals/greek-tour/index.html?cabin=4",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -303,18 +266,11 @@
   {
     "id": 13,
     "name": "البيت اليوناني 2",
-    "quickFacts": {
-      "beds": "مزدوج + سريران مفردان",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "طابع يوناني يجمع اللمسات التراثية والبساطة الحديثة",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
-    "bathSummary": "",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "غرفة النوم الثانية بسريرين مفردين",
@@ -355,7 +311,7 @@
       "الصالة الداخلية",
       "المسبح"
     ],
-    "tourUrl": "/assets/site/visuals/greek-tour/index.html?from=details&cabin=13",
+    "tourUrl": "/assets/site/visuals/greek-tour/index.html?cabin=13",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -363,18 +319,11 @@
   {
     "id": 5,
     "name": "كوخ بالم بيتش",
-    "quickFacts": {
-      "beds": "مزدوج + سريران مفردان",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "طابع أفريقي يجمع الخشب والبامبو والقش\nلإقامة عائلية بأجواء مختلفة وتفاصيل مستوحاة من الطبيعة",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
-    "bathSummary": "",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "غرفة النوم الثانية بسريرين مفردين",
@@ -415,7 +364,7 @@
       "المنطقة الخارجية والمسبح",
       "الجلسة الخارجية والمسبح"
     ],
-    "tourUrl": "/assets/site/visuals/palm-tour/index.html?from=details&cabin=5",
+    "tourUrl": "/assets/site/visuals/palm-tour/index.html?cabin=5",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -423,18 +372,11 @@
   {
     "id": 6,
     "name": "الكوخ البوهيمي",
-    "quickFacts": {
-      "beds": "مزدوج + سريران مفردان",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "طابع بوهيمي بسيط بلمسات مستوحاة من الطبيعة\nلأوقات عائلية هادئة تجمع الراحة والاسترخاء",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
-    "bathSummary": "",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "غرفة النوم الثانية بسريرين مفردين",
@@ -475,7 +417,7 @@
       "المنطقة الخارجية والمسبح",
       "الجلسة الخارجية والمسبح"
     ],
-    "tourUrl": "/assets/site/visuals/bohemian-tour/index.html?from=details&cabin=6",
+    "tourUrl": "/assets/site/visuals/bohemian-tour/index.html?cabin=6",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -483,18 +425,11 @@
   {
     "id": 7,
     "name": "الكوخ الفرنسي",
-    "quickFacts": {
-      "beds": "مزدوج + سريران مفردان",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "طابع فرنسي بلمسات أنيقة وأجواء مريحة\nلتغيير أجوائكم وقضاء يوم مختلف مع العائلة",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
-    "bathSummary": "",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "غرفة النوم الثانية بسريرين مفردين",
@@ -535,7 +470,7 @@
       "واجهة الكوخ والحديقة",
       "المنطقة الخارجية والمسبح"
     ],
-    "tourUrl": "/assets/site/visuals/french-tour/index.html?from=details&cabin=7",
+    "tourUrl": "/assets/site/visuals/french-tour/index.html?cabin=7",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -543,18 +478,11 @@
   {
     "id": 8,
     "name": "الكوخ الريفي",
-    "quickFacts": {
-      "beds": "مزدوج + سريران مفردان",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "أجواء ريفية مستوحاة من الطراز الأوروبي\nلمن يحبّون بساطة الريف ودفء أجوائه",
     "suitable": "مناسب للعائلات",
     "capacity": 10,
     "rooms": 2,
     "bathrooms": 2,
-    "bathSummary": "",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "غرفة النوم الثانية بسريرين مفردين",
@@ -595,7 +523,7 @@
       "واجهة الكوخ",
       "واجهة الكوخ والمسبح"
     ],
-    "tourUrl": "/assets/site/visuals/rustic-tour/index.html?from=details&cabin=8",
+    "tourUrl": "/assets/site/visuals/rustic-tour/index.html?cabin=8",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -603,18 +531,11 @@
   {
     "id": 10,
     "name": "البيت البانورامي",
-    "quickFacts": {
-      "beds": "مزدوج + سريران مفردان",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "واجهات زجاجية بانورامية تطل على حديقتكم الخاصة\nوبانيو مع جاكوزي داخل غرفة النوم لإقامة عائلية مريحة",
     "suitable": "مناسب للعائلات",
     "capacity": 15,
     "rooms": 2,
     "bathrooms": 2,
-    "bathSummary": "بانيو مع جاكوزي في غرفة النوم",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "غرفة النوم الثانية بسريرين مفردين",
@@ -656,7 +577,7 @@
       "الواجهة الزجاجية والمسبح",
       "المسبح"
     ],
-    "tourUrl": "/assets/site/visuals/panoramic-tour/index.html?from=details&cabin=10",
+    "tourUrl": "/assets/site/visuals/panoramic-tour/index.html?cabin=10",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -664,18 +585,11 @@
   {
     "id": 9,
     "name": "كوخ رويال",
-    "quickFacts": {
-      "beds": "مزدوج + سريران مفردان",
-      "poolDimensions": "7 × 4",
-      "poolJacuzzi": false
-    },
     "property": "resort",
-    "description": "أكبر أكواخ المنتجع بطابع خشبي أنيق\nومساحات واسعة تجمع الأهل والأصدقاء بكل راحة",
     "suitable": "مناسب للعائلات",
     "capacity": 20,
     "rooms": 2,
     "bathrooms": 2,
-    "bathSummary": "",
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
       "غرفة النوم الثانية بسريرين مفردين",
@@ -716,7 +630,7 @@
       "الصالة الداخلية الواسعة",
       "الجلسة الخارجية"
     ],
-    "tourUrl": "/assets/site/visuals/royal-tour/index.html?from=details&cabin=9",
+    "tourUrl": "/assets/site/visuals/royal-tour/index.html?cabin=9",
     "stayNotes": [
       "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
     ]
@@ -725,7 +639,6 @@
     "id": 20,
     "name": "القسم الأول (الدور الأرضي)",
     "property": "stay",
-    "description": "مجلس يتسع حتى 25 ضيفًا ومسبحان خاصان للكبار والأطفال.",
     "suitable": "مناسب للتجمعات",
     "capacity": 25,
     "stayNotes": [
@@ -765,22 +678,12 @@
       "تلفزيون ذكي",
       "سماعات داخلية (ساوند بار)"
     ],
-    "minibar": false,
-    "sharedGarden": "",
-    "poolFacilities": [
-      "كراسي تشميس"
-    ],
     "poolNotes": [
       "عمق مسبح الكبار متدرج من 1 إلى 2 م",
       "عمق مسبح الأطفال 65 سم"
     ],
     "outdoorNotes": [],
-    "availableServices": [
-      {
-        "title": "الفحم وأدوات الشواء",
-        "detail": "تتوفر مستلزمات الشواء برسوم إضافية"
-      }
-    ],
+    "availableServices": [],
     "imageLabels": [
       "مسبح الكبار",
       "مسبح الأطفال"
@@ -790,7 +693,6 @@
     "id": 21,
     "name": "القسم الثاني (الدور العلوي)",
     "property": "stay",
-    "description": "مجلس يتسع حتى 25 ضيفًا ومسبح خاص وملعب كرة طائرة.",
     "suitable": "مناسب للتجمعات",
     "capacity": 25,
     "stayNotes": [
@@ -828,11 +730,6 @@
       "تلفزيون ذكي",
       "سماعات داخلية (ساوند بار)"
     ],
-    "minibar": false,
-    "sharedGarden": "",
-    "poolFacilities": [
-      "كراسي تشميس"
-    ],
     "poolNotes": [
       "عمق مسبح الكبار متدرج من 1 إلى 2 م"
     ],
@@ -840,14 +737,7 @@
       "يمكن طلب الزحليقة الهوائية الكبيرة لهذا القسم فقط برسوم إضافية"
     ],
     "availableServices": [
-      {
-        "title": "الزحليقة الهوائية الكبيرة",
-        "detail": "متوفرة في القسم الثاني (الدور العلوي) فقط"
-      },
-      {
-        "title": "الفحم وأدوات الشواء",
-        "detail": "تتوفر شواية في كل قسم، والفحم وأدوات الشواء برسوم إضافية"
-      }
+      "الزحليقة الهوائية الكبيرة"
     ],
     "imageLabels": [
       "المنطقة الخارجية",
