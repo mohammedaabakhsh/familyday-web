@@ -239,7 +239,7 @@ export function SearchResults({ venue, filters, onFilters, onDates, onVenue, ...
         {p ? (
           <section className="inventory destination-results" aria-label={p.shortName + " · " + p.branch}>
             <div className="section-heading destination-results-heading">
-              <h2>{p.id === "resort" ? "أكواخ المنتجع" : p.id === "stay" ? "أقسام الاستراحة" : "الشاليه"}</h2>
+              <h2>{p.name}</h2>
               <small>{p.branch.replace(/^حي\s+/, "")}</small>
             </div>
             {p.id === "resort" && (

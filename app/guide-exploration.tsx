@@ -105,7 +105,7 @@ export function CabinMap({ onSelect }: { onSelect: (id: string) => void }) {
       <DialogTrigger asChild>
         <button type="button" className="text-button">
           <Map size={17} />
-          خريطة الأكواخ
+          خريطة المنتجع
         </button>
       </DialogTrigger>
       <DialogContent dir="rtl" className="fd-dialog guide-map-dialog" showCloseButton={false}>
@@ -114,7 +114,7 @@ export function CabinMap({ onSelect }: { onSelect: (id: string) => void }) {
             <X size={23} />
           </button>
         </DialogClose>
-        <DialogTitle>خريطة الأكواخ</DialogTitle>
+        <DialogTitle>خريطة المنتجع</DialogTitle>
         <DialogDescription>اختر الكوخ من الخريطة لاستعراض تفاصيله.</DialogDescription>
         <div className="guide-map">
           <img src={reference.map.image} alt="خريطة منتجع يوم العائلة من الأعلى" />
@@ -307,7 +307,7 @@ export function StayComparison() {
       <DialogTrigger asChild>
         <button className="text-button" type="button">
           <Rows3 size={17} />
-          مقارنة الأقسام
+          مقارنة القسمين
         </button>
       </DialogTrigger>
       <DialogContent dir="rtl" className="fd-dialog guide-comparison-dialog" showCloseButton={false}>
@@ -316,7 +316,7 @@ export function StayComparison() {
             <X size={23} />
           </button>
         </DialogClose>
-        <DialogTitle>مقارنة أقسام الاستراحة</DialogTitle>
+        <DialogTitle>مقارنة القسمين للاستراحة</DialogTitle>
         <DialogDescription>قارن بين القسم الأول والثاني</DialogDescription>
         <table className="guide-pricing-table comparison-table">
           <colgroup>
