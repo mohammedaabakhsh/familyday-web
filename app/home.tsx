@@ -336,7 +336,15 @@ const DESTINATION_ICONS: Record<string, typeof TreePalm> = {
   chalet: Home,
 };
 
-export function HomeHeader({ onNotice, onHome }: { onNotice: () => void; onHome: () => void }) {
+export function HomeHeader({
+  onNotice,
+  onHome,
+  children,
+}: {
+  onNotice: () => void;
+  onHome: () => void;
+  children: ReactNode;
+}) {
   return (
     <>
       <div className="home-brand-row">
@@ -345,6 +353,7 @@ export function HomeHeader({ onNotice, onHome }: { onNotice: () => void; onHome:
             <img src={reference.logo} alt="شعار يوم العائلة" />
           </span>
         </button>
+        {children}
         <button className="home-bell" aria-label="الإشعارات" onClick={onNotice}>
           <Bell size={22} />
         </button>
@@ -487,7 +496,7 @@ export function HomeContent({
             ))}
           </div>
         </section>
-        <section className="home-discover-section">
+        <section className="home-discover-section home-loyalty">
           <div className="section-heading">
             <h2>بطاقة الولاء</h2>
           </div>

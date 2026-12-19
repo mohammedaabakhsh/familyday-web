@@ -46,7 +46,6 @@ export function useBooking() {
   const { ids: addons, quantities: addonQuantities } = extras;
   const [gallery, setGallery] = useState(0);
   const [dialog, setDialog] = useState<"policy" | "notifications" | null>(null);
-  const [loginOpen, setLoginOpen] = useState(false);
 
   const selected = selectedStay(selectedKey);
   const selectedPlace = getProperty(selected.property)!;
@@ -125,7 +124,6 @@ export function useBooking() {
 
     setDialog(null);
     setCalendar(null);
-    setLoginOpen(false);
     const placeId = id?.split("~")[0];
     const place = placeId ? getProperty(placeId) : undefined;
     if (screen === "availability" || screen === "services" || screen === "home") {
@@ -500,8 +498,6 @@ export function useBooking() {
     setCalendar,
     dialog,
     setDialog,
-    loginOpen,
-    setLoginOpen,
     bookingInProgress,
     canSkipDate,
     serviceVenue,

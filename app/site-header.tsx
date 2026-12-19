@@ -65,10 +65,15 @@ export function SiteHeader({
       window.prompt("رابط الإقامة", url);
     }
   }
+  const desktopNav = (
+    <SiteNav route={route} property={property} navigate={navigate} className="desktop-nav" />
+  );
   return (
     <header className={"app-header" + (isSearchHome ? " home-header" : "")}>
       {isSearchHome ? (
-        <HomeHeader onHome={() => navigate("home", property)} onNotice={onNotice} />
+        <HomeHeader onHome={() => navigate("home", property)} onNotice={onNotice}>
+          {desktopNav}
+        </HomeHeader>
       ) : (
         <>
           {!nestedPage &&
@@ -82,6 +87,7 @@ export function SiteHeader({
             </button>
           )}
           <h1>{title}</h1>
+          {desktopNav}
           <div className="header-actions">
             {!(route.screen === "account-info" && route.id === "help") && (
               <button
@@ -104,7 +110,6 @@ export function SiteHeader({
           </div>
         </>
       )}
-      <SiteNav route={route} property={property} navigate={navigate} className="desktop-nav" />
     </header>
   );
 }

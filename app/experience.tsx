@@ -3,7 +3,8 @@ import { Component, lazy, type ReactNode, Suspense, useState } from "react";
 import { Bell, X, CalendarDays, Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 
-import { AccountMenu, AccountInfo, LoginMethods, type AccountSession } from "./account-pages";
+import { AccountMenu, AccountInfo } from "./account-pages";
+import { useDemoAccount } from "./account-session";
 import { HomeContent, HomeContact } from "./home";
 import { SiteHeader, SiteNav } from "./site-header";
 import { useBooking } from "./use-booking";
@@ -64,8 +65,6 @@ export default function Experience() {
     setCalendar,
     dialog,
     setDialog,
-    loginOpen,
-    setLoginOpen,
     bookingInProgress,
     canSkipDate,
     serviceVenue,
@@ -99,13 +98,7 @@ export default function Experience() {
     navigate,
     back,
   } = useBooking();
-  const [accountSession, setAccountSession] = useState<AccountSession>({
-    name: "",
-    phone: "",
-    email: "",
-    gender: "",
-    signedIn: false,
-  });
+  const account = useDemoAccount();
   const [bookingTab, setBookingTab] = useState<"upcoming" | "past" | "cancelled">("upcoming");
 
   const resultPlace = route.id ? getProperty(route.id) : undefined;
@@ -215,8 +208,8 @@ export default function Experience() {
                 to={to}
                 priceContext={priceContext}
                 stayPolicy={stayPolicy}
-                signedIn={accountSession.signedIn}
-                onLogin={() => setLoginOpen(true)}
+                session={account.session}
+                onSession={account.save}
                 onChangeStay={editStay}
                 onChangeExtras={() => navigate("addons", selectedKey)}
                 review={review}
@@ -298,38 +291,34 @@ export default function Experience() {
                     </button>
                   ))}
                 </div>
-                {!accountSession.signedIn && (
-                  <div className="empty-state">
-                    <CalendarDays size={42} />
-                    <h1>
-                      {bookingTab === "upcoming"
-                        ? "لا توجد حجوزات قادمة"
-                        : bookingTab === "past"
-                          ? "لا توجد حجوزات سابقة"
-                          : "لا توجد حجوزات ملغاة"}
-                    </h1>
-                    <p>
-                      {bookingTab === "upcoming"
-                        ? "تظهر هنا حجوزاتك القادمة."
-                        : bookingTab === "past"
-                          ? "تظهر هنا إقاماتك السابقة."
-                          : "تظهر هنا الحجوزات التي تم إلغاؤها."}
-                    </p>
-                    {bookingTab === "upcoming" && (
-                      <button className="primary" onClick={browseAll}>
-                        استعرض الأماكن
-                      </button>
-                    )}
-                  </div>
-                )}
+                <div className="empty-state">
+                  <CalendarDays size={42} />
+                  <h1>
+                    {bookingTab === "upcoming"
+                      ? "لا توجد حجوزات قادمة"
+                      : bookingTab === "past"
+                        ? "لا توجد حجوزات سابقة"
+                        : "لا توجد حجوزات ملغاة"}
+                  </h1>
+                  <p>
+                    {bookingTab === "upcoming"
+                      ? "تظهر هنا حجوزاتك القادمة."
+                      : bookingTab === "past"
+                        ? "تظهر هنا إقاماتك السابقة."
+                        : "تظهر هنا الحجوزات التي تم إلغاؤها."}
+                  </p>
+                  {bookingTab === "upcoming" && (
+                    <button className="primary" onClick={browseAll}>
+                      استعرض الأماكن
+                    </button>
+                  )}
+                </div>
               </>
             )}
             {route.screen === "account" && (
               <AccountMenu
-                session={accountSession}
-                onLogout={() =>
-                  setAccountSession({ name: "", phone: "", email: "", gender: "", signedIn: false })
-                }
+                session={account.session}
+                onLogout={account.logout}
                 onInfo={(id) => navigate("account-info", id)}
                 onBookings={() => navigate("bookings")}
                 onFavorites={() => navigate("favorites")}
@@ -341,8 +330,11 @@ export default function Experience() {
                 key={route.id}
                 id={route.id}
                 initialVenue={property}
-                session={accountSession}
-                onSession={setAccountSession}
+                session={account.session}
+                onSession={(next) => {
+                  account.save(next);
+                  if (route.id === "login") back();
+                }}
                 onInfo={(id) => navigate("account-info", id)}
                 onLocations={() => openDirectory("locations")}
                 onHelp={() => navigate("account-info", "help")}
@@ -367,18 +359,6 @@ export default function Experience() {
           </Suspense>
         </PageBoundary>
       )}
-      <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
-        <DialogContent className="fd-dialog booking-login-dialog" showCloseButton={false} dir="rtl">
-          <DialogClose asChild>
-            <button className="dialog-close icon-button" aria-label="إغلاق">
-              <X size={23} />
-            </button>
-          </DialogClose>
-          <DialogTitle>تسجيل الدخول</DialogTitle>
-          <DialogDescription>اختر طريقة تسجيل الدخول لإكمال حجزك</DialogDescription>
-          <LoginMethods phone={accountSession.phone} />
-        </DialogContent>
-      </Dialog>
       <Dialog
         open={!!dialog}
         onOpenChange={(open) => {

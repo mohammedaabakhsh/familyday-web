@@ -18,6 +18,8 @@ import {
   LogOut,
 } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { LoginMethods, PersonalData, type AccountProps } from "./account-access";
+import { hasContact, type AccountSession } from "./account-session";
 import reference from "./guide-reference.json";
 import { faqCategories, guestFaq, type FaqCategory, type FaqVenue } from "./guest-faq";
 import { PROPERTIES } from "./property-catalog";
@@ -43,13 +45,6 @@ export const accountInfoTitles: Record<string, string> = {
   cookieSettings: "إعدادات الخصوصية",
 };
 
-export type AccountSession = {
-  name: string;
-  phone: string;
-  email: string;
-  gender: "male" | "female" | "";
-  signedIn: boolean;
-};
 type MenuProps = {
   onInfo: (id: string) => void;
   onBookings: () => void;
@@ -98,9 +93,12 @@ export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp, session, 
           <UserRound size={31} />
         </span>
         <div>
-          <h2>{session.signedIn && session.name ? "مرحبا " + session.name : "مرحبا بك في يوم العائلة"}</h2>
+          <h2>{session.method && session.name ? "مرحبا " + session.name : "مرحبا بك في يوم العائلة"}</h2>
+          {session.method && (
+            <p>{hasContact(session) ? "حساب تجريبي" : "يمكنك إكمال بياناتك الآن أو عند أول حجز"}</p>
+          )}
         </div>
-        {!session.signedIn && (
+        {!session.method && (
           <button className="account-sign-in" onClick={() => onInfo("login")}>
             تسجيل الدخول
           </button>
@@ -120,7 +118,7 @@ export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp, session, 
           </div>
         </section>
       ))}
-      {session.signedIn && (
+      {session.method && (
         <button className="account-logout secondary" onClick={onLogout}>
           <LogOut size={18} /> تسجيل الخروج
         </button>
@@ -233,125 +231,6 @@ function Preferences({ privacy = false }: { privacy?: boolean }) {
     </div>
   );
 }
-function PersonalData({
-  session,
-  onSession,
-}: {
-  session: AccountSession;
-  onSession: (s: AccountSession) => void;
-}) {
-  const [draft, setDraft] = useState(session);
-  const [saved, setSaved] = useState(false);
-  return (
-    <form
-      className="account-fields"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSession(draft);
-        setSaved(true);
-      }}
-    >
-      {(
-        [
-          { key: "name", label: "الاسم الكامل", type: "text" },
-          { key: "phone", label: "رقم الجوال", type: "tel" },
-          { key: "email", label: "البريد الإلكتروني (اختياري)", type: "email" },
-        ] as const
-      ).map((f) => (
-        <label key={f.key}>
-          {f.label}
-          <input
-            type={f.type}
-            autoComplete={f.key === "phone" ? "tel" : f.key}
-            dir={f.key === "name" ? "auto" : "ltr"}
-            value={draft[f.key]}
-            onChange={(e) => {
-              setDraft({ ...draft, [f.key]: e.target.value });
-              setSaved(false);
-            }}
-          />
-        </label>
-      ))}
-      <fieldset className="account-gender">
-        <legend>الجنس (اختياري)</legend>
-        <div className="filter-row account-gender-options">
-          {(
-            [
-              { value: "male", label: "ذكر" },
-              { value: "female", label: "أنثى" },
-            ] as const
-          ).map((option) => (
-            <button
-              type="button"
-              key={option.value}
-              aria-pressed={draft.gender === option.value}
-              className={draft.gender === option.value ? "active" : ""}
-              onClick={() => {
-                setDraft({ ...draft, gender: draft.gender === option.value ? "" : option.value });
-                setSaved(false);
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <button className="primary" type="submit">
-        حفظ التعديلات
-      </button>
-      {saved && <p role="status">تم حفظ التعديلات مؤقتًا حتى إعادة تحميل الصفحة.</p>}
-    </form>
-  );
-}
-export function LoginMethods({ phone = "" }: { phone?: string }) {
-  const [method, setMethod] = useState<"phone" | "apple" | "google">("phone");
-  const [number, setNumber] = useState(phone);
-  return (
-    <div className="shared-login">
-      <p className="browse-hint">تسجيل الدخول غير متاح في نسخة العرض.</p>
-      <div className="booking-login-methods" role="group" aria-label="طريقة تسجيل الدخول">
-        {(
-          [
-            { id: "phone", label: "رقم الجوال" },
-            { id: "apple", label: "Apple" },
-            { id: "google", label: "Google" },
-          ] as const
-        ).map((item) => (
-          <button
-            type="button"
-            key={item.id}
-            className="secondary"
-            aria-pressed={method === item.id}
-            onClick={() => setMethod(item.id)}
-          >
-            {item.id === "phone" && <Phone size={18} />} {item.label}
-          </button>
-        ))}
-      </div>
-      {method === "phone" && (
-        <label className="booking-login-phone">
-          رقم الجوال
-          <input
-            type="tel"
-            inputMode="tel"
-            placeholder="05XXXXXXXX"
-            autoComplete="tel"
-            dir="ltr"
-            value={number}
-            onChange={(event) => setNumber(event.currentTarget.value)}
-          />
-        </label>
-      )}
-      <button className="primary" disabled>
-        {method === "apple"
-          ? "المتابعة باستخدام Apple"
-          : method === "google"
-            ? "المتابعة باستخدام Google"
-            : "متابعة"}
-      </button>
-    </div>
-  );
-}
 export function AccountInfo({
   id,
   onHelp,
@@ -361,15 +240,13 @@ export function AccountInfo({
   initialVenue,
   session,
   onSession,
-}: {
+}: AccountProps & {
   id?: string;
   onHelp: () => void;
   onFaq: () => void;
   onInfo: (id: string) => void;
   onLocations: () => void;
   initialVenue: string;
-  session: AccountSession;
-  onSession: (s: AccountSession) => void;
 }) {
   if (!id || !Object.hasOwn(accountInfoTitles, id))
     return (
@@ -572,10 +449,9 @@ export function AccountInfo({
       )}
       {id === "profile" && <PersonalData session={session} onSession={onSession} />}
       {id === "login" && (
-        <>
-          <p>اختر طريقة تسجيل الدخول</p>
-          <LoginMethods phone={session.phone} />
-        </>
+        <section className="account-login">
+          <LoginMethods session={session} onSession={onSession} />
+        </section>
       )}
       {id === "notifications" && <Preferences />}
       {id === "loyalty" && (

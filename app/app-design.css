@@ -1193,6 +1193,7 @@ small {
   min-width: 210px;
 }
 .offer-places {
+  margin-bottom: 16px;
   display: flex;
   gap: 9px;
 }
@@ -1249,6 +1250,7 @@ small {
   min-width: 0;
 }
 .account-welcome h2 {
+  overflow-wrap: anywhere;
   font-size: 1.15rem;
   color: #fff;
 }
@@ -1417,12 +1419,20 @@ small {
   display: grid;
   gap: 16px;
 }
+.account-field,
 .account-fields label {
   display: grid;
   gap: 8px;
   font-weight: 600;
 }
+.account-fields,
+.account-field,
+.account-fields label {
+  min-width: 0;
+}
 .account-fields input {
+  font-weight: 400;
+  font-size: 16px;
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 14px;
@@ -1717,12 +1727,9 @@ small {
   .review-grid .date-fields button {
     padding: 8px;
   }
-  .view-favorites .stay-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .offer-places {
     max-width: 720px;
-    margin: auto;
+    margin-inline: auto;
   }
 }
 @media (min-width: 1020px) {
@@ -3017,7 +3024,7 @@ html:has(.booking-in-progress) {
 }
 @media (min-width: 1024px) {
   html {
-    --header-height: calc(128px + env(safe-area-inset-top, 0px));
+    --header-height: calc(78px + env(safe-area-inset-top, 0px));
     scroll-padding-bottom: 8px;
   }
   html:has(.booking-in-progress) {
@@ -3027,17 +3034,30 @@ html:has(.booking-in-progress) {
     display: none;
   }
   .app-header:not(.home-header) {
-    height: auto;
-    padding-bottom: 12px;
+    padding-block: calc(12px + env(safe-area-inset-top, 0px)) 12px;
+  }
+  .app-header:not(.home-header):has(.desktop-nav) {
+    grid-template-columns: 44px minmax(0, 1fr) auto minmax(0, 1fr) 44px;
+  }
+  .app-header:has(.desktop-nav) .header-back-placeholder {
+    display: none;
+  }
+  .app-header:not(.home-header):has(.desktop-nav) h1 {
+    grid-column-end: 3;
+    text-align: start;
+    font-size: 1.2rem;
+  }
+  .app-header:has(.desktop-nav) .header-back-placeholder + h1 {
+    grid-column-start: 1;
+  }
+  .app-header:has(.desktop-nav) .header-actions {
+    grid-column: 4/-1;
   }
   .desktop-nav {
     display: flex;
-    grid-column: 1 / -1;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    width: 100%;
-    padding-top: 8px;
+    gap: 6px;
   }
   .desktop-nav button {
     display: flex;
@@ -3045,7 +3065,7 @@ html:has(.booking-in-progress) {
     justify-content: center;
     gap: 8px;
     min-height: 44px;
-    padding: 8px 18px;
+    padding: 8px 14px;
     border: 1px solid transparent;
     border-radius: 10px;
     color: #fff;
@@ -3063,6 +3083,9 @@ html:has(.booking-in-progress) {
   }
   .sticky-action {
     bottom: 0;
+  }
+  :is(.view-review, .view-addons) .sticky-action {
+    max-width: 724px;
   }
 }
 
@@ -3154,8 +3177,13 @@ html:has(.booking-in-progress) {
   gap: 14px;
   padding-bottom: 20px;
 }
-.offer-showcase-detail > h1,
-.offer-showcase-detail > h2 {
+.offer-steps,
+.offer-terms {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.offer-showcase-detail h2 {
   color: var(--primary);
 }
 .offer-showcase-detail ul {
@@ -3273,43 +3301,62 @@ html:has(.booking-in-progress) {
 .cabin-neighbors button:disabled {
   opacity: 0.42;
 }
-.booking-login-dialog {
-  gap: 14px;
+.account-login {
+  max-width: 430px;
+  margin: 28px auto;
+  text-align: center;
 }
+.account-login h2 {
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+.booking-login-dialog {
+  max-height: 92dvh;
+  overflow-y: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.shared-login,
 .booking-login-methods {
   display: grid;
-  gap: 8px;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
 }
 .booking-login-methods button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
+  padding-inline: 10px;
 }
-.booking-login-methods button[aria-pressed="true"] {
-  border-color: var(--brand-text);
-  background: var(--accent);
+.login-apple,
+.login-apple:hover:not(:disabled) {
+  background: #111;
+  border-color: #111;
 }
-.booking-login-phone {
-  display: grid;
-  gap: 6px;
+.login-demo-note,
+.login-address {
+  overflow-wrap: anywhere;
   font-size: 0.9rem;
+  text-align: center;
 }
-.booking-login-phone input {
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  width: 100%;
+.account-fields input[aria-invalid="true"] {
+  border-color: var(--destructive);
 }
-.shared-login {
-  display: grid;
-  gap: 14px;
-  margin-block: 12px;
+.account-fields input:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
 }
-.shared-login > .primary {
-  width: 100%;
+.account-fields input:read-only {
+  background: var(--muted);
+}
+.account-fields [role="alert"] {
+  color: var(--destructive);
+}
+.account-fields [role="status"] {
+  color: var(--brand-text);
+}
+.review-contact {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.review-contact .section-heading {
+  margin-bottom: 4px;
 }
 .booking-in-progress .view-dates {
   padding-bottom: calc(130px + env(safe-area-inset-bottom));
@@ -3799,9 +3846,9 @@ html:has(.booking-in-progress) {
   outline: 2px solid var(--brand-text);
   outline-offset: 2px;
 }
-@media (min-width: 700px) {
+@media (min-width: 700px) and (max-width: 1023px) {
   .home-offer-tile {
-    min-height: 190px;
+    min-height: 170px;
   }
 }
 
@@ -4128,4 +4175,371 @@ html:has(.booking-in-progress) {
 }
 .chalet-floor-heading {
   color: var(--brand-text);
+}
+
+/* Desktop layout: size the controls separately from the photography. */
+@media (min-width: 1024px) {
+  .app-header.home-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 24px;
+    padding-block: calc(4px + env(safe-area-inset-top, 0px)) 30px;
+  }
+  .home-brand-row {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    min-height: 76px;
+    border-bottom: 1px solid #ffffff25;
+  }
+  .home-logo {
+    justify-self: start;
+  }
+  .home-bell {
+    position: static;
+    transform: none;
+    justify-self: end;
+  }
+  .app-header .home-branches-heading {
+    margin: 0;
+    text-align: start;
+    align-self: center;
+    font-size: 1.18rem;
+  }
+  .home-destination-intro {
+    margin: 0;
+    width: 640px;
+    gap: 8px;
+  }
+  .home-destination-intro .destination-intro-item {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    min-height: 56px;
+    border-radius: 10px;
+    padding: 6px;
+    text-align: start;
+    font-size: 1rem;
+  }
+  .home-destination-intro .destination-intro-item span {
+    justify-items: start;
+  }
+  .home-destination-intro .destination-intro-item small {
+    font-size: 0.85rem;
+  }
+  .view-home .home-search-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 12px;
+    padding: 16px 20px 20px;
+  }
+  .home-search-card .section-heading {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  .home-search-card :is(.home-search-button, .home-browse-all) {
+    margin: 0;
+    padding-inline: 20px;
+  }
+  .home-search-card .date-fields button {
+    min-height: 58px;
+    padding-block: 7px;
+  }
+  .home-offers-list,
+  .home-experience-list {
+    gap: 16px;
+    padding-inline: 0;
+  }
+  .home-offer-tile {
+    min-height: 146px;
+    padding: 14px 18px;
+  }
+  .home-offer-tile span {
+    gap: 2px;
+  }
+  .home-offer-tile small,
+  .home-experience-card small {
+    font-size: 0.9rem;
+  }
+  .home-offer-tile strong,
+  .home-experience-card strong {
+    font-size: 1.12rem;
+  }
+  .home-offer-tile b {
+    font-size: 1.35rem;
+  }
+  .home-offer-tile::after {
+    background:
+      linear-gradient(20deg, #0a2637aa, #0b273984 38%, transparent 75%),
+      linear-gradient(270deg, #09202fc9, transparent 90%);
+  }
+  .home-discover-section .section-heading .text-button {
+    font-size: 0.95rem;
+  }
+  .home-discover {
+    grid-template-columns: 2fr 1fr;
+    gap: 18px 32px;
+  }
+  .home-discover-section:not(.home-loyalty, .home-contact) {
+    grid-column: 1/-1;
+  }
+  .home-loyalty-card {
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 168px;
+  }
+  .home-discover .home-contact {
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .main-content:not(.view-home, .view-cabin, .view-dates, .view-addons, .view-review) {
+    padding-block: 24px 40px;
+  }
+  .view-offers,
+  .view-account,
+  .view-bookings {
+    max-width: 920px;
+    margin-inline: auto;
+  }
+  .offer-places {
+    max-width: none;
+    margin-bottom: 20px;
+  }
+  .offer-places button {
+    padding-block: 8px;
+    font-size: 1.04rem;
+  }
+  .offer-places small {
+    font-size: 0.88rem;
+  }
+  .offers-showcase {
+    gap: 18px 20px;
+    padding: 0;
+  }
+  .offer-banner-button {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+  .offer-banner-button:hover {
+    border-color: var(--brand-text);
+    box-shadow: 0 4px 14px #13354812;
+  }
+  .offer-showcase-item {
+    gap: 0;
+    padding-bottom: 0;
+    border: none;
+  }
+  .offer-showcase-item .offer-showcase-banner {
+    aspect-ratio: 2.7;
+    border-radius: 0;
+  }
+  .offer-showcase-copy {
+    padding: 15px 20px;
+    width: 78%;
+  }
+  .offer-showcase-copy .offer-title {
+    font-size: 1.22rem;
+  }
+  .offer-showcase-copy strong {
+    font-size: 1.65rem;
+  }
+  .offer-showcase-copy small,
+  .offer-showcase-copy .offer-showcase-days {
+    font-size: 0.9rem;
+  }
+  .offer-showcase-more {
+    justify-content: space-between;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 0;
+    font-size: 0.94rem;
+  }
+  .offer-showcase-detail {
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 22px 32px;
+  }
+  .offer-showcase-detail .offer-showcase-banner {
+    aspect-ratio: 1.88;
+  }
+  .offer-terms {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: 26px;
+  }
+  .offer-terms li {
+    line-height: 1.85;
+    margin-bottom: 14px;
+  }
+
+  .view-account {
+    background: #fff;
+  }
+  .account-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    max-width: none;
+  }
+  .account-welcome {
+    grid-column: 1 / -1;
+    border-radius: 16px;
+    margin: 0;
+    padding: 18px 22px;
+  }
+  .account-group {
+    margin: 0;
+  }
+  .account-group h2 {
+    font-size: 1.1rem;
+  }
+  .account-group-card button {
+    min-height: 54px;
+    padding-block: 10px;
+  }
+  .account-logout {
+    width: fit-content;
+  }
+  .view-availability {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px 28px;
+    align-items: center;
+    align-content: start;
+  }
+  .view-availability .results-choose-date {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    min-height: 44px;
+    padding-block: 8px;
+  }
+  .view-availability .search-results-title {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: flex-start;
+    gap: 20px;
+    margin: 0;
+  }
+  .view-availability .search-date-sticky,
+  .view-availability > [aria-live] {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .view-availability .search-date-sticky + .search-results-title {
+    grid-row: auto;
+    grid-column: 1/-1;
+  }
+  .view-availability .search-sort,
+  .view-availability .search-destination-filters {
+    margin: 0;
+  }
+  .view-availability .search-sort select {
+    font-size: 0.95rem;
+  }
+  .view-availability .inventory-tools button,
+  .view-availability .inventory :is(.result-room-filters, .section-filters) button {
+    font-size: 0.94rem;
+  }
+  .view-availability .inventory :is(.result-room-filters, .section-filters) {
+    margin-bottom: 16px;
+  }
+  .stay-card--booking {
+    display: flex;
+    flex-direction: column;
+  }
+  .stay-card--booking .stay-open {
+    flex: 1;
+  }
+  .stay-card--booking .stay-image img {
+    aspect-ratio: 1.65;
+    object-fit: cover;
+  }
+  .stay-card--booking .card-matching-offers {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-top: auto;
+  }
+  .stay-card--booking .stay-card-details {
+    margin-bottom: 10px;
+  }
+  .view-cabin {
+    padding-bottom: 28px;
+  }
+  .gallery-block .resort-sticky-action {
+    position: static;
+    padding: 0;
+    margin-top: 14px;
+    border: 0;
+    box-shadow: none;
+  }
+  .gallery-photo > img {
+    max-height: max(250px, calc(100dvh - var(--header-height) - 140px));
+  }
+  .resort-booking-steps,
+  .stay-equipment li {
+    font-size: 0.94rem;
+  }
+  .cabin-neighbors button {
+    min-height: 50px;
+    font-size: 0.94rem;
+  }
+  .booking-in-progress .view-dates {
+    max-width: 984px;
+    padding-bottom: 40px;
+  }
+  .cabin-date-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: repeat(5, max-content) 1fr;
+    column-gap: 40px;
+    align-items: start;
+  }
+  .cabin-date-form {
+    display: contents;
+  }
+  .cabin-date-step > h2,
+  .cabin-date-form > :not(.fd-calendar),
+  .cabin-date-step .date-sticky-action {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .cabin-date-step .fd-calendar {
+    grid-area: 1 / 1 / -1 / 2;
+  }
+  .cabin-date-step .date-sticky-action {
+    position: static;
+    width: 100%;
+    margin-top: 16px;
+    border-radius: 14px;
+    box-shadow: none;
+    background: var(--secondary);
+  }
+  .calendar-with-prices .rdp-day,
+  .calendar-with-prices .rdp-day_button {
+    aspect-ratio: auto;
+    min-height: 56px;
+  }
+  .cabin-neighbors small,
+  .booking-price-action > small,
+  .calendar-with-prices .calendar-day-price {
+    font-size: 0.82rem;
+  }
+  .account-info-page {
+    margin-block: 0;
+  }
+  .account-login {
+    max-width: 460px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .account-login h2 {
+    font-size: 1.35rem;
+  }
 }

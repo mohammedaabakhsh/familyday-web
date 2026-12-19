@@ -56,37 +56,42 @@ export default function OffersShowcase({ selectedId, onDetails, onResortChoose, 
     return (
       <article className="offer-showcase-detail">
         <OfferBanner offer={selected} detailed />
-        <h2>للاستفادة من العرض</h2>
-        <ul>
-          <li>
-            اضغط <strong>«اختيار العرض»</strong> لعرض أماكن الإقامة.
-          </li>
-          <li>حدّد موعدك من أعلى النتائج، ثم اختر مكان الإقامة.</li>
-          <li>
-            في خطوة الموعد، اضغط <strong>«استعراض العروض»</strong> واختر <strong>«{selected.title}»</strong>.
-          </li>
-        </ul>
-        <button
-          type="button"
-          className="primary"
-          onClick={() =>
-            selected.venue === "resort" ? onResortChoose(selected.id) : onOtherChoose(selected.venue)
-          }
-        >
-          اختيار العرض
-        </button>
-        <h2>الشروط والأحكام</h2>
-        <ul>
-          {selected.terms.map((term) => (
-            <li key={term}>{term}</li>
-          ))}
-        </ul>
+        <div className="offer-steps">
+          <h2>للاستفادة من العرض</h2>
+          <ul>
+            <li>
+              اضغط <strong>«اختيار العرض»</strong> لعرض أماكن الإقامة.
+            </li>
+            <li>حدّد موعدك من أعلى النتائج، ثم اختر مكان الإقامة.</li>
+            <li>
+              في خطوة الموعد، اضغط <strong>«استعراض العروض»</strong> واختر <strong>«{selected.title}»</strong>
+              .
+            </li>
+          </ul>
+          <button
+            type="button"
+            className="primary"
+            onClick={() =>
+              selected.venue === "resort" ? onResortChoose(selected.id) : onOtherChoose(selected.venue)
+            }
+          >
+            اختيار العرض
+          </button>
+        </div>
+        <div className="offer-terms">
+          <h2>الشروط والأحكام</h2>
+          <ul>
+            {selected.terms.map((term) => (
+              <li key={term}>{term}</li>
+            ))}
+          </ul>
+        </div>
       </article>
     );
   const visible = offers.filter((offer) => offer.venue === venue);
   return (
     <>
-      <div className="offer-places" role="group" aria-label="اختر وجهة العروض" style={{ marginBottom: 16 }}>
+      <div className="offer-places" role="group" aria-label="اختر وجهة العروض">
         {venues.map((id) => {
           const place = getProperty(id)!;
           return (
