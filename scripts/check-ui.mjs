@@ -1,4 +1,4 @@
-// Exercise the built static app and its demo sign-in on loopback only.
+// Exercise the built static app on loopback only.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
@@ -136,59 +136,31 @@ async function checkSearch(page, click) {
   await count(1);
 }
 
-async function saveContact(page, click, submit) {
-  const name = page.getByLabel("الاسم الكامل");
-  const phone = page.getByLabel("رقم الجوال");
-  await name.fill("   ");
-  await phone.fill("٠٥١٢");
-  await click(submit);
-  for (const field of [name, phone]) assert.equal(await field.getAttribute("aria-invalid"), "true");
-  await name.fill("  ضيف   تجريبي  ");
-  await phone.fill("٠٥٠ ١٢٣ ٤٥٦٧");
-  await click(submit);
+async function checkLoginOptions(container) {
+  const methods = container.getByRole("group", { name: "طريقة تسجيل الدخول" });
+  await methods.waitFor();
+  assert.equal(await methods.getByRole("button").count(), 3);
+  for (const name of ["المتابعة باستخدام Apple", "المتابعة باستخدام Google", "المتابعة بالبريد الإلكتروني"]) {
+    assert.ok(await methods.getByRole("button", { name, exact: true }).isDisabled());
+  }
+  assert.equal(await container.locator("input").count(), 0);
 }
 
 async function checkAccount(page, click) {
   await click("تسجيل الدخول");
-  const methods = page.getByRole("group", { name: "طريقة تسجيل الدخول" });
-  await methods.waitFor();
-  assert.equal(await methods.getByRole("button").count(), 3);
-  assert.equal(await page.locator('input[type="tel"]').count(), 0);
-  await click("المتابعة بالبريد الإلكتروني");
-  await page.getByLabel("البريد الإلكتروني").fill("guest@example.com");
-  await click("متابعة برمز تحقق");
-  const code = await page.locator(".shared-login [role=status] strong").innerText();
-  assert.match(code, /^\d{6}$/);
-  const input = page.getByLabel("رمز التحقق");
-  await input.fill(code === "000000" ? "111111" : "000000");
-  await click("تسجيل الدخول");
-  await page.locator(".shared-login [role=alert]").waitFor();
-  await input.fill(code);
-  await click("تسجيل الدخول");
-  await click("البيانات الشخصية");
-  const address = page.getByLabel("بريد تسجيل الدخول");
-  assert.equal(await address.inputValue(), "guest@example.com");
-  assert.equal(await address.isEditable(), false);
-  await saveContact(page, click, "حفظ التعديلات");
-  await page.reload();
-  assert.equal(await page.getByLabel("الاسم الكامل").inputValue(), "ضيف تجريبي");
-  assert.equal(await page.getByLabel("رقم الجوال").inputValue(), "0501234567");
+  await checkLoginOptions(page.locator("main"));
   await click("رجوع");
-  await click("تسجيل الخروج");
-  await page.reload();
-  await page.locator(".account-sign-in").waitFor();
   await click("البيانات الشخصية");
-  for (const field of ["الاسم الكامل", "رقم الجوال", "البريد الإلكتروني"])
-    assert.equal(await page.getByLabel(field).inputValue(), "");
+  for (const label of ["الاسم الكامل", "رقم الجوال"]) {
+    const field = page.getByLabel(label);
+    assert.ok(await field.isDisabled());
+    assert.equal(await field.inputValue(), "");
+    assert.ok(await field.evaluate((input) => input.required));
+  }
 }
 
 async function checkUnit(unit) {
-  const cabin = "cabin/" + unit.id;
-  await visit(unit.id === 1 ? "account-info/profile" : cabin, 390, async (page, click) => {
-    if (unit.id === 1) {
-      await saveContact(page, click, "حفظ التعديلات");
-      await page.goto(base + "#" + cabin);
-    }
+  await visit("cabin/" + unit.id, 390, async (page, click) => {
     const map = page.locator('a[href*="maps.app.goo.gl"]');
     await page.locator(".cabin-title").waitFor();
     assert.equal(await map.count(), 0);
@@ -223,31 +195,17 @@ async function checkUnit(unit) {
     assert.equal(new URL(await map.getAttribute("href")).pathname, "/" + maps[unit.property]);
     if (unit.id === 1 || unit.id === 21) {
       await click("تسجيل الدخول والمتابعة");
-      await click(unit.id === 1 ? "المتابعة باستخدام Google" : "المتابعة باستخدام Apple");
-      if (unit.id === 21) {
-        await page.getByLabel("الاسم الكامل").waitFor();
-        await click("إغلاق");
-        await click("استكمال البيانات");
-        await saveContact(page, click, "حفظ ومتابعة");
-      }
-      await page.getByRole("dialog").waitFor({ state: "hidden" });
-      assert.deepEqual(await page.locator(".review-contact bdi").allTextContents(), [
-        "ضيف تجريبي",
-        "0501234567",
-      ]);
-      assert.ok(await page.getByRole("button", { name: "تأكيد الحجز", exact: true }).isDisabled());
+      const dialog = page.getByRole("dialog");
+      await checkLoginOptions(dialog);
+      await click("إغلاق");
+      await dialog.waitFor({ state: "hidden" });
+      await page.getByRole("button", { name: "تسجيل الدخول والمتابعة" }).waitFor();
     }
     if (unit.id === 21) {
       const selected = page.locator(".addon-list");
       assert.match(await selected.innerText(), /450/);
       await page.reload();
       assert.match(await selected.innerText(), /450/);
-      await page.locator(".review-contact").waitFor();
-      await click("تعديل البيانات");
-      await page.getByLabel("رقم الجوال").fill("+966 50 123 4567");
-      await click("حفظ ومتابعة");
-      await page.getByRole("dialog").waitFor({ state: "hidden" });
-      assert.equal(await page.locator(".review-contact bdi").last().innerText(), "+966501234567");
       await page.locator(".review-remove").click();
       await page.locator(".review-panel p[role=status]").filter({ hasText: "دون إضافات" }).waitFor();
     }
@@ -261,7 +219,7 @@ try {
   for (const width of [320, 390, 1440]) await visit("home", width, checkSearch);
   for (let i = 0; i < units.length; i += 3) await Promise.all(units.slice(i, i + 3).map(checkUnit));
   console.log(
-    "Passed demo sign-in, profile, desktop offers, search, sorting, filters, back navigation and review for",
+    "Passed sign-in options, profile, desktop offers, search, sorting, filters, back navigation and review for",
     units.length,
     "units.",
   );

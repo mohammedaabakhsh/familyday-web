@@ -1,9 +1,15 @@
 import { CalendarDays, Waves, Check, UsersRound, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useState, useRef, type Dispatch, type SetStateAction } from "react";
-import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
-import { LoginMethods, PersonalData, type AccountProps } from "./account-access";
-import { hasContact } from "./account-session";
+import type { Dispatch, SetStateAction } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { LoginMethods } from "./account-access";
 import type { DateField } from "./booking-navigation";
 import { getAllowedAddons } from "./booking-addons";
 import {
@@ -23,7 +29,7 @@ import AddonItem from "./addon-item";
 import { getResortPrice, type ResortPriceContext } from "./resort-pricing";
 import { ResortPriceSummary } from "./resort-price";
 
-type Props = AccountProps & {
+type Props = {
   screen: "addons" | "review";
   selectedKey: string;
   extras: AddonSelection;
@@ -46,17 +52,11 @@ export function BookingCheckout({
   to,
   priceContext,
   stayPolicy,
-  session,
-  onSession,
   onChangeStay,
   onChangeExtras,
   review,
   openDates,
 }: Props) {
-  const [accessOpen, setAccessOpen] = useState(false);
-  const contactHeading = useRef<HTMLHeadingElement>(null);
-  const continueButton = useRef<HTMLButtonElement>(null);
-  const contactReady = !!session.method && hasContact(session);
   const selected = selectedStay(selectedKey);
   const selectedPlace = getProperty(selected.property)!;
   const selectedName = selectionName(selectedKey);
@@ -257,88 +257,38 @@ export function BookingCheckout({
           </div>
         ))}
       </details>
-      {contactReady && (
-        <section className="review-panel review-contact">
-          <div className="section-heading">
-            <h2 ref={contactHeading} tabIndex={-1}>
-              بيانات التواصل
-            </h2>
-            <button type="button" className="text-button" onClick={() => setAccessOpen(true)}>
-              تعديل البيانات
-            </button>
-          </div>
-          <p>
-            <bdi>{session.name}</bdi> · <bdi dir="ltr">{session.phone}</bdi>
-          </p>
-        </section>
-      )}
       <p className="browse-hint review-confirm-note">نسخة تجريبية. لا يتم تأكيد الحجز أو الدفع هنا.</p>
-      <Dialog open={accessOpen} onOpenChange={setAccessOpen}>
-        <DialogContent
-          className="fd-dialog booking-login-dialog"
-          showCloseButton={false}
-          dir="rtl"
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            (contactHeading.current ?? continueButton.current)?.focus();
-          }}
-        >
+      <Dialog>
+        <DialogContent className="fd-dialog booking-login-dialog" showCloseButton={false} dir="rtl">
           <DialogClose asChild>
             <button className="dialog-close icon-button" aria-label="إغلاق">
               <X size={23} />
             </button>
           </DialogClose>
-          <DialogTitle>
-            {!session.method ? "تسجيل الدخول" : contactReady ? "تعديل بيانات التواصل" : "أكمل بياناتك"}
-          </DialogTitle>
-          <DialogDescription>
-            {session.method
-              ? "نستخدم الاسم ورقم الجوال للتواصل معك بخصوص حجزك."
-              : "ستبقى تفاصيل حجزك محفوظة أثناء تسجيل الدخول."}
-          </DialogDescription>
-          {session.method ? (
-            <PersonalData
-              booking
-              session={session}
-              onSession={(next) => {
-                onSession(next);
-                setAccessOpen(false);
-              }}
-            />
-          ) : (
-            <LoginMethods
-              booking
-              session={session}
-              onSession={(next) => {
-                onSession(next);
-                if (hasContact(next)) setAccessOpen(false);
-              }}
-            />
-          )}
+          <DialogTitle>تسجيل الدخول</DialogTitle>
+          <DialogDescription>تسجيل الدخول غير متاح في نسخة العرض.</DialogDescription>
+          <LoginMethods />
         </DialogContent>
-      </Dialog>
-      <div className="sticky-action review-sticky-action">
-        <div className="booking-price-action" role="status">
-          <small>{reviewPartial ? "المجموع الجزئي" : "الإجمالي"}</small>
-          <strong>
-            {reviewTotal === null ? (
-              "حدد موعد إقامتك"
-            ) : (
-              <>
-                {n(reviewTotal)} <span>ر.س</span>
-              </>
-            )}
-          </strong>
+        <div className="sticky-action review-sticky-action">
+          <div className="booking-price-action" role="status">
+            <small>{reviewPartial ? "المجموع الجزئي" : "الإجمالي"}</small>
+            <strong>
+              {reviewTotal === null ? (
+                "حدد موعد إقامتك"
+              ) : (
+                <>
+                  {n(reviewTotal)} <span>ر.س</span>
+                </>
+              )}
+            </strong>
+          </div>
+          <DialogTrigger asChild>
+            <button className="primary" type="button">
+              تسجيل الدخول والمتابعة
+            </button>
+          </DialogTrigger>
         </div>
-        <button
-          className="primary"
-          ref={continueButton}
-          disabled={contactReady}
-          onClick={() => setAccessOpen(true)}
-        >
-          {!session.method ? "تسجيل الدخول والمتابعة" : contactReady ? "تأكيد الحجز" : "استكمال البيانات"}
-        </button>
-      </div>
+      </Dialog>
     </>
   );
 }

@@ -15,11 +15,9 @@ import {
   Search,
   Star,
   MapPin,
-  LogOut,
 } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { LoginMethods, PersonalData, type AccountProps } from "./account-access";
-import { hasContact, type AccountSession } from "./account-session";
+import { LoginMethods, PersonalData } from "./account-access";
 import reference from "./guide-reference.json";
 import { faqCategories, guestFaq, type FaqCategory, type FaqVenue } from "./guest-faq";
 import { PROPERTIES } from "./property-catalog";
@@ -50,10 +48,8 @@ type MenuProps = {
   onBookings: () => void;
   onFavorites: () => void;
   onHelp: () => void;
-  session: AccountSession;
-  onLogout: () => void;
 };
-export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp, session, onLogout }: MenuProps) {
+export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp }: MenuProps) {
   const groups = [
     {
       title: "إدارة الحساب",
@@ -93,16 +89,11 @@ export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp, session, 
           <UserRound size={31} />
         </span>
         <div>
-          <h2>{session.method && session.name ? "مرحبا " + session.name : "مرحبا بك في يوم العائلة"}</h2>
-          {session.method && (
-            <p>{hasContact(session) ? "حساب تجريبي" : "يمكنك إكمال بياناتك الآن أو عند أول حجز"}</p>
-          )}
+          <h2>مرحبا بك في يوم العائلة</h2>
         </div>
-        {!session.method && (
-          <button className="account-sign-in" onClick={() => onInfo("login")}>
-            تسجيل الدخول
-          </button>
-        )}
+        <button className="account-sign-in" onClick={() => onInfo("login")}>
+          تسجيل الدخول
+        </button>
       </section>
       {groups.map((group) => (
         <section key={group.title} className="account-group">
@@ -118,11 +109,6 @@ export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp, session, 
           </div>
         </section>
       ))}
-      {session.method && (
-        <button className="account-logout secondary" onClick={onLogout}>
-          <LogOut size={18} /> تسجيل الخروج
-        </button>
-      )}
     </div>
   );
 }
@@ -238,9 +224,7 @@ export function AccountInfo({
   onInfo,
   onLocations,
   initialVenue,
-  session,
-  onSession,
-}: AccountProps & {
+}: {
   id?: string;
   onHelp: () => void;
   onFaq: () => void;
@@ -447,10 +431,12 @@ export function AccountInfo({
           </a>
         </div>
       )}
-      {id === "profile" && <PersonalData session={session} onSession={onSession} />}
+      {id === "profile" && <PersonalData />}
       {id === "login" && (
         <section className="account-login">
-          <LoginMethods session={session} onSession={onSession} />
+          <h2>اختر طريقة تسجيل الدخول</h2>
+          <LoginMethods />
+          <p>تسجيل الدخول غير متاح في نسخة العرض.</p>
         </section>
       )}
       {id === "notifications" && <Preferences />}

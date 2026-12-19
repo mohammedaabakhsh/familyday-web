@@ -1254,11 +1254,6 @@ small {
   font-size: 1.15rem;
   color: #fff;
 }
-.account-welcome p {
-  font-size: 0.82rem;
-  color: #dcebed;
-  margin-top: 3px;
-}
 .account-sign-in {
   border-radius: 10px;
   min-height: 44px;
@@ -1419,14 +1414,12 @@ small {
   display: grid;
   gap: 16px;
 }
-.account-field,
 .account-fields label {
   display: grid;
   gap: 8px;
   font-weight: 600;
 }
 .account-fields,
-.account-field,
 .account-fields label {
   min-width: 0;
 }
@@ -1496,14 +1489,6 @@ small {
 .account-toggle-row input:disabled {
   opacity: 0.65;
   cursor: default;
-}
-.account-logout {
-  width: 100%;
-  color: #b52929;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
 }
 .account-review-list a {
   display: flex;
@@ -3315,7 +3300,7 @@ html:has(.booking-in-progress) {
   overflow-y: auto;
   grid-template-columns: minmax(0, 1fr);
 }
-.shared-login,
+.account-login,
 .booking-login-methods {
   display: grid;
   gap: 12px;
@@ -3324,39 +3309,16 @@ html:has(.booking-in-progress) {
 .booking-login-methods button {
   padding-inline: 10px;
 }
-.login-apple,
-.login-apple:hover:not(:disabled) {
+.booking-login-methods .login-apple {
   background: #111;
+  color: white;
   border-color: #111;
 }
-.login-demo-note,
-.login-address {
-  overflow-wrap: anywhere;
+.booking-login-methods .secondary:hover {
+  background: white;
+}
+.account-login p {
   font-size: 0.9rem;
-  text-align: center;
-}
-.account-fields input[aria-invalid="true"] {
-  border-color: var(--destructive);
-}
-.account-fields input:focus-visible {
-  outline: 2px solid var(--brand-text);
-  outline-offset: 2px;
-}
-.account-fields input:read-only {
-  background: var(--muted);
-}
-.account-fields [role="alert"] {
-  color: var(--destructive);
-}
-.account-fields [role="status"] {
-  color: var(--brand-text);
-}
-.review-contact {
-  margin-top: 16px;
-  overflow-wrap: anywhere;
-}
-.review-contact .section-heading {
-  margin-bottom: 4px;
 }
 .booking-in-progress .view-dates {
   padding-bottom: calc(130px + env(safe-area-inset-bottom));
@@ -4401,9 +4363,6 @@ html:has(.booking-in-progress) {
   .account-group-card button {
     min-height: 54px;
     padding-block: 10px;
-  }
-  .account-logout {
-    width: fit-content;
   }
   .view-availability {
     display: grid;

@@ -4,7 +4,6 @@ import { Bell, X, CalendarDays, Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 
 import { AccountMenu, AccountInfo } from "./account-pages";
-import { useDemoAccount } from "./account-session";
 import { HomeContent, HomeContact } from "./home";
 import { SiteHeader, SiteNav } from "./site-header";
 import { useBooking } from "./use-booking";
@@ -98,7 +97,6 @@ export default function Experience() {
     navigate,
     back,
   } = useBooking();
-  const account = useDemoAccount();
   const [bookingTab, setBookingTab] = useState<"upcoming" | "past" | "cancelled">("upcoming");
 
   const resultPlace = route.id ? getProperty(route.id) : undefined;
@@ -208,8 +206,6 @@ export default function Experience() {
                 to={to}
                 priceContext={priceContext}
                 stayPolicy={stayPolicy}
-                session={account.session}
-                onSession={account.save}
                 onChangeStay={editStay}
                 onChangeExtras={() => navigate("addons", selectedKey)}
                 review={review}
@@ -317,8 +313,6 @@ export default function Experience() {
             )}
             {route.screen === "account" && (
               <AccountMenu
-                session={account.session}
-                onLogout={account.logout}
                 onInfo={(id) => navigate("account-info", id)}
                 onBookings={() => navigate("bookings")}
                 onFavorites={() => navigate("favorites")}
@@ -330,11 +324,6 @@ export default function Experience() {
                 key={route.id}
                 id={route.id}
                 initialVenue={property}
-                session={account.session}
-                onSession={(next) => {
-                  account.save(next);
-                  if (route.id === "login") back();
-                }}
                 onInfo={(id) => navigate("account-info", id)}
                 onLocations={() => openDirectory("locations")}
                 onHelp={() => navigate("account-info", "help")}
