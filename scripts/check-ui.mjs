@@ -649,8 +649,23 @@ async function checkChaletGuide(page, click) {
   assert.doesNotMatch(await detail.innerText(), /المحافظة على الألعاب|طاولة/);
 }
 
+async function checkBookingSteps(page) {
+  const steps = page.locator(".resort-booking-steps");
+  const labels = steps.locator(".step-number + span");
+  assert.deepEqual(await labels.allTextContents(), ["المكان", "الموعد والعروض", "الإضافات", "المراجعة"]);
+  const fits = await steps.evaluate(async (row) => {
+    await document.fonts.ready;
+    const items = [...row.children];
+    return (
+      row.scrollWidth <= row.clientWidth &&
+      items.every((item) => item.offsetTop === items[0].offsetTop && item.scrollWidth <= item.clientWidth)
+    );
+  });
+  assert.ok(fits, "Booking steps must fit on one line");
+}
+
 async function checkUnit(unit) {
-  await visit("cabin/" + unit.id, 390, async (page, click) => {
+  await visit("cabin/" + unit.id, unit.id === 2 ? 320 : 390, async (page, click) => {
     const map = page.locator('a[href*="maps.app.goo.gl"]');
     await page.locator(".cabin-title").waitFor();
     assert.equal(await map.count(), 0);
@@ -671,6 +686,11 @@ async function checkUnit(unit) {
     await page.locator('[data-slot="calendar"]').waitFor();
     if ((await days.count()) < 3) await click("الشهر التالي");
     await days.nth(1).waitFor();
+    await checkBookingSteps(page);
+    const fields = await page.locator(".cabin-date-fields").boundingBox();
+    const offers = await page.getByRole("button", { name: "استعراض العروض", exact: true }).boundingBox();
+    const calendar = await page.locator(".fd-calendar").boundingBox();
+    assert.ok(fields.y + fields.height <= offers.y && offers.y + offers.height <= calendar.y);
     for (const price of await days.locator(".calendar-day-price").allTextContents()) {
       assert.match(price, /^\d+(?:,\d{3})*(?:\.\d+)?$/);
     }
@@ -689,6 +709,7 @@ async function checkUnit(unit) {
       await checkStayAndChaletExtras(page, click, unit.id);
     } else await click("متابعة بدون إضافات");
     assert.equal(await page.locator(".view-review .selection-summary h2").innerText(), unit.name);
+    await checkBookingSteps(page);
     assert.equal(await map.count(), 1);
     assert.equal(new URL(await map.getAttribute("href")).pathname, "/" + maps[unit.property]);
     if (unit.id === 1 || unit.id === 21) {

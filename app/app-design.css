@@ -682,8 +682,8 @@ small {
   text-decoration: none;
 }
 .resort-booking-steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  gap: 4px;
   max-width: 32rem;
   margin: 0 auto 14px;
   padding: 0;
@@ -692,7 +692,7 @@ small {
   font-size: 0.85rem;
 }
 .resort-booking-steps li {
-  min-width: 0;
+  flex: 1 0 auto;
 }
 .resort-booking-steps :is(button, .step-static) {
   display: flex;
@@ -710,7 +710,9 @@ small {
   background: var(--secondary);
 }
 .resort-booking-steps .step-number {
+  position: relative;
   display: grid;
+  flex: none;
   place-items: center;
   width: 21px;
   height: 21px;
@@ -733,6 +735,14 @@ small {
 .resort-booking-steps .complete .step-number {
   border-color: currentColor;
 }
+.resort-booking-steps .step-check {
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  border-radius: 50%;
+  background: var(--background);
+  stroke-width: 3;
+}
 @media (max-width: 410px) {
   .resort-booking-steps {
     font-size: 0.75rem;
@@ -748,6 +758,7 @@ small {
   }
   .resort-booking-steps .step-check {
     width: 10px;
+    height: 10px;
   }
 }
 .view-dates {
@@ -3124,12 +3135,8 @@ html:has(.booking-in-progress) {
 }
 
 /* Offer picker in the date step. */
-.pilot-offers {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0;
-}
 .pilot-offers-toggle {
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4138,7 +4145,7 @@ html:has(.booking-in-progress) {
   .cabin-date-step {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    grid-template-rows: repeat(5, max-content) 1fr;
+    grid-template-rows: repeat(6, max-content) 1fr;
     column-gap: 40px;
     align-items: start;
   }

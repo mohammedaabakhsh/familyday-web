@@ -59,7 +59,7 @@ function OfferPicker({
     if (onSelect(plan)) setOpen(false);
   };
   return (
-    <div className="pilot-offers">
+    <>
       <button
         type="button"
         className="secondary pilot-offers-toggle"
@@ -113,7 +113,7 @@ function OfferPicker({
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+    </>
   );
 }
 
@@ -346,6 +346,7 @@ function DateSelection({
             <strong>{departure ? dateLabel(departure) : "اختر اليوم"}</strong>
           </button>
         </div>
+        <OfferPicker plans={plans} offer={offer} onSelect={selectOffer} />
         <p className="calendar-instruction" aria-live="polite">
           {offer?.shortStay
             ? "اختر يوم الوصول لإقامة 10 ساعات"
@@ -377,7 +378,6 @@ function DateSelection({
           />
         )}
         <div className="date-options">
-          <OfferPicker plans={plans} offer={offer} onSelect={selectOffer} />
           {offer && !offerIssue && price?.savings != null && (
             <p className="pilot-saving" role="status">
               وفّرت {formatNumber(price.savings)} ر.س مع {offer.title}

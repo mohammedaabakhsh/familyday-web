@@ -61,8 +61,8 @@ export default function OffersShowcase({ selectedId, onDetails, onChoose }: Prop
             </li>
             <li>حدّد موعدك من أعلى النتائج، ثم اختر مكان الإقامة.</li>
             <li>
-              في خطوة الموعد، اضغط <strong>«استعراض العروض»</strong> واختر <strong>«{selected.title}»</strong>
-              .
+              في خطوة «الموعد والعروض»، اضغط <strong>«استعراض العروض»</strong> واختر{" "}
+              <strong>«{selected.title}»</strong>.
             </li>
           </ul>
           <button type="button" className="primary" onClick={() => onChoose(selected.venue)}>

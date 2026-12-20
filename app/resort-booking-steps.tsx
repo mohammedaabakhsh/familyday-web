@@ -5,7 +5,7 @@ import type { ResortStep } from "./booking-navigation";
 
 const steps = [
   { screen: "cabin", label: "المكان" },
-  { screen: "dates", label: "الموعد" },
+  { screen: "dates", label: "الموعد والعروض" },
   { screen: "addons", label: "الإضافات" },
   { screen: "review", label: "المراجعة" },
 ] as const;
@@ -33,9 +33,9 @@ export default function ResortBookingSteps({
             <>
               <span className="step-number" aria-hidden="true">
                 {index + 1}
+                {complete && <Check size={12} className="step-check" />}
               </span>
               <span>{label}</span>
-              {complete && <Check size={12} className="step-check" aria-hidden="true" />}
             </>
           );
           return (
