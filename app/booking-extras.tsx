@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import {
   Armchair,
+  ArrowUpRight,
   Coffee,
   Dice5,
   Flower2,
@@ -19,7 +20,6 @@ import DiningAddon from "./dining-addon";
 import SeatingAddons from "./seating-addons";
 import { addonQuantity, changeAddon, type AddonSelection } from "./addon-selection";
 import { cinemaTitle, essentialsInfo, type BookingAddon } from "./booking-addons";
-import { GuestServicesLink } from "./guest-services-link";
 import type { Property } from "./property-catalog";
 
 const essentials = {
@@ -46,7 +46,16 @@ function RestaurantInfo() {
       <p className="extras-hint">
         بعد تأكيد حجزك، سيصلك رابط خدمات الإقامة، ويمكنك من خلاله طلب وجباتك ومشروباتك أثناء إقامتك.
       </p>
-      <GuestServicesLink className="secondary" />
+      <a
+        className="secondary"
+        href="https://familydaystay.com/guest-services/"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="يفتح في تبويب جديد"
+      >
+        استعرض خدمات الإقامة
+        <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
     </>
   );
 }

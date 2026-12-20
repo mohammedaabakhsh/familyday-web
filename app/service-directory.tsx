@@ -2,7 +2,7 @@
 
 import { formatNumber } from "./format";
 import { useState, type ReactNode } from "react";
-import { BedSingle, ChevronDown, ChevronLeft, ConciergeBell, Utensils } from "lucide-react";
+import { BedSingle, CakeSlice, ChevronDown, ChevronLeft, ConciergeBell, Utensils } from "lucide-react";
 import {
   availableCapacities,
   cinemaSlots,
@@ -20,7 +20,6 @@ import {
   type BookingAddon,
 } from "./booking-addons";
 import { PackagePhotos } from "./addon-item";
-import { GuestServicesLink } from "./guest-services-link";
 import guide from "./guest-service-guide.json";
 import serviceCatalog from "./resort-service-catalog.json";
 import { PROPERTIES } from "./property-catalog";
@@ -162,7 +161,6 @@ function RestaurantMenu() {
   return (
     <>
       <p>يمكنك طلب وجبتك من داخل الكوخ أثناء إقامتك</p>
-      <GuestServicesLink className="guide-order-link" />
       <div className="restaurant-menu-categories" role="group" aria-label="فئات قائمة المطعم">
         {guide.menu.map((group) => (
           <button
@@ -340,8 +338,13 @@ const resortGroups: Group[] = [
             {seating.map((item) => (
               <Item key={item.id} item={item} />
             ))}
-            <h4 className="guide-optional-title">{seatingExtrasLabel}</h4>
-            <Item item={seatingCake} />
+            <section className="guide-seating-extra">
+              <h4>
+                <CakeSlice size={18} aria-hidden="true" />
+                {seatingExtrasLabel}
+              </h4>
+              <Item item={seatingCake} />
+            </section>
           </>
         ),
       },

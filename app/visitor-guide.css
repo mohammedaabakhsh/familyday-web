@@ -178,11 +178,24 @@
   font-weight: 600;
   margin-top: 2px;
 }
-.guide-optional-title {
+.guide-seating-extra {
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid #c6e3e6;
+  border-radius: 14px;
+  background: #eef7f8;
+}
+.guide-seating-extra h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--brand-text);
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--muted-foreground);
-  margin: 17px 0 4px;
+}
+.guide-seating-extra .guide-simple-item {
+  min-height: 0;
+  padding: 7px 0 0;
 }
 .guide-price {
   margin-inline-start: auto;
@@ -253,8 +266,7 @@
   padding: 11px 0;
   border-bottom: 1px solid var(--border);
 }
-.venue-map-link,
-.guide-order-link {
+.venue-map-link {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -264,8 +276,7 @@
   font-weight: 600;
   font-size: 0.94rem;
 }
-.venue-map-link:hover,
-.guide-order-link:hover {
+.venue-map-link:hover {
   text-decoration: underline;
 }
 .cabin-combined-note {
@@ -310,7 +321,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin: 0 0 16px;
+  margin: 16px 0;
 }
 .restaurant-menu-categories button {
   min-height: 46px;
