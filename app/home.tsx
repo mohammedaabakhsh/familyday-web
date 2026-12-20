@@ -287,7 +287,7 @@ const HOME_EXPERIENCES = [
   {
     title: "تنسيقات المناسبات",
     venue: "resort",
-    section: "التنسيقات",
+    section: "تنسيقات المناسبات",
     photo: "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp",
     photoPosition: "center top",
     subtitle: "المنتجع",

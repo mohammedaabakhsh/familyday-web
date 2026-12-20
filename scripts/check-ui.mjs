@@ -408,6 +408,22 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   await visit("account", 320, checkAccount);
   await visit("services/resort", 390, async (page, click) => {
+    const groups = page.locator(".guide-service-group");
+    await groups.first().waitFor();
+    const directory = await groups.evaluateAll((sections) =>
+      sections.map((section) =>
+        Array.from(section.querySelectorAll("h3, .guide-service-row strong"), (el) => el.textContent),
+      ),
+    );
+    assert.deepEqual(directory, [
+      ["الضيافة والمطعم", "باقات الضيافة", "المطعم"],
+      ["التنسيقات والجلسات", "تنسيقات المناسبات", "الجلسات الخارجية", "تجهيز طاولة الطعام", "جلسة السينما"],
+      ["خدمات الإقامة والترفيه", "الألعاب المائية", "الألعاب الترفيهية", "الطلبات الإضافية", "غرفة السائق"],
+    ]);
+    await click("تنسيقات المناسبات");
+    assert.equal(await page.locator(".guide-service-title h3").innerText(), "تنسيقات المناسبات");
+    assert.equal(await page.locator(".guide-content .guide-item-name").count(), 6);
+    await click("رجوع");
     await click("المطعم");
     const menu = await page.locator(".guide-menu-list").innerText();
     assert.match(menu, /برجر لحم/);

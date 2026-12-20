@@ -222,6 +222,7 @@ function DiningTable() {
 
 type Service = {
   title: string;
+  previousTitle?: string;
   icon: ServiceIcon;
   subtitle?: ReactNode;
   content: ReactNode;
@@ -293,10 +294,34 @@ function leisure(chalet = false): Service[] {
 
 const resortGroups: Group[] = [
   {
+    title: "الضيافة والمطعم",
+    services: [
+      {
+        title: "باقات الضيافة",
+        icon: DallahIcon,
+        content: resort
+          .filter((item) => item.group === "hospitality")
+          .map((item) => <Item key={item.id} item={item} />),
+      },
+      {
+        title: "المطعم",
+        icon: Utensils,
+        subtitle: guide.restaurantHours,
+        content: (
+          <>
+            <RestaurantMenu />
+            <p className="guide-text">{guide.notes.barbecue}</p>
+          </>
+        ),
+      },
+    ],
+  },
+  {
     title: "التنسيقات والجلسات",
     services: [
       {
-        title: "التنسيقات",
+        title: "تنسيقات المناسبات",
+        previousTitle: "التنسيقات",
         icon: CelebrationIcon,
         content: decor.map((item) => <Item key={item.id} item={item} />),
       },
@@ -344,29 +369,6 @@ const resortGroups: Group[] = [
                 .map((item) => item.variantLabel)
                 .join(" أو ")}
             </p>
-          </>
-        ),
-      },
-    ],
-  },
-  {
-    title: "الضيافة والمطعم",
-    services: [
-      {
-        title: "باقات الضيافة",
-        icon: DallahIcon,
-        content: resort
-          .filter((item) => item.group === "hospitality")
-          .map((item) => <Item key={item.id} item={item} />),
-      },
-      {
-        title: "المطعم",
-        icon: Utensils,
-        subtitle: guide.restaurantHours,
-        content: (
-          <>
-            <RestaurantMenu />
-            <p className="guide-text">{guide.notes.barbecue}</p>
           </>
         ),
       },
@@ -444,8 +446,10 @@ function ServiceDetail({ service }: { service: Service }) {
 export default function ServiceDirectory({ venue, selected, onVenueChange, onSelect }: Props) {
   const place = venues.find((entry) => entry.id === venue) ?? venues[0];
   const groups = directory[place.id];
-  // A saved link may name a service no longer offered at this venue.
-  const active = groups.flatMap((group) => group.services).find((service) => service.title === selected);
+  // Keep saved links working when a service is renamed.
+  const active = groups
+    .flatMap((group) => group.services)
+    .find((service) => service.title === selected || service.previousTitle === selected);
   return (
     <div className="service-directory">
       <div className="guide-venues" role="group" aria-label="وجهة الخدمات">
