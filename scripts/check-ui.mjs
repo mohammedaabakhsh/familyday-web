@@ -203,6 +203,11 @@ async function checkResortExtras(page, click) {
   await open("الألعاب المائية");
   const hint = page.getByText("باقتك تشمل ألعابًا مائية", { exact: false });
   await hint.waitFor();
+  const water = page.getByRole("article", { name: "باقة ألعاب مائية" });
+  const notes = water.locator("summary");
+  assert.equal(await notes.innerText(), "ملاحظات");
+  await notes.click();
+  await water.getByText("يُرجى المحافظة على الألعاب", { exact: false }).waitFor();
   await click("إضافة · باقة ألعاب مائية");
   assert.match(await subtotal.innerText(), /^135\s/);
   await open("الألعاب الترفيهية");

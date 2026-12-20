@@ -96,7 +96,8 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
   const [expanded, setExpanded] = useState(false);
   const isPackage = addon.group === "hospitality" || addon.group === "decor";
   const hasPhotos = Boolean(addon.photos?.length);
-  const detailsLabel = hasPhotos ? "الصور وتفاصيل الباقة" : isPackage ? "تفاصيل الباقة" : "التفاصيل";
+  const detailsLabel =
+    addon.detailsLabel ?? (hasPhotos ? "الصور وتفاصيل الباقة" : isPackage ? "تفاصيل الباقة" : "التفاصيل");
   const addLabel = covered ? "إضافة كمية أخرى" : "إضافة";
   return (
     <article className={"extra-row service-item" + (count ? " chosen" : "")} aria-label={addon.title}>

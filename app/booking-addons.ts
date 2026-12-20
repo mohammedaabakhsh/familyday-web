@@ -24,6 +24,7 @@ export type BookingAddon = {
   price?: number;
   description?: string;
   details: string[];
+  detailsLabel?: string;
   note?: string;
   photos?: string[];
   image?: string;
@@ -194,7 +195,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     details: [],
   },
   ...cinemaOptions,
-  { ...waterPackage, id: "resort-water", property: "resort", group: "water" },
+  { ...waterPackage, id: "resort-water", property: "resort", group: "water", detailsLabel: "ملاحظات" },
   {
     ...gamesBox,
     id: "games-box",
