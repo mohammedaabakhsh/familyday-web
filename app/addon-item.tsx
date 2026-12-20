@@ -158,7 +158,7 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
     addon.detailsLabel ?? (hasPhotos ? "الصور وتفاصيل الباقة" : isPackage ? "تفاصيل الباقة" : "التفاصيل");
   const addLabel = covered ? "إضافة كمية أخرى" : "إضافة";
   return (
-    <article className={"extra-row service-item" + (count ? " chosen" : "")} aria-label={addon.title}>
+    <article className="extra-row service-item" aria-label={addon.title}>
       {addon.image && (
         <AddonPhoto title={isSlide ? "الزحليقة" : addon.title} src={addon.image} width={720} height={720} />
       )}
@@ -192,7 +192,7 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
         </button>
       </div>
       {count > 0 && addon.quantity && (
-        <div className="extra-quantity service-counter">
+        <div className="extra-quantity">
           <span>{covered ? "الكمية الإضافية" : isPackage ? "عدد الباقات" : "الكمية"}</span>
           <button type="button" aria-label={"تقليل كمية " + addon.title} onClick={() => onCount(count - 1)}>
             <Minus size={15} />

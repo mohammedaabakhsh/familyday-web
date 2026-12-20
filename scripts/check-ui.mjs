@@ -231,8 +231,10 @@ async function checkStayAndChaletExtras(page, click, id) {
     await open("الألعاب المائية");
     assert.equal(await row("باقة ألعاب مائية").locator("summary").innerText(), "ملاحظات");
     await open("الألعاب الترفيهية");
-    await row("بوكس الألعاب").waitFor();
-    assert.equal(await row("بوكس الألعاب").locator("img, .addon-photo-toggle").count(), 0);
+    const gamesBox = row("بوكس الألعاب");
+    await gamesBox.waitFor();
+    assert.equal((await gamesBox.innerText()).split("بوكس الألعاب").length - 1, 1);
+    assert.equal(await gamesBox.locator("img, .addon-photo-toggle").count(), 0);
     assert.doesNotMatch(await page.locator(".addon-groups").innerText(), /طاولة/);
   } else if (id === 21) {
     await open(slide);

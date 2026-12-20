@@ -307,13 +307,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     included: { "chalet-incense": saudiHospitality.included.incense },
   },
   { ...waterPackage, id: "chalet-water", property: "chalet", group: "water" },
-  {
-    ...gamesBox,
-    id: "chalet-games-box",
-    property: "chalet",
-    group: "games",
-    description: "بوكس الألعاب الجماعية",
-  },
+  { ...gamesBox, id: "chalet-games-box", property: "chalet", group: "games" },
   ...chaletEssentials,
 ];
 

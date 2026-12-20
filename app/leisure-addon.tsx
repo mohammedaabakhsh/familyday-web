@@ -35,7 +35,7 @@ export default function LeisureAddon({ group, options, selectedId, included, onC
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <div className="extra-variants immediate-options">
+      <div className="extra-variants">
         {options.map((item) => (
           <AddonOption
             key={item.id}

@@ -43,7 +43,7 @@ export default function DiningAddon({ options, selectedId, onChoose }: Props) {
       )}
       <fieldset className="dining-setup">
         <legend>تجهيز الطاولة</legend>
-        <div className="extra-variants immediate-options">
+        <div className="extra-variants">
           {setups.map((item) => (
             <AddonOption
               key={item.id}

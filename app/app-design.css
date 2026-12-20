@@ -1790,15 +1790,23 @@ small {
   line-height: 1.9;
   margin: 8px 0;
 }
+.addon-option-group {
+  min-width: 0;
+}
 .extra-variants {
-  display: flex;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   margin-top: 10px;
 }
 .extra-variants button {
-  flex: 1;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 3px;
   min-width: 0;
-  padding: 10px 5px;
+  padding: 11px;
+  text-align: start;
   border: 1px solid var(--border);
   border-radius: 10px;
   font-size: 0.875rem;
@@ -1808,6 +1816,16 @@ small {
   margin-top: 4px;
   font-size: 0.8125rem;
 }
+.extra-variants .option-action {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand-text);
+  text-decoration: underline;
+}
+.extra-variants .selected .option-action {
+  color: inherit;
+}
 .extras-hint {
   font-size: 0.875rem;
   margin: 8px 0;
@@ -1815,8 +1833,9 @@ small {
 }
 .extra-quantity {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin-top: 10px;
   font-size: 0.875rem;
 }
@@ -1834,6 +1853,14 @@ small {
 }
 .extra-quantity button:disabled {
   opacity: 0.35;
+}
+.extra-quantity output {
+  min-width: 1.5em;
+  text-align: center;
+}
+.extra-quantity .line-amount {
+  color: var(--brand-text);
+  font-size: 0.875rem;
 }
 .addon-review-price {
   margin-right: auto;
@@ -2306,12 +2333,7 @@ small {
   margin-top: 0;
 }
 .dining-setup button {
-  padding: 15px 10px;
   min-height: 120px;
-  text-align: right;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 .dining-setup button strong {
   font-size: 0.95rem;
@@ -2337,18 +2359,6 @@ small {
 }
 .service-item .extra-details ul {
   list-style: disc;
-}
-.service-counter {
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.service-counter .line-amount {
-  color: var(--brand-text);
-  font-size: 0.875rem;
-}
-.service-counter output {
-  min-width: 1.5em;
-  text-align: center;
 }
 .package-note {
   margin-block-start: 8px;
@@ -2634,33 +2644,6 @@ html:has(.booking-in-progress) {
 .addons-intro {
   margin: 14px 0 10px;
   color: var(--muted-foreground);
-}
-.addon-option-group {
-  min-width: 0;
-}
-.extra-variants.immediate-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.immediate-options button {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 3px;
-  min-width: 0;
-  padding: 11px;
-  text-align: start;
-}
-.immediate-options .option-action {
-  margin-top: 4px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--brand-text);
-  text-decoration: underline;
-}
-.immediate-options .selected .option-action {
-  color: inherit;
 }
 
 .review-remove {
