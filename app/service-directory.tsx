@@ -160,7 +160,7 @@ function RestaurantMenu() {
   const [current, setCurrent] = useState(guide.menu[0]);
   return (
     <>
-      <p>يمكنك طلب وجبتك من داخل الكوخ أثناء إقامتك</p>
+      <p>سيصلك رابط الطلب من المطعم أثناء إقامتك.</p>
       <div className="restaurant-menu-categories" role="group" aria-label="فئات قائمة المطعم">
         {guide.menu.map((group) => (
           <button

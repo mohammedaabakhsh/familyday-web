@@ -43,9 +43,7 @@ const resortGroups = [
 function RestaurantInfo() {
   return (
     <>
-      <p className="extras-hint">
-        بعد تأكيد حجزك، سيصلك رابط خدمات الإقامة، ويمكنك من خلاله طلب وجباتك ومشروباتك أثناء إقامتك.
-      </p>
+      <p className="extras-hint">سيصلك خلال إقامتك رابط لطلب وجباتك ومشروباتك من داخل كوخك.</p>
       <a
         className="secondary"
         href="https://familydaystay.com/guest-services/"

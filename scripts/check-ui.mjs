@@ -332,10 +332,7 @@ async function checkResortExtras(page, click) {
   assert.equal(await link.getAttribute("target"), "_blank");
   const content = restaurant.locator('[data-slot="accordion-content"]');
   await content
-    .getByText(
-      "بعد تأكيد حجزك، سيصلك رابط خدمات الإقامة، ويمكنك من خلاله طلب وجباتك ومشروباتك أثناء إقامتك.",
-      { exact: true },
-    )
+    .getByText("سيصلك خلال إقامتك رابط لطلب وجباتك ومشروباتك من داخل كوخك.", { exact: true })
     .waitFor();
   assert.equal(await content.locator(".extra-row, .extra-price, button").count(), 0);
   assert.match(await subtotal.innerText(), /^200\s/);
@@ -361,7 +358,7 @@ async function checkRestaurantGuide(detail) {
   const menu = await detail.locator(".guide-menu-list").innerText();
   assert.match(menu, /برجر لحم/);
   assert.doesNotMatch(menu, /مع الجبن/);
-  assert.match(await detail.innerText(), /أوقات العمل[\s\S]+يمكنك طلب وجبتك من داخل الكوخ أثناء إقامتك/);
+  assert.match(await detail.innerText(), /أوقات العمل[\s\S]+سيصلك رابط الطلب من المطعم أثناء إقامتك\./);
   assert.equal(await detail.locator('a[href*="/guest-services/"]').count(), 0);
   assert.equal(await detail.getByText("استعرض خدمات الإقامة").count(), 0);
   const categories = detail.locator(".restaurant-menu-categories button");
