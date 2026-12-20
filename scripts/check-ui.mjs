@@ -178,24 +178,52 @@ async function checkIllustratedTour(page, unit) {
   await page.locator("iframe.exploration-frame").waitFor({ state: "detached" });
 }
 
+async function checkAddonPhoto(page, click, title) {
+  const photo = page.locator(".view-addons").getByRole("img", { name: title });
+  assert.equal(await photo.isVisible(), false);
+  await click("عرض صورة " + title);
+  await photo.waitFor();
+  await photo.evaluate((image) => image.decode());
+  const bounds = await photo.boundingBox();
+  const bar = await page.locator(".view-addons .sticky-action").boundingBox();
+  assert.ok(bounds.y + bounds.height <= bar.y, title);
+  await click("إخفاء صورة " + title);
+  await photo.waitFor({ state: "hidden" });
+}
+
+async function checkStayExtras(page, click, section) {
+  const slide = "الزحليقة الهوائية الكبيرة";
+  const towels = "روب ومناشف لشخص واحد";
+  const shared = ["الضيافة السعودية", towels, "مجموعة مستلزمات الاستحمام"];
+  const row = (name) => page.getByRole("article", { name, exact: true });
+  for (const name of shared) await row(name).waitFor();
+  assert.equal(await row(shared[0]).locator("summary").innerText(), "تفاصيل الباقة");
+  assert.equal(await row(slide).count(), section === 21 ? 1 : 0);
+  if (section === 21) {
+    await checkAddonPhoto(page, click, slide);
+    await click("إضافة · " + slide);
+    assert.equal(await row(slide).locator(".extra-quantity").count(), 0);
+  } else {
+    for (const name of shared) await click("إضافة · " + name);
+    await click("زيادة كمية " + towels);
+  }
+  const expected = section === 21 ? "450 ر.س" : "114 ر.س";
+  assert.equal(await page.locator(".view-addons .booking-price-action strong").innerText(), expected);
+  await click("مراجعة الحجز");
+  const extras = page.locator(".price-breakdown > div").filter({ hasText: "الإضافات" });
+  assert.equal(await extras.locator("dd").innerText(), expected);
+}
+
 async function checkResortExtras(page, click) {
   const open = (title) => page.locator(".extras-trigger").filter({ hasText: title }).click();
-  async function checkPhoto(title) {
-    const photo = page.locator(".resort-extras").getByRole("img", { name: title });
-    assert.equal(await photo.isVisible(), false);
-    await click("عرض صورة " + title);
-    await photo.waitFor();
-    await click("إخفاء صورة " + title);
-    await photo.waitFor({ state: "hidden" });
-  }
 
   await open("تجهيز طاولة الطعام");
   const guests = page.locator(".dining-picker").getByRole("button", { name: "12", exact: true });
   await guests.click();
-  await checkPhoto("طاولة الطعام");
+  await checkAddonPhoto(page, click, "طاولة الطعام");
   assert.equal(await guests.getAttribute("aria-pressed"), "true");
   await open("السينما");
-  await checkPhoto("جلسة السينما");
+  await checkAddonPhoto(page, click, "جلسة السينما");
 
   const subtotal = page.locator(".view-addons .booking-price-action strong");
   const essentials = "الطلبات الإضافية";
@@ -241,7 +269,7 @@ async function checkResortExtras(page, click) {
   assert.equal(await hint.count(), 0);
   await open("الألعاب الترفيهية");
   await click("إضافة بوكس الألعاب");
-  await checkPhoto("طاولة الألعاب");
+  await checkAddonPhoto(page, click, "طاولة الألعاب");
   assert.match(await subtotal.innerText(), /^100\s/);
   await click("إضافة طاولة مع بوكس الألعاب");
   assert.match(await subtotal.innerText(), /^200\s/);
@@ -298,9 +326,8 @@ async function checkUnit(unit) {
     assert.equal(await page.locator(".view-addons .selection-summary h2").innerText(), unit.name);
     if (unit.id === 1) {
       await checkResortExtras(page, click);
-    } else if (unit.id === 21) {
-      await page.getByRole("checkbox").first().click();
-      await click("مراجعة الحجز");
+    } else if (unit.property === "stay") {
+      await checkStayExtras(page, click, unit.id);
     } else await click("متابعة بدون إضافات");
     assert.equal(await page.locator(".view-review .selection-summary h2").innerText(), unit.name);
     assert.equal(await map.count(), 1);

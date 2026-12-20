@@ -46,8 +46,24 @@ export function AddonPhoto({ title, src, width, height }: AddonPhotoProps) {
         {open ? "إخفاء" : "عرض"} صورة {title}
         <ChevronDown size={16} aria-hidden="true" className="transition-transform" />
       </Collapsible.Trigger>
-      <Collapsible.Content className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up">
-        <img className="guide-section-photo" src={src} alt={title} width={width} height={height} />
+      <Collapsible.Content
+        onAnimationEnd={(event) => {
+          if (open) event.currentTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }}
+        className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up"
+      >
+        <img
+          className="guide-section-photo"
+          src={src}
+          alt={title}
+          width={width}
+          height={height}
+          onLoad={(event) => {
+            if (open && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              event.currentTarget.scrollIntoView({ block: "nearest" });
+            }
+          }}
+        />
       </Collapsible.Content>
     </Collapsible.Root>
   );
@@ -185,6 +201,7 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
           )}
         </div>
       )}
+      {addon.image && <AddonPhoto title={addon.title} src={addon.image} width={720} height={720} />}
       {(addon.details.length > 0 || hasPhotos || addon.note) && (
         <details
           name={"addon-details-" + addon.group}

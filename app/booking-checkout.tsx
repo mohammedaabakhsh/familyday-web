@@ -1,5 +1,4 @@
-import { CalendarDays, Waves, Check, Clock3, UsersRound, X } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CalendarDays, Check, Clock3, UsersRound, X } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import {
   Dialog,
@@ -64,7 +63,6 @@ export function BookingCheckout({
   const { ids: addons, quantities: addonQuantities } = extras;
   const allowed = getAllowedAddons(selectedPlace.id, selectedKey);
   const selectedServices = allowed.filter((item) => addons.includes(item.id));
-  const activeAddons = selectedServices.map((item) => item.id);
   const covered = includedUnits(selectedServices, addonQuantities);
   const extrasSubtotal = selectedServices.reduce(
     (sum, item) => sum + (addonLinePrice(item, addonQuantities, covered) ?? 0),
@@ -73,10 +71,6 @@ export function BookingCheckout({
   const resortTotalPrice = getResortPrice(from, to, selectedServices, addonQuantities, priceContext);
   const reviewTotal = resortTotalPrice?.total ?? null;
   const reviewPartial = selectedServices.some((item) => item.price === undefined);
-  function toggleAddon(id: string) {
-    const item = allowed.find((addon) => addon.id === id);
-    if (item) setExtras((previous) => changeAddon(previous, item, previous.ids.includes(id) ? 0 : 1));
-  }
   const dates = (
     <div className="date-fields">
       <button onClick={() => openDates("arrival")} aria-label="اختيار تاريخ الوصول">
@@ -124,53 +118,29 @@ export function BookingCheckout({
     return (
       <>
         {summary}
-        {selectedPlace.id === "resort" || selectedPlace.id === "chalet" ? (
-          <>
-            <h2 className="addons-page-title">أضف إلى إقامتك</h2>
-            <p className="addons-intro">اختر ما يناسب إقامتك، أو تابع بدون إضافات</p>
-            {selectedPlace.id === "resort" ? (
-              <ResortAddons selection={extras} onChange={setExtras} />
-            ) : (
-              <section className="addon-card" aria-label="إضافات الشاليه">
-                {allowed.map((item) => (
-                  <AddonItem
-                    key={item.id}
-                    addon={item}
-                    count={activeAddons.includes(item.id) ? 1 : 0}
-                    covered={0}
-                    onCount={(count) => setExtras((previous) => changeAddon(previous, item, count))}
-                  />
-                ))}
-              </section>
-            )}
-          </>
-        ) : allowed.length > 0 ? (
-          <section className="addon-section">
-            {allowed.map((a) => (
-              <div key={a.id} className={"addon-card " + (activeAddons.includes(a.id) ? "chosen" : "")}>
-                <label className="addon-choice">
-                  <Checkbox checked={activeAddons.includes(a.id)} onCheckedChange={() => toggleAddon(a.id)} />
-                  <span>
-                    <strong>{a.title}</strong>
-                    {a.price !== undefined && (
-                      <small className="extra-price">{formatAddonPrice(a.price)}</small>
-                    )}
-                    <small>{a.description}</small>
-                  </span>
-                  <Waves size={26} />
-                </label>
-              </div>
+        <h2 className="addons-page-title">أضف إلى إقامتك</h2>
+        <p className="addons-intro">اختر ما يناسب إقامتك، أو تابع بدون إضافات</p>
+        {selectedPlace.id === "resort" ? (
+          <ResortAddons selection={extras} onChange={setExtras} />
+        ) : (
+          <section className="addon-card" aria-label={"إضافات " + selectedPlace.shortName}>
+            {allowed.map((item) => (
+              <AddonItem
+                key={item.id}
+                addon={item}
+                count={addons.includes(item.id) ? addonQuantity(item, addonQuantities) : 0}
+                covered={covered[item.id] ?? 0}
+                onCount={(count) => setExtras((previous) => changeAddon(previous, item, count))}
+              />
             ))}
           </section>
-        ) : (
-          <p className="browse-hint">تقدر تتابع إلى مراجعة الحجز بدون إضافات.</p>
         )}
         <div className="sticky-action">
           {selectedServices.length > 0 && (
             <div className="booking-price-action" role="status" aria-live="polite" aria-atomic="true">
               <small>مجموع الإضافات</small>
               <strong>
-                {selectedServices.some((item) => item.price === undefined)
+                {reviewPartial
                   ? extrasSubtotal
                     ? n(extrasSubtotal) + " ر.س + سعر قيد التحديد"
                     : "قيد التحديد"
@@ -179,7 +149,7 @@ export function BookingCheckout({
             </div>
           )}
           <button className="primary" onClick={review}>
-            {activeAddons.length ? "مراجعة الحجز" : "متابعة بدون إضافات"}
+            {selectedServices.length ? "مراجعة الحجز" : "متابعة بدون إضافات"}
           </button>
         </div>
       </>
@@ -215,7 +185,7 @@ export function BookingCheckout({
               تعديل الإضافات
             </button>
           </div>
-          {activeAddons.length ? (
+          {selectedServices.length ? (
             <ul className="addon-list">
               {selectedServices.map((item) => {
                 const quantity = addonQuantity(item, addonQuantities);
@@ -230,7 +200,7 @@ export function BookingCheckout({
                     )}
                     <span>
                       {isRequest ? `طلب ${item.title} (حسب التوفر)` : item.title}
-                      {quantity > 1 && " × " + n(quantity)}
+                      {quantity > 1 && " ×\u00a0" + n(quantity)}
                     </span>
                     {price !== undefined && (
                       <span className="addon-review-price">

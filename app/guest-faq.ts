@@ -1,4 +1,4 @@
-import { getAllowedAddons } from "./booking-addons";
+import { getAllowedAddons, staySlide, type BookingAddon } from "./booking-addons";
 import reference from "./guide-reference.json";
 import { RESORT_OFFERS, EXTENSION_HOURLY_RATE } from "./resort-offers";
 import { OTHER_OFFERS } from "./stay-pricing";
@@ -65,10 +65,8 @@ function contact(venue: FaqVenue) {
 const outsideSpeakers = fact("هل يُسمح بإحضار سماعات خارجية؟", "نعم، يُسمح بإحضار سماعات خارجية.");
 const grill = fact("هل توجد شواية؟", "نعم، تتوفر شواية، ويمكن طلب الفحم وأدوات الشواء برسوم إضافية.");
 
-function addonPrices(venue: "stay" | "chalet", accommodation: string) {
-  return getAllowedAddons(venue, accommodation)
-    .map((item) => (item.price === undefined ? item.title : `${item.title} بـ${item.price} ريالًا`))
-    .join("، و");
+function addonPrice(item: BookingAddon) {
+  return item.price === undefined ? item.title : `${item.title} بـ${item.price} ريالًا`;
 }
 
 export const guestFaq: Record<FaqVenue, Record<FaqCategory, Fact[]>> = {
@@ -183,7 +181,7 @@ export const guestFaq: Record<FaqVenue, Record<FaqCategory, Fact[]>> = {
       extras,
       fact(
         "أين تتوفر الزحليقة الهوائية الكبيرة وكم سعرها؟",
-        `تتوفر في القسم الثاني (الدور العلوي) فقط. في خطوة «الإضافات» اختر ${addonPrices("stay", "21")}.`,
+        `تتوفر في القسم الثاني (الدور العلوي) فقط. في خطوة «الإضافات» اختر ${addonPrice(staySlide)}.`,
       ),
     ],
     "معلومات الإقامة": [
@@ -224,7 +222,7 @@ export const guestFaq: Record<FaqVenue, Record<FaqCategory, Fact[]>> = {
       extras,
       fact(
         "ما الألعاب التي يمكنني إضافتها للشاليه؟",
-        `يمكنك اختيار ${addonPrices("chalet", "chalet")} في خطوة «الإضافات». تجد محتويات كل باقة في «الخدمات» ضمن الشاليه.`,
+        `يمكنك اختيار ${getAllowedAddons("chalet").map(addonPrice).join("، و")} في خطوة «الإضافات». تجد محتويات كل باقة في «الخدمات» ضمن الشاليه.`,
       ),
     ],
     "معلومات الإقامة": [

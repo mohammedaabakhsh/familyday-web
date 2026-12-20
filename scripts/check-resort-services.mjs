@@ -594,11 +594,53 @@ try {
     assert.equal(price.extrasAmount, 25);
     assert.equal(price.offer.id, "midweek");
   }
-  assert.equal(getAllowedAddons("stay", "20").length, 0);
-  assert.deepEqual(getAllowedAddons("stay", "21"), getAllowedAddons("stay", "both"));
-  assert.equal(getAllowedAddons("stay", "21")[0].id, "water-game");
-  assert.equal(getAllowedAddons("stay", "21")[0].price, 450);
   const guide = JSON.parse(readFileSync("app/guest-service-guide.json", "utf8"));
+  const sharedExtras = getAllowedAddons("stay", "20");
+  assert.deepEqual(
+    sharedExtras.map(({ id, title, price }) => [id, title, price]),
+    [
+      ["stay-saudi-hospitality", "الضيافة السعودية", 59],
+      ["stay-towels", "روب ومناشف لشخص واحد", 20],
+      ["stay-bath-kit", "مجموعة مستلزمات الاستحمام", 15],
+    ],
+  );
+  assert.deepEqual(catalog.get("stay-saudi-hospitality").details, catalog.get("saudi-hospitality").details);
+  const upperExtras = getAllowedAddons("stay", "21");
+  assert.equal(upperExtras.length, 4);
+  assert.deepEqual(upperExtras, getAllowedAddons("stay", "both"));
+  assert.deepEqual(
+    upperExtras.filter((item) => item.id !== "water-game"),
+    sharedExtras,
+  );
+  const slide = upperExtras.find((item) => item.id === "water-game");
+  assert.equal(slide.price, 450);
+  assert.equal(slide.image, guide.restHouse.find((item) => item.id === "inflatable-slide").image);
+
+  selection = EMPTY_ADDONS;
+  const counts = { "stay-saudi-hospitality": 2, "stay-towels": 3, "stay-bath-kit": 4 };
+  for (const [id, count] of Object.entries(counts)) choose(id, count);
+  choose("water-game", 2);
+  assert.deepEqual(selection.ids, [...Object.keys(counts), "water-game"]);
+  assert.deepEqual(selection.quantities, counts);
+  const stayDraft = {
+    addons: [...selection.ids, "water-game", "towels"],
+    addonQuantities: { ...counts, "water-game": 2, towels: 3 },
+  };
+  for (const [cabinId, expected] of [
+    ["20", 238],
+    ["21", 688],
+  ]) {
+    const saved = restore(cabinId, "stay-midweek", stayDraft);
+    assert.deepEqual(saved.addonQuantities, counts);
+    const items = saved.addons.map((id) => catalog.get(id));
+    const quote = getResortPrice(saved.from, saved.to, items, saved.addonQuantities, {
+      cabinId,
+      otherOfferId: saved.otherOfferId,
+    });
+    assert.equal(quote.extrasAmount, expected);
+    assert.equal(quote.total, quote.stayAmount + expected);
+  }
+
   assert.ok(guide.notes.driver.includes("حسب التوفر"));
   assert.equal(catalog.get("driver-room").price, 0);
   assert.equal(catalog.get("driver-room").group, "essentials");

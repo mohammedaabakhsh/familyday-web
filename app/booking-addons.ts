@@ -15,6 +15,7 @@ const gamesBox = {
   note: games.notes[0],
 };
 const slide = guide.restHouse.find((item) => item.id === "inflatable-slide")!;
+const saudiHospitality = serviceCatalog.hospitality.find((item) => item.id === "saudi-hospitality")!;
 
 export type BookingAddon = {
   id: string;
@@ -158,6 +159,28 @@ export const driverRoom = {
   details: [],
 } satisfies BookingAddon;
 
+export const staySlide = {
+  ...slide,
+  id: "water-game",
+  property: "stay",
+  group: "water",
+  details: [],
+} satisfies BookingAddon;
+
+function essentialsFor(property: "resort" | "stay") {
+  return serviceCatalog.essentials
+    .filter(({ id }) => property === "resort" || id === "towels" || id === "bath-kit")
+    .map(
+      (item): BookingAddon => ({
+        ...item,
+        id: property === "stay" ? "stay-" + item.id : item.id,
+        property,
+        group: "essentials",
+        quantity: true,
+      }),
+    );
+}
+
 export const BOOKING_ADDONS: BookingAddon[] = [
   ...serviceCatalog.hospitality.map(
     (pack): BookingAddon => ({
@@ -214,16 +237,19 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     details: games.contents,
     variantGroup: "games",
   },
-  ...serviceCatalog.essentials.map(
-    (item): BookingAddon => ({
-      ...item,
-      property: "resort",
-      group: "essentials",
-      quantity: true,
-    }),
-  ),
+  ...essentialsFor("resort"),
   driverRoom,
-  { ...slide, id: "water-game", property: "stay", group: "water", details: [] },
+  {
+    id: "stay-saudi-hospitality",
+    property: "stay",
+    group: "hospitality",
+    title: saudiHospitality.title,
+    price: saudiHospitality.price,
+    details: saudiHospitality.details,
+    quantity: true,
+  },
+  ...essentialsFor("stay"),
+  staySlide,
   { ...waterPackage, id: "chalet-water", property: "chalet", group: "water" },
   {
     ...gamesBox,
@@ -238,7 +264,7 @@ export function getAllowedAddons(property: string, accommodation?: string) {
   return BOOKING_ADDONS.filter((addon) => {
     if (addon.property !== property) return false;
     return (
-      addon.id !== "water-game" ||
+      addon.id !== staySlide.id ||
       accommodation === undefined ||
       accommodation === "21" ||
       accommodation === "both"

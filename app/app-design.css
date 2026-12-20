@@ -1011,45 +1011,11 @@ small {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.addon-section {
-  margin: 24px 0 28px;
-}
 .addon-card {
   border: 1px solid var(--border);
   border-radius: 15px;
   padding: 16px;
   background: white;
-}
-.addon-card.chosen {
-  border-color: var(--primary);
-  background: #f6f9fb;
-}
-.addon-choice {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  width: 100%;
-  min-height: 44px;
-}
-.addon-choice > span {
-  flex: 1;
-}
-.addon-choice strong {
-  font-size: 1.0625rem;
-  display: block;
-}
-.addon-choice small {
-  display: block;
-  margin-top: 3px;
-  font-size: 0.875rem;
-  color: #75808a;
-  line-height: 1.6;
-}
-.addon-choice [data-slot="checkbox"] {
-  width: 21px;
-  height: 21px;
-  flex-shrink: 0;
 }
 .addon-list {
   display: grid;
@@ -1753,6 +1719,11 @@ small {
 .addon-photo-toggle[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
+.service-item .guide-section-photo {
+  width: auto;
+  max-width: min(100%, 33rem);
+  max-height: 50svh;
+}
 .extra-row {
   padding: 15px 0;
   border-bottom: 1px solid #edf0f3;
@@ -1787,7 +1758,6 @@ small {
 .included-label svg {
   flex-shrink: 0;
 }
-.addon-choice .extra-price,
 .extra-row-main .extra-price:only-child {
   color: var(--brand-text);
   white-space: nowrap;
