@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { Collapsible } from "radix-ui";
 import { MAX_ADDON_QUANTITY } from "./addon-selection";
-import type { BookingAddon } from "./booking-addons";
+import { staySlide, type BookingAddon } from "./booking-addons";
 
 type OptionProps = {
   addon: BookingAddon;
@@ -38,6 +38,11 @@ export function AddonOption({ addon, title, selected, onChoose, description, inc
 
 type AddonPhotoProps = { title: string; src: string; width: number; height: number };
 
+function revealAddonPhoto(element: HTMLElement, behavior: ScrollBehavior) {
+  const target = element.closest(".service-item") ?? element;
+  target.scrollIntoView({ block: "nearest", behavior });
+}
+
 export function AddonPhoto({ title, src, width, height }: AddonPhotoProps) {
   const [open, setOpen] = useState(false);
   return (
@@ -48,7 +53,7 @@ export function AddonPhoto({ title, src, width, height }: AddonPhotoProps) {
       </Collapsible.Trigger>
       <Collapsible.Content
         onAnimationEnd={(event) => {
-          if (open) event.currentTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          if (open) revealAddonPhoto(event.currentTarget, "smooth");
         }}
         className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up"
       >
@@ -60,7 +65,7 @@ export function AddonPhoto({ title, src, width, height }: AddonPhotoProps) {
           height={height}
           onLoad={(event) => {
             if (open && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-              event.currentTarget.scrollIntoView({ block: "nearest" });
+              revealAddonPhoto(event.currentTarget, "auto");
             }
           }}
         />
@@ -146,6 +151,7 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
   const [expanded, setExpanded] = useState(false);
   const priceId = useId();
   const coverage = packageCoverage(addon.id, covered);
+  const isSlide = addon.id === staySlide.id;
   const isPackage = addon.group === "hospitality" || addon.group === "decor";
   const hasPhotos = Boolean(addon.photos?.length);
   const detailsLabel =
@@ -153,9 +159,12 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
   const addLabel = covered ? "إضافة كمية أخرى" : "إضافة";
   return (
     <article className={"extra-row service-item" + (count ? " chosen" : "")} aria-label={addon.title}>
+      {addon.image && (
+        <AddonPhoto title={isSlide ? "الزحليقة" : addon.title} src={addon.image} width={720} height={720} />
+      )}
       <div className="extra-row-main">
         <div>
-          <strong>{addon.title}</strong>
+          {!isSlide && <strong>{addon.title}</strong>}
           {addon.description && <small>{addon.description}</small>}
           <div id={priceId}>
             {coverage && (
@@ -202,7 +211,6 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
           )}
         </div>
       )}
-      {addon.image && <AddonPhoto title={addon.title} src={addon.image} width={720} height={720} />}
       {(addon.details.length > 0 || hasPhotos || addon.note) && (
         <details
           name={"addon-details-" + addon.group}

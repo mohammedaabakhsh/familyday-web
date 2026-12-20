@@ -236,9 +236,17 @@ async function checkStayAndChaletExtras(page, click, id) {
     assert.doesNotMatch(await page.locator(".addon-groups").innerText(), /طاولة/);
   } else if (id === 21) {
     await open(slide);
-    await checkAddonPhoto(page, click, slide);
+    const slideRow = row(slide);
+    assert.equal(await triggers.nth(1).locator("small").innerText(), "إضافة ترفيهية للاستراحة");
+    assert.equal(await page.getByText(slide, { exact: true }).count(), 1);
+    assert.equal(await slideRow.locator(".extra-price").innerText(), "450 ر.س");
+    const photoToggle = await slideRow.locator(".addon-photo-toggle").boundingBox();
+    const action = await slideRow.locator(".extra-row-main").boundingBox();
+    assert.ok(photoToggle.y + photoToggle.height <= action.y);
+    await checkAddonPhoto(page, click, "الزحليقة");
+    assert.equal(await subtotal.count(), 0);
     await click("إضافة · " + slide);
-    assert.equal(await row(slide).locator(".extra-quantity").count(), 0);
+    assert.equal(await slideRow.locator(".extra-quantity").count(), 0);
   }
 
   await open("الطلبات الإضافية");

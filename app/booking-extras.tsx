@@ -74,7 +74,7 @@ const groupsByVenue: Record<string, ExtraGroup[]> = {
   ],
   stay: [
     hospitality,
-    { id: "water", title: staySlide.title, icon: Waves, hint: "عرض الصورة والسعر" },
+    { id: "water", title: staySlide.title, icon: Waves, hint: "إضافة ترفيهية للاستراحة" },
     essentials,
   ],
   chalet: [
