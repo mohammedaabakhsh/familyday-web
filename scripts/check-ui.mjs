@@ -181,14 +181,14 @@ async function checkIllustratedTour(page, unit) {
   await page.locator("iframe.exploration-frame").waitFor({ state: "detached" });
 }
 
-async function checkAddonPhoto(page, click, title, bottomBar = ".view-addons .sticky-action") {
+async function checkAddonPhoto(page, click, title) {
   const photo = page.getByRole("img", { name: title, exact: true });
   assert.equal(await photo.isVisible(), false);
   await click("عرض صورة " + title);
   await photo.waitFor();
   await photo.evaluate((image) => image.decode());
   const bounds = await photo.boundingBox();
-  const bar = await page.locator(bottomBar).boundingBox();
+  const bar = await page.locator(".view-addons .sticky-action").boundingBox();
   assert.ok(bounds.y + bounds.height <= bar.y, title);
   await click("إخفاء صورة " + title);
   await photo.waitFor({ state: "hidden" });
@@ -416,6 +416,17 @@ async function checkGuideGroups(page, expected) {
   assert.deepEqual(directory, expected);
 }
 
+async function checkGuidePhoto(detail) {
+  const intro = detail.locator(".guide-service-title p");
+  const photo = detail.locator(".guide-content > img:first-child");
+  assert.equal(await detail.locator(".addon-photo-toggle").count(), 0);
+  await photo.waitFor();
+  await photo.evaluate((image) => image.decode());
+  const text = await intro.boundingBox();
+  const image = await photo.boundingBox();
+  assert.ok(text.y + text.height <= image.y);
+}
+
 async function checkResortGuide(page, click) {
   await checkGuideGroups(page, [
     ["الضيافة والمطعم", "باقات الضيافة", "المطعم"],
@@ -430,6 +441,12 @@ async function checkResortGuide(page, click) {
     assert.equal(await detail.locator(".guide-service-title h3").innerText(), title);
   }
 
+  await open("باقات الضيافة");
+  assert.deepEqual(await detail.locator(".guide-item-name strong").allTextContents(), [
+    "الضيافة السعودية",
+    "ضيافة الاسترخاء",
+    "الضيافة العائلية",
+  ]);
   await open("المطعم");
   await checkRestaurantGuide(detail);
   await open("تنسيقات المناسبات");
@@ -443,6 +460,7 @@ async function checkResortGuide(page, click) {
   assert.equal(await extra.locator(".guide-price").innerText(), "170 ر.س");
   assert.equal(await extra.locator("button, a, summary").count(), 0);
   await open("تجهيز طاولة الطعام");
+  await checkGuidePhoto(detail);
   await detail.getByText("تجهيزات لـ 6 أو 12 أو 18 أو 24 أو 32 ضيفًا").waitFor();
   assert.deepEqual(await detail.locator("thead th").allTextContents(), [
     "عدد الضيوف",
@@ -450,6 +468,7 @@ async function checkResortGuide(page, click) {
     "مع تنسيق",
   ]);
   await open("جلسة السينما");
+  await checkGuidePhoto(detail);
   await detail.getByText("المواعيد المتاحة", { exact: true }).waitFor();
   assert.match(await detail.innerText(), /من 7 مساءً إلى 10 مساءً\.?\s*\n\s*من 11 مساءً إلى 2 صباحًا/);
   for (const title of ["الألعاب المائية", "الألعاب الترفيهية"]) {
@@ -457,7 +476,7 @@ async function checkResortGuide(page, click) {
     assert.doesNotMatch(await detail.innerText(), /المحافظة على الألعاب/);
   }
   await detail.getByText("بدون طاولة", { exact: true }).waitFor();
-  await detail.getByRole("img").evaluate((image) => image.decode());
+  await checkGuidePhoto(detail);
   await open("الطلبات الإضافية");
   await detail.getByText("مستلزمات وخدمات لراحتك أثناء الإقامة").waitFor();
   assert.deepEqual(await detail.locator(".guide-item-name strong").allTextContents(), [
@@ -511,8 +530,10 @@ async function checkStayGuide(page, click) {
   const detail = page.locator(".guide-service-selected");
   await click(slide);
   const header = detail.locator(".guide-service-title");
-  assert.match(await header.innerText(), /450 ر\.س[\s\S]+متوفرة في القسم الثاني \(الدور العلوي\) فقط/);
-  await checkAddonPhoto(page, click, slide, ".bottom-nav");
+  assert.match(await header.innerText(), /الساحة الخارجية للقسم الثاني \(الدور العلوي\) فقط/);
+  assert.equal(await header.locator(".guide-price").innerText(), "450 ر.س");
+  await checkGuidePhoto(detail);
+  assert.match(await detail.getByRole("img", { name: slide }).getAttribute("src"), /\/stay-slide\.webp$/);
   assert.equal(await detail.locator(".extra-add").count(), 0);
 }
 

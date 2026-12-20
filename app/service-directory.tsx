@@ -24,7 +24,7 @@ import {
   waterPackage,
   type BookingAddon,
 } from "./booking-addons";
-import { AddonPhoto, PackagePhotos } from "./addon-item";
+import { PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
 import serviceCatalog from "./resort-service-catalog.json";
 import { PROPERTIES } from "./property-catalog";
@@ -197,12 +197,6 @@ function RestaurantMenu() {
 function DiningTable() {
   return (
     <>
-      <img
-        className="guide-section-photo"
-        src={guide.diningImage}
-        alt="تنسيق طاولة الطعام الخارجية في المنتجع"
-        loading="lazy"
-      />
       <table className="guide-pricing-table">
         <caption>تجهيز طاولات الطعام</caption>
         <thead>
@@ -241,7 +235,8 @@ type Service = {
   previousTitle?: string;
   icon: ServiceIcon;
   subtitle?: ReactNode;
-  content: ReactNode;
+  photo?: { src: string; alt: string; width: number; height: number };
+  content?: ReactNode;
 };
 type Group = { title: string; services: Service[] };
 
@@ -278,21 +273,16 @@ function leisure(venue: "resort" | "chalet"): Service[] {
       title: serviceTitles.games,
       icon: DiceIcon,
       subtitle: chalet ? undefined : "بوكس ألعاب أو طاولة مع البوكس",
+      photo: chalet
+        ? undefined
+        : { src: games.image, alt: "طاولة الألعاب في المنتجع", width: 2400, height: 2400 },
       content: (
         <>
-          {!chalet && (
-            <img
-              className="guide-section-photo"
-              src={games.image}
-              alt="الألعاب الجماعية المشمولة في البوكس"
-              loading="lazy"
-            />
-          )}
           {options.map((item) => (
             <div key={item.id} className="guide-simple-item">
               <div>
                 <strong>{item.title}</strong>
-                {!chalet && <small>{item.description}</small>}
+                {item.description && <small>{item.description}</small>}
               </div>
               <span className="guide-price">{currency(item.price!)}</span>
             </div>
@@ -358,20 +348,21 @@ const resortGroups: Group[] = [
         title: serviceTitles.dining,
         icon: DiningTableIcon,
         subtitle: `تجهيزات لـ ${diningCapacityList} ضيفًا`,
+        photo: {
+          src: guide.diningImage,
+          alt: "تنسيق طاولة الطعام الخارجية في المنتجع",
+          width: 2400,
+          height: 2400,
+        },
         content: <DiningTable />,
       },
       {
         title: serviceTitles.cinema,
         icon: CinemaScreenIcon,
         subtitle: cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price),
+        photo: { src: cinema.image, alt: "جلسة السينما الخارجية في المنتجع", width: 1448, height: 1086 },
         content: (
           <>
-            <img
-              className="guide-section-photo"
-              src={cinema.image}
-              alt="جلسة السينما الخارجية في المنتجع"
-              loading="lazy"
-            />
             <ul className="guide-bullets">
               {cinema.contents.map((text) => (
                 <li key={text}>{text}</li>
@@ -407,12 +398,12 @@ const slideService: Service = {
   icon: InflatableSlideIcon,
   subtitle: (
     <>
-      <span className="guide-price">{currency(staySlide.price)}</span>
-      <br />
       {guide.staySlide.description}
+      <br />
+      <span className="guide-price">{currency(staySlide.price)}</span>
     </>
   ),
-  content: <AddonPhoto title={staySlide.title} src={staySlide.image} width={720} height={720} />,
+  photo: { src: staySlide.image, alt: staySlide.title, width: 720, height: 720 },
 };
 
 const directory: Record<string, Group[]> = {
@@ -435,7 +426,7 @@ type Props = {
 };
 
 function ServiceDetail({ service }: { service: Service }) {
-  const { icon: Icon, title, subtitle, content } = service;
+  const { icon: Icon, title, subtitle, photo, content } = service;
   return (
     <div className="guide-service-selected">
       <div className="guide-service-title">
@@ -445,7 +436,18 @@ function ServiceDetail({ service }: { service: Service }) {
           {subtitle && <p>{subtitle}</p>}
         </div>
       </div>
-      <div className="guide-content">{content}</div>
+      <div className="guide-content">
+        {photo && (
+          <img
+            className="guide-section-photo"
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+          />
+        )}
+        {content}
+      </div>
     </div>
   );
 }
