@@ -7,6 +7,7 @@ export const waterPackage = {
   price: guide.water.price,
   description: `تشمل ${guide.water.size} ألعاب مائية للكبار والأطفال، حسب اختيارك`,
   details: guide.water.notes,
+  detailsLabel: "ملاحظات",
 };
 const gamesBox = {
   title: "بوكس الألعاب",
@@ -220,7 +221,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     details: [],
   },
   ...cinemaOptions,
-  { ...waterPackage, id: "resort-water", property: "resort", group: "water", detailsLabel: "ملاحظات" },
+  { ...waterPackage, id: "resort-water", property: "resort", group: "water" },
   {
     ...gamesBox,
     id: "games-box",

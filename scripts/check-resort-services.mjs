@@ -647,7 +647,7 @@ try {
   assert.equal(catalog.get("driver-room").group, "essentials");
   assert.equal(catalog.get("cinema-early").group, "cinema");
   for (const id of ["games-box", "games-table"]) assert.equal(catalog.get(id).group, "games");
-  for (const key of ["title", "price", "description", "details"])
+  for (const key of ["title", "price", "description", "details", "detailsLabel"])
     assert.deepEqual(catalog.get("resort-water")[key], catalog.get("chalet-water")[key]);
   const menu = guide.menu.flatMap((group) => group.items);
   assert.equal(menu.length, 47);
