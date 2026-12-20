@@ -1,6 +1,6 @@
 "use client";
 
-import { formatNumber } from "./format";
+import { ServicePrice } from "./addon-item";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { availableCapacities, guestCount, seatingExtrasLabel, type BookingAddon } from "./booking-addons";
@@ -66,9 +66,7 @@ export default function SeatingAddons({ items, selected, onChoose }: Props) {
                   <span className="seating-capacity-line">{guestCount(people)}</span>
                   <p>{option.description}</p>
                   <div className="seating-option-bottom">
-                    <strong>
-                      {formatNumber(option.price!)} <small>ر.س</small>
-                    </strong>
+                    <ServicePrice amount={option.price} />
                     <button
                       type="button"
                       className={"extra-add" + (active ? " selected" : "")}
@@ -90,7 +88,7 @@ export default function SeatingAddons({ items, selected, onChoose }: Props) {
             <span>
               <small className="seating-optional-label">{seatingExtrasLabel}</small>
               <strong>{cake.title}</strong>
-              <small>{formatNumber(cake.price!)} ر.س</small>
+              <ServicePrice amount={cake.price} />
             </span>
             <button
               type="button"
@@ -104,7 +102,7 @@ export default function SeatingAddons({ items, selected, onChoose }: Props) {
           </div>
           <div className="seating-total" aria-live="polite">
             <span>إجمالي الجلسة{withCake ? " مع الإضافة" : ""}</span>
-            <strong>{formatNumber(chosen.price! + (withCake ? cake.price! : 0))} ر.س</strong>
+            <ServicePrice amount={chosen.price! + (withCake ? cake.price! : 0)} />
           </div>
         </div>
       )}

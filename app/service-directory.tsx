@@ -1,6 +1,5 @@
 "use client";
 
-import { formatNumber } from "./format";
 import { useState, type ReactNode } from "react";
 import { BedSingle, CakeSlice, ChevronDown, ChevronLeft, Utensils } from "lucide-react";
 import {
@@ -24,13 +23,12 @@ import {
   waterPackage,
   type BookingAddon,
 } from "./booking-addons";
-import { PackagePhotos } from "./addon-item";
+import { PackagePhotos, ServicePrice } from "./addon-item";
 import guide from "./guest-service-guide.json";
 import serviceCatalog from "./resort-service-catalog.json";
 import { PROPERTIES } from "./property-catalog";
 
 const { games, cinema } = serviceCatalog.leisure;
-const currency = (price: number) => formatNumber(price) + " ر.س";
 const resort = getAllowedAddons("resort");
 const decor = resort.filter((item) => item.group === "decor");
 const seating = resort.filter((item) => item.variantGroup === "outdoor");
@@ -130,7 +128,7 @@ function Item({ item }: { item: BookingAddon }) {
         )}
         {item.description && <small>{item.description}</small>}
       </span>
-      {item.price !== undefined && <span className="guide-price">{currency(item.price)}</span>}
+      {item.price !== undefined && <ServicePrice amount={item.price} />}
     </>
   );
   if (!hasPhoto && !item.note && !item.details.length)
@@ -185,7 +183,7 @@ function RestaurantMenu() {
               <strong>{item.name}</strong>
               {"description" in item && item.description && <small>{item.description}</small>}
             </div>
-            <span className="guide-price">{currency(item.price)}</span>
+            <ServicePrice amount={item.price} />
           </li>
         ))}
       </ul>
@@ -214,7 +212,9 @@ function DiningTable() {
             <tr key={row.capacity}>
               <th scope="row">{row.capacity}</th>
               {diningSetups.map(({ key }) => (
-                <td key={key}>{currency(row[key])}</td>
+                <td key={key}>
+                  <ServicePrice amount={row[key]} />
+                </td>
               ))}
             </tr>
           ))}
@@ -234,7 +234,8 @@ type Service = {
   title: string;
   previousTitle?: string;
   icon: ServiceIcon;
-  subtitle?: ReactNode;
+  subtitle?: string;
+  price?: number;
   photo?: { src: string; alt: string; width: number; height: number };
   content?: ReactNode;
 };
@@ -266,7 +267,8 @@ function leisure(venue: "resort" | "chalet"): Service[] {
     {
       title: serviceTitles.water,
       icon: SwimRingIcon,
-      subtitle: waterPackage.title + " · " + currency(waterPackage.price),
+      subtitle: waterPackage.title,
+      price: waterPackage.price,
       content: <p>{waterPackage.description}</p>,
     },
     {
@@ -284,7 +286,7 @@ function leisure(venue: "resort" | "chalet"): Service[] {
                 <strong>{item.title}</strong>
                 {item.description && <small>{item.description}</small>}
               </div>
-              <span className="guide-price">{currency(item.price!)}</span>
+              <ServicePrice amount={item.price} />
             </div>
           ))}
           <h4 className="guide-subheading">
@@ -359,7 +361,8 @@ const resortGroups: Group[] = [
       {
         title: serviceTitles.cinema,
         icon: CinemaScreenIcon,
-        subtitle: cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price),
+        subtitle: cinema.duration + " في المساحة الخاصة بالكوخ",
+        price: cinema.price,
         photo: { src: cinema.image, alt: "جلسة السينما الخارجية في المنتجع", width: 1448, height: 1086 },
         content: (
           <>
@@ -396,13 +399,8 @@ const resortGroups: Group[] = [
 const slideService: Service = {
   title: staySlide.title,
   icon: InflatableSlideIcon,
-  subtitle: (
-    <>
-      {guide.staySlide.description}
-      <br />
-      <span className="guide-price">{currency(staySlide.price)}</span>
-    </>
-  ),
+  subtitle: guide.staySlide.description,
+  price: staySlide.price,
   photo: { src: staySlide.image, alt: staySlide.title, width: 720, height: 720 },
 };
 
@@ -426,7 +424,7 @@ type Props = {
 };
 
 function ServiceDetail({ service }: { service: Service }) {
-  const { icon: Icon, title, subtitle, photo, content } = service;
+  const { icon: Icon, title, subtitle, price, photo, content } = service;
   return (
     <div className="guide-service-selected">
       <div className="guide-service-title">
@@ -434,6 +432,7 @@ function ServiceDetail({ service }: { service: Service }) {
         <div>
           <h3>{title}</h3>
           {subtitle && <p>{subtitle}</p>}
+          {price !== undefined && <ServicePrice amount={price} />}
         </div>
       </div>
       <div className="guide-content">

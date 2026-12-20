@@ -181,6 +181,22 @@ async function checkIllustratedTour(page, unit) {
   await page.locator("iframe.exploration-frame").waitFor({ state: "detached" });
 }
 
+async function checkServicePrices(scope, expected) {
+  const prices = scope.locator(".service-price");
+  assert.deepEqual(await prices.allTextContents(), expected);
+  const styles = await prices.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { color, fontWeight, fontSize } = getComputedStyle(node);
+      return { color, fontWeight, fontSize, selected: !!node.closest('button[aria-pressed="true"]') };
+    }),
+  );
+  for (const style of styles) {
+    assert.equal(style.color, style.selected ? "rgb(255, 255, 255)" : "rgb(20, 125, 137)");
+    assert.equal(style.fontWeight, "700");
+    assert.equal(style.fontSize, "15px");
+  }
+}
+
 async function checkAddonPhoto(page, click, title) {
   const photo = page.getByRole("img", { name: title, exact: true });
   assert.equal(await photo.isVisible(), false);
@@ -241,7 +257,7 @@ async function checkStayAndChaletExtras(page, click, id) {
     const slideRow = row(slide);
     assert.equal(await triggers.nth(1).locator("small").innerText(), "إضافة ترفيهية للاستراحة");
     assert.equal(await page.getByText(slide, { exact: true }).count(), 1);
-    assert.equal(await slideRow.locator(".extra-price").innerText(), "450 ر.س");
+    await checkServicePrices(slideRow, ["450 ر.س"]);
     const photoToggle = await slideRow.locator(".addon-photo-toggle").boundingBox();
     const action = await slideRow.locator(".extra-row-main").boundingBox();
     assert.ok(photoToggle.y + photoToggle.height <= action.y);
@@ -289,10 +305,21 @@ async function checkResortExtras(page, click) {
   await seat.click();
   assert.equal(await page.locator(".seating-optional-label").innerText(), "إضافات اختيارية");
   await click("إضافة كيك وعصير مع الجلسة");
-  assert.equal(await page.locator(".seating-total strong").innerText(), "470 ر.س");
+  assert.equal(await page.locator(".seating-total .service-price").innerText(), "470 ر.س");
   await seat.click();
   assert.equal(await page.locator(".seating-selected").count(), 0);
   await open("تجهيز طاولة الطعام");
+  const setups = page.locator(".dining-setup");
+  await checkServicePrices(setups, ["199 ر.س", "399 ر.س"]);
+  const tops = await setups
+    .locator(".service-price")
+    .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+  assert.ok(Math.abs(tops[0] - tops[1]) < 2);
+  const firstSetup = setups.getByRole("button").first();
+  await firstSetup.click();
+  assert.equal(await firstSetup.getAttribute("aria-pressed"), "true");
+  await checkServicePrices(setups, ["199 ر.س", "399 ر.س"]);
+  await firstSetup.click();
   const guests = page.locator(".dining-picker").getByRole("button", { name: "12", exact: true });
   await guests.click();
   await checkAddonPhoto(page, click, "طاولة الطعام");
@@ -308,6 +335,7 @@ async function checkResortExtras(page, click) {
   await open(essentials);
   const towels = page.getByRole("article", { name: "روب ومناشف لشخص واحد" });
   await towels.getByText("مشمول في باقتك لشخصين").waitFor();
+  await checkServicePrices(towels, ["20 ر.س"]);
   assert.equal(await towels.locator(".extra-price").innerText(), "20 ر.س لكل شخص إضافي");
   assert.equal(await page.locator(".included-label").count(), 2);
   assert.match(await subtotal.innerText(), /^75\s/);
@@ -457,10 +485,11 @@ async function checkResortGuide(page, click) {
   const extra = detail.locator(".guide-seating-extra");
   assert.equal(await extra.getByRole("heading").innerText(), "إضافات اختيارية");
   assert.equal(await extra.locator("strong").innerText(), "كيك وعصير مع الجلسة");
-  assert.equal(await extra.locator(".guide-price").innerText(), "170 ر.س");
+  assert.equal(await extra.locator(".service-price").innerText(), "170 ر.س");
   assert.equal(await extra.locator("button, a, summary").count(), 0);
   await open("تجهيز طاولة الطعام");
   await checkGuidePhoto(detail);
+  await checkServicePrices(detail.locator("tbody tr").first(), ["199 ر.س", "399 ر.س"]);
   await detail.getByText("تجهيزات لـ 6 أو 12 أو 18 أو 24 أو 32 ضيفًا").waitFor();
   assert.deepEqual(await detail.locator("thead th").allTextContents(), [
     "عدد الضيوف",
@@ -501,7 +530,7 @@ async function checkHospitalityAndExtras(page, click, venue, leisureTitles) {
   await click(hospitality);
   const summary = detail.locator("summary");
   assert.equal(await summary.locator("strong").innerText(), "الضيافة السعودية");
-  assert.equal(await detail.locator(".guide-price").innerText(), "59 ر.س");
+  assert.equal(await detail.locator(".service-price").innerText(), "59 ر.س");
   await summary.click();
   await detail.locator(".guide-item-body").waitFor();
   assert.equal(await detail.locator(".guide-item-body li").count(), 4);
@@ -520,7 +549,7 @@ async function checkHospitalityAndExtras(page, click, venue, leisureTitles) {
     prices.push("20 ر.س");
   }
   assert.deepEqual(await detail.locator(".guide-item-name strong").allTextContents(), names);
-  assert.deepEqual(await detail.locator(".guide-price").allTextContents(), prices);
+  assert.deepEqual(await detail.locator(".service-price").allTextContents(), prices);
   await click("رجوع");
 }
 
@@ -531,7 +560,7 @@ async function checkStayGuide(page, click) {
   await click(slide);
   const header = detail.locator(".guide-service-title");
   assert.match(await header.innerText(), /الساحة الخارجية للقسم الثاني \(الدور العلوي\) فقط/);
-  assert.equal(await header.locator(".guide-price").innerText(), "450 ر.س");
+  await checkServicePrices(header, ["450 ر.س"]);
   await checkGuidePhoto(detail);
   assert.match(await detail.getByRole("img", { name: slide }).getAttribute("src"), /\/stay-slide\.webp$/);
   assert.equal(await detail.locator(".extra-add").count(), 0);
@@ -543,14 +572,14 @@ async function checkChaletGuide(page, click) {
   await checkHospitalityAndExtras(page, click, "chalet", [water, games]);
   const detail = page.locator(".guide-service-selected");
   await click(water);
-  assert.match(await detail.innerText(), /باقة ألعاب مائية · 50 ر\.س\s+تشمل 3 ألعاب مائية/);
+  assert.match(await detail.innerText(), /باقة ألعاب مائية\s+50 ر\.س\s+تشمل 3 ألعاب مائية/);
   assert.doesNotMatch(await detail.innerText(), /المحافظة على الألعاب/);
   await click("رجوع");
   await click(games);
   assert.equal(await detail.locator(".guide-simple-item strong").innerText(), "بوكس الألعاب");
   assert.equal(await detail.locator("img").count(), 0);
   assert.equal(await detail.locator(".guide-inclusions li").count(), 6);
-  assert.equal(await detail.locator(".guide-price").innerText(), "50 ر.س");
+  assert.equal(await detail.locator(".service-price").innerText(), "50 ر.س");
   assert.doesNotMatch(await detail.innerText(), /المحافظة على الألعاب|طاولة/);
 }
 

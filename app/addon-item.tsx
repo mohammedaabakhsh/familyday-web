@@ -7,6 +7,11 @@ import { Collapsible } from "radix-ui";
 import { MAX_ADDON_QUANTITY } from "./addon-selection";
 import { staySlide, type BookingAddon } from "./booking-addons";
 
+export function ServicePrice({ amount }: { amount: number | undefined }) {
+  const label = formatAddonPrice(amount);
+  return amount === undefined ? label : <span className="service-price">{label}</span>;
+}
+
 type OptionProps = {
   addon: BookingAddon;
   title: string;
@@ -18,7 +23,6 @@ type OptionProps = {
 
 export function AddonOption({ addon, title, selected, onChoose, description, included }: OptionProps) {
   const priceId = useId();
-  const price = included ? "مشمول في باقتك" : formatAddonPrice(addon.price);
   return (
     <button
       type="button"
@@ -30,7 +34,9 @@ export function AddonOption({ addon, title, selected, onChoose, description, inc
     >
       <strong>{title}</strong>
       {description && <small>{description}</small>}
-      <span id={priceId}>{price}</span>
+      <span id={priceId} className="option-price">
+        {included ? "مشمول في باقتك" : <ServicePrice amount={addon.price} />}
+      </span>
       <span className="option-action">{selected ? "إزالة" : "إضافة"}</span>
     </button>
   );
@@ -174,7 +180,7 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
               </small>
             )}
             <small className="extra-price">
-              {formatAddonPrice(addon.price)}
+              <ServicePrice amount={addon.price} />
               {coverage && " " + coverage.rate}
               {isPackage && " للباقة"}
             </small>
@@ -206,9 +212,7 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
           >
             <Plus size={15} />
           </button>
-          {count > 1 && addon.price !== undefined && (
-            <strong className="line-amount">{formatNumber(count * addon.price)} ر.س</strong>
-          )}
+          {count > 1 && addon.price !== undefined && <ServicePrice amount={count * addon.price} />}
         </div>
       )}
       {(addon.details.length > 0 || hasPhotos || addon.note) && (

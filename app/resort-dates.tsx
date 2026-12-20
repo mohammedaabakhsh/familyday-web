@@ -288,13 +288,11 @@ function DateSelection({
       available: (d: Date) => dayStatus(d) === "available",
       unavailable: (d: Date) => dayStatus(d) === "unavailable",
       outsideOffer: (d: Date) => !!offer && !isDiscountDay(d),
-      discountDay: isDiscountDay,
     },
     modifiersClassNames: {
       available: "resort-day-available",
       unavailable: "resort-day-unavailable",
       outsideOffer: "resort-offer-day-outside",
-      discountDay: "calendar-discount-day",
     },
     formatters: {
       formatDay: (d: Date) => formatNumber(d.getDate()),
@@ -392,7 +390,10 @@ function DateSelection({
           )}
           {offer?.shortStay && (
             <label className="offer-extension">
-              تمديد الإقامة <span>{EXTENSION_HOURLY_RATE} ر.س لكل ساعة · حسب التوفر</span>
+              تمديد الإقامة{" "}
+              <span>
+                <span className="price-amount">{EXTENSION_HOURLY_RATE} ر.س</span> لكل ساعة · حسب التوفر
+              </span>
               <select
                 value={extraHours}
                 onChange={(event) => setExtraHours(normalizeExtensionHours(Number(event.target.value)))}

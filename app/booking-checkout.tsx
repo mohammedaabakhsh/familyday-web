@@ -21,11 +21,12 @@ import {
 import { getProperty } from "./property-catalog";
 import { selectedStay, selectionName } from "./stays";
 import { capacity } from "./stay-summary";
-import { dateLabel as label, formatAddonPrice, formatNumber as n } from "./format";
+import { dateLabel as label, formatNumber as n } from "./format";
+import { ServicePrice } from "./addon-item";
 import { VenueMapLink } from "./venue-locations";
 import BookingExtras from "./booking-extras";
 import { getResortPrice, type ResortPriceContext } from "./resort-pricing";
-import { ResortPriceSummary } from "./resort-price";
+import { BookingAmount, ResortPriceSummary } from "./resort-price";
 
 type Props = {
   screen: "addons" | "review";
@@ -131,13 +132,14 @@ export function BookingCheckout({
           {selectedServices.length > 0 && (
             <div className="booking-price-action" role="status" aria-live="polite" aria-atomic="true">
               <small>مجموع الإضافات</small>
-              <strong>
-                {reviewPartial
-                  ? extrasSubtotal
-                    ? n(extrasSubtotal) + " ر.س + سعر قيد التحديد"
-                    : "قيد التحديد"
-                  : n(extrasSubtotal) + " ر.س"}
-              </strong>
+              {reviewPartial && !extrasSubtotal ? (
+                <strong>قيد التحديد</strong>
+              ) : (
+                <>
+                  <BookingAmount amount={extrasSubtotal} />
+                  {reviewPartial && <small>+ سعر قيد التحديد</small>}
+                </>
+              )}
             </div>
           )}
           <button className="primary" onClick={review}>
@@ -196,7 +198,11 @@ export function BookingCheckout({
                     </span>
                     {price !== undefined && (
                       <span className="addon-review-price">
-                        {price === 0 && item.price !== 0 ? "مشمول في الباقة" : formatAddonPrice(price)}
+                        {price === 0 && item.price !== 0 ? (
+                          "مشمول في الباقة"
+                        ) : (
+                          <ServicePrice amount={price} />
+                        )}
                       </span>
                     )}
                     <button
@@ -241,15 +247,7 @@ export function BookingCheckout({
         <div className="sticky-action review-sticky-action">
           <div className="booking-price-action" role="status">
             <small>{reviewPartial ? "المجموع الجزئي" : "الإجمالي"}</small>
-            <strong>
-              {reviewTotal === null ? (
-                "حدد موعد إقامتك"
-              ) : (
-                <>
-                  {n(reviewTotal)} <span>ر.س</span>
-                </>
-              )}
-            </strong>
+            {reviewTotal === null ? <strong>حدد موعد إقامتك</strong> : <BookingAmount amount={reviewTotal} />}
           </div>
           <DialogTrigger asChild>
             <button className="primary" type="button">

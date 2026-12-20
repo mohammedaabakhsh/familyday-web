@@ -54,6 +54,14 @@ export function AccommodationCardPrice({
   );
 }
 
+export function BookingAmount({ amount }: { amount: number }) {
+  return (
+    <strong className="price-amount">
+      {formatNumber(amount)} <span>ر.س</span>
+    </strong>
+  );
+}
+
 export function ResortPriceSummary({ price }: { price: ResortPrice }) {
   const partial = price.unpriced.length > 0;
   return (
@@ -80,7 +88,11 @@ export function ResortPriceSummary({ price }: { price: ResortPrice }) {
             {price.offer?.shortStay ? "سعر الإقامة الأساسي" : "الإقامة · " + nightCountLabel(price.nights)}
           </dt>
           <dd>
-            {price.baseStayAmount === null ? "حدد موعد إقامتك" : formatNumber(price.baseStayAmount) + " ر.س"}
+            {price.baseStayAmount === null ? (
+              "حدد موعد إقامتك"
+            ) : (
+              <BookingAmount amount={price.baseStayAmount} />
+            )}
           </dd>
         </div>
         {price.offer && price.baseStayAmount !== null && (
@@ -100,30 +112,26 @@ export function ResortPriceSummary({ price }: { price: ResortPrice }) {
             <dt>
               تمديد {formatNumber(price.extensionHours)} {price.extensionHours === 1 ? "ساعة" : "ساعات"}
             </dt>
-            <dd>{formatNumber(price.extensionAmount)} ر.س</dd>
+            <dd>
+              <BookingAmount amount={price.extensionAmount} />
+            </dd>
           </div>
         )}
         <div>
           <dt>{partial ? "الإضافات المسعّرة" : "الإضافات"}</dt>
           <dd>
-            {price.hasExtras
-              ? partial && price.extrasAmount === 0
-                ? "بانتظار التسعير"
-                : formatNumber(price.extrasAmount) + " ر.س"
-              : "دون إضافات"}
+            {!price.hasExtras ? (
+              "دون إضافات"
+            ) : partial && price.extrasAmount === 0 ? (
+              "بانتظار التسعير"
+            ) : (
+              <BookingAmount amount={price.extrasAmount} />
+            )}
           </dd>
         </div>
         <div className="price-total">
           <dt>{partial ? "المجموع الجزئي" : "الإجمالي"}</dt>
-          <dd>
-            {price.total === null ? (
-              "بانتظار سعر الإقامة"
-            ) : (
-              <>
-                {formatNumber(price.total)} <span>ر.س</span>
-              </>
-            )}
-          </dd>
+          <dd>{price.total === null ? "بانتظار سعر الإقامة" : <BookingAmount amount={price.total} />}</dd>
         </div>
       </dl>
       {price.offer && (
@@ -145,15 +153,11 @@ export function ResortPriceAction({ price }: { price: ResortPrice | null }) {
       <small>
         سعر الإقامة{price?.offer && <span className="sticky-offer-title">{price.offer.title}</span>}
       </small>
-      <strong>
-        {price?.stayAmount == null || price.offerIssue ? (
-          prompt
-        ) : (
-          <>
-            {formatNumber(price.stayAmount)} <span>ر.س</span>
-          </>
-        )}
-      </strong>
+      {price?.stayAmount == null || price.offerIssue ? (
+        <strong>{prompt}</strong>
+      ) : (
+        <BookingAmount amount={price.stayAmount} />
+      )}
     </output>
   );
 }
