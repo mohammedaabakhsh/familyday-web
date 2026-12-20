@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronDown, ChevronLeft } from "lucide-react";
+import { Collapsible } from "radix-ui";
 import { AddonOption } from "./addon-item";
 import type { BookingAddon } from "./booking-addons";
 import guide from "./guest-service-guide.json";
@@ -12,11 +13,26 @@ export default function DiningAddon({ options, selectedId, onChoose }: Props) {
   const chosen = options.find((item) => item.id === selectedId);
   const capacities = [...new Set(options.map((item) => item.capacity!))].sort((a, b) => a - b);
   const [people, setPeople] = useState(chosen?.capacity ?? capacities[0]);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const setups = options.filter((item) => item.capacity === people);
   const details = setups.find((item) => item.details.length)?.details;
   return (
     <div className="dining-picker">
-      <img className="guide-section-photo" src={guide.diningImage} alt="تجهيز طاولة الطعام" loading="lazy" />
+      <Collapsible.Root open={photoOpen} onOpenChange={setPhotoOpen}>
+        <Collapsible.Trigger className="dining-photo-toggle">
+          {photoOpen ? "إخفاء الصورة" : "عرض الصورة"}
+          <ChevronDown size={16} aria-hidden="true" className="transition-transform" />
+        </Collapsible.Trigger>
+        <Collapsible.Content className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up">
+          <img
+            className="guide-section-photo"
+            src={guide.diningImage}
+            alt="تجهيز طاولة الطعام"
+            width={2400}
+            height={2400}
+          />
+        </Collapsible.Content>
+      </Collapsible.Root>
       <fieldset className="dining-count">
         <legend>عدد الضيوف</legend>
         <div>

@@ -180,6 +180,18 @@ async function checkIllustratedTour(page, unit) {
 
 async function checkResortExtras(page, click) {
   const open = (title) => page.locator(".extras-trigger").filter({ hasText: title }).click();
+  await open("تجهيز طاولة الطعام");
+  const dining = page.locator(".dining-picker");
+  const guests = dining.getByRole("button", { name: "12", exact: true });
+  const photo = dining.getByRole("img");
+  await guests.click();
+  assert.equal(await photo.isVisible(), false);
+  await click("عرض الصورة");
+  await photo.waitFor();
+  await click("إخفاء الصورة");
+  await photo.waitFor({ state: "hidden" });
+  assert.equal(await guests.getAttribute("aria-pressed"), "true");
+
   const subtotal = page.locator(".view-addons .booking-price-action strong");
   await open("باقات الضيافة");
   await click("إضافة · الضيافة العائلية");
