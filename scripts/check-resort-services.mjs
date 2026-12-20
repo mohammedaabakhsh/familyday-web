@@ -291,12 +291,22 @@ try {
   choose("dining-6-plain");
   choose("dining-12-decorated");
   assert.deepEqual(selection.ids, ["dining-12-decorated"]);
-  choose("bbq-beef-plain");
-  choose("bbq-chicken-coal");
-  assert.deepEqual(selection.ids, ["dining-12-decorated", "bbq-chicken-coal"]);
   choose("cinema-early");
   choose("cinema-late");
-  assert.deepEqual(selection.ids, ["dining-12-decorated", "bbq-chicken-coal", "cinema-late"]);
+  assert.deepEqual(selection.ids, ["dining-12-decorated", "cinema-late"]);
+
+  selection = EMPTY_ADDONS;
+  choose("driver-room");
+  checkExtras(0);
+  choose("resort-water");
+  choose("games-box");
+  checkExtras(100);
+  choose("games-table");
+  assert.deepEqual(selection.ids, ["driver-room", "resort-water", "games-table"]);
+  checkExtras(200);
+  choose("games-box");
+  choose("family-hospitality");
+  checkExtras(135); // The family package already covers the games box.
 
   selection = EMPTY_ADDONS;
   choose("ice-box", 2);
@@ -357,10 +367,14 @@ try {
       "2026-12-11",
       now,
     );
-  assert.deepEqual(
-    restore("1", null, { addons: ["games-box", "games-table", "bbq-chicken-coal", "ice-box"] }).addons,
-    ["ice-box"],
-  );
+  const resortExtras = ["games-box", "games-table", "resort-water", "driver-room"];
+  assert.deepEqual(restore("1", null, { addons: [...resortExtras, "bbq-chicken-coal", "ice-box"] }).addons, [
+    "games-box",
+    "resort-water",
+    "driver-room",
+    "ice-box",
+  ]);
+  assert.deepEqual(restore("21", null, { addons: resortExtras }).addons, []);
   const upper = restore("21", "stay-midweek");
   assert.deepEqual(upper.addons, ["water-game"]);
   assert.deepEqual(upper.addonQuantities, {});
@@ -504,7 +518,7 @@ try {
   );
   const bothExtras = chaletExtras.reduce((current, item) => changeAddon(current, item, 1), EMPTY_ADDONS);
   const restored = restore("chalet", "chalet-midweek", {
-    addons: [...bothExtras.ids, "water-game", "games-table"],
+    addons: [...bothExtras.ids, "water-game", ...resortExtras],
   });
   assert.deepEqual(
     restored.addons,
@@ -586,11 +600,24 @@ try {
   assert.equal(getAllowedAddons("stay", "21")[0].price, 450);
   const guide = JSON.parse(readFileSync("app/guest-service-guide.json", "utf8"));
   assert.ok(guide.notes.driver.includes("حسب التوفر"));
+  assert.equal(catalog.get("driver-room").price, 0);
+  assert.equal(catalog.get("driver-room").group, "essentials");
+  assert.equal(catalog.get("cinema-early").group, "cinema");
+  for (const id of ["games-box", "games-table"]) assert.equal(catalog.get(id).group, "games");
+  for (const key of ["title", "price", "description", "details"])
+    assert.deepEqual(catalog.get("resort-water")[key], catalog.get("chalet-water")[key]);
   const menu = guide.menu.flatMap((group) => group.items);
   assert.equal(menu.length, 47);
-  for (const item of menu)
-    assert.ok((item.bookingId ? catalog.get(item.bookingId)?.price : item.price) > 0, item.name);
-  const { leisure } = JSON.parse(readFileSync("app/resort-service-catalog.json", "utf8"));
+  for (const item of menu) {
+    assert.ok(item.price > 0, item.name);
+    assert.ok(!("bookingId" in item || "cheesePrice" in item), item.name);
+  }
+  assert.deepEqual(
+    menu.filter((item) => item.name.includes("بوكس الشواء")).map((item) => item.price),
+    [85, 120],
+  );
+  assert.ok(!BOOKING_ADDONS.some((item) => item.id.startsWith("bbq-")));
+  const { leisure } = packages;
   assert.equal(leisure.games.contents.length, 6);
   assert.deepEqual(catalog.get("games-table").details, leisure.games.contents);
   console.log("Booking selections, guide prices, cabin specifications, and legacy drafts passed.");

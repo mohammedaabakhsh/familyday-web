@@ -1,9 +1,18 @@
 "use client";
 
-import { Armchair, Coffee, Flower2, Projector, ShoppingBasket, UtensilsCrossed } from "lucide-react";
+import {
+  Armchair,
+  Coffee,
+  Dice5,
+  Flower2,
+  Projector,
+  ShoppingBasket,
+  UtensilsCrossed,
+  Waves,
+} from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import AddonItem from "./addon-item";
-import CinemaAddon from "./cinema-addon";
+import LeisureAddon from "./leisure-addon";
 import DiningAddon from "./dining-addon";
 import SeatingAddons from "./seating-addons";
 import { addonQuantity, changeAddon, includedUnits, type AddonSelection } from "./addon-selection";
@@ -14,12 +23,14 @@ const groups = [
   { id: "decor", title: "تنسيقات المناسبات", icon: Flower2, hint: "صور الباقات وتفاصيل التجهيز" },
   { id: "dining", title: "تجهيز طاولة الطعام", icon: UtensilsCrossed, hint: "عدد الضيوف وتجهيز الطاولة" },
   { id: "seating", title: "الجلسات الخارجية", icon: Armchair, hint: "اختر الجلسة وعدد الأشخاص" },
-  { id: "fun", title: "السينما", icon: Projector, hint: "اختر وقت جلسة السينما" },
+  { id: "cinema", title: "السينما", icon: Projector, hint: "اختر وقت جلسة السينما" },
+  { id: "water", title: "الألعاب المائية", icon: Waves, hint: "ألعاب للكبار والأطفال" },
+  { id: "games", title: "الألعاب الترفيهية", icon: Dice5, hint: "بوكس الألعاب أو طاولة مع البوكس" },
   {
     id: "essentials",
     title: "الطلبات الإضافية",
     icon: ShoppingBasket,
-    hint: "حافظة الثلج، المناشف ومستلزمات الإقامة",
+    hint: "حافظة الثلج، المناشف وغرفة السائق",
   },
 ] as const;
 
@@ -54,7 +65,7 @@ export default function ResortAddons({
     <Accordion type="single" collapsible className="resort-extras">
       {groups.map((group) => {
         const items = catalog.filter((item) => item.group === group.id);
-        const chosen = selected.filter((item) => items.some((entry) => entry.id === item.id));
+        const chosen = selected.filter((item) => item.group === group.id);
 
         return (
           <AccordionItem key={group.id} value={group.id}>
@@ -81,22 +92,24 @@ export default function ResortAddons({
                 <SeatingAddons items={items} selected={selection.ids} onChoose={choose} />
               ) : group.id === "dining" ? (
                 <DiningAddon options={items} selectedId={chosen[0]?.id} onChoose={choose} />
-              ) : group.id === "fun" ? (
-                <CinemaAddon
+              ) : group.id === "cinema" || group.id === "games" ? (
+                <LeisureAddon
+                  group={group.id}
                   options={items}
                   selectedId={chosen[0]?.id}
                   included={covered}
                   onChoose={choose}
                 />
-              ) : group.id === "decor" ? (
-                <>
-                  <p className="extras-hint">اختر تنسيقًا واحدًا للكوخ</p>
-                  {items.map(itemRow)}
-                </>
               ) : (
                 <>
+                  {group.id === "decor" && <p className="extras-hint">اختر تنسيقًا واحدًا للكوخ</p>}
                   {group.id === "hospitality" && (
                     <p className="extras-hint">يمكنك الجمع بين باقات الضيافة وتحديد عدد كل باقة</p>
+                  )}
+                  {group.id === "water" && selected.some((item) => item.includesWaterGames) && (
+                    <p className="extras-hint">
+                      باقتك تشمل ألعابًا مائية. اختر هذه الإضافة إذا رغبت في ألعاب أخرى.
+                    </p>
                   )}
                   {items.map(itemRow)}
                 </>

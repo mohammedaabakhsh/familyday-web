@@ -178,6 +178,51 @@ async function checkIllustratedTour(page, unit) {
   await page.locator("iframe.exploration-frame").waitFor({ state: "detached" });
 }
 
+async function checkResortExtras(page, click) {
+  const open = (title) => page.locator(".extras-trigger").filter({ hasText: title }).click();
+  const subtotal = page.locator(".view-addons .booking-price-action strong");
+  await open("باقات الضيافة");
+  await click("إضافة · الضيافة العائلية");
+  await open("الألعاب المائية");
+  const hint = page.getByText("باقتك تشمل ألعابًا مائية", { exact: false });
+  await hint.waitFor();
+  await click("إضافة · باقة ألعاب مائية");
+  assert.match(await subtotal.innerText(), /^135\s/);
+  await open("الألعاب الترفيهية");
+  await click("إضافة بوكس الألعاب");
+  assert.match(await subtotal.innerText(), /^135\s/);
+  await open("باقات الضيافة");
+  await click("إزالة الضيافة العائلية");
+  assert.match(await subtotal.innerText(), /^50\s/);
+  await open("الألعاب المائية");
+  await page.getByRole("button", { name: "إزالة باقة ألعاب مائية" }).waitFor();
+  assert.equal(await hint.count(), 0);
+  await open("الألعاب الترفيهية");
+  await click("إضافة بوكس الألعاب");
+  assert.match(await subtotal.innerText(), /^100\s/);
+  await click("إضافة طاولة مع بوكس الألعاب");
+  assert.match(await subtotal.innerText(), /^200\s/);
+  await open("الطلبات الإضافية");
+  await click("إضافة · غرفة السائق");
+  assert.match(await subtotal.innerText(), /^200\s/);
+  await click("مراجعة الحجز");
+  await page.locator(".addon-list").waitFor();
+  await page.reload();
+  const rows = page.locator(".addon-list li");
+  const driver = rows.filter({ hasText: "غرفة السائق" });
+  await driver.waitFor();
+  assert.equal(await rows.count(), 3);
+  assert.match(await rows.filter({ hasText: "باقة ألعاب مائية" }).innerText(), /50 ر\.س/);
+  assert.match(await rows.filter({ hasText: "طاولة مع بوكس الألعاب" }).innerText(), /150 ر\.س/);
+  assert.match(await driver.innerText(), /حسب التوفر/);
+  assert.equal(await driver.locator(".addon-review-price").innerText(), "مجانًا");
+  const total = page.locator(".review-sticky-action .booking-price-action strong");
+  const withDriver = await total.innerText();
+  await driver.getByRole("button").click();
+  await driver.waitFor({ state: "detached" });
+  assert.equal(await total.innerText(), withDriver);
+}
+
 async function checkUnit(unit) {
   await visit("cabin/" + unit.id, 390, async (page, click) => {
     const map = page.locator('a[href*="maps.app.goo.gl"]');
@@ -206,7 +251,9 @@ async function checkUnit(unit) {
     for (const day of dates) await click(day);
     await click("التالي");
     assert.equal(await page.locator(".view-addons .selection-summary h2").innerText(), unit.name);
-    if (unit.id === 21) {
+    if (unit.id === 1) {
+      await checkResortExtras(page, click);
+    } else if (unit.id === 21) {
       await page.getByRole("checkbox").first().click();
       await click("مراجعة الحجز");
     } else await click("متابعة بدون إضافات");
@@ -235,11 +282,17 @@ async function checkUnit(unit) {
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   await visit("account", 320, checkAccount);
+  await visit("services/resort", 390, async (page, click) => {
+    await click("المطعم");
+    const menu = await page.locator(".guide-menu-list").innerText();
+    assert.match(menu, /برجر لحم/);
+    assert.doesNotMatch(menu, /مع الجبن/);
+  });
   for (const width of [1024, 1440]) await visit("home", width, checkDesktopOffers);
   for (const width of [320, 390, 1440]) await visit("home", width, checkSearch);
   for (let i = 0; i < units.length; i += 3) await Promise.all(units.slice(i, i + 3).map(checkUnit));
   console.log(
-    "Passed sign-in options, profile, desktop offers, search, sorting, filters, tours, back navigation and review for",
+    "Passed sign-in options, profile, desktop offers, search, sorting, filters, tours, restaurant menu, extras, back navigation and review for",
     units.length,
     "units.",
   );

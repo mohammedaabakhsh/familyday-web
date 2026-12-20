@@ -1,6 +1,6 @@
 "use client";
 
-import { formatNumber } from "./format";
+import { formatAddonPrice, formatNumber } from "./format";
 import { useId, useState } from "react";
 import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { MAX_ADDON_QUANTITY } from "./addon-selection";
@@ -17,11 +17,7 @@ type OptionProps = {
 
 export function AddonOption({ addon, title, selected, onChoose, description, included }: OptionProps) {
   const priceId = useId();
-  const price = included
-    ? "مشمول في باقتك"
-    : addon.price === undefined
-      ? "السعر قيد التحديد"
-      : formatNumber(addon.price) + " ر.س";
+  const price = included ? "مشمول في باقتك" : formatAddonPrice(addon.price);
   return (
     <button
       type="button"
@@ -92,7 +88,7 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
             <strong>{addon.title}</strong>
             {addon.description && <small>{addon.description}</small>}
             <small className="extra-price">
-              {addon.price !== undefined ? formatNumber(addon.price) + " ر.س" : "السعر يُحدّد لاحقًا"}
+              {formatAddonPrice(addon.price)}
               {isPackage && " للباقة"}
             </small>
           </div>

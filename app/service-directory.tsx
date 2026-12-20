@@ -3,7 +3,13 @@
 import { formatNumber } from "./format";
 import { useState, type ReactNode } from "react";
 import { BedSingle, ChevronDown, ChevronLeft, ConciergeBell, Utensils } from "lucide-react";
-import { BOOKING_ADDONS, getAllowedAddons, type BookingAddon } from "./booking-addons";
+import {
+  BOOKING_ADDONS,
+  driverRoom,
+  getAllowedAddons,
+  waterPackage,
+  type BookingAddon,
+} from "./booking-addons";
 import { PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
 import serviceCatalog from "./resort-service-catalog.json";
@@ -155,21 +161,15 @@ function RestaurantMenu() {
         ))}
       </div>
       <ul className="guide-menu-list" aria-label={current.title}>
-        {current.items.map((item) => {
-          const price = "price" in item ? item.price : byId.get(item.bookingId)?.price;
-          return (
-            <li key={item.name}>
-              <div>
-                <strong>{item.name}</strong>
-                {"cheesePrice" in item && item.cheesePrice && (
-                  <small>مع الجبن +{currency(item.cheesePrice)}</small>
-                )}
-                {"description" in item && item.description && <small>{item.description}</small>}
-              </div>
-              {price !== undefined && <span className="guide-price">{currency(price)}</span>}
-            </li>
-          );
-        })}
+        {current.items.map((item) => (
+          <li key={item.name}>
+            <div>
+              <strong>{item.name}</strong>
+              {"description" in item && item.description && <small>{item.description}</small>}
+            </div>
+            <span className="guide-price">{currency(item.price)}</span>
+          </li>
+        ))}
       </ul>
     </>
   );
@@ -235,11 +235,11 @@ function leisure(chalet = false): Service[] {
     {
       title: "الألعاب المائية",
       icon: SwimRingIcon,
-      subtitle: "باقة ألعاب مائية · " + currency(guide.water.price),
+      subtitle: waterPackage.title + " · " + currency(waterPackage.price),
       content: (
         <>
-          <p>تشمل {guide.water.size} ألعاب مائية للكبار والأطفال، حسب اختيارك</p>
-          {guide.water.notes.map((note) => (
+          <p>{waterPackage.description}</p>
+          {waterPackage.details.map((note) => (
             <p key={note} className="guide-text">
               {note}
             </p>
@@ -380,10 +380,14 @@ const resortGroups: Group[] = [
         title: "الطلبات الإضافية",
         icon: SuppliesIcon,
         content: resort
-          .filter((item) => item.group === "essentials")
+          .filter((item) => item.group === "essentials" && item.id !== driverRoom.id)
           .map((item) => <Item key={item.id} item={item} />),
       },
-      { title: "غرفة السائق", icon: BedSingle, content: <p>{guide.notes.driver}</p> },
+      {
+        title: driverRoom.title,
+        icon: BedSingle,
+        content: <p>غرفة السائق مجانية {driverRoom.description}</p>,
+      },
     ],
   },
 ];

@@ -1,4 +1,4 @@
-import { CalendarDays, Waves, Check, UsersRound, X } from "lucide-react";
+import { CalendarDays, Waves, Check, Clock3, UsersRound, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Dispatch, SetStateAction } from "react";
 import {
@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { LoginMethods } from "./account-access";
 import type { DateField } from "./booking-navigation";
-import { getAllowedAddons } from "./booking-addons";
+import { driverRoom, getAllowedAddons } from "./booking-addons";
 import {
   addonLinePrice,
   addonQuantity,
@@ -22,7 +22,7 @@ import {
 import { getProperty } from "./property-catalog";
 import { selectedStay, selectionName } from "./stays";
 import { capacity } from "./stay-summary";
-import { dateLabel as label, formatNumber as n } from "./format";
+import { dateLabel as label, formatAddonPrice, formatNumber as n } from "./format";
 import { VenueMapLink } from "./venue-locations";
 import ResortAddons from "./resort-addons";
 import AddonItem from "./addon-item";
@@ -152,7 +152,9 @@ export function BookingCheckout({
                   <Checkbox checked={activeAddons.includes(a.id)} onCheckedChange={() => toggleAddon(a.id)} />
                   <span>
                     <strong>{a.title}</strong>
-                    {a.price !== undefined && <small className="extra-price">{n(a.price)} ر.س</small>}
+                    {a.price !== undefined && (
+                      <small className="extra-price">{formatAddonPrice(a.price)}</small>
+                    )}
                     <small>{a.description}</small>
                   </span>
                   <Waves size={26} />
@@ -218,16 +220,21 @@ export function BookingCheckout({
               {selectedServices.map((item) => {
                 const quantity = addonQuantity(item, addonQuantities);
                 const price = addonLinePrice(item, addonQuantities, covered);
+                const isRequest = item.id === driverRoom.id;
                 return (
                   <li key={item.id}>
-                    <Check size={17} />
+                    {isRequest ? (
+                      <Clock3 size={17} aria-hidden="true" />
+                    ) : (
+                      <Check size={17} aria-hidden="true" />
+                    )}
                     <span>
-                      {item.title}
+                      {isRequest ? `طلب ${item.title} (حسب التوفر)` : item.title}
                       {quantity > 1 && " × " + n(quantity)}
                     </span>
                     {price !== undefined && (
                       <span className="addon-review-price">
-                        {price === 0 ? "مشمول في الباقة" : n(price) + " ر.س"}
+                        {price === 0 && item.price !== 0 ? "مشمول في الباقة" : formatAddonPrice(price)}
                       </span>
                     )}
                     <button

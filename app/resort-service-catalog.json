@@ -16,6 +16,7 @@
     },
     {
       "id": "relaxation-hospitality",
+      "includesWaterGames": true,
       "title": "ضيافة الاسترخاء",
       "price": 75,
       "details": [
@@ -36,6 +37,7 @@
     },
     {
       "id": "family-hospitality",
+      "includesWaterGames": true,
       "title": "الضيافة العائلية",
       "price": 85,
       "details": [
@@ -71,6 +73,7 @@
     },
     {
       "id": "decor-premium-rose",
+      "includesWaterGames": true,
       "title": "باقة الورد المميزة",
       "price": 350,
       "details": [
@@ -93,6 +96,7 @@
     },
     {
       "id": "decor-moments",
+      "includesWaterGames": true,
       "title": "باقة اللحظات",
       "price": 650,
       "details": [
@@ -121,6 +125,7 @@
     },
     {
       "id": "decor-celebration",
+      "includesWaterGames": true,
       "title": "باقة الاحتفال",
       "price": 850,
       "details": [
@@ -151,6 +156,7 @@
     },
     {
       "id": "decor-vip",
+      "includesWaterGames": true,
       "title": "باقة VIP",
       "price": 1150,
       "details": [
@@ -190,6 +196,7 @@
     },
     {
       "id": "decor-complete",
+      "includesWaterGames": true,
       "title": "التجربة المتكاملة",
       "price": 1750,
       "details": [

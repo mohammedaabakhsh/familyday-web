@@ -2,18 +2,24 @@ import serviceCatalog from "./resort-service-catalog.json";
 import guide from "./guest-service-guide.json";
 
 const { games, cinema } = serviceCatalog.leisure;
+export const waterPackage = {
+  title: "باقة ألعاب مائية",
+  price: guide.water.price,
+  description: `تشمل ${guide.water.size} ألعاب مائية للكبار والأطفال، حسب اختيارك`,
+  details: guide.water.notes,
+};
 const gamesBox = {
   title: "بوكس الألعاب",
   price: 50,
-  description: "بوكس الألعاب الجماعية",
   details: games.contents,
+  note: games.notes[0],
 };
 const slide = guide.restHouse.find((item) => item.id === "inflatable-slide")!;
 
 export type BookingAddon = {
   id: string;
   property: "resort" | "stay" | "chalet";
-  group: "hospitality" | "decor" | "water" | "seating" | "fun" | "essentials" | "dining";
+  group: "hospitality" | "decor" | "water" | "seating" | "cinema" | "games" | "essentials" | "dining";
   title: string;
   price?: number;
   description?: string;
@@ -26,6 +32,7 @@ export type BookingAddon = {
   variantGroup?: string;
   variantLabel?: string;
   included?: Partial<Record<string, number>>;
+  includesWaterGames?: boolean;
   quantity?: boolean;
 };
 
@@ -131,7 +138,7 @@ const cinemaOptions = [
   ({ id, time }): BookingAddon => ({
     id,
     property: "resort",
-    group: "fun",
+    group: "cinema",
     title: `سينما · ${time}`,
     price: cinema.price,
     variantGroup: "cinema",
@@ -140,26 +147,15 @@ const cinemaOptions = [
   }),
 );
 
-// Keep published menu IDs and prices separate from the list of bookable services.
-const barbecue = [
-  { key: "beef", meat: "لحم" },
-  { key: "chicken", meat: "دجاج" },
-].flatMap(({ key, meat }) =>
-  [
-    { id: "plain", fuel: "بدون فحم", price: 85 },
-    { id: "coal", fuel: "مع الفحم", price: 120 },
-  ].map(
-    ({ id, fuel, price }): BookingAddon => ({
-      id: `bbq-${key}-${id}`,
-      property: "resort",
-      group: "essentials",
-      variantGroup: "bbq",
-      title: `بوكس الشواء · ${meat} · ${fuel}`,
-      price,
-      details: [],
-    }),
-  ),
-);
+export const driverRoom = {
+  id: "driver-room",
+  property: "resort",
+  group: "essentials",
+  title: "غرفة السائق",
+  description: guide.notes.driver,
+  price: 0,
+  details: [],
+} satisfies BookingAddon;
 
 export const BOOKING_ADDONS: BookingAddon[] = [
   ...serviceCatalog.hospitality.map(
@@ -178,25 +174,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
       variantGroup: "coordination",
     }),
   ),
-  ...serviceCatalog.essentials.map(
-    (item): BookingAddon => ({
-      ...item,
-      property: "resort",
-      group: "essentials",
-      quantity: true,
-    }),
-  ),
-  { ...slide, id: "water-game", property: "stay", group: "water", details: [] },
-  {
-    id: "chalet-water",
-    property: "chalet",
-    group: "water",
-    title: "باقة ألعاب مائية",
-    price: guide.water.price,
-    description: `تشمل ${guide.water.size} ألعاب مائية للكبار والأطفال، حسب اختيارك`,
-    details: guide.water.notes,
-  },
-  { ...gamesBox, id: "chalet-games-box", property: "chalet", group: "fun", note: games.notes[0] },
+  ...diningOptions,
   ...seating.map(
     (item): BookingAddon => ({
       ...item,
@@ -206,19 +184,6 @@ export const BOOKING_ADDONS: BookingAddon[] = [
       details: [],
     }),
   ),
-  ...cinemaOptions,
-  { ...gamesBox, id: "games-box", property: "resort", group: "fun", variantGroup: "games" },
-  {
-    id: "games-table",
-    property: "resort",
-    group: "fun",
-    title: "طاولة مع بوكس الألعاب",
-    price: 150,
-    description: "طاولة + 4 كراسي + بوكس الألعاب",
-    details: games.contents,
-    variantGroup: "games",
-  },
-  ...barbecue,
   {
     id: "seating-cake",
     property: "resort",
@@ -228,14 +193,49 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     price: 170,
     details: [],
   },
-  ...diningOptions,
+  ...cinemaOptions,
+  { ...waterPackage, id: "resort-water", property: "resort", group: "water" },
+  {
+    ...gamesBox,
+    id: "games-box",
+    property: "resort",
+    group: "games",
+    variantGroup: "games",
+    description: "بدون طاولة",
+  },
+  {
+    id: "games-table",
+    property: "resort",
+    group: "games",
+    title: "طاولة مع بوكس الألعاب",
+    price: 150,
+    description: "تشمل 4 كراسي",
+    details: games.contents,
+    variantGroup: "games",
+  },
+  ...serviceCatalog.essentials.map(
+    (item): BookingAddon => ({
+      ...item,
+      property: "resort",
+      group: "essentials",
+      quantity: true,
+    }),
+  ),
+  driverRoom,
+  { ...slide, id: "water-game", property: "stay", group: "water", details: [] },
+  { ...waterPackage, id: "chalet-water", property: "chalet", group: "water" },
+  {
+    ...gamesBox,
+    id: "chalet-games-box",
+    property: "chalet",
+    group: "games",
+    description: "بوكس الألعاب الجماعية",
+  },
 ];
 
 export function getAllowedAddons(property: string, accommodation?: string) {
   return BOOKING_ADDONS.filter((addon) => {
     if (addon.property !== property) return false;
-    // These resort options appear in the guide, but must not re-enter a booking from a stale draft.
-    if (addon.variantGroup === "games" || addon.variantGroup === "bbq") return false;
     return (
       addon.id !== "water-game" ||
       accommodation === undefined ||
