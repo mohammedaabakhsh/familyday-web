@@ -223,6 +223,7 @@ async function checkStayAndChaletExtras(page, click, id) {
   assert.deepEqual(await titles.allTextContents(), [...direct, ...essentials]);
   if (id === "chalet") {
     assert.equal(await row("باقة ألعاب مائية").locator("summary").innerText(), "ملاحظات");
+    assert.equal(await row("بوكس الألعاب").locator("img").count(), 0);
     await click("إضافة · " + hospitality);
     assert.equal(await subtotal.innerText(), "59 ر.س");
     const incense = row("تبخير الشاليه");
@@ -419,6 +420,7 @@ async function checkResortGuide(page, click) {
     assert.doesNotMatch(await detail.innerText(), /المحافظة على الألعاب/);
   }
   await detail.getByText("بدون طاولة", { exact: true }).waitFor();
+  await detail.getByRole("img").evaluate((image) => image.decode());
   await open("الطلبات الإضافية");
   await detail.getByText("مستلزمات وخدمات لراحتك أثناء الإقامة").waitFor();
   assert.deepEqual(await detail.locator(".guide-item-name strong").allTextContents(), [
@@ -481,8 +483,9 @@ async function checkChaletGuide(page, click) {
   assert.doesNotMatch(await detail.innerText(), /المحافظة على الألعاب/);
   await click("رجوع");
   await click(games);
-  await detail.getByRole("img").evaluate((image) => image.decode());
   assert.equal(await detail.locator(".guide-simple-item strong").innerText(), "بوكس الألعاب");
+  assert.equal(await detail.locator("img").count(), 0);
+  assert.equal(await detail.locator(".guide-inclusions li").count(), 6);
   assert.equal(await detail.locator(".guide-price").innerText(), "50 ر.س");
   assert.doesNotMatch(await detail.innerText(), /المحافظة على الألعاب|طاولة/);
 }

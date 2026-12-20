@@ -269,12 +269,14 @@ function leisure(venue: "resort" | "chalet"): Service[] {
       subtitle: chalet ? undefined : "بوكس ألعاب أو طاولة مع البوكس",
       content: (
         <>
-          <img
-            className="guide-section-photo"
-            src={games.image}
-            alt="الألعاب الجماعية المشمولة في البوكس"
-            loading="lazy"
-          />
+          {!chalet && (
+            <img
+              className="guide-section-photo"
+              src={games.image}
+              alt="الألعاب الجماعية المشمولة في البوكس"
+              loading="lazy"
+            />
+          )}
           {options.map((item) => (
             <div key={item.id} className="guide-simple-item">
               <div>
