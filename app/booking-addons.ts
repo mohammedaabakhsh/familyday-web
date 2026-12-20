@@ -199,19 +199,13 @@ export const staySlide = {
   details: [],
 } satisfies BookingAddon;
 
-const sharedHospitality = {
+export const sharedHospitality = {
   group: "hospitality",
   title: saudiHospitality.title,
   price: saudiHospitality.price,
   details: saudiHospitality.details,
   quantity: true,
 } as const;
-
-export const stayHospitality = {
-  ...sharedHospitality,
-  id: "stay-saudi-hospitality",
-  property: "stay",
-} satisfies BookingAddon;
 
 export const essentialsInfo = {
   title: "الطلبات الإضافية",
@@ -241,6 +235,7 @@ function essentialsFor(property: BookingAddon["property"]) {
 
 export const resortEssentials = essentialsFor("resort");
 export const stayEssentials = essentialsFor("stay");
+export const chaletEssentials = essentialsFor("chalet");
 
 export const BOOKING_ADDONS: BookingAddon[] = [
   ...serviceCatalog.hospitality.map(
@@ -294,7 +289,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
   },
   ...resortEssentials,
   driverRoom,
-  stayHospitality,
+  { ...sharedHospitality, id: "stay-saudi-hospitality", property: "stay" },
   staySlide,
   ...stayEssentials,
   {
@@ -311,7 +306,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     group: "games",
     description: "بوكس الألعاب الجماعية",
   },
-  ...essentialsFor("chalet"),
+  ...chaletEssentials,
 ];
 
 export function getAllowedAddons(property: string, accommodation?: string) {

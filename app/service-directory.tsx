@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { BedSingle, CakeSlice, ChevronDown, ChevronLeft, Utensils } from "lucide-react";
 import {
   availableCapacities,
+  chaletEssentials,
   cinemaSlots,
   diningPrices,
   diningSetups,
@@ -15,8 +16,8 @@ import {
   resortEssentials,
   seatingCake,
   seatingExtrasLabel,
+  sharedHospitality,
   stayEssentials,
-  stayHospitality,
   staySlide,
   tableDecor,
   waterPackage,
@@ -260,17 +261,7 @@ function leisure(venue: "resort" | "chalet"): Service[] {
       title: "الألعاب المائية",
       icon: SwimRingIcon,
       subtitle: waterPackage.title + " · " + currency(waterPackage.price),
-      content: (
-        <>
-          <p>{waterPackage.description}</p>
-          {chalet &&
-            waterPackage.details.map((note) => (
-              <p key={note} className="guide-text">
-                {note}
-              </p>
-            ))}
-        </>
-      ),
+      content: <p>{waterPackage.description}</p>,
     },
     {
       title: "الألعاب الترفيهية",
@@ -301,12 +292,6 @@ function leisure(venue: "resort" | "chalet"): Service[] {
               <li key={game}>{game}</li>
             ))}
           </ul>
-          {chalet &&
-            games.notes.map((note) => (
-              <p key={note} className="guide-text">
-                {note}
-              </p>
-            ))}
         </>
       ),
     },
@@ -408,19 +393,21 @@ const resortGroups: Group[] = [
   },
 ];
 
+const saudiHospitalityService: Service = {
+  title: sharedHospitality.title,
+  icon: DallahIcon,
+  subtitle: <span className="guide-price">{currency(sharedHospitality.price)}</span>,
+  content: (
+    <ul className="guide-bullets">
+      {sharedHospitality.details.map((text) => (
+        <li key={text}>{text}</li>
+      ))}
+    </ul>
+  ),
+};
+
 const stayServices: Service[] = [
-  {
-    title: stayHospitality.title,
-    icon: DallahIcon,
-    subtitle: <span className="guide-price">{currency(stayHospitality.price)}</span>,
-    content: (
-      <ul className="guide-bullets">
-        {stayHospitality.details.map((text) => (
-          <li key={text}>{text}</li>
-        ))}
-      </ul>
-    ),
-  },
+  saudiHospitalityService,
   {
     title: staySlide.title,
     icon: InflatableSlideIcon,
@@ -436,10 +423,16 @@ const stayServices: Service[] = [
   essentialsService(stayEssentials),
 ];
 
+const chaletServices: Service[] = [
+  saudiHospitalityService,
+  ...leisure("chalet"),
+  essentialsService(chaletEssentials),
+];
+
 const directory: Record<string, Group[]> = {
   resort: resortGroups,
-  chalet: [{ services: leisure("chalet") }],
   stay: [{ services: stayServices }],
+  chalet: [{ services: chaletServices }],
 };
 
 type Props = {
