@@ -2,6 +2,20 @@ import serviceCatalog from "./resort-service-catalog.json";
 import guide from "./guest-service-guide.json";
 
 const { games, cinema } = serviceCatalog.leisure;
+export const serviceTitles = {
+  hospitality: "باقات الضيافة",
+  singleHospitality: "باقة الضيافة",
+  decor: "تنسيقات المناسبات",
+  dining: "تجهيز طاولة الطعام",
+  seating: "الجلسات الخارجية",
+  cinema: cinema.title,
+  water: "الألعاب المائية",
+  games: "الألعاب الترفيهية",
+  essentials: "الطلبات الإضافية",
+  restaurant: "المطعم",
+};
+export const essentialsHint = "مستلزمات وخدمات لراحتك أثناء الإقامة";
+
 export const waterPackage = {
   title: "باقة ألعاب مائية",
   price: guide.water.price,
@@ -153,7 +167,6 @@ const diningOptions = diningPrices.flatMap((row) =>
   ),
 );
 
-export const cinemaTitle = cinema.title;
 export const cinemaSlots = cinema.slots.map(({ id, start, end }) => {
   const from = start % 12 || 12;
   const to = end % 12 || 12;
@@ -171,7 +184,7 @@ const cinemaOptions = cinemaSlots.map(
     id,
     property: "resort",
     group: "cinema",
-    title: `${cinemaTitle} · ${label}`,
+    title: `${cinema.title} · ${label}`,
     price: cinema.price,
     variantGroup: "cinema",
     variantLabel: label,
@@ -206,11 +219,6 @@ export const sharedHospitality = {
   details: saudiHospitality.details,
   quantity: true,
 } as const;
-
-export const essentialsInfo = {
-  title: "الطلبات الإضافية",
-  hint: "مستلزمات وخدمات لراحتك أثناء الإقامة",
-};
 
 function essentialsFor(property: BookingAddon["property"]) {
   return serviceCatalog.essentials

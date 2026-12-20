@@ -7,6 +7,7 @@ import {
   Coffee,
   Dice5,
   Flower2,
+  type LucideIcon,
   Projector,
   ShoppingBasket,
   Utensils,
@@ -19,26 +20,70 @@ import LeisureAddon from "./leisure-addon";
 import DiningAddon from "./dining-addon";
 import SeatingAddons from "./seating-addons";
 import { addonQuantity, changeAddon, type AddonSelection } from "./addon-selection";
-import { cinemaTitle, essentialsInfo, type BookingAddon } from "./booking-addons";
+import {
+  essentialsHint,
+  serviceTitles,
+  sharedHospitality,
+  staySlide,
+  type BookingAddon,
+} from "./booking-addons";
 import type { Property } from "./property-catalog";
 
-const essentials = {
-  id: "essentials",
-  ...essentialsInfo,
-  icon: ShoppingBasket,
-} as const;
+type ExtraGroup = {
+  id: BookingAddon["group"] | "restaurant";
+  title: string;
+  icon: LucideIcon;
+  hint: string;
+};
 
-const resortGroups = [
-  { id: "hospitality", title: "باقات الضيافة", icon: Coffee, hint: "السعودية، الاسترخاء، العائلية" },
-  { id: "decor", title: "تنسيقات المناسبات", icon: Flower2, hint: "صور الباقات وتفاصيل التجهيز" },
-  { id: "dining", title: "تجهيز طاولة الطعام", icon: UtensilsCrossed, hint: "عدد الضيوف وتجهيز الطاولة" },
-  { id: "seating", title: "الجلسات الخارجية", icon: Armchair, hint: "اختر الجلسة وعدد الأشخاص" },
-  { id: "cinema", title: cinemaTitle, icon: Projector, hint: "اختر وقت جلسة السينما" },
-  { id: "water", title: "الألعاب المائية", icon: Waves, hint: "ألعاب للكبار والأطفال" },
-  { id: "games", title: "الألعاب الترفيهية", icon: Dice5, hint: "بوكس الألعاب أو طاولة مع البوكس" },
-  essentials,
-  { id: "restaurant", title: "المطعم", icon: Utensils, hint: "اطلب وجبتك من داخل كوخك" },
-] as const;
+const hospitality: ExtraGroup = {
+  id: "hospitality",
+  title: serviceTitles.singleHospitality,
+  icon: Coffee,
+  hint: sharedHospitality.title,
+};
+const water: ExtraGroup = {
+  id: "water",
+  title: serviceTitles.water,
+  icon: Waves,
+  hint: "ألعاب للكبار والأطفال",
+};
+const essentials: ExtraGroup = {
+  id: "essentials",
+  title: serviceTitles.essentials,
+  icon: ShoppingBasket,
+  hint: essentialsHint,
+};
+
+const groupsByVenue: Record<string, ExtraGroup[]> = {
+  resort: [
+    {
+      id: "hospitality",
+      title: serviceTitles.hospitality,
+      icon: Coffee,
+      hint: "السعودية، الاسترخاء، العائلية",
+    },
+    { id: "decor", title: serviceTitles.decor, icon: Flower2, hint: "صور الباقات وتفاصيل التجهيز" },
+    { id: "dining", title: serviceTitles.dining, icon: UtensilsCrossed, hint: "عدد الضيوف وتجهيز الطاولة" },
+    { id: "seating", title: serviceTitles.seating, icon: Armchair, hint: "اختر الجلسة وعدد الأشخاص" },
+    { id: "cinema", title: serviceTitles.cinema, icon: Projector, hint: "اختر وقت جلسة السينما" },
+    water,
+    { id: "games", title: serviceTitles.games, icon: Dice5, hint: "بوكس الألعاب أو طاولة مع البوكس" },
+    essentials,
+    { id: "restaurant", title: serviceTitles.restaurant, icon: Utensils, hint: "اطلب وجبتك من داخل كوخك" },
+  ],
+  stay: [
+    hospitality,
+    { id: "water", title: staySlide.title, icon: Waves, hint: "عرض الصورة والسعر" },
+    essentials,
+  ],
+  chalet: [
+    hospitality,
+    water,
+    { id: "games", title: serviceTitles.games, icon: Dice5, hint: "ألعاب للعائلة والأصدقاء" },
+    essentials,
+  ],
+};
 
 function RestaurantInfo() {
   return (
@@ -73,8 +118,9 @@ export default function BookingExtras({
   selection: AddonSelection;
   onChange: (next: AddonSelection) => void;
 }) {
-  const isResort = venue.id === "resort";
-  const groups = isResort ? resortGroups : [essentials];
+  const groups = groupsByVenue[venue.id].filter(
+    (group) => group.id === "restaurant" || catalog.some((item) => item.group === group.id),
+  );
   const lastGroup = groups[groups.length - 1];
   const lastGroupRef = useRef<HTMLDivElement>(null);
   const choose = (item: BookingAddon) =>
@@ -93,10 +139,54 @@ export default function BookingExtras({
     );
   }
 
-  const accordion = (
+  function groupHint(group: ExtraGroup, chosen: BookingAddon[]) {
+    if (!chosen.length) return group.hint;
+    return chosen
+      .map((item) => {
+        const quantity = addonQuantity(item, selection.quantities);
+        if (quantity > 1) return item.title + " × " + quantity;
+        if (item.title === group.title) return "تمت الإضافة";
+        return item.title === group.hint ? "تمت إضافة " + item.title : item.title;
+      })
+      .join(" · ");
+  }
+
+  function groupContent(id: ExtraGroup["id"], items: BookingAddon[], chosen: BookingAddon[]) {
+    if (id === "restaurant") return <RestaurantInfo />;
+    if (id === "seating") return <SeatingAddons items={items} selected={selection.ids} onChoose={choose} />;
+    if (id === "dining") return <DiningAddon options={items} selectedId={chosen[0]?.id} onChoose={choose} />;
+    if (id === "cinema" || (id === "games" && venue.id === "resort")) {
+      return (
+        <LeisureAddon
+          group={id}
+          options={items}
+          selectedId={chosen[0]?.id}
+          included={covered}
+          onChoose={choose}
+        />
+      );
+    }
+
+    return (
+      <>
+        {id === "decor" && <p className="extras-hint">اختر تنسيقًا واحدًا للكوخ</p>}
+        {id === "hospitality" && items.length > 1 && (
+          <p className="extras-hint">يمكنك الجمع بين باقات الضيافة وتحديد عدد كل باقة</p>
+        )}
+        {id === "water" && selected.some((item) => item.includesWaterGames) && (
+          <p className="extras-hint">باقتك تشمل ألعابًا مائية. اختر هذه الإضافة إذا رغبت في ألعاب أخرى.</p>
+        )}
+        {items.map(itemRow)}
+      </>
+    );
+  }
+
+  return (
     <Accordion
+      role="group"
       type="single"
       collapsible
+      aria-label={"إضافات " + venue.shortName}
       className="addon-groups"
       onValueChange={(value) => {
         if (value !== lastGroup.id) return;
@@ -117,64 +207,17 @@ export default function BookingExtras({
           <AccordionItem key={group.id} value={group.id} ref={group === lastGroup ? lastGroupRef : undefined}>
             <AccordionTrigger className="extras-trigger">
               <span className="extras-heading">
-                <group.icon size={23} />
+                <group.icon size={23} aria-hidden="true" />
                 <span>
                   <strong>{group.title}</strong>
-                  <small>
-                    {chosen.length
-                      ? chosen
-                          .map((item) => {
-                            const quantity = addonQuantity(item, selection.quantities);
-                            return quantity > 1 ? item.title + " × " + quantity : item.title;
-                          })
-                          .join(" · ")
-                      : group.hint}
-                  </small>
+                  <small>{groupHint(group, chosen)}</small>
                 </span>
               </span>
             </AccordionTrigger>
-            <AccordionContent>
-              {group.id === "restaurant" ? (
-                <RestaurantInfo />
-              ) : group.id === "seating" ? (
-                <SeatingAddons items={items} selected={selection.ids} onChoose={choose} />
-              ) : group.id === "dining" ? (
-                <DiningAddon options={items} selectedId={chosen[0]?.id} onChoose={choose} />
-              ) : group.id === "cinema" || group.id === "games" ? (
-                <LeisureAddon
-                  group={group.id}
-                  options={items}
-                  selectedId={chosen[0]?.id}
-                  included={covered}
-                  onChoose={choose}
-                />
-              ) : (
-                <>
-                  {group.id === "decor" && <p className="extras-hint">اختر تنسيقًا واحدًا للكوخ</p>}
-                  {group.id === "hospitality" && (
-                    <p className="extras-hint">يمكنك الجمع بين باقات الضيافة وتحديد عدد كل باقة</p>
-                  )}
-                  {group.id === "water" && selected.some((item) => item.includesWaterGames) && (
-                    <p className="extras-hint">
-                      باقتك تشمل ألعابًا مائية. اختر هذه الإضافة إذا رغبت في ألعاب أخرى.
-                    </p>
-                  )}
-                  {items.map(itemRow)}
-                </>
-              )}
-            </AccordionContent>
+            <AccordionContent>{groupContent(group.id, items, chosen)}</AccordionContent>
           </AccordionItem>
         );
       })}
     </Accordion>
-  );
-
-  if (isResort) return accordion;
-
-  return (
-    <section className="addon-card" aria-label={"إضافات " + venue.shortName}>
-      {catalog.filter((item) => item.group !== "essentials").map(itemRow)}
-      {accordion}
-    </section>
   );
 }

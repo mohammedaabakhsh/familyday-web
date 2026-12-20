@@ -1011,12 +1011,6 @@ small {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.addon-card {
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 16px;
-  background: white;
-}
 .addon-list {
   display: grid;
   gap: 11px;

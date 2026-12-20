@@ -199,45 +199,67 @@ async function checkStayAndChaletExtras(page, click, id) {
   const slide = "الزحليقة الهوائية الكبيرة";
   const towels = "روب ومناشف لشخص واحد";
   const essentials = [towels, "مجموعة مستلزمات الاستحمام"];
-  const direct = [hospitality];
-  if (id === 21) direct.push(slide);
+  const sections = ["باقة الضيافة"];
+  if (id === 21) sections.push(slide);
   if (id === "chalet") {
-    direct.push("باقة ألعاب مائية", "بوكس الألعاب");
+    sections.push("الألعاب المائية", "الألعاب الترفيهية");
     essentials.push("تبخير الشاليه");
   }
+  sections.push("الطلبات الإضافية");
+  const triggers = page.locator(".view-addons .extras-trigger");
   const row = (name) => page.getByRole("article", { name, exact: true });
-  const trigger = page.locator(".extras-trigger").filter({ hasText: "الطلبات الإضافية" });
-  const titles = page.locator(".view-addons .extra-row-main strong:visible");
   const subtotal = page.locator(".view-addons .booking-price-action strong");
-  assert.equal(await trigger.getAttribute("aria-expanded"), "false");
-  assert.equal(await trigger.locator("small").innerText(), "مستلزمات وخدمات لراحتك أثناء الإقامة");
-  assert.deepEqual(await titles.allTextContents(), direct);
+  assert.deepEqual(await triggers.locator("strong").allTextContents(), sections);
+  assert.equal(await triggers.locator(".extras-heading svg").count(), sections.length);
+  assert.equal(await triggers.locator(":scope > svg").count(), sections.length);
+  assert.equal(await page.locator(".view-addons .extra-row:visible").count(), 0);
+  assert.equal(await triggers.last().locator("small").innerText(), "مستلزمات وخدمات لراحتك أثناء الإقامة");
+
+  async function open(title) {
+    const before = await subtotal.allTextContents();
+    await triggers.getByText(title, { exact: true }).click();
+    assert.equal(await page.locator('.extras-trigger[aria-expanded="true"] strong').innerText(), title);
+    assert.deepEqual(await subtotal.allTextContents(), before);
+  }
+
+  await open("باقة الضيافة");
   assert.equal(await row(hospitality).locator("summary").innerText(), "تفاصيل الباقة");
-  await trigger.click();
+  assert.equal(await page.getByText("يمكنك الجمع بين باقات الضيافة", { exact: false }).count(), 0);
+  if (id !== 21) await click("إضافة · " + hospitality);
+
+  if (id === "chalet") {
+    await open("الألعاب المائية");
+    assert.equal(await row("باقة ألعاب مائية").locator("summary").innerText(), "ملاحظات");
+    await open("الألعاب الترفيهية");
+    await row("بوكس الألعاب").waitFor();
+    assert.equal(await row("بوكس الألعاب").locator("img, .addon-photo-toggle").count(), 0);
+    assert.doesNotMatch(await page.locator(".addon-groups").innerText(), /طاولة/);
+  } else if (id === 21) {
+    await open(slide);
+    await checkAddonPhoto(page, click, slide);
+    await click("إضافة · " + slide);
+    assert.equal(await row(slide).locator(".extra-quantity").count(), 0);
+  }
+
+  await open("الطلبات الإضافية");
   await row(towels).waitFor();
   await page.waitForFunction(() => {
-    const group = document.querySelector(".addon-card .addon-groups");
+    const group = document.querySelector(".view-addons .addon-groups");
     const footer = document.querySelector(".view-addons .sticky-action");
     return group && footer && group.getBoundingClientRect().bottom <= footer.getBoundingClientRect().top;
   });
-  assert.deepEqual(await titles.allTextContents(), [...direct, ...essentials]);
+  assert.deepEqual(
+    await page.locator(".view-addons .extra-row-main strong:visible").allTextContents(),
+    essentials,
+  );
   if (id === "chalet") {
-    assert.equal(await row("باقة ألعاب مائية").locator("summary").innerText(), "ملاحظات");
-    assert.equal(await row("بوكس الألعاب").locator("img").count(), 0);
-    await click("إضافة · " + hospitality);
     assert.equal(await subtotal.innerText(), "59 ر.س");
     const incense = row("تبخير الشاليه");
     await incense.getByText("مشمول في باقتك مرة واحدة").waitFor();
     assert.equal(await incense.locator(".extra-price").innerText(), "20 ر.س لكل مرة إضافية");
     await click("إضافة كمية أخرى · تبخير الشاليه");
-  } else if (id === 21) {
-    await trigger.click();
-    await row(towels).waitFor({ state: "hidden" });
-    await checkAddonPhoto(page, click, slide);
-    await click("إضافة · " + slide);
-    assert.equal(await row(slide).locator(".extra-quantity").count(), 0);
-  } else {
-    for (const name of [hospitality, ...essentials]) await click("إضافة · " + name);
+  } else if (id === 20) {
+    for (const name of essentials) await click("إضافة · " + name);
     await click("زيادة كمية " + towels);
   }
   const expected = id === "chalet" ? "79 ر.س" : id === 21 ? "450 ر.س" : "114 ر.س";
@@ -372,15 +394,20 @@ async function checkRestaurantGuide(detail) {
   }
 }
 
-async function checkResortGuide(page, click) {
+async function checkGuideGroups(page, expected) {
   const groups = page.locator(".guide-service-group");
   await groups.first().waitFor();
+  assert.equal(await page.getByText("يمكنك اختيار بعض الخدمات", { exact: false }).count(), 0);
   const directory = await groups.evaluateAll((sections) =>
     sections.map((section) =>
       Array.from(section.querySelectorAll("h3, .guide-service-row strong"), (el) => el.textContent),
     ),
   );
-  assert.deepEqual(directory, [
+  assert.deepEqual(directory, expected);
+}
+
+async function checkResortGuide(page, click) {
+  await checkGuideGroups(page, [
     ["الضيافة والمطعم", "باقات الضيافة", "المطعم"],
     ["التنسيقات والجلسات", "تنسيقات المناسبات", "الجلسات الخارجية", "تجهيز طاولة الطعام", "جلسة السينما"],
     ["خدمات الإقامة والترفيه", "الألعاب المائية", "الألعاب الترفيهية", "الطلبات الإضافية", "غرفة السائق"],
@@ -435,16 +462,22 @@ async function checkResortGuide(page, click) {
 }
 
 async function checkHospitalityAndExtras(page, click, venue, leisureTitles) {
-  const hospitality = "الضيافة السعودية";
+  const hospitality = "باقة الضيافة";
   const essentials = "الطلبات الإضافية";
-  const rows = page.locator(".guide-service-row strong");
-  await rows.first().waitFor();
-  assert.deepEqual(await rows.allTextContents(), [hospitality, ...leisureTitles, essentials]);
-  assert.equal(await page.locator(".guide-service-group").count(), 0);
+  await checkGuideGroups(page, [
+    ["الضيافة", hospitality],
+    ["خدمات الإقامة والترفيه", ...leisureTitles, essentials],
+  ]);
   const detail = page.locator(".guide-service-selected");
   await click(hospitality);
+  const summary = detail.locator("summary");
+  assert.equal(await summary.locator("strong").innerText(), "الضيافة السعودية");
   assert.equal(await detail.locator(".guide-price").innerText(), "59 ر.س");
-  assert.equal(await detail.locator(".guide-bullets li").count(), 4);
+  await summary.click();
+  await detail.locator(".guide-item-body").waitFor();
+  assert.equal(await detail.locator(".guide-item-body li").count(), 4);
+  await summary.click();
+  await detail.locator(".guide-item-body").waitFor({ state: "hidden" });
   await click("رجوع");
   await click(essentials);
   assert.equal(

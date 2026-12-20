@@ -10,12 +10,13 @@ import {
   diningPrices,
   diningSetups,
   driverRoom,
-  essentialsInfo,
+  essentialsHint,
   getAllowedAddons,
   guestCount,
   resortEssentials,
   seatingCake,
   seatingExtrasLabel,
+  serviceTitles,
   sharedHospitality,
   stayEssentials,
   staySlide,
@@ -242,12 +243,22 @@ type Service = {
   subtitle?: ReactNode;
   content: ReactNode;
 };
-type Group = { title?: string; services: Service[] };
+type Group = { title: string; services: Service[] };
+
+function hospitalityService(venue: BookingAddon["property"]): Service {
+  const packages = getAllowedAddons(venue).filter((item) => item.group === "hospitality");
+  return {
+    title: venue === "resort" ? serviceTitles.hospitality : serviceTitles.singleHospitality,
+    previousTitle: venue === "resort" ? undefined : sharedHospitality.title,
+    icon: DallahIcon,
+    content: packages.map((item) => <Item key={item.id} item={item} />),
+  };
+}
 
 function essentialsService(items: BookingAddon[]): Service {
   return {
-    title: essentialsInfo.title,
-    subtitle: essentialsInfo.hint,
+    title: serviceTitles.essentials,
+    subtitle: essentialsHint,
     icon: SuppliesIcon,
     content: items.map((item) => <Item key={item.id} item={item} />),
   };
@@ -258,13 +269,13 @@ function leisure(venue: "resort" | "chalet"): Service[] {
   const options = getAllowedAddons(venue).filter((item) => item.group === "games");
   return [
     {
-      title: "الألعاب المائية",
+      title: serviceTitles.water,
       icon: SwimRingIcon,
       subtitle: waterPackage.title + " · " + currency(waterPackage.price),
       content: <p>{waterPackage.description}</p>,
     },
     {
-      title: "الألعاب الترفيهية",
+      title: serviceTitles.games,
       icon: DiceIcon,
       subtitle: chalet ? undefined : "بوكس ألعاب أو طاولة مع البوكس",
       content: (
@@ -300,19 +311,15 @@ function leisure(venue: "resort" | "chalet"): Service[] {
   ];
 }
 
+const leisureTitle = "خدمات الإقامة والترفيه";
+
 const resortGroups: Group[] = [
   {
     title: "الضيافة والمطعم",
     services: [
+      hospitalityService("resort"),
       {
-        title: "باقات الضيافة",
-        icon: DallahIcon,
-        content: resort
-          .filter((item) => item.group === "hospitality")
-          .map((item) => <Item key={item.id} item={item} />),
-      },
-      {
-        title: "المطعم",
+        title: serviceTitles.restaurant,
         icon: Utensils,
         subtitle: guide.restaurantHours,
         content: <RestaurantMenu />,
@@ -323,13 +330,13 @@ const resortGroups: Group[] = [
     title: "التنسيقات والجلسات",
     services: [
       {
-        title: "تنسيقات المناسبات",
+        title: serviceTitles.decor,
         previousTitle: "التنسيقات",
         icon: CelebrationIcon,
         content: decor.map((item) => <Item key={item.id} item={item} />),
       },
       {
-        title: "الجلسات الخارجية",
+        title: serviceTitles.seating,
         icon: OutdoorSeatingIcon,
         subtitle: `جلسات ل${seatingCapacityList} شخصًا`,
         content: (
@@ -348,13 +355,13 @@ const resortGroups: Group[] = [
         ),
       },
       {
-        title: "تجهيز طاولة الطعام",
+        title: serviceTitles.dining,
         icon: DiningTableIcon,
         subtitle: `تجهيزات لـ ${diningCapacityList} ضيفًا`,
         content: <DiningTable />,
       },
       {
-        title: cinema.title,
+        title: serviceTitles.cinema,
         icon: CinemaScreenIcon,
         subtitle: cinema.duration + " في المساحة الخاصة بالكوخ · " + currency(cinema.price),
         content: (
@@ -382,7 +389,7 @@ const resortGroups: Group[] = [
     ],
   },
   {
-    title: "خدمات الإقامة والترفيه",
+    title: leisureTitle,
     services: [
       ...leisure("resort"),
       essentialsService(resortEssentials),
@@ -395,46 +402,29 @@ const resortGroups: Group[] = [
   },
 ];
 
-const saudiHospitalityService: Service = {
-  title: sharedHospitality.title,
-  icon: DallahIcon,
-  subtitle: <span className="guide-price">{currency(sharedHospitality.price)}</span>,
-  content: (
-    <ul className="guide-bullets">
-      {sharedHospitality.details.map((text) => (
-        <li key={text}>{text}</li>
-      ))}
-    </ul>
+const slideService: Service = {
+  title: staySlide.title,
+  icon: InflatableSlideIcon,
+  subtitle: (
+    <>
+      <span className="guide-price">{currency(staySlide.price)}</span>
+      <br />
+      {guide.staySlide.description}
+    </>
   ),
+  content: <AddonPhoto title={staySlide.title} src={staySlide.image} width={720} height={720} />,
 };
-
-const stayServices: Service[] = [
-  saudiHospitalityService,
-  {
-    title: staySlide.title,
-    icon: InflatableSlideIcon,
-    subtitle: (
-      <>
-        <span className="guide-price">{currency(staySlide.price)}</span>
-        <br />
-        {guide.staySlide.description}
-      </>
-    ),
-    content: <AddonPhoto title={staySlide.title} src={staySlide.image} width={720} height={720} />,
-  },
-  essentialsService(stayEssentials),
-];
-
-const chaletServices: Service[] = [
-  saudiHospitalityService,
-  ...leisure("chalet"),
-  essentialsService(chaletEssentials),
-];
 
 const directory: Record<string, Group[]> = {
   resort: resortGroups,
-  stay: [{ services: stayServices }],
-  chalet: [{ services: chaletServices }],
+  stay: [
+    { title: "الضيافة", services: [hospitalityService("stay")] },
+    { title: leisureTitle, services: [slideService, essentialsService(stayEssentials)] },
+  ],
+  chalet: [
+    { title: "الضيافة", services: [hospitalityService("chalet")] },
+    { title: leisureTitle, services: [...leisure("chalet"), essentialsService(chaletEssentials)] },
+  ],
 };
 
 type Props = {
@@ -482,35 +472,29 @@ export default function ServiceDirectory({ venue, selected, onVenueChange, onSel
           </button>
         ))}
       </div>
-      {!active && <p className="guide-booking-hint">يمكنك اختيار بعض الخدمات أثناء الحجز حسب مكان الإقامة</p>}
       <section key={place.id} aria-label={"خدمات " + place.shortName}>
         {active ? (
           <ServiceDetail key={active.title} service={active} />
         ) : (
-          <div className="guide-service-list">
-            {groups.map((group) => {
-              const rows = group.services.map(({ title, icon: Icon }) => (
-                <button
-                  type="button"
-                  key={title}
-                  className="guide-service-row"
-                  onClick={() => onSelect(title)}
-                >
-                  <Icon size={23} aria-hidden="true" />
-                  <strong>{title}</strong>
-                  <ChevronLeft size={18} aria-hidden="true" />
-                </button>
-              ));
-              return group.title ? (
-                <section key={group.title} className="guide-service-group">
-                  <h3>{group.title}</h3>
-                  <div className="guide-service-group-rows">{rows}</div>
-                </section>
-              ) : (
-                rows
-              );
-            })}
-          </div>
+          groups.map((group) => (
+            <section key={group.title} className="guide-service-group">
+              <h3>{group.title}</h3>
+              <div className="guide-service-group-rows">
+                {group.services.map(({ title, icon: Icon }) => (
+                  <button
+                    type="button"
+                    key={title}
+                    className="guide-service-row"
+                    onClick={() => onSelect(title)}
+                  >
+                    <Icon size={23} aria-hidden="true" />
+                    <strong>{title}</strong>
+                    <ChevronLeft size={18} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))
         )}
       </section>
     </div>

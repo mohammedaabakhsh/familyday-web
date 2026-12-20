@@ -37,16 +37,6 @@
   margin-top: 3px;
   white-space: normal;
 }
-.guide-booking-hint {
-  margin: 16px 0 20px;
-  color: var(--brand-text);
-  font-size: 0.9rem;
-  line-height: 1.7;
-  text-align: center;
-}
-.guide-service-list {
-  border-top: 1px solid var(--border);
-}
 .guide-service-group {
   margin: 0 0 24px;
 }
@@ -58,9 +48,6 @@
 }
 .guide-service-group-rows {
   border-top: 1px solid var(--border);
-}
-.guide-service-list:has(.guide-service-group) {
-  border-top: 0;
 }
 .guide-service-row {
   display: flex;
@@ -501,6 +488,9 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 24px;
+  }
+  .guide-service-row:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .guide-service-row {
     min-height: 54px;
