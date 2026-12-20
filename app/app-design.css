@@ -2951,14 +2951,10 @@ html:has(.booking-in-progress) {
 .calendar-with-prices .calendar-day-price {
   font-size: clamp(0.72rem, 2.85vw, 0.82rem);
   opacity: 1;
-  white-space: normal;
-  max-width: calc(100% - 4px);
+  white-space: nowrap;
   line-height: 1.15;
 }
 @media (max-width: 459px) {
-  .calendar-with-prices .calendar-day-price {
-    max-width: min(3.4em, 100%);
-  }
   .calendar-with-prices .rdp-day,
   .calendar-with-prices .rdp-day_button {
     min-height: 54px;

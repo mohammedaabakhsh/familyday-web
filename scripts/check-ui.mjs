@@ -671,6 +671,9 @@ async function checkUnit(unit) {
     await page.locator('[data-slot="calendar"]').waitFor();
     if ((await days.count()) < 3) await click("الشهر التالي");
     await days.nth(1).waitFor();
+    for (const price of await days.locator(".calendar-day-price").allTextContents()) {
+      assert.match(price, /^\d+(?:,\d{3})*(?:\.\d+)?$/);
+    }
     const dates = await days.evaluateAll((nodes) =>
       nodes.slice(0, 2).map((n) => n.getAttribute("aria-label")),
     );

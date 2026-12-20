@@ -275,7 +275,7 @@ function DateSelection({
     dayPrice: (d: Date) => {
       if (dateKey(d) < todayKey || dayStatus(d) === "unavailable") return null;
       const amount = calendarNightlyPrice(cabinId, dateKey(d), resortOfferId, otherOfferId);
-      return amount === null ? null : `${formatNumber(amount)} ر.س`;
+      return amount === null ? null : formatNumber(amount);
     },
     dir: "rtl" as const,
     month,

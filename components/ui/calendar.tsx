@@ -223,7 +223,7 @@ function CalendarDayButton({
         className
       )}
       {...props}
-      aria-label={price && props["aria-label"] ? `${props["aria-label"]}، ${price}` : props["aria-label"]}
+      aria-label={price && props["aria-label"] ? `${props["aria-label"]}، السعر ${price} ريال` : props["aria-label"]}
     >{children}{price && <span className="calendar-day-price">{price}</span>}</Button>
   )
 }
