@@ -16,17 +16,15 @@ export default function LeisureAddon({ group, options, selectedId, included, onC
   const { cinema, games } = serviceCatalog.leisure;
   const isCinema = group === "cinema";
   const service = serviceCatalog.leisure[group];
-  const title = isCinema ? "جلسة السينما" : "الألعاب الترفيهية";
+  const photo = isCinema
+    ? { title: "جلسة السينما", width: 1448, height: 1086 }
+    : { title: "طاولة الألعاب", width: 2400, height: 2400 };
   return (
-    <fieldset className="extra-row addon-option-group" aria-label={isCinema ? title : undefined}>
-      {isCinema ? (
-        <AddonPhoto title={title} src={service.image} width={1448} height={1086} />
-      ) : (
-        <>
-          <legend>{title}</legend>
-          <img className="guide-section-photo" src={service.image} alt={title} loading="lazy" />
-        </>
-      )}
+    <fieldset
+      className="extra-row addon-option-group"
+      aria-label={isCinema ? photo.title : "الألعاب الترفيهية"}
+    >
+      <AddonPhoto src={service.image} {...photo} />
       <p className="extras-hint">
         {isCinema
           ? `مدة الجلسة ${cinema.duration} في المساحة الخاصة بالكوخ`

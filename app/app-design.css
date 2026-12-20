@@ -2681,11 +2681,6 @@ html:has(.booking-in-progress) {
 .addon-option-group {
   min-width: 0;
 }
-.addon-option-group legend {
-  font-weight: 650;
-  color: var(--primary);
-  padding: 0;
-}
 .extra-variants.immediate-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

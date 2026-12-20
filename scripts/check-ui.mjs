@@ -221,6 +221,7 @@ async function checkResortExtras(page, click) {
   assert.equal(await hint.count(), 0);
   await open("الألعاب الترفيهية");
   await click("إضافة بوكس الألعاب");
+  await checkPhoto("طاولة الألعاب");
   assert.match(await subtotal.innerText(), /^100\s/);
   await click("إضافة طاولة مع بوكس الألعاب");
   assert.match(await subtotal.innerText(), /^200\s/);
