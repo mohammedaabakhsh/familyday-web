@@ -23,7 +23,6 @@
   --input: #cbd4dd;
   --ring: var(--primary);
   --radius: 1rem;
-  --font-body: -apple-system, BlinkMacSystemFont, "SF Arabic", Arial, sans-serif;
   color-scheme: light;
 }
 @theme inline {

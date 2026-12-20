@@ -159,7 +159,7 @@
   white-space: nowrap;
   color: var(--primary);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-top: 2px;
 }
 .guide-seating-extra {
@@ -175,7 +175,7 @@
   gap: 7px;
   color: var(--muted-foreground);
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 .guide-seating-extra .guide-simple-item {
   min-height: 0;
@@ -250,7 +250,7 @@
   min-height: 44px;
   margin: 4px 0;
   color: var(--brand-text);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.94rem;
 }
 .venue-map-link:hover {
@@ -308,7 +308,7 @@
   background: #fff;
   color: var(--primary);
   font-size: 0.86rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
   text-align: center;
 }

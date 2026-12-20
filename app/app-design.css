@@ -13,14 +13,15 @@ body {
   margin: 0;
   color: var(--foreground);
   background: #fff;
-  font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 button,
 input,
-select {
+select,
+option,
+textarea {
   font: inherit;
 }
 button,
@@ -402,7 +403,7 @@ small {
   min-height: 40px;
   text-decoration: underline;
   text-underline-offset: 4px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .section-heading {
   display: flex;
@@ -602,7 +603,7 @@ small {
   flex: none;
 }
 .stay-highlights {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--brand-text);
 }
 .stay-info .stay-highlights {
@@ -896,7 +897,7 @@ small {
   min-height: 52px;
   padding: 15px 0;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   text-align: right;
 }
 .detail-accordion [data-slot="accordion-trigger"] > span {
@@ -1262,7 +1263,7 @@ small {
 }
 .account-faq-list [data-slot="accordion-trigger"] {
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   text-align: right;
   line-height: 1.6;
 }
@@ -1326,7 +1327,7 @@ small {
 .account-fields label {
   display: grid;
   gap: 8px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .account-fields,
 .account-fields label {
@@ -1349,7 +1350,7 @@ small {
   min-width: 0;
 }
 .account-gender legend {
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 8px;
 }
 .account-gender-options {
@@ -1515,7 +1516,7 @@ small {
   display: block;
   font-size: 1.0625rem;
   color: var(--primary);
-  font-weight: 600;
+  font-weight: 700;
 }
 .fd-calendar {
   width: 100% !important;
@@ -1728,7 +1729,7 @@ small {
   padding-inline: 5px;
   border-radius: 6px;
   color: var(--brand-text);
-  font-weight: 600;
+  font-weight: 700;
 }
 .addon-photo-toggle:focus-visible {
   outline-offset: -2px;
@@ -1771,7 +1772,7 @@ small {
   align-items: center;
   gap: 4px;
   color: var(--brand-text);
-  font-weight: 600;
+  font-weight: 700;
 }
 .included-label svg {
   flex-shrink: 0;
@@ -1837,7 +1838,7 @@ small {
 }
 .extra-variants .option-price {
   margin-block-start: auto;
-  font-weight: 600;
+  font-weight: 700;
 }
 .extra-variants .option-action {
   margin-top: 4px;
@@ -2007,7 +2008,7 @@ small {
 .price-amount > span,
 .card-offer-price strong span {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 .price-pending {
   font-size: 0.8125rem;
@@ -2082,7 +2083,7 @@ small {
 }
 .price-breakdown .offer-saving {
   color: #2c6850;
-  font-weight: 600;
+  font-weight: 700;
 }
 .offer-stay-times {
   display: flex;
@@ -2113,7 +2114,7 @@ small {
   margin: 12px 0 16px;
   color: var(--primary);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 .offer-extension > span {
   display: block;
@@ -2158,7 +2159,7 @@ small {
 .seating-count legend,
 .dining-count legend,
 .dining-setup legend {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--primary);
   margin-bottom: 10px;
 }
@@ -2231,7 +2232,7 @@ small {
   white-space: nowrap;
   color: var(--primary);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   margin: 3px 0;
 }
 .seating-copy p {
@@ -2268,7 +2269,7 @@ small {
 .seating-cake .seating-optional-label {
   display: block;
   margin: 0 0 4px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted-foreground);
 }
 .seating-cake .extra-add {
@@ -2601,10 +2602,6 @@ html:has(.booking-in-progress) {
 .review-sticky-action .primary {
   min-width: 0;
 }
-.review-confirm-note {
-  margin: 18px 0;
-  text-align: center;
-}
 @media (min-width: 700px) {
   .app-header.home-header {
     padding: calc(10px + env(safe-area-inset-top, 0px)) 28px 32px;
@@ -2673,7 +2670,7 @@ html:has(.booking-in-progress) {
   background: var(--brand-text);
   color: #fff;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .support-contacts {
   padding: 0 0 3px;
@@ -2873,7 +2870,7 @@ html:has(.booking-in-progress) {
 }
 .offer-showcase-copy .offer-showcase-days {
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
 }
 .offer-showcase-copy .offer-title {
@@ -2984,7 +2981,7 @@ html:has(.booking-in-progress) {
   margin: 10px 0 16px;
 }
 .search-sort label {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--primary);
   white-space: nowrap;
 }
@@ -3053,9 +3050,6 @@ html:has(.booking-in-progress) {
 }
 .booking-login-methods .secondary:hover {
   background: white;
-}
-.account-login p {
-  font-size: 0.9rem;
 }
 .booking-in-progress .view-dates {
   padding-bottom: calc(130px + env(safe-area-inset-bottom));
@@ -3159,7 +3153,7 @@ html:has(.booking-in-progress) {
   color: #2c6850;
   padding: 10px;
   border-radius: 8px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .pilot-offers-sheet {
   max-width: 560px;
@@ -3460,7 +3454,7 @@ html:has(.booking-in-progress) {
 }
 .home-loyalty-art-name {
   font-size: clamp(0.55rem, 2.3vw, 0.8rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-align: left;
 }
@@ -3521,7 +3515,7 @@ html:has(.booking-in-progress) {
 .home-branches-heading {
   color: #fff;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
   margin: 0 0 4px;
 }
@@ -3742,7 +3736,7 @@ html:has(.booking-in-progress) {
   background: none;
   min-height: 44px;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--brand-text);
 }
 .stay-tour .explore-action:hover {

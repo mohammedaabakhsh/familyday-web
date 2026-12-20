@@ -49,7 +49,7 @@
 body{background:linear-gradient(170deg,#04111e 0%,#030c18 45%,#04101c 100%);background-attachment:fixed;color:#f0f5f7}
 #ov .dt-tour{margin-top:0;padding-top:20px}
 #ov .dt-heading{display:flex;align-items:center;gap:14px;direction:rtl;min-width:0;margin:0 8px 14px}
-#ov .dt-heading .dt-title{font:700 24px/1.4 Tajawal,sans-serif;color:#f0f5f7;text-align:start;margin:0;padding:0;border:0;min-width:0}
+#ov .dt-heading .dt-title{font:700 24px/1.4 var(--font-body);color:#f0f5f7;text-align:start;margin:0;padding:0;border:0;min-width:0}
 .tour-back{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:1px solid #29434f;border-radius:50%;background:rgba(255,255,255,.05);color:#d6e9ef;text-decoration:none}
 .tour-back svg{flex:none;width:9px;height:15px}
 .tour-back:focus-visible{outline:2px solid #7ecfea;outline-offset:3px}
@@ -73,7 +73,7 @@ body{background:linear-gradient(170deg,#04111e 0%,#030c18 45%,#04101c 100%);back
 }
 #ov .dt-selected-title{display:none}
 @media(min-width:900px){
- #ov .dt-details .dt-selected-title{display:block;margin:0 0 12px;color:#f0f5f7;font:700 18px/1.4 Tajawal,sans-serif;text-align:start}
+ #ov .dt-details .dt-selected-title{display:block;margin:0 0 12px;color:#f0f5f7;font:700 18px/1.4 var(--font-body);text-align:start}
  #ov #bohemian-tour.dt-tour .dt-details.is-empty,#ov #panoramic-tour.dt-tour .dt-details.is-empty{display:block;visibility:visible}
 }
 

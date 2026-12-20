@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, useEffect, useLayoutEffect } from "react";
-import { DRAFT_KEY, readBookingDraft } from "./booking-draft";
+import { storageKeys } from "./storage-keys";
+import { readBookingDraft } from "./booking-draft";
 import { capturePosition, restorePosition } from "./browsing-position";
 import {
   isBookingStep,
@@ -232,15 +233,14 @@ export function useBooking() {
     queueMicrotask(() => {
       if (!mounted) return;
       try {
-        const stored = JSON.parse(localStorage.getItem("familyday-favorites") ?? "[]");
+        const stored = JSON.parse(localStorage.getItem(storageKeys.favorites) ?? "[]");
         if (Array.isArray(stored))
           setFavorites(Array.from(new Set(stored.filter((v) => typeof v === "string" && validSelection(v)))));
-        localStorage.removeItem("familyday-experience-v1");
       } catch {
         /* Device-local favorites are optional. */
       }
       try {
-        const draft = readBookingDraft(localStorage.getItem(DRAFT_KEY), iso(todayInJeddah()));
+        const draft = readBookingDraft(localStorage.getItem(storageKeys.draft), iso(todayInJeddah()));
         if (draft) {
           const { screen, id } = readRoute(location.hash);
           const differentCabin = isBookingStep(screen) && id && id !== draft.selectedKey;
@@ -255,7 +255,7 @@ export function useBooking() {
             setOtherOfferId(draft.otherOfferId);
             setResortExtensionHours(draft.resortExtensionHours);
           }
-        } else localStorage.removeItem(DRAFT_KEY);
+        } else localStorage.removeItem(storageKeys.draft);
       } catch {
         /* Storage is optional. */
       }
@@ -292,7 +292,7 @@ export function useBooking() {
   useEffect(() => {
     if (ready)
       try {
-        localStorage.setItem("familyday-favorites", JSON.stringify(favorites));
+        localStorage.setItem(storageKeys.favorites, JSON.stringify(favorites));
       } catch {
         /* Storage is optional. */
       }
@@ -301,11 +301,11 @@ export function useBooking() {
     if (!ready) return;
     try {
       if (!from && !to && !addons.length && !resortOfferId && !otherOfferId) {
-        localStorage.removeItem(DRAFT_KEY);
+        localStorage.removeItem(storageKeys.draft);
         return;
       }
       localStorage.setItem(
-        DRAFT_KEY,
+        storageKeys.draft,
         JSON.stringify({
           version: 1,
           savedAt: Date.now(),
@@ -423,7 +423,7 @@ export function useBooking() {
     clearSearchDates();
     setGallery(0);
     try {
-      localStorage.removeItem(DRAFT_KEY);
+      localStorage.removeItem(storageKeys.draft);
     } catch {
       /* Optional */
     }

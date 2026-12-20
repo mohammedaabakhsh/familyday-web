@@ -92,7 +92,7 @@
    font-size:11px;
    line-height:1.2;
  }
- #ov #greek-tour .dt-swipe-hint span{font:600 15px/1 Arial,sans-serif;color:#5fe3f3}
+ #ov #greek-tour .dt-swipe-hint span{font:700 15px/1 var(--font-body);color:#5fe3f3}
 }
 
 /* Same adaptive detail-card treatment approved for the Bohemian tour. */

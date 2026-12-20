@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "../public/assets/fonts/tajawal.css";
 import "./globals.css";
 import "./app-design.css";
 

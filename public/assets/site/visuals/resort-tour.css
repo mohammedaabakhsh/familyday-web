@@ -16,9 +16,7 @@ html.resort-details #ov .dt-tour .dt-details:not(.is-empty) {
 }
 html.resort-details #ov .dt-tour .dt-selected-title {
   display: block !important;
-  font:
-    700 13px/1.5 Tajawal,
-    sans-serif !important;
+  font: 700 13px/1.5 var(--font-body) !important;
   color: #f1f7f8 !important;
   text-align: right;
   margin: 0 0 9px !important;

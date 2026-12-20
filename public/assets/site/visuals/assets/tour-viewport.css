@@ -92,7 +92,7 @@
    font-size:11px;
    line-height:1.2;
  }
- #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-swipe-hint span{font:600 15px/1 Arial,sans-serif;color:#5fe3f3}
+ #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-swipe-hint span{font:700 15px/1 var(--font-body);color:#5fe3f3}
 }
 
 /* Same desktop canvas and capacity baseline as the approved tours. */

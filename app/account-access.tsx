@@ -3,7 +3,7 @@ import { Mail } from "lucide-react";
 export function PersonalData() {
   return (
     <div className="account-fields">
-      <p>الاسم ورقم الجوال مطلوبان عند أول حجز. هذه الصفحة للعرض فقط.</p>
+      <p>الاسم ورقم الجوال مطلوبان عند أول حجز.</p>
       <label>
         الاسم الكامل
         <input type="text" required disabled />

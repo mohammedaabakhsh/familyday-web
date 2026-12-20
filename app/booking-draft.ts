@@ -4,7 +4,6 @@ import { getAllowedAddons } from "./booking-addons";
 import { otherOffersFor } from "./stay-pricing";
 import { normalizeAddons } from "./addon-selection";
 import { getOfferIssue, getResortOffer, normalizeExtensionHours } from "./resort-offers";
-export const DRAFT_KEY = "familyday-booking-draft-v1";
 export const DRAFT_TTL = 24 * 60 * 60 * 1000;
 export function readBookingDraft(raw: string | null, today: string, now = Date.now()) {
   try {

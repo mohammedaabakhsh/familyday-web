@@ -5,10 +5,12 @@ html,
 body {
   background: #071a26 !important;
   color: #f1f7f8;
-  font-family: Tajawal, Arial, sans-serif;
 }
 body {
   margin: 0;
+}
+button {
+  font-family: inherit;
 }
 #ov {
   background: transparent !important;

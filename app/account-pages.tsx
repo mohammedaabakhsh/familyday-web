@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { storageKeys } from "./storage-keys";
 import {
   Bell,
   CalendarDays,
@@ -157,7 +158,7 @@ const notificationSettings = [
 ];
 
 function Preferences({ privacy = false }: { privacy?: boolean }) {
-  const key = privacy ? "fd-privacy-preferences" : "fd-notification-preferences";
+  const key = privacy ? storageKeys.privacy : storageKeys.notifications;
   const settings = privacy ? privacySettings : notificationSettings;
   const [values, setValues] = useState<boolean[]>(() => {
     const defaults = settings.map((row) => row.defaultOn);
@@ -436,7 +437,6 @@ export function AccountInfo({
         <section className="account-login">
           <h2>اختر طريقة تسجيل الدخول</h2>
           <LoginMethods />
-          <p>تسجيل الدخول غير متاح في نسخة العرض.</p>
         </section>
       )}
       {id === "notifications" && <Preferences />}

@@ -46,7 +46,7 @@
  #ov #panoramic-tour .dt-labels .dt-label:last-child{grid-column:auto}
 }
 #ov #panoramic-tour .dt-title-meta{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-#ov #panoramic-tour .dt-capacity{display:inline-flex;align-items:center;white-space:nowrap;min-height:30px;padding:4px 9px;border:1px solid #294f60;border-radius:999px;background:#082536;color:#a9dce6;font-size:11px;font-weight:600}
+#ov #panoramic-tour .dt-capacity{display:inline-flex;align-items:center;white-space:nowrap;min-height:30px;padding:4px 9px;border:1px solid #294f60;border-radius:999px;background:#082536;color:#a9dce6;font-size:11px;font-weight:700}
 #ov #panoramic-tour .dt-details.is-empty{display:none}
 @media(max-width:599px){
  #ov #panoramic-tour .dt-tour{padding-bottom:8px}

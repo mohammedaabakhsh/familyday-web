@@ -1,6 +1,6 @@
 /* Shared standalone tour canvas. Load after dome-tour.css and before tour-layout.css. */
 *{box-sizing:border-box}
-body{margin:0;background:#071a28;color:#f4f8fa;font-family:Tajawal,sans-serif;min-height:100vh}
+body{margin:0;background:#071a28;color:#f4f8fa;min-height:100vh}
 a{color:inherit}
 .tour-page{max-width:1120px;margin:auto;padding:0 18px 28px}
 .tour-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #234353;padding:14px 0}

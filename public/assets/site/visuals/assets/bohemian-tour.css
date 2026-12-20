@@ -63,7 +63,7 @@
  #ov #bohemian-tour .dt-cards.is-scrollable::-webkit-scrollbar{display:none}
  #ov #bohemian-tour .dt-cards.is-scrollable .dt-card{flex:0 0 108px;min-width:108px;scroll-snap-align:start}
  #ov #bohemian-tour .dt-swipe-hint{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0;color:#8fcbd6;font-size:11px;line-height:1.2}
- #ov #bohemian-tour .dt-swipe-hint span{font:600 15px/1 Arial,sans-serif;color:#5fe3f3}
+ #ov #bohemian-tour .dt-swipe-hint span{font:700 15px/1 var(--font-body);color:#5fe3f3}
  #ov #bohemian-tour .dt-note{font-size:11px;line-height:1.45;margin:6px 2px 0}
  #ov #bohemian-tour .dt-occupancy{margin:12px 0 0;font-size:13px}
 }
