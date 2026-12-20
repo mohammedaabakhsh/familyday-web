@@ -310,6 +310,24 @@ async function checkResortExtras(page, click) {
   assert.equal(await page.locator(".included-label").count(), 0);
   await click("إضافة · غرفة السائق");
   assert.match(await subtotal.innerText(), /^200\s/);
+  const restaurant = page.locator('.view-addons [data-slot="accordion-item"]').last();
+  const trigger = restaurant.locator(".extras-trigger");
+  assert.equal(await trigger.locator("small").innerText(), "اطلب وجبتك من داخل كوخك");
+  assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+  await trigger.click();
+  const link = restaurant.getByRole("link", { name: "استعرض خدمات الإقامة", exact: true });
+  await link.waitFor();
+  assert.equal(await link.getAttribute("href"), "https://familydaystay.com/guest-services/");
+  assert.equal(await link.getAttribute("target"), "_blank");
+  const content = restaurant.locator('[data-slot="accordion-content"]');
+  await content
+    .getByText(
+      "بعد تأكيد حجزك، سيصلك رابط خدمات الإقامة، ويمكنك من خلاله طلب وجباتك ومشروباتك أثناء إقامتك.",
+      { exact: true },
+    )
+    .waitFor();
+  assert.equal(await content.locator(".extra-row, .extra-price, button").count(), 0);
+  assert.match(await subtotal.innerText(), /^200\s/);
   await click("مراجعة الحجز");
   await page.locator(".addon-list").waitFor();
   await page.reload();
@@ -356,6 +374,9 @@ async function checkUnit(unit) {
     for (const day of dates) await click(day);
     await click("التالي");
     assert.equal(await page.locator(".view-addons .selection-summary h2").innerText(), unit.name);
+    const sections = await page.locator(".view-addons .extras-trigger strong").allTextContents();
+    if (unit.property === "resort") assert.deepEqual(sections.slice(-2), ["الطلبات الإضافية", "المطعم"]);
+    else assert.ok(!sections.includes("المطعم"));
     if (unit.id === 1) {
       await checkResortExtras(page, click);
     } else if (unit.property === "stay" || unit.property === "chalet") {

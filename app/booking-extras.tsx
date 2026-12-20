@@ -3,11 +3,13 @@
 import { useRef } from "react";
 import {
   Armchair,
+  ArrowUpRight,
   Coffee,
   Dice5,
   Flower2,
   Projector,
   ShoppingBasket,
+  Utensils,
   UtensilsCrossed,
   Waves,
 } from "lucide-react";
@@ -36,7 +38,28 @@ const resortGroups = [
   { id: "water", title: "الألعاب المائية", icon: Waves, hint: "ألعاب للكبار والأطفال" },
   { id: "games", title: "الألعاب الترفيهية", icon: Dice5, hint: "بوكس الألعاب أو طاولة مع البوكس" },
   essentials,
+  { id: "restaurant", title: "المطعم", icon: Utensils, hint: "اطلب وجبتك من داخل كوخك" },
 ] as const;
+
+function RestaurantInfo() {
+  return (
+    <>
+      <p className="extras-hint">
+        بعد تأكيد حجزك، سيصلك رابط خدمات الإقامة، ويمكنك من خلاله طلب وجباتك ومشروباتك أثناء إقامتك.
+      </p>
+      <a
+        className="secondary"
+        href="https://familydaystay.com/guest-services/"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="يفتح في تبويب جديد"
+      >
+        استعرض خدمات الإقامة
+        <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
+    </>
+  );
+}
 
 export default function BookingExtras({
   venue,
@@ -55,7 +78,8 @@ export default function BookingExtras({
 }) {
   const isResort = venue.id === "resort";
   const groups = isResort ? resortGroups : [essentials];
-  const groupList = useRef<HTMLDivElement>(null);
+  const lastGroup = groups[groups.length - 1];
+  const lastGroupRef = useRef<HTMLDivElement>(null);
   const choose = (item: BookingAddon) =>
     onChange(changeAddon(selection, item, selection.ids.includes(item.id) ? 0 : 1));
 
@@ -74,15 +98,14 @@ export default function BookingExtras({
 
   const accordion = (
     <Accordion
-      ref={groupList}
       type="single"
       collapsible
       className="addon-groups"
       onValueChange={(value) => {
-        if (isResort || !value) return;
-        // Reveal the newly opened rows above the fixed checkout button.
+        if (value !== lastGroup.id) return;
+        // Keep the last section visible above the fixed checkout button.
         requestAnimationFrame(() => {
-          groupList.current?.scrollIntoView({
+          lastGroupRef.current?.scrollIntoView({
             block: "nearest",
             behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
           });
@@ -94,7 +117,7 @@ export default function BookingExtras({
         const chosen = selected.filter((item) => item.group === group.id);
 
         return (
-          <AccordionItem key={group.id} value={group.id}>
+          <AccordionItem key={group.id} value={group.id} ref={group === lastGroup ? lastGroupRef : undefined}>
             <AccordionTrigger className="extras-trigger">
               <span className="extras-heading">
                 <group.icon size={23} />
@@ -114,7 +137,9 @@ export default function BookingExtras({
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              {group.id === "seating" ? (
+              {group.id === "restaurant" ? (
+                <RestaurantInfo />
+              ) : group.id === "seating" ? (
                 <SeatingAddons items={items} selected={selection.ids} onChoose={choose} />
               ) : group.id === "dining" ? (
                 <DiningAddon options={items} selectedId={chosen[0]?.id} onChoose={choose} />
