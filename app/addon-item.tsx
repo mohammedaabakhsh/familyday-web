@@ -2,7 +2,7 @@
 
 import { formatAddonPrice, formatNumber } from "./format";
 import { useId, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { Collapsible } from "radix-ui";
 import { MAX_ADDON_QUANTITY } from "./addon-selection";
 import type { BookingAddon } from "./booking-addons";
@@ -85,6 +85,39 @@ export function PackagePhotos({ photos, title }: { photos: string[]; title: stri
   );
 }
 
+function packageCoverage(id: string, count: number) {
+  if (!count) return;
+  function units(one: string, two: string, few: string, many: string) {
+    if (count === 1) return one;
+    if (count === 2) return two;
+    return formatNumber(count) + " " + (count <= 10 ? few : many);
+  }
+
+  switch (id) {
+    case "towels": {
+      const people = units("شخص واحد", "شخصين", "أشخاص", "شخصًا");
+      return { label: "مشمول في باقتك " + (count > 2 ? "لـ" : "ل") + people, rate: "لكل شخص إضافي" };
+    }
+    case "incense":
+      return {
+        label: "مشمول في باقتك " + units("مرة واحدة", "مرتين", "مرات", "مرة"),
+        rate: "لكل مرة إضافية",
+      };
+    case "bath-kit":
+      return {
+        label: "باقتك تشمل " + units("مجموعة واحدة", "مجموعتين", "مجموعات", "مجموعة"),
+        rate: "لكل مجموعة إضافية",
+      };
+    case "ice-box":
+      return {
+        label: "باقتك تشمل " + units("حافظة واحدة", "حافظتين", "حافظات", "حافظة"),
+        rate: "لكل حافظة إضافية",
+      };
+    default:
+      return { label: "الكمية المشمولة في باقتك " + formatNumber(count), rate: "لكل وحدة إضافية" };
+  }
+}
+
 type Props = {
   addon: BookingAddon;
   count: number;
@@ -94,6 +127,8 @@ type Props = {
 
 export default function AddonItem({ addon, count, covered, onCount }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const priceId = useId();
+  const coverage = packageCoverage(addon.id, covered);
   const isPackage = addon.group === "hospitality" || addon.group === "decor";
   const hasPhotos = Boolean(addon.photos?.length);
   const detailsLabel =
@@ -102,12 +137,19 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
   return (
     <article className={"extra-row service-item" + (count ? " chosen" : "")} aria-label={addon.title}>
       <div className="extra-row-main">
-        <div className="service-item-title">
-          <div>
-            <strong>{addon.title}</strong>
-            {addon.description && <small>{addon.description}</small>}
+        <div>
+          <strong>{addon.title}</strong>
+          {addon.description && <small>{addon.description}</small>}
+          <div id={priceId}>
+            {coverage && (
+              <small className="included-label">
+                <Check size={16} aria-hidden="true" />
+                {coverage.label}
+              </small>
+            )}
             <small className="extra-price">
               {formatAddonPrice(addon.price)}
+              {coverage && " " + coverage.rate}
               {isPackage && " للباقة"}
             </small>
           </div>
@@ -117,14 +159,12 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
           className={count ? "extra-add selected" : "extra-add"}
           aria-pressed={count > 0}
           aria-label={count ? "إزالة " + addon.title : addLabel + " · " + addon.title}
+          aria-describedby={priceId}
           onClick={() => onCount(count ? 0 : 1)}
         >
           {count ? "إزالة" : addLabel}
         </button>
       </div>
-      {covered > 0 && (
-        <small className="included-label covered-count">ضمن الباقات المختارة × {formatNumber(covered)}</small>
-      )}
       {count > 0 && addon.quantity && (
         <div className="extra-quantity service-counter">
           <span>{covered ? "الكمية الإضافية" : isPackage ? "عدد الباقات" : "الكمية"}</span>

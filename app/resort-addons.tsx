@@ -30,7 +30,7 @@ const groups = [
     id: "essentials",
     title: "الطلبات الإضافية",
     icon: ShoppingBasket,
-    hint: "حافظة الثلج، المناشف وغرفة السائق",
+    hint: "مستلزمات وخدمات لراحتك أثناء الإقامة",
   },
 ] as const;
 

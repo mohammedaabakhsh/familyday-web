@@ -198,7 +198,27 @@ async function checkResortExtras(page, click) {
   await checkPhoto("جلسة السينما");
 
   const subtotal = page.locator(".view-addons .booking-price-action strong");
+  const essentials = "الطلبات الإضافية";
+  await page.getByText("مستلزمات وخدمات لراحتك أثناء الإقامة", { exact: true }).waitFor();
   await open("باقات الضيافة");
+  await click("إضافة · ضيافة الاسترخاء");
+  await open(essentials);
+  const towels = page.getByRole("article", { name: "روب ومناشف لشخص واحد" });
+  await towels.getByText("مشمول في باقتك لشخصين").waitFor();
+  assert.equal(await towels.locator(".extra-price").innerText(), "20 ر.س لكل شخص إضافي");
+  assert.equal(await page.locator(".included-label").count(), 2);
+  assert.match(await subtotal.innerText(), /^75\s/);
+  await click("إضافة كمية أخرى · روب ومناشف لشخص واحد");
+  assert.match(await subtotal.innerText(), /^95\s/);
+  await click("إزالة روب ومناشف لشخص واحد");
+  assert.match(await subtotal.innerText(), /^75\s/);
+  await open("باقات الضيافة");
+  await click("زيادة كمية ضيافة الاسترخاء");
+  await open(essentials);
+  await towels.getByText("مشمول في باقتك لـ4 أشخاص").waitFor();
+  await page.getByText("باقتك تشمل مجموعتين").waitFor();
+  await open("باقات الضيافة");
+  await click("إزالة ضيافة الاسترخاء");
   await click("إضافة · الضيافة العائلية");
   await open("الألعاب المائية");
   const hint = page.getByText("باقتك تشمل ألعابًا مائية", { exact: false });
@@ -225,7 +245,9 @@ async function checkResortExtras(page, click) {
   assert.match(await subtotal.innerText(), /^100\s/);
   await click("إضافة طاولة مع بوكس الألعاب");
   assert.match(await subtotal.innerText(), /^200\s/);
-  await open("الطلبات الإضافية");
+  await open(essentials);
+  await towels.getByText("20 ر.س", { exact: true }).waitFor();
+  assert.equal(await page.locator(".included-label").count(), 0);
   await click("إضافة · غرفة السائق");
   assert.match(await subtotal.innerText(), /^200\s/);
   await click("مراجعة الحجز");
