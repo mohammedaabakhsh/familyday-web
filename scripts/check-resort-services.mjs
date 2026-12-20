@@ -614,6 +614,7 @@ try {
   );
   const slide = upperExtras.find((item) => item.id === "water-game");
   assert.equal(slide.price, 450);
+  assert.equal(slide.description, undefined);
   assert.equal(slide.image, guide.restHouse.find((item) => item.id === "inflatable-slide").image);
 
   selection = EMPTY_ADDONS;

@@ -160,10 +160,12 @@ export const driverRoom = {
 } satisfies BookingAddon;
 
 export const staySlide = {
-  ...slide,
   id: "water-game",
   property: "stay",
   group: "water",
+  title: slide.title,
+  price: slide.price,
+  image: slide.image,
   details: [],
 } satisfies BookingAddon;
 
