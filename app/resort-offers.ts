@@ -1,7 +1,7 @@
 import { formatNumber } from "./format";
 import { addDays } from "date-fns";
 import { parseDate, dateKey, stayNights } from "./booking-dates";
-import { resortCabins, selectedStay, stayKey } from "./stays";
+import { selectedStay } from "./stays";
 
 export type ResortOfferId = "ten-hours" | "midweek" | "thursday" | "friday";
 type ResortOffer = {
@@ -15,7 +15,6 @@ type ResortOffer = {
   daysLabel: string;
   terms: string[];
 };
-const resortUnitIds = new Set(resortCabins.map(stayKey));
 export const EXTENSION_HOURLY_RATE = 40;
 export const MAX_EXTENSION_HOURS = 8;
 const ACCOMMODATION_OFFER_TERM = "الخصم على الإقامة فقط، ولا يُجمع مع عرض آخر.";
@@ -93,11 +92,9 @@ export const RESORT_OFFERS: ResortOffer[] = [
 ];
 
 // Populate from the owner's authoritative holiday/blackout calendar before live booking.
-// No holiday dates or campaign expiry were supplied; never invent them.
+// These exclusions apply to the recurring discounts. Limited offers have their own schedule.
 export const RESORT_OFFER_EXCLUDED_DATES: string[] = [];
 export const nextStayDate = (date: string) => dateKey(addDays(parseDate(date), 1));
-export const getResortOffer = (id?: string | null, cabinId?: string) =>
-  !!cabinId && resortUnitIds.has(cabinId) ? (RESORT_OFFERS.find((offer) => offer.id === id) ?? null) : null;
 type OfferSchedule = Pick<ResortOffer, "days" | "shortStay" | "daysLabel">;
 export const isOfferDay = (
   date: Date,
@@ -123,12 +120,6 @@ export function getOfferIssue(
       return `هذا الموعد خارج أيام العرض. ${offerDaysTerm(offer.daysLabel)} غيّر الموعد أو تابع بالسعر الأساسي.`;
   }
   return null;
-}
-
-// Matching cards are suggestions. The guest explicitly confirms a plan on the dates page.
-export function matchingResortOffers(from: string, to: string, cabinId: string) {
-  if (!resortUnitIds.has(cabinId) || !from || !to) return [];
-  return RESORT_OFFERS.filter((offer) => !getOfferIssue(offer, from, to));
 }
 
 export const normalizeExtensionHours = (hours: number) =>

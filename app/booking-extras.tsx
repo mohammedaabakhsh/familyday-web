@@ -108,6 +108,7 @@ export default function BookingExtras({
   catalog,
   selected,
   covered,
+  granted,
   selection,
   onChange,
 }: {
@@ -115,6 +116,7 @@ export default function BookingExtras({
   catalog: BookingAddon[];
   selected: BookingAddon[];
   covered: Record<string, number>;
+  granted: BookingAddon[];
   selection: AddonSelection;
   onChange: (next: AddonSelection) => void;
 }) {
@@ -124,7 +126,7 @@ export default function BookingExtras({
   const lastGroup = groups[groups.length - 1];
   const lastGroupRef = useRef<HTMLDivElement>(null);
   const choose = (item: BookingAddon) =>
-    onChange(changeAddon(selection, item, selection.ids.includes(item.id) ? 0 : 1));
+    onChange(changeAddon(selection, item, selection.ids.includes(item.id) ? 0 : 1, granted));
 
   function itemRow(item: BookingAddon) {
     const count = selection.ids.includes(item.id) ? addonQuantity(item, selection.quantities) : 0;
@@ -134,13 +136,18 @@ export default function BookingExtras({
         addon={item}
         count={count}
         covered={covered[item.id] ?? 0}
-        onCount={(value) => onChange(changeAddon(selection, item, value))}
+        onCount={(value) => onChange(changeAddon(selection, item, value, granted))}
       />
     );
   }
 
   function groupHint(group: ExtraGroup, chosen: BookingAddon[]) {
-    if (!chosen.length) return group.hint;
+    if (!chosen.length) {
+      if (group.id === "seating" && granted.some((item) => item.variantGroup === "outdoor"))
+        return "الجلسة مشمولة في العرض · أضف كيك وعصير";
+      const discounted = catalog.find((item) => item.group === group.id && item.originalPrice !== undefined);
+      return discounted ? "سعر خاص مع العرض" : group.hint;
+    }
     return chosen
       .map((item) => {
         const quantity = addonQuantity(item, selection.quantities);
@@ -153,7 +160,8 @@ export default function BookingExtras({
 
   function groupContent(id: ExtraGroup["id"], items: BookingAddon[], chosen: BookingAddon[]) {
     if (id === "restaurant") return <RestaurantInfo />;
-    if (id === "seating") return <SeatingAddons items={items} selected={selection.ids} onChoose={choose} />;
+    if (id === "seating" && items.some((item) => item.variantGroup === "outdoor"))
+      return <SeatingAddons items={items} selected={selection.ids} onChoose={choose} />;
     if (id === "dining") return <DiningAddon options={items} selectedId={chosen[0]?.id} onChoose={choose} />;
     if (id === "cinema" || (id === "games" && venue.id === "resort")) {
       return (
@@ -173,7 +181,7 @@ export default function BookingExtras({
         {id === "hospitality" && items.length > 1 && (
           <p className="extras-hint">يمكنك الجمع بين باقات الضيافة وتحديد عدد كل باقة</p>
         )}
-        {id === "water" && selected.some((item) => item.includesWaterGames) && (
+        {id === "water" && [...selected, ...granted].some((item) => item.includesWaterGames) && (
           <p className="extras-hint">باقتك تشمل ألعابًا مائية. اختر هذه الإضافة إذا رغبت في ألعاب أخرى.</p>
         )}
         {items.map(itemRow)}

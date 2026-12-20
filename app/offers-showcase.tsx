@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft } from "lucide-react";
 import { getProperty } from "./property-catalog";
+import { selectionName } from "./stays";
+import { formatNumber } from "./format";
+import { limitedPeriod, offerTerms } from "./limited-offers";
+import type { LimitedOffer } from "./limited-offer-types";
+import { useOfferAvailability } from "./offer-availability";
+import { OfferBanner, OfferCard, LimitedOfferRail, useOfferStatus } from "./offer-cards";
 import { standardOfferTerms, RESORT_OFFERS } from "./resort-offers";
 import { OTHER_OFFERS } from "./stay-pricing";
 
@@ -12,6 +17,7 @@ type Props = {
   selectedId?: string;
   onDetails: (id: string) => void;
   onChoose: (venue: Venue) => void;
+  onChooseLimited: (id: string, unitId: string) => void;
 };
 
 const offers = [
@@ -25,30 +31,91 @@ const offers = [
   })),
 ];
 
-type Offer = (typeof offers)[number];
-
-function OfferBanner({ offer, detailed = false }: { offer: Offer; detailed?: boolean }) {
-  const place = getProperty(offer.venue)!;
-  const Title = detailed ? "h1" : "span";
-  const Banner = detailed ? "div" : "span";
+function OfferTerms({ terms }: { terms: string[] }) {
   return (
-    <Banner className="offer-showcase-banner">
-      <img src={offer.image} alt="" loading={detailed ? "eager" : "lazy"} />
-      <Banner className="offer-showcase-copy">
-        <small>
-          {place.shortName} · {place.branch}
-        </small>
-        <Title className="offer-title">{offer.title}</Title>
-        <strong>خصم {offer.discount}٪</strong>
-        <small className="offer-showcase-days">{offer.daysLabel}</small>
-      </Banner>
-    </Banner>
+    <div className="offer-terms">
+      <h2>الشروط والأحكام</h2>
+      <ul>
+        {terms.map((term) => (
+          <li key={term}>{term}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
-export default function OffersShowcase({ selectedId, onDetails, onChoose }: Props) {
+function LimitedOfferDetails({
+  offer,
+  onChoose,
+}: {
+  offer: LimitedOffer;
+  onChoose: Props["onChooseLimited"];
+}) {
+  const [selectedId, setSelectedId] = useState("");
+  const offerStatus = useOfferStatus();
+  const status = offerStatus(offer);
+  const unitId = offer.unitIds.length === 1 ? offer.unitIds[0] : selectedId;
+  const blocked = unitId ? offerStatus(offer, unitId) : status;
+  return (
+    <article className="offer-showcase-detail limited-offer-detail">
+      <OfferBanner offer={offer} status={status} detailed />
+      <div className="offer-steps">
+        <h2>تفاصيل العرض</h2>
+        <ul>
+          <li>
+            <strong>فترة الإقامة</strong> · {limitedPeriod(offer)}
+          </li>
+          {offer.chooseOne && <li>اختر هدية واحدة في خطوة «الإضافات».</li>}
+          {offer.gifts.map((gift) => (
+            <li key={gift.id}>
+              <strong>
+                {gift.title}
+                {gift.quantity && gift.quantity > 1 ? " × " + formatNumber(gift.quantity) : ""}
+              </strong>
+              {!offer.chooseOne && " مجانًا"}
+              {gift.description && " · " + gift.description}
+              {gift.image && <img className="offer-gift-photo" src={gift.image} loading="lazy" alt="" />}
+            </li>
+          ))}
+          {!status && <li>اضغط «اختيار العرض» ثم حدّد موعد إقامتك.</li>}
+        </ul>
+        {offer.unitIds.length > 1 && (
+          <label className="offer-unit-picker">
+            مكان الإقامة
+            <select value={unitId} onChange={(event) => setSelectedId(event.target.value)}>
+              <option value="">اختر مكان الإقامة</option>
+              {offer.unitIds.map((id) => {
+                const unavailable = offerStatus(offer, id);
+                return (
+                  <option key={id} value={id} disabled={!!unavailable}>
+                    {selectionName(id)}
+                    {unavailable && " · " + unavailable}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+        )}
+        <button
+          type="button"
+          className="primary"
+          disabled={!!blocked || !unitId}
+          onClick={() => onChoose(offer.id, unitId)}
+        >
+          {blocked || "اختيار العرض"}
+        </button>
+      </div>
+      <OfferTerms terms={offerTerms(offer)} />
+    </article>
+  );
+}
+
+export default function OffersShowcase({ selectedId, onDetails, onChoose, onChooseLimited }: Props) {
+  const { offers: campaigns } = useOfferAvailability();
+  const limited = campaigns.find((offer) => offer.id === selectedId);
   const selected = offers.find((offer) => offer.id === selectedId);
-  const [venue, setVenue] = useState<Venue>(selected?.venue ?? "resort");
+  const [venue, setVenue] = useState<Venue>(limited?.venue ?? selected?.venue ?? "resort");
+  if (limited) return <LimitedOfferDetails key={limited.id} offer={limited} onChoose={onChooseLimited} />;
   if (selected)
     return (
       <article className="offer-showcase-detail">
@@ -69,16 +136,10 @@ export default function OffersShowcase({ selectedId, onDetails, onChoose }: Prop
             اختيار العرض
           </button>
         </div>
-        <div className="offer-terms">
-          <h2>الشروط والأحكام</h2>
-          <ul>
-            {selected.terms.map((term) => (
-              <li key={term}>{term}</li>
-            ))}
-          </ul>
-        </div>
+        <OfferTerms terms={selected.terms} />
       </article>
     );
+  const specials = campaigns.filter((offer) => offer.venue === venue);
   const visible = offers.filter((offer) => offer.venue === venue);
   return (
     <>
@@ -99,7 +160,9 @@ export default function OffersShowcase({ selectedId, onDetails, onChoose }: Prop
           );
         })}
       </div>
-      {visible.length === 0 ? (
+      <LimitedOfferRail key={venue} offers={specials} onDetails={onDetails} />
+      {specials.length > 0 && visible.length > 0 && <h2 className="offer-list-title">العروض المتاحة</h2>}
+      {visible.length === 0 && !specials.length ? (
         <div className="empty-state">
           <h2>لا توجد عروض حاليًا</h2>
           <p>تظهر هنا عروض {getProperty(venue)?.shortName} عند توفرها</p>
@@ -108,14 +171,7 @@ export default function OffersShowcase({ selectedId, onDetails, onChoose }: Prop
         <section className="offers-showcase" aria-label="عروض يوم العائلة">
           {visible.map((offer) => (
             <article key={offer.id}>
-              <button type="button" className="offer-banner-button" onClick={() => onDetails(offer.id)}>
-                <span className="offer-showcase-item">
-                  <OfferBanner offer={offer} />
-                  <span className="secondary offer-showcase-more">
-                    مزيد من المعلومات <ChevronLeft size={17} aria-hidden="true" />
-                  </span>
-                </span>
-              </button>
+              <OfferCard offer={offer} onDetails={onDetails} />
             </article>
           ))}
         </section>

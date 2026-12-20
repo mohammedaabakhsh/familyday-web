@@ -87,24 +87,34 @@ async function checkDesktopOffers(page, click) {
     return results.every((faces) => faces.length > 0 && faces.every((face) => face.status === "loaded"));
   });
   assert.ok(loaded, "Tajawal Arabic and Latin fonts");
-  const rects = await tiles.evaluateAll((nodes) =>
-    nodes.map((node) => node.getBoundingClientRect().toJSON()),
-  );
-  assert.equal(rects.length, 6);
-  assert.equal(new Set(rects.map((rect) => rect.top)).size, 2);
-  assert.ok(rects.every((rect) => rect.bottom <= page.viewportSize().height));
+  assert.equal(await tiles.count(), 6);
+  for (const rail of await page.locator(".offer-rail").all()) {
+    const cards = rail.locator(".home-offers-list > button");
+    const rects = await cards.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+    assert.equal(new Set(rects.map((rect) => rect.top)).size, 1);
+    const row = await rail.locator(".home-offers-list").boundingBox();
+    const visible = rects.filter((rect) => rect.left >= row.x && rect.right <= row.x + row.width);
+    assert.equal(visible.length, Math.min(3, rects.length));
+    assert.ok(visible.every((rect) => rect.bottom <= page.viewportSize().height));
+    if (rects.length > 3) {
+      await rail.getByRole("button", { name: "العرض التالي" }).click();
+      assert.ok((await cards.nth(3).boundingBox()).x >= row.x);
+      await rail.getByRole("button", { name: "العرض السابق" }).click();
+    }
+  }
   const search = await page.locator(".home-search-button").boundingBox();
   const browse = await page.locator(".home-browse-all").boundingBox();
   assert.equal(search.y, browse.y);
   await click("العروض");
-  const cards = page.locator(".offer-banner-button");
+  const cards = page.locator(".offers-showcase .offer-banner-button");
   await cards.first().waitFor();
   assert.equal(await cards.count(), 4);
   const layout = await cards.evaluateAll((nodes) =>
     nodes.map((node) => ({
       top: node.getBoundingClientRect().top,
-      fits:
-        node.getBoundingClientRect().bottom <= window.innerHeight && node.scrollWidth <= node.clientWidth + 1,
+      fits: node.scrollHeight <= node.clientHeight + 1 && node.scrollWidth <= node.clientWidth + 1,
     })),
   );
   assert.equal(new Set(layout.map((rect) => rect.top)).size, 2);

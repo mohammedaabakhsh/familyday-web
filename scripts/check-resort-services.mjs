@@ -7,7 +7,7 @@ const vite = await createServer({
   appType: "custom",
   logLevel: "error",
   optimizeDeps: { noDiscovery: true, include: [] },
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, ws: false },
 });
 try {
   const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/booking-addons.ts");
@@ -105,7 +105,6 @@ try {
     eligibleCardOffers("chalet", "2026-12-17", "2026-12-19").map((o) => o.id),
     ["chalet-weekend"],
   );
-  const { matchingResortOffers } = await vite.ssrLoadModule("/app/resort-offers.ts");
   const inventory = {
     connection: "connected",
     stays: [
@@ -120,22 +119,25 @@ try {
   assert.equal(getStayAvailability("1", { ...inventory, connection: "error" }), "unknown");
   assert.equal(getStayAvailability("1", { ...inventory, connection: "not_configured" }), "unknown");
   assert.deepEqual(
-    matchingResortOffers("2026-12-06", "2026-12-07", "1").map((o) => o.id),
+    eligibleCardOffers("1", "2026-12-06", "2026-12-07").map((o) => o.id),
     ["ten-hours", "midweek"],
   );
   assert.deepEqual(
-    matchingResortOffers("2026-12-06", "2026-12-08", "1").map((o) => o.id),
+    eligibleCardOffers("1", "2026-12-06", "2026-12-08").map((o) => o.id),
     ["midweek"],
   );
   assert.deepEqual(
-    matchingResortOffers("2026-12-12", "2026-12-13", "1").map((o) => o.id),
+    eligibleCardOffers("1", "2026-12-12", "2026-12-13").map((o) => o.id),
     ["midweek"],
   );
   assert.deepEqual(
-    matchingResortOffers("2026-12-11", "2026-12-12", "1").map((o) => o.id),
+    eligibleCardOffers("1", "2026-12-11", "2026-12-12").map((o) => o.id),
     ["friday"],
   );
-  assert.deepEqual(matchingResortOffers("2026-12-06", "2026-12-07", "20"), []);
+  assert.deepEqual(
+    eligibleCardOffers("20", "2026-12-06", "2026-12-07").map((o) => o.id),
+    ["stay-midweek"],
+  );
   assert.equal(
     getResortPrice("2026-12-06", "2026-12-07", [], {}, { cabinId: "1", offerId: "midweek" }).total,
     680,
@@ -143,10 +145,10 @@ try {
   assert.equal(calendarNightlyPrice("1", "2026-12-10", "thursday"), 722.5);
   assert.equal(calendarNightlyPrice("1", "2026-12-11", "friday"), 765);
   assert.deepEqual(
-    matchingResortOffers("2026-12-10", "2026-12-11", "1").map((o) => o.id),
+    eligibleCardOffers("1", "2026-12-10", "2026-12-11").map((o) => o.id),
     ["thursday"],
   );
-  assert.deepEqual(matchingResortOffers("2026-12-10", "2026-12-12", "1"), []);
+  assert.deepEqual(eligibleCardOffers("1", "2026-12-10", "2026-12-12"), []);
   assert.equal(stayQuote("20", "2026-12-10", "2026-12-11").amount, afterDiscount(firstRate, 10));
   assert.equal(stayQuote("21", "2026-12-10", "2026-12-11").amount, afterDiscount(secondRate, 10));
   assert.equal(stayQuote("chalet", "2026-12-10", "2026-12-12").amount, 1530);

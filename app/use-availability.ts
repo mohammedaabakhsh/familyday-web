@@ -2,7 +2,13 @@ import { useState, useEffect } from "react";
 import { loadAvailability, type AvailabilityResult } from "./availability";
 const emptyAvailability: AvailabilityResult = { connection: "not_configured", stays: [] };
 
-export function useAvailability(from: string, to: string, cabinId?: string, departureTime = "12:00") {
+export function useAvailability(
+  from: string,
+  to: string,
+  cabinId?: string,
+  departureTime = "12:00",
+  refreshKey?: object,
+) {
   const [inventory, setInventory] = useState<{ key: string; result: AvailabilityResult } | null>(null);
 
   const key = [from, to, cabinId ?? "", departureTime].join("/");
@@ -19,6 +25,6 @@ export function useAvailability(from: string, to: string, cabinId?: string, depa
       .then(update)
       .catch(() => update({ connection: "error", stays: [] }));
     return () => controller.abort();
-  }, [from, to, cabinId, departureTime, key]);
+  }, [from, to, cabinId, departureTime, key, refreshKey]);
   return inventory?.key === key ? inventory.result : emptyAvailability;
 }

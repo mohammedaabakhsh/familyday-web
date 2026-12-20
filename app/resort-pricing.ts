@@ -1,18 +1,24 @@
 import { formatNumber } from "./format";
 import { isDateKey, stayNights } from "./booking-dates";
-import { addonLinePrice, includedUnits } from "./addon-selection";
 import type { BookingAddon } from "./booking-addons";
-import { resortCabins, stayKey } from "./stays";
+import { quoteExtras } from "./offer-gifts";
+import {
+  activeOffers,
+  isLimitedNight,
+  limitedIssue,
+  limitedPeriod,
+  limitedStayAmount,
+  type LimitedOffer,
+} from "./limited-offers";
+import { resortCabins, stays, stayKey } from "./stays";
 import { DEMO_NIGHTLY_RATE, getOtherNightlyRate, otherOffersFor, stayQuote } from "./stay-pricing";
 import {
   EXTENSION_HOURLY_RATE,
-  getResortOffer,
   getOfferIssue,
-  standardOfferTerms,
+  RESORT_OFFERS,
   nextStayDate,
   normalizeExtensionHours,
   offerCheckoutLabel,
-  type ResortOfferId,
 } from "./resort-offers";
 
 // Demo prices for every resort cabin.
@@ -34,21 +40,59 @@ export const nightCountLabel = (nights: number) =>
       ? "ليلتان"
       : `${formatNumber(nights)} ${nights <= 10 ? "ليال" : "ليلة"}`;
 
-export function bookingOffersFor(cabinId: string) {
-  return otherOffersFor(cabinId).map((offer) => ({
-    ...offer,
-    shortStay: false,
-    timeLabel: "4 عصرًا — 12 ظهرًا",
-    terms: standardOfferTerms(offer.daysLabel),
-  }));
+export type BookingPlan = {
+  id: string;
+  title: string;
+  shortStay: boolean;
+  days: number[];
+  daysLabel: string;
+  timeLabel: string;
+  discount: number;
+  limited?: LimitedOffer;
+};
+
+const timeLabel = "4 عصرًا — 12 ظهرًا";
+const standardPlans = new Map(
+  stays
+    .map(stayKey)
+    .map((id) => [
+      id,
+      Object.hasOwn(RESORT_RATES, id)
+        ? RESORT_OFFERS
+        : otherOffersFor(id).map((plan) => ({ ...plan, shortStay: false, timeLabel })),
+    ]),
+);
+
+// A single list controls the date picker, draft recovery, search and final price.
+export function plansForUnit(cabinId: string, now?: Date): BookingPlan[] {
+  const limitedPlans = activeOffers(now)
+    .filter((entry) => entry.unitIds.includes(cabinId))
+    .map((limited) => ({
+      limited,
+      id: limited.id,
+      title: limited.title,
+      shortStay: false,
+      discount: 0,
+      days: limited.days ?? [0, 1, 2, 3, 4, 5, 6],
+      daysLabel: limitedPeriod(limited),
+      timeLabel,
+    }));
+  return [...limitedPlans, ...(standardPlans.get(cabinId) ?? [])];
+}
+
+export function bookingPlanIssue(plan: BookingPlan, from: string, to: string) {
+  return plan.limited ? limitedIssue(plan.limited, from, to) : getOfferIssue(plan, from, to);
 }
 
 export type ResortPriceContext = {
   cabinId?: string;
-  offerId?: ResortOfferId | null;
+  offerId?: string | null;
   otherOfferId?: string | null;
   extensionHours?: number;
+  giftId?: string | null;
+  now?: Date;
 };
+
 export function getResortPrice(
   from: string,
   to: string,
@@ -58,69 +102,81 @@ export function getResortPrice(
 ) {
   const nights = stayNights(from, to);
   if (!nights) return null;
-  const extras = addons.filter(
-    (addon) => !addon.requiresGroup || addons.some((parent) => parent.variantGroup === addon.requiresGroup),
-  );
-  const included = includedUnits(extras, quantities);
-  const unpriced = extras.filter((addon) => addon.price === undefined).map((addon) => addon.title);
-  const extrasAmount = extras.reduce(
-    (sum, addon) => sum + (addonLinePrice(addon, quantities, included) ?? 0),
-    0,
-  );
-  const requestedOffer =
-    getResortOffer(context.offerId, context.cabinId) ??
-    (context.cabinId && context.otherOfferId
-      ? (bookingOffersFor(context.cabinId).find((plan) => plan.id === context.otherOfferId) ?? null)
-      : null);
-  const offerIssue = getOfferIssue(requestedOffer, from, to);
-  const offer = offerIssue ? null : requestedOffer;
-  const nightlyRate = getNightlyRate(context.cabinId);
+  const { cabinId, giftId } = context;
+  const planId = context.otherOfferId ?? context.offerId;
+  const requested =
+    cabinId && planId ? plansForUnit(cabinId, context.now).find((plan) => plan.id === planId) : undefined;
+  const offerIssue = requested
+    ? bookingPlanIssue(requested, from, to)
+    : planId?.startsWith("limited-")
+      ? "انتهى العرض أو لم يعد متاحًا لهذا المكان. اختر عرضًا آخر أو تابع دون عرض."
+      : null;
+  const offer = offerIssue ? null : (requested ?? null);
+  const extras = quoteExtras(offer?.limited, giftId, addons, quantities);
+  const nightlyRate = getNightlyRate(cabinId);
   const baseStayAmount = nightlyRate === null ? null : (Math.round(nightlyRate * 100) * nights) / 100;
-  // null explicitly selects the base rate. Only callers omitting otherOfferId
-  // request the legacy automatic estimate for a non-resort venue.
   let savings = 0;
-  if (offer && baseStayAmount !== null) {
+  if (offer?.limited && nightlyRate !== null && baseStayAmount !== null) {
+    savings =
+      Math.round((baseStayAmount - limitedStayAmount(offer.limited, nightlyRate, nights)) * 100) / 100;
+  } else if (offer && baseStayAmount !== null) {
     savings = Math.round(baseStayAmount * offer.discount) / 100;
   } else if (
-    context.cabinId &&
+    cabinId &&
     context.otherOfferId === undefined &&
-    !Object.hasOwn(RESORT_RATES, context.cabinId)
+    context.offerId !== null &&
+    !offerIssue &&
+    !Object.hasOwn(RESORT_RATES, cabinId)
   ) {
-    savings = stayQuote(context.cabinId, from, to)?.savings ?? 0;
+    // Legacy estimates omit the plan. An explicit null always means base price.
+    savings = stayQuote(cabinId, from, to)?.savings ?? 0;
   }
   const extensionHours = offer?.shortStay ? normalizeExtensionHours(context.extensionHours ?? 0) : 0;
   const extensionAmount = extensionHours * EXTENSION_HOURLY_RATE;
   const stayAmount =
     baseStayAmount === null ? null : Math.round((baseStayAmount - savings + extensionAmount) * 100) / 100;
   return {
+    ...extras,
     nightlyRate,
     nights,
     baseStayAmount,
     savings,
     stayAmount,
-    extrasAmount,
     extensionHours,
     extensionAmount,
     offer,
     offerIssue,
     checkoutLabel: offerCheckoutLabel(offer, extensionHours),
-    total: stayAmount === null ? null : Math.round((stayAmount + extrasAmount) * 100) / 100,
-    unpriced,
-    hasExtras: extras.length > 0,
-    preview: !!context.cabinId && getOtherNightlyRate(context.cabinId) !== null,
+    total: stayAmount === null ? null : Math.round((stayAmount + extras.extrasAmount) * 100) / 100,
+    preview: !!cabinId && getOtherNightlyRate(cabinId) !== null,
   };
 }
 
 export type ResortPrice = NonNullable<ReturnType<typeof getResortPrice>>;
 
-// One-night estimates use the same quote logic as the final booking summary.
+// Only show a free or reduced second night next to its selected paid night.
+// A flat discount applies once, to arrival, never to each night in the range.
 export function calendarNightlyPrice(
   cabinId: string,
   date: string,
-  offerId?: ResortOfferId | null,
+  offerId?: string | null,
   otherOfferId?: string | null,
+  arrival?: string,
 ): number | null {
   if (!isDateKey(date)) return null;
+  if (offerId) {
+    const { limited } = plansForUnit(cabinId).find((plan) => plan.id === offerId) ?? {};
+    if (limited) {
+      const base = getNightlyRate(cabinId);
+      if (base === null || !isLimitedNight(limited, date)) return base;
+      if (limited.deal?.type === "second-night") {
+        if (!arrival || nextStayDate(arrival) !== date || !isLimitedNight(limited, arrival)) return base;
+        return Math.round((limitedStayAmount(limited, base, 2) - base) * 100) / 100;
+      }
+      if (limited.deal?.type === "amount" && arrival && arrival !== date) return base;
+      return limitedStayAmount(limited, base, 1);
+    }
+  }
   return (
     getResortPrice(date, nextStayDate(date), [], {}, { cabinId, offerId, otherOfferId })?.stayAmount ?? null
   );

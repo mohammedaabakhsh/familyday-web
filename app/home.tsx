@@ -1,4 +1,4 @@
-import type { ReactNode, FocusEvent } from "react";
+import type { ReactNode } from "react";
 import {
   Bell,
   Gift,
@@ -21,6 +21,8 @@ import {
 } from "@/components/ui/sheet";
 import { LOYALTY_CARD_URL } from "./account-pages";
 import { RESORT_OFFERS } from "./resort-offers";
+import { LimitedOfferRail, OfferRail, revealTile } from "./offer-cards";
+import { useOfferAvailability } from "./offer-availability";
 import { OTHER_OFFERS } from "./stay-pricing";
 import { PROPERTIES } from "./property-catalog";
 import { selectionName } from "./stays";
@@ -382,10 +384,6 @@ export function HomeHeader({
   );
 }
 
-function revealTile(event: FocusEvent<HTMLElement>) {
-  if (event.target.matches(":focus-visible"))
-    event.target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
-}
 export function HomeContent({
   from,
   to,
@@ -405,6 +403,7 @@ export function HomeContent({
   onOffer: (id: string) => void;
   openDirectory: (screen: "offers" | "services", id?: string) => void;
 }) {
+  const { offers } = useOfferAvailability();
   const hasDates = !!from && !!to;
   return (
     <>
@@ -442,33 +441,30 @@ export function HomeContent({
         </button>
       </section>
       <div className="home-discover">
-        <section className="home-discover-section">
-          <div className="section-heading">
-            <h2>عروض مميزة لك</h2>
-            <button className="text-button" onClick={() => openDirectory("offers")}>
-              عرض الكل <ChevronLeft size={16} />
+        <LimitedOfferRail offers={offers} onDetails={onOffer} />
+        <OfferRail
+          className="featured-offers-list"
+          title="عروض مميزة لك"
+          onShowAll={() => openDirectory("offers")}
+        >
+          {HOME_OFFERS.map((offer) => (
+            <button
+              key={offer.id}
+              type="button"
+              className="home-offer-tile"
+              onClick={() => onOffer(offer.id)}
+            >
+              <img src={offer.image} alt="" loading="lazy" />
+              <span>
+                <small>
+                  {offer.label} · {offer.daysLabel}
+                </small>
+                <strong>{offer.title}</strong>
+                <b>خصم {offer.discount}٪</b>
+              </span>
             </button>
-          </div>
-          <div className="home-offers-list" onFocusCapture={revealTile} aria-label="عروض مميزة لك">
-            {HOME_OFFERS.map((offer) => (
-              <button
-                key={offer.id}
-                type="button"
-                className="home-offer-tile"
-                onClick={() => onOffer(offer.id)}
-              >
-                <img src={offer.image} alt="" loading="lazy" />
-                <span>
-                  <small>
-                    {offer.label} · {offer.daysLabel}
-                  </small>
-                  <strong>{offer.title}</strong>
-                  <b>خصم {offer.discount}٪</b>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+          ))}
+        </OfferRail>
         <section className="home-discover-section">
           <div className="section-heading">
             <h2>تجارب يوم العائلة</h2>

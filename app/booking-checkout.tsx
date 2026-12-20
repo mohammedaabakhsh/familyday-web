@@ -4,13 +4,9 @@ import { Dialog, DialogContent, DialogTitle, DialogClose, DialogTrigger } from "
 import { LoginMethods } from "./account-access";
 import type { DateField } from "./booking-navigation";
 import { driverRoom, getAllowedAddons } from "./booking-addons";
-import {
-  addonLinePrice,
-  addonQuantity,
-  changeAddon,
-  includedUnits,
-  type AddonSelection,
-} from "./addon-selection";
+import { addonLinePrice, addonQuantity, changeAddon, type AddonSelection } from "./addon-selection";
+import { OfferGiftList } from "./offer-gift-list";
+import { chooseOfferGift, offerCatalog } from "./offer-gifts";
 import { getProperty } from "./property-catalog";
 import { selectedStay, selectionName } from "./stays";
 import { capacity } from "./stay-summary";
@@ -29,6 +25,7 @@ type Props = {
   from: string;
   to: string;
   priceContext: ResortPriceContext;
+  onGiftChange: (giftId: string) => void;
   stayPolicy: { question: string; answer: string }[];
   onChangeStay: () => void;
   onChangeExtras: () => void;
@@ -43,6 +40,7 @@ export function BookingCheckout({
   from,
   to,
   priceContext,
+  onGiftChange,
   stayPolicy,
   onChangeStay,
   onChangeExtras,
@@ -52,18 +50,31 @@ export function BookingCheckout({
   const selected = selectedStay(selectedKey);
   const selectedPlace = getProperty(selected.property)!;
   const selectedName = selectionName(selectedKey);
-  const hasDates = !!from && !!to;
   const { ids: addons, quantities: addonQuantities } = extras;
-  const allowed = getAllowedAddons(selectedPlace.id, selectedKey);
-  const selectedServices = allowed.filter((item) => addons.includes(item.id));
-  const covered = includedUnits(selectedServices, addonQuantities);
-  const extrasSubtotal = selectedServices.reduce(
-    (sum, item) => sum + (addonLinePrice(item, addonQuantities, covered) ?? 0),
-    0,
-  );
-  const resortTotalPrice = getResortPrice(from, to, selectedServices, addonQuantities, priceContext);
-  const reviewTotal = resortTotalPrice?.total ?? null;
-  const reviewPartial = selectedServices.some((item) => item.price === undefined);
+  const requested = getAllowedAddons(selectedPlace.id).filter((item) => addons.includes(item.id));
+  const resortTotalPrice = getResortPrice(from, to, requested, addonQuantities, priceContext);
+  if (!resortTotalPrice) return null;
+  const {
+    selectedServices,
+    granted,
+    covered,
+    gifts,
+    total: reviewTotal,
+    extrasAmount: extrasSubtotal,
+  } = resortTotalPrice;
+  const offer = resortTotalPrice.offer?.limited;
+  const allowed = getAllowedAddons(selectedPlace.id, offer?.companionId ? "both" : selectedKey);
+  const reviewPartial = resortTotalPrice.unpriced.length > 0;
+  const choice =
+    offer?.chooseOne && gifts.length
+      ? {
+          selectedId: gifts[0].id,
+          onSelect: (id: string) => {
+            setExtras((current) => chooseOfferGift(current, offer, priceContext.giftId, id));
+            onGiftChange(id);
+          },
+        }
+      : undefined;
   const dates = (
     <div className="date-fields">
       <button onClick={() => openDates("arrival")} aria-label="اختيار تاريخ الوصول">
@@ -76,7 +87,7 @@ export function BookingCheckout({
       <button onClick={() => openDates("departure")} aria-label="اختيار تاريخ المغادرة">
         <CalendarDays size={21} />
         <span>
-          <small>{`الخروج · ${resortTotalPrice?.checkoutLabel ?? "12 ظهرًا"}`}</small>
+          <small>{`الخروج · ${resortTotalPrice.checkoutLabel}`}</small>
           <strong>{label(to)}</strong>
         </span>
       </button>
@@ -93,6 +104,9 @@ export function BookingCheckout({
           </small>
         )}
         <h2>{selectedName}</h2>
+        {offer?.companionId && (
+          <strong className="companion-stay">{selectionName(offer.companionId)} مجانًا لنفس الموعد</strong>
+        )}
         {screen === "review" && selectedPlace.id === "resort" && (
           <button className="text-button" onClick={onChangeStay}>
             تعديل الكوخ
@@ -101,7 +115,7 @@ export function BookingCheckout({
         {screen === "addons" && (
           <button onClick={() => openDates()} aria-label="تعديل موعد الإقامة">
             <CalendarDays size={16} />
-            {hasDates ? `${label(from)} — ${label(to)}` : "تحديد موعد الإقامة"}
+            {label(from)} — {label(to)}
           </button>
         )}
       </div>
@@ -111,11 +125,13 @@ export function BookingCheckout({
     return (
       <>
         {summary}
+        <OfferGiftList gifts={choice && offer ? offer.gifts : gifts} choice={choice} />
         <h2 className="addons-page-title">أضف إلى إقامتك</h2>
         <p className="addons-intro">اختر ما يناسب إقامتك، أو تابع بدون إضافات</p>
         <BookingExtras
           venue={selectedPlace}
-          catalog={allowed}
+          catalog={offerCatalog(allowed, offer, granted)}
+          granted={granted}
           selected={selectedServices}
           covered={covered}
           selection={extras}
@@ -136,7 +152,7 @@ export function BookingCheckout({
             </div>
           )}
           <button className="primary" onClick={review}>
-            {selectedServices.length ? "مراجعة الحجز" : "متابعة بدون إضافات"}
+            {resortTotalPrice.hasExtras ? "مراجعة الحجز" : "متابعة بدون إضافات"}
           </button>
         </div>
       </>
@@ -172,6 +188,7 @@ export function BookingCheckout({
               تعديل الإضافات
             </button>
           </div>
+          <OfferGiftList gifts={gifts} />
           {selectedServices.length ? (
             <ul className="addon-list">
               {selectedServices.map((item) => {
@@ -202,7 +219,7 @@ export function BookingCheckout({
                       type="button"
                       className="review-remove"
                       aria-label={"حذف " + item.title}
-                      onClick={() => setExtras((previous) => changeAddon(previous, item, 0))}
+                      onClick={() => setExtras((previous) => changeAddon(previous, item, 0, granted))}
                     >
                       حذف
                     </button>
@@ -210,12 +227,12 @@ export function BookingCheckout({
                 );
               })}
             </ul>
-          ) : (
+          ) : !gifts.length ? (
             <p role="status">دون إضافات</p>
-          )}
+          ) : null}
         </section>
       </div>
-      {resortTotalPrice && <ResortPriceSummary price={resortTotalPrice} />}
+      <ResortPriceSummary price={resortTotalPrice} />
       <details className="review-panel policy-preview">
         <summary>معلومات الإقامة والسياسات</summary>
         {stayPolicy.map((p) => (

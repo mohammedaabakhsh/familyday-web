@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import { createServer } from "vite";
+
+const vite = await createServer({
+  configFile: false,
+  appType: "custom",
+  optimizeDeps: { noDiscovery: true, include: [] },
+  server: { middlewareMode: true, hmr: false, ws: false },
+});
+
+try {
+  const { offerInventoryStatus, jointCalendar } = await vite.ssrLoadModule("/app/offer-availability.tsx");
+  const start = "2026-12-31";
+  const end = "2027-01-01";
+  const offer = { unitIds: ["20", "21"], start, end };
+  const reserved = () => "unavailable";
+  const free = () => "available";
+  const read = (unit, night) => (unit === "20" && night === end ? "unknown" : "unavailable");
+  assert.equal(offerInventoryStatus(offer, start, reserved), "unavailable");
+  assert.equal(offerInventoryStatus(offer, start, read), "unknown");
+  assert.equal(offerInventoryStatus(offer, start, read, "21"), "unavailable");
+  const afterCancellation = (unit, night) => (read(unit, night) === "unknown" ? "available" : "unavailable");
+  assert.equal(offerInventoryStatus(offer, start, afterCancellation), "available");
+  assert.equal(
+    offerInventoryStatus(offer, end, (_, date) => (date === start ? "available" : "unavailable")),
+    "unavailable",
+  );
+
+  const both = { ...offer, unitIds: ["20"], companionId: "21" };
+  const split = (unit, night) => ((unit === "20") === (night === start) ? "available" : "unavailable");
+  assert.equal(offerInventoryStatus(both, start, split), "unavailable");
+  assert.equal(offerInventoryStatus(both, start, free), "available");
+  assert.equal(
+    offerInventoryStatus(both, start, (unit) => (unit === "20" ? "available" : "unknown")),
+    "unknown",
+  );
+  const pair = { ...offer, deal: { type: "second-night", percent: 100 } };
+  assert.equal(offerInventoryStatus(pair, start, split), "unavailable");
+  assert.equal(offerInventoryStatus(pair, start, free), "available");
+  assert.equal(offerInventoryStatus(pair, end, free), "elapsed");
+  assert.equal(
+    offerInventoryStatus(pair, start, (_, night) => (night === end ? "unknown" : "available")),
+    "unknown",
+  );
+  // Two available nights separated by an ineligible weekday cannot be joined.
+  const nonAdjacent = { ...pair, end: "2027-01-03", days: [4, 6, 0] };
+  assert.equal(
+    offerInventoryStatus(nonAdjacent, start, (_, night) =>
+      night === nonAdjacent.end ? "unavailable" : "available",
+    ),
+    "unavailable",
+  );
+  const calendar = (...days) => ({
+    connection: "connected",
+    days: days.map(([date, status]) => ({ date, status })),
+  });
+  assert.deepEqual(
+    jointCalendar(calendar([start, "available"], [end, "available"]), calendar([end, "unavailable"])),
+    calendar([start, "unknown"], [end, "unavailable"]),
+  );
+  assert.deepEqual(
+    jointCalendar({ connection: "error", days: [] }, calendar([start, "available"], [end, "unavailable"])),
+    calendar([start, "unknown"], [end, "unavailable"]),
+  );
+  const { LIMITED_OFFERS, activeOffers, limitedIssue, limitedStayAmount } =
+    await vite.ssrLoadModule("/app/limited-offers.ts");
+  const { getResortPrice } = await vite.ssrLoadModule("/app/resort-pricing.ts");
+  const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/booking-addons.ts");
+  const { selectedStay } = await vite.ssrLoadModule("/app/stays.ts");
+  const { readBookingDraft } = await vite.ssrLoadModule("/app/booking-draft.ts");
+  const { quoteExtras } = await vite.ssrLoadModule("/app/offer-gifts.ts");
+  const { isDateKey } = await vite.ssrLoadModule("/app/booking-dates.ts");
+  const ids = new Set();
+  for (const campaign of LIMITED_OFFERS) {
+    assert.ok(campaign.id.startsWith("limited-") && !ids.has(campaign.id), campaign.id);
+    ids.add(campaign.id);
+    assert.ok(isDateKey(campaign.start) && isDateKey(campaign.end) && campaign.end >= campaign.start);
+    assert.ok(!campaign.chooseOne || campaign.gifts.length >= 2);
+    assert.ok(campaign.unitIds.length && !campaign.unitIds.includes(campaign.companionId));
+    assert.equal(new Set(campaign.gifts.map((gift) => gift.id)).size, campaign.gifts.length);
+    for (const unit of campaign.unitIds) {
+      assert.equal(selectedStay(unit).property, campaign.venue);
+      const allowed = getAllowedAddons(campaign.venue, campaign.companionId ? "both" : unit);
+      for (const gift of campaign.gifts) {
+        assert.ok(gift.title && Number.isInteger(gift.quantity ?? 1) && (gift.quantity ?? 1) > 0);
+        if (gift.serviceId)
+          assert.ok(
+            allowed.some((item) => item.id === gift.serviceId),
+            gift.serviceId,
+          );
+      }
+      for (const [id, rate] of Object.entries(campaign.servicePrices ?? {})) {
+        assert.ok(rate >= 0 && rate < allowed.find((item) => item.id === id)?.price, id);
+      }
+    }
+  }
+  const now = new Date("2026-12-21T00:00:00+03:00");
+  assert.equal(activeOffers(new Date(+now - 1)).length, 0);
+  assert.equal(activeOffers(now).length, 15);
+  assert.equal(activeOffers(new Date("2027-01-11T23:59:59.999+03:00")).length, 15);
+  assert.equal(activeOffers(new Date("2027-01-12T00:00:00+03:00")).length, 0);
+  const price = (id, to = "2026-12-22", changes = {}) =>
+    getResortPrice(
+      "2026-12-21",
+      to,
+      [],
+      {},
+      {
+        cabinId: id,
+        offerId: "limited-" + id,
+        now,
+        ...changes,
+      },
+    );
+  assert.equal(price("2", "2026-12-24").total, 1197);
+  assert.equal(price("2", "2026-12-24").gifts.length, 1);
+  assert.equal(price("4", "2026-12-24").savings, 150);
+  assert.equal(price("5", "2026-12-23").total, 1275);
+  assert.equal(price("chalet", "2026-12-23").total, 850);
+  assert.ok(price("chalet").offerIssue);
+  assert.ok(price("chalet", "2026-12-24").offerIssue);
+  assert.ok(price("2", "2027-01-13").offerIssue);
+  assert.ok(price("1", undefined, { offerId: "limited-2" }).offerIssue);
+  assert.ok(price("1", undefined, { now: new Date("2027-01-12T00:00:00+03:00") }).offerIssue);
+  const promo = price("1").offer.limited;
+  assert.equal(limitedIssue(promo, "2027-01-11", "2027-01-12"), null);
+  assert.equal(limitedStayAmount({ ...promo, deal: { type: "amount", amount: 950 } }, 850, 1), 0);
+  const slides = BOOKING_ADDONS.filter((item) => item.id === "water-game");
+  assert.equal(
+    quoteExtras({ gifts: [], servicePrices: { "water-game": 0 } }, null, slides, {}).extrasAmount,
+    0,
+  );
+  assert.equal(quoteExtras(price("21").offer.limited, null, slides, {}).extrasAmount, 150);
+  assert.equal(quoteExtras(price("20").offer.limited, null, slides, {}).extrasAmount, 450);
+  const draft = JSON.stringify({
+    version: 1,
+    savedAt: +now,
+    selectedKey: "20",
+    offerCabinId: "20",
+    planId: "limited-20",
+    from: "2026-12-21",
+    to: "2026-12-22",
+    addons: ["water-game"],
+  });
+  assert.deepEqual(readBookingDraft(draft, "2026-12-21", +now).addons, ["water-game"]);
+  console.log("Passed campaign schedules, gifts, prices, availability, cancellation and paired stays.");
+} finally {
+  await vite.close();
+}

@@ -66,7 +66,7 @@ export default function SeatingAddons({ items, selected, onChoose }: Props) {
                   <span className="seating-capacity-line">{guestCount(people)}</span>
                   <p>{option.description}</p>
                   <div className="seating-option-bottom">
-                    <ServicePrice amount={option.price} />
+                    <ServicePrice amount={option.price} original={option.originalPrice} />
                     <button
                       type="button"
                       className={"extra-add" + (active ? " selected" : "")}
@@ -88,7 +88,7 @@ export default function SeatingAddons({ items, selected, onChoose }: Props) {
             <span>
               <small className="seating-optional-label">{seatingExtrasLabel}</small>
               <strong>{cake.title}</strong>
-              <ServicePrice amount={cake.price} />
+              <ServicePrice amount={cake.price} original={cake.originalPrice} />
             </span>
             <button
               type="button"

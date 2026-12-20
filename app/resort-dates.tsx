@@ -3,16 +3,23 @@
 import { formatNumber, dateLabel } from "./format";
 import { useEffect, useState } from "react";
 import { CalendarDays, Tag, X } from "lucide-react";
+import { addDays } from "date-fns";
 import { arSA } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
 import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose } from "@/components/ui/sheet";
-import { bookingOffersFor, calendarNightlyPrice, getResortPrice, nightCountLabel } from "./resort-pricing";
+import {
+  plansForUnit,
+  calendarNightlyPrice,
+  getResortPrice,
+  nightCountLabel,
+  type BookingPlan,
+} from "./resort-pricing";
+import { isLimitedNight, offerBenefit, offerHeadline, requiredNights } from "./limited-offers";
+import { useOfferAvailability, useOfferCalendar } from "./offer-availability";
 import {
   EXTENSION_HOURLY_RATE,
   MAX_EXTENSION_HOURS,
-  RESORT_OFFERS,
-  getResortOffer,
   isOfferDay,
   nextStayDate,
   normalizeExtensionHours,
@@ -21,15 +28,7 @@ import {
 import { ResortPriceAction } from "./resort-price";
 import { dateKey, parseDate, pickNightlyDate, todayInJeddah } from "./booking-dates";
 import type { DateField } from "./booking-navigation";
-import {
-  loadAvailability,
-  loadCabinCalendar,
-  getStayAvailability,
-  type AvailabilityResult,
-  type CabinCalendarResult,
-} from "./availability";
-
-const emptyCalendar: CabinCalendarResult = { connection: "not_configured", days: [] };
+import { loadAvailability, getStayAvailability, type StayAvailability } from "./availability";
 
 type Props = {
   cabinId: string;
@@ -43,19 +42,22 @@ type Props = {
   onConfirm: (from: string, to: string, offerId: string | null, extensionHours: number) => void;
 };
 
-type BookingOffer = (typeof RESORT_OFFERS)[number] | ReturnType<typeof bookingOffersFor>[number];
-
 function OfferPicker({
+  cabinId,
   plans,
   offer,
   onSelect,
 }: {
-  plans: BookingOffer[];
-  offer: BookingOffer | null;
-  onSelect: (plan: BookingOffer | null) => boolean;
+  cabinId: string;
+  plans: BookingPlan[];
+  offer: BookingPlan | null;
+  onSelect: (plan: BookingPlan | null) => boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const choose = (plan: BookingOffer | null) => {
+  const { isSoldOut, hasDates } = useOfferAvailability();
+  const singleLimitedPlan = plans.filter((plan) => plan.limited).length === 1;
+  const title = (plan: BookingPlan) => (plan.limited && singleLimitedPlan ? "عرض لفترة محدودة" : plan.title);
+  const choose = (plan: BookingPlan | null) => {
     if (onSelect(plan)) setOpen(false);
   };
   return (
@@ -67,8 +69,11 @@ function OfferPicker({
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <Tag size={18} />
-        استعراض العروض{offer && <small>· {offer.title}</small>}
+        <span>
+          <Tag size={18} />
+          استعراض العروض
+        </span>
+        {offer && <small>· {title(offer)}</small>}
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="pilot-offers-sheet" showCloseButton={false} dir="rtl">
@@ -81,24 +86,33 @@ function OfferPicker({
           <SheetTitle>العروض المتاحة</SheetTitle>
           <SheetDescription>اختر عرضًا لمعاينة الأسعار</SheetDescription>
           <div className="pilot-offers-content">
-            {plans.map((plan) => (
-              <button
-                key={plan.id}
-                type="button"
-                className="pilot-offer-card"
-                aria-pressed={offer?.id === plan.id}
-                onClick={() => choose(plan)}
-              >
-                <span>
-                  <strong>{plan.title}</strong>
-                  <b>خصم {plan.discount}٪</b>
-                </span>
-                <small>
-                  {plan.daysLabel} · {plan.timeLabel}
-                </small>
-                {plan.shortStay && <small>إقامة واحدة · تمديد اختياري حسب التوفر</small>}
-              </button>
-            ))}
+            {plans.map((plan) => {
+              const limited = plan.limited;
+              const unavailable =
+                limited &&
+                (!hasDates(limited) ? "انتهت المواعيد" : isSoldOut(limited, cabinId) ? "تم الحجز" : null);
+              return (
+                <button
+                  key={plan.id}
+                  type="button"
+                  className="pilot-offer-card"
+                  data-limited-offer={limited?.id}
+                  disabled={!!unavailable}
+                  aria-pressed={offer?.id === plan.id}
+                  onClick={() => choose(plan)}
+                >
+                  <span>
+                    <strong>{title(plan)}</strong>
+                    <b>{unavailable ?? (limited ? offerHeadline(limited) : `خصم ${plan.discount}٪`)}</b>
+                  </span>
+                  <small>
+                    {plan.daysLabel} · {plan.timeLabel}
+                  </small>
+                  {limited && <small>{offerBenefit(limited)}</small>}
+                  {plan.shortStay && <small>إقامة واحدة · تمديد اختياري حسب التوفر</small>}
+                </button>
+              );
+            })}
             <button
               type="button"
               className="pilot-offer-card"
@@ -117,50 +131,67 @@ function OfferPicker({
   );
 }
 
-function shortRange(arrival?: Date): DateRange | undefined {
-  return arrival ? { from: arrival, to: parseDate(nextStayDate(dateKey(arrival))) } : undefined;
+function fixedDuration(plan: BookingPlan | null) {
+  if (plan?.shortStay) return 1;
+  if (!plan?.limited) return 0;
+  const nights = requiredNights(plan.limited);
+  return nights > 1 ? nights : 0;
 }
 
-function useCabinCalendar(cabinId: string, month: Date) {
-  const monthKey = dateKey(new Date(month.getFullYear(), month.getMonth(), 1));
-  const key = `${cabinId}:${monthKey}`;
-  const [calendar, setCalendar] = useState<{ key: string; result: CabinCalendarResult } | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    loadCabinCalendar({ cabinId, month: monthKey }, controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setCalendar({ key, result });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setCalendar({ key, result: { connection: "error", days: [] } });
-      });
-    return () => controller.abort();
-  }, [cabinId, monthKey, key]);
-  return calendar?.key === key ? calendar.result : emptyCalendar;
+function fixedRange(day: Date, nights: number): DateRange {
+  return { from: day, to: addDays(day, nights) };
 }
 
+function canStartOn(day: Date, plan: BookingPlan | null) {
+  if (!plan?.limited) return !plan?.shortStay || isOfferDay(day, undefined, plan);
+  for (let offset = 0; offset < requiredNights(plan.limited); offset++) {
+    if (!isLimitedNight(plan.limited, dateKey(addDays(day, offset)))) return false;
+  }
+  return true;
+}
+
+// The booking must cover the same nights in every included unit. A missing
+// inventory response must not turn a paired booking into a single-unit one.
 function useRangeAvailability(
   cabinId: string,
   arrival: string,
   departure: string,
   departureTime: string,
   enabled: boolean,
+  companionId?: string,
 ) {
-  const [check, setCheck] = useState<{ key: string; result: AvailabilityResult } | null>(null);
-  const key = `${cabinId}:${arrival}:${departure}:${departureTime}`;
+  type RangeStatus = "available" | "unavailable" | "not_configured" | "error";
+  const { inventory } = useOfferAvailability();
+  const [check, setCheck] = useState<{
+    key: string;
+    status: RangeStatus;
+    inventory: typeof inventory;
+  } | null>(null);
+  const key = [cabinId, companionId, arrival, departure, departureTime].join(":");
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    loadAvailability({ arrival, departure, cabinId, arrivalTime: "16:00", departureTime }, controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setCheck({ key, result });
+    const units = companionId ? [cabinId, companionId] : [cabinId];
+    const update = (status: RangeStatus) => {
+      if (!controller.signal.aborted) setCheck({ key, status, inventory });
+    };
+    const checkUnit = async (id: string) => {
+      const result = await loadAvailability(
+        { arrival, departure, cabinId: id, arrivalTime: "16:00", departureTime },
+        controller.signal,
+      );
+      return result.connection === "connected" ? getStayAvailability(id, result) : result.connection;
+    };
+    Promise.all(units.map(checkUnit))
+      .then((states) => {
+        if (states.includes("unavailable")) update("unavailable");
+        else if (states.every((state) => state === "not_configured")) update("not_configured");
+        else update(states.every((state) => state === "available") ? "available" : "error");
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setCheck({ key, result: { connection: "error", stays: [] } });
-      });
+      .catch(() => update("error"));
     return () => controller.abort();
-  }, [enabled, arrival, departure, departureTime, cabinId, key]);
-  return enabled && check?.key === key ? check.result : null;
+  }, [enabled, arrival, departure, departureTime, cabinId, companionId, key, inventory]);
+  return enabled && check?.key === key && check.inventory === inventory ? check.status : null;
 }
 
 // Reopening the calendar starts a fresh draft, including when the review field changes.
@@ -189,44 +220,58 @@ function DateSelection({
 }: Props) {
   const today = todayInJeddah();
   const todayKey = dateKey(today);
-  const otherPlans = bookingOffersFor(cabinId);
-  const plans = otherPlans.length ? otherPlans : RESORT_OFFERS;
-  const [offer, setOffer] = useState<BookingOffer | null>(
-    () => plans.find((plan) => plan.id === offerId) ?? null,
-  );
+  const plans = plansForUnit(cabinId);
+  const [planId, setPlanId] = useState(offerId);
+  const offer = plans.find((plan) => plan.id === planId) ?? null;
+  const limited = offer?.limited;
+  const { isSoldOut, read, hasDates } = useOfferAvailability();
+  const closed = limited && !hasDates(limited);
+  const soldOut = limited && isSoldOut(limited, cabinId);
+  const duration = fixedDuration(offer);
+  const companionId = limited?.companionId;
   const [extraHours, setExtraHours] = useState(() =>
     offer?.shortStay ? normalizeExtensionHours(extensionHours) : 0,
   );
   const [range, setRange] = useState<DateRange | undefined>(() => {
     if (!from || from < todayKey) return undefined;
     const arrival = parseDate(from);
-    if (offer?.shortStay) return isOfferDay(arrival, undefined, offer) ? shortRange(arrival) : undefined;
+    if (!canStartOn(arrival, offer)) return undefined;
+    if (duration) return fixedRange(arrival, duration);
     return to > from ? { from: arrival, to: parseDate(to) } : undefined;
   });
   const [editing, setEditing] = useState<DateField | null>(() =>
-    initialField === "departure" && (!range?.from || offer?.shortStay) ? "arrival" : (initialField ?? null),
+    initialField === "departure" && (!range?.from || duration) ? "arrival" : (initialField ?? null),
   );
-  const [month, setMonth] = useState(() => (editing === "departure" ? range?.to : range?.from) ?? today);
+  const [month, setMonth] = useState(
+    () =>
+      (editing === "departure" ? range?.to : range?.from) ??
+      (limited && limited.start > todayKey ? parseDate(limited.start) : today),
+  );
   const arrival = range?.from ? dateKey(range.from) : "";
   const departure = range?.to ? dateKey(range.to) : "";
   const complete = arrival >= todayKey && departure > arrival;
 
-  function selectOffer(next: BookingOffer | null) {
-    if (next?.id === offer?.id) return true;
-    if (next?.shortStay) {
+  function selectOffer(next: BookingPlan | null) {
+    if ((next?.id ?? null) === planId) return true;
+    const nights = fixedDuration(next);
+    const day = range?.from;
+    if (next?.limited && (!day || !canStartOn(day, next))) {
+      setEditing(null);
+      setRange(undefined);
+      setMonth(next.limited.start > todayKey ? parseDate(next.limited.start) : today);
+    } else if (nights) {
       if (
+        next?.shortStay &&
         complete &&
         departure !== nextStayDate(arrival) &&
         !window.confirm("عرض 10 ساعات لإقامة واحدة. هل تريد تغيير مدة الإقامة؟")
       )
         return false;
-      // A short stay picks its own checkout. Nightly offers keep the active field.
       setEditing(null);
-      const day = range?.from;
       if (day) setMonth(day);
-      setRange(day && isOfferDay(day, undefined, next) ? shortRange(day) : undefined);
+      setRange(day && canStartOn(day, next) ? fixedRange(day, nights) : undefined);
     }
-    setOffer(next);
+    setPlanId(next?.id ?? null);
     setExtraHours(0);
     return true;
   }
@@ -236,8 +281,8 @@ function DateSelection({
     if (day) setMonth(day);
   }
   function selectDay(day: Date) {
-    if (offer?.shortStay) {
-      setRange(shortRange(day));
+    if (duration) {
+      setRange(fixedRange(day, duration));
       setEditing(null);
     } else {
       const next = pickNightlyDate(range, editing, day);
@@ -245,38 +290,76 @@ function DateSelection({
       setEditing(next.to ? null : "departure");
     }
   }
-  const resortOfferId = getResortOffer(offer?.id, cabinId)?.id;
-  const otherOfferId = otherPlans.length ? (offer?.id ?? null) : undefined;
+  const days = useOfferCalendar(cabinId, month, companionId);
+  function dayStatus(day: Date): StayAvailability {
+    const key = dateKey(day);
+    // A two-night offer or a range can cross the visible month boundary.
+    if (
+      limited &&
+      (read(cabinId, key) === "unavailable" || (companionId && read(companionId, key) === "unavailable"))
+    )
+      return "unavailable";
+    return days.connection === "connected"
+      ? (days.days.find((item) => item.date === key)?.status ?? "unknown")
+      : "unknown";
+  }
+  const isDiscountDay = (d: Date) =>
+    limited ? isLimitedNight(limited, dateKey(d)) : !!offer && isOfferDay(d, undefined, offer);
+  // Departure can be booked by the next guest or fall immediately after
+  // the offer. Only nights in [arrival, departure) must qualify.
+  function lastDeparture() {
+    if (!limited || !range?.from) return null;
+    let night = range.from;
+    while (isDiscountDay(night) && dayStatus(night) !== "unavailable") night = addDays(night, 1);
+    return dateKey(night);
+  }
+  const departureLimit = lastDeparture();
   const price = complete
     ? getResortPrice(
         arrival,
         departure,
         [],
         {},
-        { cabinId, offerId: resortOfferId, otherOfferId, extensionHours: extraHours },
+        { cabinId, offerId: offer?.id ?? null, extensionHours: extraHours },
       )
     : null;
-  const offerIssue = price?.offerIssue;
-  const days = useCabinCalendar(cabinId, month);
+  const offerIssue =
+    (planId && !offer) || closed
+      ? "انتهت فترة العرض. اختر عرضًا آخر أو تابع بدون عرض."
+      : soldOut
+        ? "تم الحجز لجميع مواعيد العرض. اختر عرضًا آخر أو تابع بدون عرض."
+        : (price?.offerIssue ??
+          (complete && departureLimit && departure > departureLimit
+            ? "هذا الموعد لم يعد متاحًا بالكامل. اختر موعدًا آخر."
+            : null));
   const departureTime = offer?.shortStay ? `${String(2 + extraHours).padStart(2, "0")}:00` : "12:00";
-  const result = useRangeAvailability(cabinId, arrival, departure, departureTime, complete && !offerIssue);
-  const status = result ? getStayAvailability(cabinId, result) : "unknown";
-  const blocked = status === "unavailable";
+  const status = useRangeAvailability(
+    cabinId,
+    arrival,
+    departure,
+    departureTime,
+    complete && !offerIssue,
+    companionId,
+  );
   const rateChanged =
     offer?.id !== (offerId ?? undefined) ||
     (offer?.shortStay && extraHours !== normalizeExtensionHours(extensionHours));
-  const canConfirm = (!editing || rateChanged) && result && result.connection !== "error" && !blocked;
-  const dayStatus = (d: Date) =>
-    days.connection === "connected"
-      ? (days.days.find((day) => day.date === dateKey(d))?.status ?? "unknown")
-      : "unknown";
-  const isDiscountDay = (d: Date) => !!offer && isOfferDay(d, undefined, offer);
+  const canConfirm = (!editing || rateChanged) && (status === "available" || status === "not_configured");
+  function disabledDay(day: Date) {
+    const key = dateKey(day);
+    if (key < todayKey || soldOut || closed) return true;
+    if (editing === "departure" && range?.from)
+      return key <= arrival || (departureLimit !== null && key > departureLimit);
+    if (!canStartOn(day, offer) || dayStatus(day) === "unavailable") return true;
+    return duration === 2 && dayStatus(addDays(day, 1)) === "unavailable";
+  }
   const sharedCalendar = {
     dayPrice: (d: Date) => {
       if (dateKey(d) < todayKey || dayStatus(d) === "unavailable") return null;
-      const amount = calendarNightlyPrice(cabinId, dateKey(d), resortOfferId, otherOfferId);
+      const amount = calendarNightlyPrice(cabinId, dateKey(d), offer?.id ?? null, null, arrival);
       return amount === null ? null : formatNumber(amount);
     },
+    disabled: disabledDay,
     dir: "rtl" as const,
     month,
     onMonthChange: setMonth,
@@ -339,29 +422,30 @@ function DateSelection({
             type="button"
             aria-label="تعديل تاريخ المغادرة"
             aria-pressed={editing === "departure"}
-            disabled={!range?.from || !!offer?.shortStay}
+            disabled={!range?.from || !!duration}
             onClick={() => editField("departure")}
           >
             المغادرة · {offerCheckoutLabel(offer, extraHours)}
             <strong>{departure ? dateLabel(departure) : "اختر اليوم"}</strong>
           </button>
         </div>
-        <OfferPicker plans={plans} offer={offer} onSelect={selectOffer} />
+        <OfferPicker cabinId={cabinId} plans={plans} offer={offer} onSelect={selectOffer} />
         <p className="calendar-instruction" aria-live="polite">
           {offer?.shortStay
             ? "اختر يوم الوصول لإقامة 10 ساعات"
-            : !range?.from || editing === "arrival"
-              ? "اختر يوم الوصول"
-              : editing === "departure" || !complete
-                ? "اختر يوم المغادرة"
-                : `مدة الإقامة · ${nightCountLabel(price?.nights ?? 0)}`}
+            : duration === 2 && (!complete || editing === "arrival")
+              ? "اختر يوم الوصول لإقامة ليلتين متتاليتين"
+              : !range?.from || editing === "arrival"
+                ? "اختر يوم الوصول"
+                : editing === "departure" || !complete
+                  ? "اختر يوم المغادرة"
+                  : `مدة الإقامة · ${nightCountLabel(price?.nights ?? 0)}`}
         </p>
         {offer?.shortStay ? (
           <Calendar
             {...sharedCalendar}
             mode="single"
             selected={range?.from}
-            disabled={(d) => dateKey(d) < todayKey || !isDiscountDay(d) || dayStatus(d) === "unavailable"}
             onSelect={(_selected, day) => selectDay(day)}
           />
         ) : (
@@ -371,21 +455,22 @@ function DateSelection({
             min={1}
             selected={range}
             onSelect={(_value, day) => selectDay(day)}
-            disabled={(d) =>
-              dateKey(d) < todayKey ||
-              (editing === "departure" ? dateKey(d) <= arrival : dayStatus(d) === "unavailable")
-            }
           />
         )}
         <div className="date-options">
-          {offer && !offerIssue && price?.savings != null && (
+          {offer && !offerIssue && price && price.savings > 0 && (
             <p className="pilot-saving" role="status">
-              وفّرت {formatNumber(price.savings)} ر.س مع {offer.title}
+              وفّرت {formatNumber(price.savings)} ر.س مع {limited ? "العرض" : offer.title}
             </p>
           )}
           {offer && (
             <p className="calendar-caption">
               {offer.shortStay ? "عرض 10 ساعات من الأحد إلى الأربعاء." : `ليالي العرض: ${offer.daysLabel}.`}
+              {limited && (
+                <span>
+                  {offerHeadline(limited)} · {offerBenefit(limited)}
+                </span>
+              )}
             </p>
           )}
           {offer?.shortStay && (
@@ -425,12 +510,18 @@ function DateSelection({
               </span>
             </div>
           )}
-          {status !== "unknown" && (
+          {(status === "unavailable" || status === "available") && (
             <p className={"range-status " + status} role="status">
-              {blocked ? "المكان غير متاح لكامل هذه المدة. اختر موعدًا آخر." : "المكان متاح لكامل مدة إقامتك"}
+              {status === "unavailable"
+                ? companionId
+                  ? "لا يتوفر القسمان معًا لكامل هذه المدة. اختر موعدًا آخر."
+                  : "المكان غير متاح لكامل هذه المدة. اختر موعدًا آخر."
+                : companionId
+                  ? "القسمان متاحان معًا لكامل مدة إقامتك"
+                  : "المكان متاح لكامل مدة إقامتك"}
             </p>
           )}
-          {result?.connection === "error" && (
+          {status === "error" && (
             <p className="range-status" role="status">
               حاول اختيار الموعد مرة أخرى.
             </p>

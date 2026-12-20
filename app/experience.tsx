@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } fr
 import { AccountMenu, AccountInfo } from "./account-pages";
 import { HomeContent, HomeContact } from "./home";
 import { SiteHeader, SiteNav } from "./site-header";
+import { OfferAvailabilityProvider } from "./offer-availability";
 import { useBooking } from "./use-booking";
 import { isBookingStep } from "./booking-navigation";
 import { StayCard, SearchResults } from "./search-results";
@@ -49,12 +50,19 @@ class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean 
 }
 
 export default function Experience() {
+  return (
+    <OfferAvailabilityProvider>
+      <BookingExperience />
+    </OfferAvailabilityProvider>
+  );
+}
+
+function BookingExperience() {
   const {
     route,
     property,
     selectedKey,
     selected,
-    selectedPlace,
     selectedName,
     from,
     to,
@@ -90,6 +98,8 @@ export default function Experience() {
     startSearch,
     cancelBooking,
     chooseStay,
+    chooseLimited,
+    setGiftId,
     review,
     editStay,
     confirmCabinDates,
@@ -181,7 +191,7 @@ export default function Experience() {
                   cabinName={selectedName}
                   from={from}
                   to={to}
-                  offerId={selectedPlace.id === "resort" ? priceContext.offerId : priceContext.otherOfferId}
+                  offerId={priceContext.offerId}
                   extensionHours={priceContext.extensionHours}
                   initialField={route.field}
                   confirmLabel={
@@ -205,6 +215,7 @@ export default function Experience() {
                 from={from}
                 to={to}
                 priceContext={priceContext}
+                onGiftChange={setGiftId}
                 stayPolicy={stayPolicy}
                 onChangeStay={editStay}
                 onChangeExtras={() => navigate("addons", selectedKey)}
@@ -263,6 +274,7 @@ export default function Experience() {
               <OffersShowcase
                 selectedId={route.id}
                 onDetails={(id) => navigate("offers", id)}
+                onChooseLimited={chooseLimited}
                 onChoose={(id) => navigate("availability", id)}
               />
             )}

@@ -7,6 +7,8 @@ import { dateLabel as label, formatNumber as n } from "./format";
 import { stayFacts, stayHighlights } from "./stay-summary";
 import { stays, stayKey, type Stay } from "./stays";
 import { nightCountLabel } from "./resort-pricing";
+import { useOfferStatus } from "./offer-cards";
+import { offerBenefit, offerHeadline, type LimitedOffer } from "./limited-offers";
 
 import { AccommodationCardPrice, getAccommodationCardPrice, eligibleCardOffers } from "./resort-price";
 
@@ -32,6 +34,39 @@ type CardProps = {
   openSelection: (key: string) => void;
 };
 
+// Use the same set of bookable plans in the sort order and in each price label.
+// A fully booked campaign keeps its badge, but cannot lower the advertised price.
+function cardListing(
+  key: string,
+  { from, to, availability }: Pick<CardProps, "from" | "to" | "availability">,
+  offerStatus: ReturnType<typeof useOfferStatus>,
+) {
+  const offers = eligibleCardOffers(key, from, to).map((plan) => {
+    const offer = plan.limited;
+    const companionBooked = !!(
+      from &&
+      to &&
+      offer?.companionId &&
+      getStayAvailability(offer.companionId, availability) === "unavailable"
+    );
+    const status = companionBooked ? "تم الحجز" : offer ? offerStatus(offer, key) : "";
+    return { plan, status };
+  });
+  const bookable = offers.filter(({ status }) => !status).map(({ plan }) => plan);
+  return { offers, price: getAccommodationCardPrice(key, from, to, bookable) };
+}
+
+function limitedBadge(offer: LimitedOffer) {
+  const headline = offerHeadline(offer);
+  if (offer.deal?.type === "second-night") {
+    return offer.deal.percent === 100 ? "ليلتان بسعر ليلة" : headline + " على الليلة الثانية";
+  }
+  if (offer.deal?.type === "amount") return headline + " من إجمالي الإقامة";
+  if (!offer.gifts.length || offer.chooseOne) return headline;
+  const gift = offer.gifts.length > 2 ? n(offer.gifts.length) + " هدايا مجانية" : offerBenefit(offer);
+  return offer.deal ? headline + " · " + gift : gift;
+}
+
 export function StayCard({
   unit: c,
   from,
@@ -40,7 +75,8 @@ export function StayCard({
   favorites,
   toggleFavorite,
   openSelection,
-}: CardProps & { unit: Stay }) {
+  listing,
+}: CardProps & { unit: Stay; listing?: ReturnType<typeof cardListing> }) {
   const hasDates = !!from && !!to;
   const key = stayKey(c);
   const status = hasDates ? getStayAvailability(key, availability) : "unknown";
@@ -48,8 +84,8 @@ export function StayCard({
   const highlights = stayHighlights[c.id];
   const favorite = favorites.includes(key);
 
-  const offers = eligibleCardOffers(key, from, to);
-  const price = <AccommodationCardPrice cabinId={key} from={from} to={to} />;
+  const offerStatus = useOfferStatus();
+  const { offers, price } = listing ?? cardListing(key, { from, to, availability }, offerStatus);
   return (
     <article className="stay-card stay-card--booking" data-unit-id={key}>
       <button
@@ -104,10 +140,12 @@ export function StayCard({
           <span className="stay-card-details">عرض التفاصيل والصور</span>
           {offers.length > 0 && (
             <div className="card-matching-offers">
-              {offers.map((o) => (
-                <span key={o.id}>
-                  <Tag size={14} />
-                  {o.title.replace(/^عرض /, "")} · خصم {o.discount}٪
+              {offers.map(({ plan, status }) => (
+                <span key={plan.id} className={plan.limited ? "card-limited-offer" : undefined}>
+                  <Tag size={14} aria-hidden="true" />
+                  {plan.limited
+                    ? limitedBadge(plan.limited) + (status ? " · " + status : "")
+                    : plan.title.replace(/^عرض /, "") + " · خصم " + n(plan.discount) + "٪"}
                 </span>
               ))}
             </div>
@@ -115,7 +153,7 @@ export function StayCard({
         </div>
       </button>
       <div className="stay-card-booking-row">
-        {price}
+        <AccommodationCardPrice price={price} multipleNights={stayNights(from, to) > 1} />
         <button
           type="button"
           className="primary"
@@ -155,22 +193,21 @@ export function SearchResults({ venue, filters, onFilters, onDates, onVenue, ...
       return unit.id === (filters.section === "first" ? 20 : 21);
     return true;
   });
+  const offerStatus = useOfferStatus();
+  const listings = results.map((unit) => ({ unit, listing: cardListing(stayKey(unit), props, offerStatus) }));
   if (filters.sort !== "recommended") {
-    const prices = new Map(
-      results.map((unit) => [unit, getAccommodationCardPrice(stayKey(unit), from, to)?.amount]),
-    );
-    results.sort((a, b) => {
-      const left = prices.get(a),
-        right = prices.get(b);
+    listings.sort((a, b) => {
+      const left = a.listing.price?.amount,
+        right = b.listing.price?.amount;
       if (left === undefined) return right === undefined ? 0 : 1;
       if (right === undefined) return -1;
       return filters.sort === "desc" ? right - left : left - right;
     });
   }
-  const grid = results.length ? (
+  const grid = listings.length ? (
     <div className="stay-grid">
-      {results.map((unit) => (
-        <StayCard key={stayKey(unit)} unit={unit} {...props} />
+      {listings.map(({ unit, listing }) => (
+        <StayCard key={stayKey(unit)} unit={unit} listing={listing} {...props} />
       ))}
     </div>
   ) : (

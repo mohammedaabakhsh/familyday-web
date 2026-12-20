@@ -7,9 +7,15 @@ import { Collapsible } from "radix-ui";
 import { MAX_ADDON_QUANTITY } from "./addon-selection";
 import { staySlide, type BookingAddon } from "./booking-addons";
 
-export function ServicePrice({ amount }: { amount: number | undefined }) {
+export function ServicePrice({ amount, original }: { amount: number | undefined; original?: number }) {
   const label = formatAddonPrice(amount);
-  return amount === undefined ? label : <span className="service-price">{label}</span>;
+  if (amount === undefined) return label;
+  return (
+    <>
+      {original !== undefined && <del className="service-original-price">{formatAddonPrice(original)}</del>}
+      <span className="service-price">{label}</span>
+    </>
+  );
 }
 
 type OptionProps = {
@@ -35,7 +41,7 @@ export function AddonOption({ addon, title, selected, onChoose, description, inc
       <strong>{title}</strong>
       {description && <small>{description}</small>}
       <span id={priceId} className="option-price">
-        {included ? "مشمول في باقتك" : <ServicePrice amount={addon.price} />}
+        {included ? "مشمول في باقتك" : <ServicePrice amount={addon.price} original={addon.originalPrice} />}
       </span>
       <span className="option-action">{selected ? "إزالة" : "إضافة"}</span>
     </button>
@@ -112,7 +118,7 @@ export function PackagePhotos({ photos, title }: { photos: string[]; title: stri
   );
 }
 
-function packageCoverage(id: string, count: number) {
+function packageCoverage(addon: BookingAddon, count: number) {
   if (!count) return;
   function units(one: string, two: string, few: string, many: string) {
     if (count === 1) return one;
@@ -120,7 +126,11 @@ function packageCoverage(id: string, count: number) {
     return formatNumber(count) + " " + (count <= 10 ? few : many);
   }
 
-  switch (id) {
+  if (addon.group === "hospitality") {
+    const amount = units("باقة واحدة", "باقتان", "باقات", "باقة");
+    return { label: amount + " ضمن هدايا العرض", rate: "لكل باقة إضافية" };
+  }
+  switch (addon.id) {
     case "towels": {
       const people = units("شخص واحد", "شخصين", "أشخاص", "شخصًا");
       return { label: "مشمول في باقتك " + (count > 2 ? "لـ" : "ل") + people, rate: "لكل شخص إضافي" };
@@ -156,7 +166,7 @@ type Props = {
 export default function AddonItem({ addon, count, covered, onCount }: Props) {
   const [expanded, setExpanded] = useState(false);
   const priceId = useId();
-  const coverage = packageCoverage(addon.id, covered);
+  const coverage = packageCoverage(addon, covered);
   const isSlide = addon.id === staySlide.id;
   const isPackage = addon.group === "hospitality" || addon.group === "decor";
   const hasPhotos = Boolean(addon.photos?.length);
@@ -180,9 +190,8 @@ export default function AddonItem({ addon, count, covered, onCount }: Props) {
               </small>
             )}
             <small className="extra-price">
-              <ServicePrice amount={addon.price} />
-              {coverage && " " + coverage.rate}
-              {isPackage && " للباقة"}
+              <ServicePrice amount={addon.price} original={addon.originalPrice} />
+              {coverage ? " " + coverage.rate : isPackage && " للباقة"}
             </small>
           </div>
         </div>

@@ -37,6 +37,7 @@ export type BookingAddon = {
   group: "hospitality" | "decor" | "water" | "seating" | "cinema" | "games" | "essentials" | "dining";
   title: string;
   price?: number;
+  originalPrice?: number;
   description?: string;
   details: string[];
   detailsLabel?: string;

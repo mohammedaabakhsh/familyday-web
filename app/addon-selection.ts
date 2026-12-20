@@ -34,16 +34,20 @@ export function addonLinePrice(
   return item.price * addonQuantity(item, quantities);
 }
 
+// Gifts are never stored in the paid selection. They can fill a variant slot
+// (e.g. outdoor seating) or unlock a dependent extra (cake with the seating).
 export function normalizeAddons(
   ids: string[],
   quantities: AddonSelection["quantities"],
   property: string,
+  granted: BookingAddon[] = [],
 ): AddonSelection {
-  const groups = new Set<string>();
+  const groups = new Set(granted.flatMap((item) => (item.variantGroup ? [item.variantGroup] : [])));
   const selected: BookingAddon[] = [];
   for (const id of new Set(ids)) {
     const item = catalog.get(id);
     if (!item || item.property !== property || (item.variantGroup && groups.has(item.variantGroup))) continue;
+    if (!item.quantity && granted.some((gift) => gift.id === item.id)) continue;
     if (item.variantGroup) groups.add(item.variantGroup);
     selected.push(item);
   }
@@ -56,14 +60,19 @@ export function normalizeAddons(
   };
 }
 
-export function changeAddon(selection: AddonSelection, item: BookingAddon, count: number): AddonSelection {
+export function changeAddon(
+  selection: AddonSelection,
+  item: BookingAddon,
+  count: number,
+  granted: BookingAddon[] = [],
+): AddonSelection {
   const ids = selection.ids.filter(
     (id) =>
       id !== item.id &&
       !(count > 0 && item.variantGroup && catalog.get(id)?.variantGroup === item.variantGroup),
   );
   if (count > 0) ids.push(item.id);
-  const next = normalizeAddons(ids, { ...selection.quantities, [item.id]: count }, item.property);
+  const next = normalizeAddons(ids, { ...selection.quantities, [item.id]: count }, item.property, granted);
   if (item.group !== "hospitality" && item.group !== "decor") return next;
 
   const before = includedUnits(
@@ -74,7 +83,15 @@ export function changeAddon(selection: AddonSelection, item: BookingAddon, count
     BOOKING_ADDONS.filter((addon) => next.ids.includes(addon.id)),
     next.quantities,
   );
-  // A newly added package fulfils matching units already on the order.
+  return absorbIncluded(next, before, after);
+}
+
+export function absorbIncluded(
+  next: AddonSelection,
+  before: Record<string, number>,
+  after: Record<string, number>,
+): AddonSelection {
+  // A newly added package or gift fulfils matching units already on the order.
   // Removing a package must never turn its contents into paid extras.
   for (const id of next.ids) {
     if (!catalog.get(id)?.quantity && before[id] && !after[id]) {
