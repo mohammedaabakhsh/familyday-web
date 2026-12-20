@@ -1737,6 +1737,22 @@ small {
   line-height: 1.7;
   margin-top: 3px;
 }
+.addon-photo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 5px;
+  border-radius: 6px;
+  color: var(--brand-text);
+  font-weight: 600;
+}
+.addon-photo-toggle:focus-visible {
+  outline-offset: -2px;
+}
+.addon-photo-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
 .extra-row {
   padding: 15px 0;
   border-bottom: 1px solid #edf0f3;
@@ -2288,22 +2304,6 @@ small {
 }
 .dining-picker {
   padding: 4px 0 18px;
-}
-.dining-photo-toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding-inline: 5px;
-  border-radius: 6px;
-  color: var(--brand-text);
-  font-weight: 600;
-}
-.dining-photo-toggle:focus-visible {
-  outline-offset: -2px;
-}
-.dining-photo-toggle[aria-expanded="true"] svg {
-  transform: rotate(180deg);
 }
 .dining-count,
 .dining-setup {

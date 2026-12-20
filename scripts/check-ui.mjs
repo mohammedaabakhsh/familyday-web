@@ -180,17 +180,22 @@ async function checkIllustratedTour(page, unit) {
 
 async function checkResortExtras(page, click) {
   const open = (title) => page.locator(".extras-trigger").filter({ hasText: title }).click();
+  async function checkPhoto(title) {
+    const photo = page.locator(".resort-extras").getByRole("img", { name: title });
+    assert.equal(await photo.isVisible(), false);
+    await click("عرض صورة " + title);
+    await photo.waitFor();
+    await click("إخفاء صورة " + title);
+    await photo.waitFor({ state: "hidden" });
+  }
+
   await open("تجهيز طاولة الطعام");
-  const dining = page.locator(".dining-picker");
-  const guests = dining.getByRole("button", { name: "12", exact: true });
-  const photo = dining.getByRole("img");
+  const guests = page.locator(".dining-picker").getByRole("button", { name: "12", exact: true });
   await guests.click();
-  assert.equal(await photo.isVisible(), false);
-  await click("عرض الصورة");
-  await photo.waitFor();
-  await click("إخفاء الصورة");
-  await photo.waitFor({ state: "hidden" });
+  await checkPhoto("طاولة الطعام");
   assert.equal(await guests.getAttribute("aria-pressed"), "true");
+  await open("السينما");
+  await checkPhoto("جلسة السينما");
 
   const subtotal = page.locator(".view-addons .booking-price-action strong");
   await open("باقات الضيافة");

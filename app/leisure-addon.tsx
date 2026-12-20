@@ -1,6 +1,6 @@
 "use client";
 
-import { AddonOption } from "./addon-item";
+import { AddonOption, AddonPhoto } from "./addon-item";
 import type { BookingAddon } from "./booking-addons";
 import serviceCatalog from "./resort-service-catalog.json";
 
@@ -18,9 +18,15 @@ export default function LeisureAddon({ group, options, selectedId, included, onC
   const service = serviceCatalog.leisure[group];
   const title = isCinema ? "جلسة السينما" : "الألعاب الترفيهية";
   return (
-    <fieldset className="extra-row addon-option-group">
-      <legend>{title}</legend>
-      <img className="guide-section-photo" src={service.image} alt={title} loading="lazy" />
+    <fieldset className="extra-row addon-option-group" aria-label={isCinema ? title : undefined}>
+      {isCinema ? (
+        <AddonPhoto title={title} src={service.image} width={1448} height={1086} />
+      ) : (
+        <>
+          <legend>{title}</legend>
+          <img className="guide-section-photo" src={service.image} alt={title} loading="lazy" />
+        </>
+      )}
       <p className="extras-hint">
         {isCinema
           ? `مدة الجلسة ${cinema.duration} في المساحة الخاصة بالكوخ`

@@ -2,7 +2,8 @@
 
 import { formatAddonPrice, formatNumber } from "./format";
 import { useId, useState } from "react";
-import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
+import { Collapsible } from "radix-ui";
 import { MAX_ADDON_QUANTITY } from "./addon-selection";
 import type { BookingAddon } from "./booking-addons";
 
@@ -32,6 +33,23 @@ export function AddonOption({ addon, title, selected, onChoose, description, inc
       <span id={priceId}>{price}</span>
       <span className="option-action">{selected ? "إزالة" : "إضافة"}</span>
     </button>
+  );
+}
+
+type AddonPhotoProps = { title: string; src: string; width: number; height: number };
+
+export function AddonPhoto({ title, src, width, height }: AddonPhotoProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Collapsible.Root open={open} onOpenChange={setOpen}>
+      <Collapsible.Trigger className="addon-photo-toggle">
+        {open ? "إخفاء" : "عرض"} صورة {title}
+        <ChevronDown size={16} aria-hidden="true" className="transition-transform" />
+      </Collapsible.Trigger>
+      <Collapsible.Content className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up">
+        <img className="guide-section-photo" src={src} alt={title} width={width} height={height} />
+      </Collapsible.Content>
+    </Collapsible.Root>
   );
 }
 
