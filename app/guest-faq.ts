@@ -69,6 +69,10 @@ function addonPrice(item: BookingAddon) {
   return item.price === undefined ? item.title : `${item.title} بـ${item.price} ريالًا`;
 }
 
+const chaletGames = getAllowedAddons("chalet").filter(
+  (item) => item.group === "water" || item.group === "games",
+);
+
 export const guestFaq: Record<FaqVenue, Record<FaqCategory, Fact[]>> = {
   resort: {
     "الحجز والدفع": [
@@ -222,7 +226,7 @@ export const guestFaq: Record<FaqVenue, Record<FaqCategory, Fact[]>> = {
       extras,
       fact(
         "ما الألعاب التي يمكنني إضافتها للشاليه؟",
-        `يمكنك اختيار ${getAllowedAddons("chalet").map(addonPrice).join("، و")} في خطوة «الإضافات». تجد محتويات كل باقة في «الخدمات» ضمن الشاليه.`,
+        `يمكنك اختيار ${chaletGames.map(addonPrice).join("، و")} في خطوة «الإضافات». تجد محتويات كل باقة في «الخدمات» ضمن الشاليه.`,
       ),
     ],
     "معلومات الإقامة": [

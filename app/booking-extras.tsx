@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import {
   Armchair,
   Coffee,
@@ -15,10 +16,18 @@ import AddonItem from "./addon-item";
 import LeisureAddon from "./leisure-addon";
 import DiningAddon from "./dining-addon";
 import SeatingAddons from "./seating-addons";
-import { addonQuantity, changeAddon, includedUnits, type AddonSelection } from "./addon-selection";
-import { getAllowedAddons, type BookingAddon } from "./booking-addons";
+import { addonQuantity, changeAddon, type AddonSelection } from "./addon-selection";
+import type { BookingAddon } from "./booking-addons";
+import type { Property } from "./property-catalog";
 
-const groups = [
+const essentials = {
+  id: "essentials",
+  title: "الطلبات الإضافية",
+  icon: ShoppingBasket,
+  hint: "مستلزمات وخدمات لراحتك أثناء الإقامة",
+} as const;
+
+const resortGroups = [
   { id: "hospitality", title: "باقات الضيافة", icon: Coffee, hint: "السعودية، الاسترخاء، العائلية" },
   { id: "decor", title: "تنسيقات المناسبات", icon: Flower2, hint: "صور الباقات وتفاصيل التجهيز" },
   { id: "dining", title: "تجهيز طاولة الطعام", icon: UtensilsCrossed, hint: "عدد الضيوف وتجهيز الطاولة" },
@@ -26,25 +35,27 @@ const groups = [
   { id: "cinema", title: "السينما", icon: Projector, hint: "اختر وقت جلسة السينما" },
   { id: "water", title: "الألعاب المائية", icon: Waves, hint: "ألعاب للكبار والأطفال" },
   { id: "games", title: "الألعاب الترفيهية", icon: Dice5, hint: "بوكس الألعاب أو طاولة مع البوكس" },
-  {
-    id: "essentials",
-    title: "الطلبات الإضافية",
-    icon: ShoppingBasket,
-    hint: "مستلزمات وخدمات لراحتك أثناء الإقامة",
-  },
+  essentials,
 ] as const;
 
-const catalog = getAllowedAddons("resort");
-
-export default function ResortAddons({
+export default function BookingExtras({
+  venue,
+  catalog,
+  selected,
+  covered,
   selection,
   onChange,
 }: {
+  venue: Property;
+  catalog: BookingAddon[];
+  selected: BookingAddon[];
+  covered: Record<string, number>;
   selection: AddonSelection;
   onChange: (next: AddonSelection) => void;
 }) {
-  const selected = catalog.filter((item) => selection.ids.includes(item.id));
-  const covered = includedUnits(selected, selection.quantities);
+  const isResort = venue.id === "resort";
+  const groups = isResort ? resortGroups : [essentials];
+  const groupList = useRef<HTMLDivElement>(null);
   const choose = (item: BookingAddon) =>
     onChange(changeAddon(selection, item, selection.ids.includes(item.id) ? 0 : 1));
 
@@ -61,8 +72,23 @@ export default function ResortAddons({
     );
   }
 
-  return (
-    <Accordion type="single" collapsible className="resort-extras">
+  const accordion = (
+    <Accordion
+      ref={groupList}
+      type="single"
+      collapsible
+      className="addon-groups"
+      onValueChange={(value) => {
+        if (isResort || !value) return;
+        // Reveal the newly opened rows above the fixed checkout button.
+        requestAnimationFrame(() => {
+          groupList.current?.scrollIntoView({
+            block: "nearest",
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          });
+        });
+      }}
+    >
       {groups.map((group) => {
         const items = catalog.filter((item) => item.group === group.id);
         const chosen = selected.filter((item) => item.group === group.id);
@@ -119,5 +145,14 @@ export default function ResortAddons({
         );
       })}
     </Accordion>
+  );
+
+  if (isResort) return accordion;
+
+  return (
+    <section className="addon-card" aria-label={"إضافات " + venue.shortName}>
+      {catalog.filter((item) => item.group !== "essentials").map(itemRow)}
+      {accordion}
+    </section>
   );
 }

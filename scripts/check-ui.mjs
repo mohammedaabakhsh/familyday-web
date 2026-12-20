@@ -94,8 +94,11 @@ async function checkDesktopOffers(page, click) {
   assert.equal(await page.locator(".stay-card").count(), 1);
   await page.locator(".stay-card .stay-open").click();
   await click("التالي");
-  const calendar = await page.locator(".view-dates .fd-calendar").boundingBox();
-  const summary = await page.locator(".date-sticky-action").boundingBox();
+  const calendarView = page.locator(".view-dates .fd-calendar");
+  const dateSummary = page.locator(".date-sticky-action");
+  await Promise.all([calendarView.waitFor(), dateSummary.waitFor()]);
+  const calendar = await calendarView.boundingBox();
+  const summary = await dateSummary.boundingBox();
   assert.ok(calendar.x >= summary.x + summary.width);
   assert.ok(summary.y + summary.height <= page.viewportSize().height);
   await click("استعراض العروض");
@@ -191,24 +194,53 @@ async function checkAddonPhoto(page, click, title) {
   await photo.waitFor({ state: "hidden" });
 }
 
-async function checkStayExtras(page, click, section) {
+async function checkStayAndChaletExtras(page, click, id) {
+  const hospitality = "الضيافة السعودية";
   const slide = "الزحليقة الهوائية الكبيرة";
   const towels = "روب ومناشف لشخص واحد";
-  const shared = ["الضيافة السعودية", towels, "مجموعة مستلزمات الاستحمام"];
+  const essentials = [towels, "مجموعة مستلزمات الاستحمام"];
+  const direct = [hospitality];
+  if (id === 21) direct.push(slide);
+  if (id === "chalet") {
+    direct.push("باقة ألعاب مائية", "بوكس الألعاب");
+    essentials.push("تبخير الشاليه");
+  }
   const row = (name) => page.getByRole("article", { name, exact: true });
-  for (const name of shared) await row(name).waitFor();
-  assert.equal(await row(shared[0]).locator("summary").innerText(), "تفاصيل الباقة");
-  assert.equal(await row(slide).count(), section === 21 ? 1 : 0);
-  if (section === 21) {
+  const trigger = page.locator(".extras-trigger").filter({ hasText: "الطلبات الإضافية" });
+  const titles = page.locator(".view-addons .extra-row-main strong:visible");
+  const subtotal = page.locator(".view-addons .booking-price-action strong");
+  assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+  assert.equal(await trigger.locator("small").innerText(), "مستلزمات وخدمات لراحتك أثناء الإقامة");
+  assert.deepEqual(await titles.allTextContents(), direct);
+  assert.equal(await row(hospitality).locator("summary").innerText(), "تفاصيل الباقة");
+  await trigger.click();
+  await row(towels).waitFor();
+  await page.waitForFunction(() => {
+    const group = document.querySelector(".addon-card .addon-groups");
+    const footer = document.querySelector(".view-addons .sticky-action");
+    return group && footer && group.getBoundingClientRect().bottom <= footer.getBoundingClientRect().top;
+  });
+  assert.deepEqual(await titles.allTextContents(), [...direct, ...essentials]);
+  if (id === "chalet") {
+    assert.equal(await row("باقة ألعاب مائية").locator("summary").innerText(), "ملاحظات");
+    await click("إضافة · " + hospitality);
+    assert.equal(await subtotal.innerText(), "59 ر.س");
+    const incense = row("تبخير الشاليه");
+    await incense.getByText("مشمول في باقتك مرة واحدة").waitFor();
+    assert.equal(await incense.locator(".extra-price").innerText(), "20 ر.س لكل مرة إضافية");
+    await click("إضافة كمية أخرى · تبخير الشاليه");
+  } else if (id === 21) {
+    await trigger.click();
+    await row(towels).waitFor({ state: "hidden" });
     await checkAddonPhoto(page, click, slide);
     await click("إضافة · " + slide);
     assert.equal(await row(slide).locator(".extra-quantity").count(), 0);
   } else {
-    for (const name of shared) await click("إضافة · " + name);
+    for (const name of [hospitality, ...essentials]) await click("إضافة · " + name);
     await click("زيادة كمية " + towels);
   }
-  const expected = section === 21 ? "450 ر.س" : "114 ر.س";
-  assert.equal(await page.locator(".view-addons .booking-price-action strong").innerText(), expected);
+  const expected = id === "chalet" ? "79 ر.س" : id === 21 ? "450 ر.س" : "114 ر.س";
+  assert.equal(await subtotal.innerText(), expected);
   await click("مراجعة الحجز");
   const extras = page.locator(".price-breakdown > div").filter({ hasText: "الإضافات" });
   assert.equal(await extras.locator("dd").innerText(), expected);
@@ -326,8 +358,8 @@ async function checkUnit(unit) {
     assert.equal(await page.locator(".view-addons .selection-summary h2").innerText(), unit.name);
     if (unit.id === 1) {
       await checkResortExtras(page, click);
-    } else if (unit.property === "stay") {
-      await checkStayExtras(page, click, unit.id);
+    } else if (unit.property === "stay" || unit.property === "chalet") {
+      await checkStayAndChaletExtras(page, click, unit.id);
     } else await click("متابعة بدون إضافات");
     assert.equal(await page.locator(".view-review .selection-summary h2").innerText(), unit.name);
     assert.equal(await map.count(), 1);

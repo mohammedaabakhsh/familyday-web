@@ -23,8 +23,7 @@ import { selectedStay, selectionName } from "./stays";
 import { capacity } from "./stay-summary";
 import { dateLabel as label, formatAddonPrice, formatNumber as n } from "./format";
 import { VenueMapLink } from "./venue-locations";
-import ResortAddons from "./resort-addons";
-import AddonItem from "./addon-item";
+import BookingExtras from "./booking-extras";
 import { getResortPrice, type ResortPriceContext } from "./resort-pricing";
 import { ResortPriceSummary } from "./resort-price";
 
@@ -120,21 +119,14 @@ export function BookingCheckout({
         {summary}
         <h2 className="addons-page-title">أضف إلى إقامتك</h2>
         <p className="addons-intro">اختر ما يناسب إقامتك، أو تابع بدون إضافات</p>
-        {selectedPlace.id === "resort" ? (
-          <ResortAddons selection={extras} onChange={setExtras} />
-        ) : (
-          <section className="addon-card" aria-label={"إضافات " + selectedPlace.shortName}>
-            {allowed.map((item) => (
-              <AddonItem
-                key={item.id}
-                addon={item}
-                count={addons.includes(item.id) ? addonQuantity(item, addonQuantities) : 0}
-                covered={covered[item.id] ?? 0}
-                onCount={(count) => setExtras((previous) => changeAddon(previous, item, count))}
-              />
-            ))}
-          </section>
-        )}
+        <BookingExtras
+          venue={selectedPlace}
+          catalog={allowed}
+          selected={selectedServices}
+          covered={covered}
+          selection={extras}
+          onChange={setExtras}
+        />
         <div className="sticky-action">
           {selectedServices.length > 0 && (
             <div className="booking-price-action" role="status" aria-live="polite" aria-atomic="true">

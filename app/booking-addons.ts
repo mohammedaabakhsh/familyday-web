@@ -170,18 +170,30 @@ export const staySlide = {
   details: [],
 } satisfies BookingAddon;
 
-function essentialsFor(property: "resort" | "stay") {
-  return serviceCatalog.essentials
-    .filter(({ id }) => property === "resort" || id === "towels" || id === "bath-kit")
-    .map(
-      (item): BookingAddon => ({
-        ...item,
-        id: property === "stay" ? "stay-" + item.id : item.id,
-        property,
-        group: "essentials",
-        quantity: true,
-      }),
-    );
+const sharedHospitality = {
+  group: "hospitality",
+  title: saudiHospitality.title,
+  price: saudiHospitality.price,
+  details: saudiHospitality.details,
+  quantity: true,
+} as const;
+
+function essentialsFor(property: BookingAddon["property"]) {
+  const ids = ["towels", "bath-kit"];
+  if (property !== "stay") ids.push("incense");
+  if (property === "resort") ids.push("ice-box", "floor-mattress");
+
+  return ids.map((id): BookingAddon => {
+    const item = serviceCatalog.essentials.find((entry) => entry.id === id)!;
+    return {
+      ...item,
+      id: property === "resort" ? id : `${property}-${id}`,
+      title: property === "chalet" && id === "incense" ? "تبخير الشاليه" : item.title,
+      property,
+      group: "essentials",
+      quantity: true,
+    };
+  });
 }
 
 export const BOOKING_ADDONS: BookingAddon[] = [
@@ -242,17 +254,15 @@ export const BOOKING_ADDONS: BookingAddon[] = [
   },
   ...essentialsFor("resort"),
   driverRoom,
-  {
-    id: "stay-saudi-hospitality",
-    property: "stay",
-    group: "hospitality",
-    title: saudiHospitality.title,
-    price: saudiHospitality.price,
-    details: saudiHospitality.details,
-    quantity: true,
-  },
-  ...essentialsFor("stay"),
+  { ...sharedHospitality, id: "stay-saudi-hospitality", property: "stay" },
   staySlide,
+  ...essentialsFor("stay"),
+  {
+    ...sharedHospitality,
+    id: "chalet-saudi-hospitality",
+    property: "chalet",
+    included: { "chalet-incense": saudiHospitality.included.incense },
+  },
   { ...waterPackage, id: "chalet-water", property: "chalet", group: "water" },
   {
     ...gamesBox,
@@ -261,6 +271,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     group: "games",
     description: "بوكس الألعاب الجماعية",
   },
+  ...essentialsFor("chalet"),
 ];
 
 export function getAllowedAddons(property: string, accommodation?: string) {

@@ -379,9 +379,7 @@ const resortGroups: Group[] = [
       {
         title: "الطلبات الإضافية",
         icon: SuppliesIcon,
-        content: resort
-          .filter((item) => item.group === "essentials" && item.id !== driverRoom.id)
-          .map((item) => <Item key={item.id} item={item} />),
+        content: serviceCatalog.essentials.map(({ id }) => <Item key={id} item={byId.get(id)!} />),
       },
       {
         title: driverRoom.title,

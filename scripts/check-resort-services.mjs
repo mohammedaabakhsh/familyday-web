@@ -249,11 +249,14 @@ try {
     assert.ok(catalog.has(id), id);
     selection = changeAddon(selection, catalog.get(id), count);
   }
-  function checkExtras(expected) {
+  function checkExtras(expected, cabinId = "1") {
     const items = selection.ids.map((id) => catalog.get(id));
     const included = includedUnits(items, selection.quantities);
     const review = items.reduce((sum, item) => sum + addonLinePrice(item, selection.quantities, included), 0);
-    const price = getResortPrice("2026-11-22", "2026-11-24", items, selection.quantities, { cabinId: "1" });
+    const price = getResortPrice("2026-11-22", "2026-11-24", items, selection.quantities, {
+      cabinId,
+      otherOfferId: null,
+    });
     assert.equal(review, expected, "review line prices");
     assert.equal(price.extrasAmount, expected, "booking subtotal");
     assert.equal(price.total, price.baseStayAmount + expected);
@@ -510,20 +513,21 @@ try {
   assert.ok(chaletIndependentMajlis.includes("مدخل خاص"));
   const chaletExtras = getAllowedAddons("chalet", "chalet");
   assert.deepEqual(
-    chaletExtras.map((item) => [item.title, item.price]),
+    chaletExtras.map(({ id, group, title, price }) => [id, group, title, price]),
     [
-      ["باقة ألعاب مائية", 50],
-      ["بوكس الألعاب", 50],
+      ["chalet-saudi-hospitality", "hospitality", "الضيافة السعودية", 59],
+      ["chalet-water", "water", "باقة ألعاب مائية", 50],
+      ["chalet-games-box", "games", "بوكس الألعاب", 50],
+      ["chalet-towels", "essentials", "روب ومناشف لشخص واحد", 20],
+      ["chalet-bath-kit", "essentials", "مجموعة مستلزمات الاستحمام", 15],
+      ["chalet-incense", "essentials", "تبخير الشاليه", 20],
     ],
   );
-  const bothExtras = chaletExtras.reduce((current, item) => changeAddon(current, item, 1), EMPTY_ADDONS);
+  const chaletGames = ["chalet-water", "chalet-games-box"];
   const restored = restore("chalet", "chalet-midweek", {
-    addons: [...bothExtras.ids, "water-game", ...resortExtras],
+    addons: [...chaletGames, "water-game", ...resortExtras],
   });
-  assert.deepEqual(
-    restored.addons,
-    chaletExtras.map((item) => item.id),
-  );
+  assert.deepEqual(restored.addons, chaletGames);
   const chaletTotal = (ids) =>
     getResortPrice(
       restored.from,
@@ -533,8 +537,33 @@ try {
       { cabinId: "chalet", otherOfferId: restored.otherOfferId },
     ).total;
   assert.equal(chaletTotal(restored.addons), 822.5);
-  assert.equal(chaletTotal(changeAddon(bothExtras, chaletExtras[0], 0).ids), 772.5);
-  assert.deepEqual(restore("21", null, { addons: bothExtras.ids }).addons, []);
+  selection = { ids: restored.addons, quantities: restored.addonQuantities };
+  choose("chalet-water", 0);
+  assert.equal(chaletTotal(selection.ids), 772.5);
+  const chaletIds = chaletExtras.map((item) => item.id);
+  assert.deepEqual(restore("21", null, { addons: chaletIds }).addons, []);
+  assert.deepEqual(restore("1", null, { addons: chaletIds }).addons, []);
+
+  selection = EMPTY_ADDONS;
+  choose("chalet-incense");
+  choose("chalet-saudi-hospitality");
+  assert.deepEqual(selection.ids, ["chalet-saudi-hospitality"]);
+  checkExtras(59, "chalet");
+  choose("chalet-incense");
+  checkExtras(79, "chalet");
+  choose("chalet-saudi-hospitality", 2);
+  assert.ok(!selection.ids.includes("chalet-incense"));
+  choose("chalet-incense");
+  choose("chalet-towels", 2);
+  choose("chalet-bath-kit", 3);
+  const savedChalet = restore("chalet", null, {
+    addons: [...selection.ids, "incense", "stay-towels"],
+    addonQuantities: selection.quantities,
+  });
+  assert.deepEqual(savedChalet.addons, selection.ids);
+  assert.deepEqual(savedChalet.addonQuantities, selection.quantities);
+  selection = { ids: savedChalet.addons, quantities: savedChalet.addonQuantities };
+  checkExtras(223, "chalet");
   assert.deepEqual(
     cabins.map((c) => c.id),
     [1, 12, 2, 3, 4, 13, 5, 6, 7, 8, 10, 9],
@@ -595,7 +624,17 @@ try {
     assert.equal(price.offer.id, "midweek");
   }
   const guide = JSON.parse(readFileSync("app/guest-service-guide.json", "utf8"));
+  const essentials = (items) => items.filter((item) => item.group === "essentials").map((item) => item.id);
+  assert.deepEqual(essentials(getAllowedAddons("resort")), [
+    "towels",
+    "bath-kit",
+    "incense",
+    "ice-box",
+    "floor-mattress",
+    "driver-room",
+  ]);
   const sharedExtras = getAllowedAddons("stay", "20");
+  assert.deepEqual(essentials(sharedExtras), ["stay-towels", "stay-bath-kit"]);
   assert.deepEqual(
     sharedExtras.map(({ id, title, price }) => [id, title, price]),
     [
@@ -606,13 +645,9 @@ try {
   );
   assert.deepEqual(catalog.get("stay-saudi-hospitality").details, catalog.get("saudi-hospitality").details);
   const upperExtras = getAllowedAddons("stay", "21");
-  assert.equal(upperExtras.length, 4);
   assert.deepEqual(upperExtras, getAllowedAddons("stay", "both"));
-  assert.deepEqual(
-    upperExtras.filter((item) => item.id !== "water-game"),
-    sharedExtras,
-  );
-  const slide = upperExtras.find((item) => item.id === "water-game");
+  const slide = catalog.get("water-game");
+  assert.deepEqual(upperExtras, [sharedExtras[0], slide, ...sharedExtras.slice(1)]);
   assert.equal(slide.price, 450);
   assert.equal(slide.description, undefined);
   assert.equal(slide.image, guide.restHouse.find((item) => item.id === "inflatable-slide").image);

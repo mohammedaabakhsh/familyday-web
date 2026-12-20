@@ -1669,10 +1669,10 @@ small {
 .destination-results {
   margin-bottom: 28px;
 }
-.resort-extras {
+.view-addons > .addon-groups {
   margin: 20px 0;
 }
-.resort-extras [data-slot="accordion-content"] {
+.addon-groups [data-slot="accordion-content"] {
   animation: none;
 }
 

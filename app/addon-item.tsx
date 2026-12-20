@@ -115,6 +115,7 @@ function packageCoverage(id: string, count: number) {
       return { label: "مشمول في باقتك " + (count > 2 ? "لـ" : "ل") + people, rate: "لكل شخص إضافي" };
     }
     case "incense":
+    case "chalet-incense":
       return {
         label: "مشمول في باقتك " + units("مرة واحدة", "مرتين", "مرات", "مرة"),
         rate: "لكل مرة إضافية",
