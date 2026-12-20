@@ -17,7 +17,7 @@ export default function LeisureAddon({ group, options, selectedId, included, onC
   const isCinema = group === "cinema";
   const service = serviceCatalog.leisure[group];
   const photo = isCinema
-    ? { title: "جلسة السينما", width: 1448, height: 1086 }
+    ? { title: cinema.title, width: 1448, height: 1086 }
     : { title: "طاولة الألعاب", width: 2400, height: 2400 };
   return (
     <fieldset

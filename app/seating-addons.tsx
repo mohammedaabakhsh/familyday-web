@@ -3,7 +3,7 @@
 import { formatNumber } from "./format";
 import { useState } from "react";
 import { Check } from "lucide-react";
-import type { BookingAddon } from "./booking-addons";
+import { availableCapacities, guestCount, seatingExtrasLabel, type BookingAddon } from "./booking-addons";
 
 type Props = {
   items: BookingAddon[];
@@ -13,11 +13,11 @@ type Props = {
 
 export default function SeatingAddons({ items, selected, onChoose }: Props) {
   const seats = items.filter((item) => item.variantGroup === "outdoor");
-  const capacities = [...new Set(seats.map((item) => item.capacity!))].sort((a, b) => a - b);
+  const capacities = availableCapacities(seats);
   const chosen = seats.find((item) => selected.includes(item.id));
   const [people, setPeople] = useState(chosen?.capacity ?? capacities[0]);
-  const cake = items.find((item) => item.id === "seating-cake")!;
-  const withCake = selected.includes(cake.id);
+  const cake = items.find((item) => item.requiresGroup === "outdoor");
+  const withCake = cake && selected.includes(cake.id);
 
   return (
     <div className="seating-picker">
@@ -32,7 +32,7 @@ export default function SeatingAddons({ items, selected, onChoose }: Props) {
               className={people === count ? "active" : ""}
               onClick={() => setPeople(count)}
             >
-              {count === 2 ? "شخصين" : count > 10 ? `${count} شخصًا` : `${count} أشخاص`}
+              {guestCount(count)}
             </button>
           ))}
         </div>
@@ -50,7 +50,6 @@ export default function SeatingAddons({ items, selected, onChoose }: Props) {
           .filter((item) => item.capacity === people)
           .map((option) => {
             const active = chosen?.id === option.id;
-            const [title, capacity] = option.title.split(" · ");
             return (
               <article className={"seating-option" + (active ? " chosen" : "")} key={option.id}>
                 <div className="seating-photo">
@@ -63,8 +62,8 @@ export default function SeatingAddons({ items, selected, onChoose }: Props) {
                   )}
                 </div>
                 <div className="seating-copy">
-                  <h3>{title}</h3>
-                  <span className="seating-capacity-line">{capacity}</span>
+                  <h3>{option.variantLabel}</h3>
+                  <span className="seating-capacity-line">{guestCount(people)}</span>
                   <p>{option.description}</p>
                   <div className="seating-option-bottom">
                     <strong>
@@ -85,11 +84,11 @@ export default function SeatingAddons({ items, selected, onChoose }: Props) {
             );
           })}
       </div>
-      {chosen && (
+      {chosen && cake && (
         <div className="seating-selected">
           <div className="seating-cake">
             <span>
-              <small className="seating-optional-label">اختياري</small>
+              <small className="seating-optional-label">{seatingExtrasLabel}</small>
               <strong>{cake.title}</strong>
               <small>{formatNumber(cake.price!)} ر.س</small>
             </span>

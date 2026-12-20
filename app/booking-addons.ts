@@ -39,10 +39,20 @@ export type BookingAddon = {
   quantity?: boolean;
 };
 
+export function availableCapacities(options: BookingAddon[]) {
+  const counts = options.flatMap(({ capacity }) => (capacity === undefined ? [] : [capacity]));
+  return [...new Set(counts)].sort((a, b) => a - b);
+}
+
+export function guestCount(count: number) {
+  if (count === 2) return "شخصين";
+  return count > 10 ? `${count} شخصًا` : `${count} أشخاص`;
+}
+
 const seating = [
   {
     id: "romantic",
-    title: "جلسة بإطار مثلث · شخصان",
+    title: "جلسة بإطار مثلث",
     price: 300,
     description: "طاولة وكرسيان داخل إطار مثلث، مع تنسيق بالورد والشموع",
     capacity: 2,
@@ -50,7 +60,7 @@ const seating = [
   },
   {
     id: "tent",
-    title: "الخيمة الهرمية · شخصان",
+    title: "الخيمة الهرمية",
     price: 300,
     description: "خيمة هرمية تضم طاولة صغيرة وجلسة أرضية مع تنسيق بالورد والشموع",
     capacity: 2,
@@ -58,7 +68,7 @@ const seating = [
   },
   {
     id: "floor-table",
-    title: "جلسة أرضية · 4 أشخاص",
+    title: "جلسة أرضية",
     price: 200,
     description: "جلسة أرضية مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
     capacity: 4,
@@ -66,7 +76,7 @@ const seating = [
   },
   {
     id: "seating-4",
-    title: "جلسة أرضية بإطار خشبي · 4 أشخاص",
+    title: "جلسة أرضية بإطار خشبي",
     price: 300,
     description: "جلسة أرضية بإطار خشبي مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
     capacity: 4,
@@ -74,7 +84,7 @@ const seating = [
   },
   {
     id: "seating-8",
-    title: "جلسة أرضية بإطار خشبي · 8 أشخاص",
+    title: "جلسة أرضية بإطار خشبي",
     price: 550,
     description: "جلسة أرضية بإطار خشبي مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
     capacity: 8,
@@ -82,7 +92,7 @@ const seating = [
   },
   {
     id: "seating-12",
-    title: "جلسة أرضية بإطار خشبي · 12 شخصا",
+    title: "جلسة أرضية بإطار خشبي",
     price: 650,
     description: "جلسة أرضية بإطار خشبي مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
     capacity: 12,
@@ -90,14 +100,25 @@ const seating = [
   },
 ];
 
-const diningPrices = [
+export const seatingExtrasLabel = "إضافات اختيارية";
+export const seatingCake = {
+  id: "seating-cake",
+  property: "resort",
+  group: "seating",
+  requiresGroup: "outdoor",
+  title: "كيك وعصير مع الجلسة",
+  price: 170,
+  details: [],
+} satisfies BookingAddon;
+
+export const diningPrices = [
   { capacity: 6, plain: 199, decorated: 399 },
   { capacity: 12, plain: 399, decorated: 599 },
   { capacity: 18, plain: 599, decorated: 799 },
   { capacity: 24, plain: 799, decorated: 999 },
   { capacity: 32, plain: 999, decorated: 1199 },
 ];
-const tableDecor = [
+export const tableDecor = [
   "طاولات زجاجية",
   "كراسي أكريليك شفافة",
   "أطقم تقديم متكاملة",
@@ -106,46 +127,55 @@ const tableDecor = [
   "حوامل مع شموع",
 ];
 
-const diningOptions = diningPrices.flatMap(({ capacity, plain, decorated }) => {
-  const guests = capacity + (capacity <= 10 ? " أشخاص" : " شخصًا");
-  const setups = [
-    { key: "plain", price: plain, label: "بدون تنسيق", description: "طاولات وكراسي فقط", details: [] },
-    {
-      key: "decorated",
-      price: decorated,
-      label: "مع تنسيق",
-      description: "طاولات وكراسي مع تنسيق متكامل",
-      details: tableDecor,
-    },
-  ];
-  return setups.map(
-    ({ key, price, label, description, details }): BookingAddon => ({
-      id: `dining-${capacity}-${key}`,
+export const diningSetups = [
+  { key: "plain" as const, label: "بدون تنسيق", description: "طاولات وكراسي فقط", details: [] },
+  {
+    key: "decorated" as const,
+    label: "مع تنسيق",
+    description: "طاولات وكراسي مع تنسيق متكامل",
+    details: tableDecor,
+  },
+];
+
+const diningOptions = diningPrices.flatMap((row) =>
+  diningSetups.map(
+    ({ key, label, description, details }): BookingAddon => ({
+      id: `dining-${row.capacity}-${key}`,
       property: "resort",
       group: "dining",
       variantGroup: "dining",
       variantLabel: label,
-      title: `طاولات الطعام · ${guests} · ${label}`,
-      capacity,
-      price,
+      title: `طاولات الطعام · ${guestCount(row.capacity)} · ${label}`,
+      capacity: row.capacity,
+      price: row[key],
       description,
       details,
     }),
-  );
+  ),
+);
+
+export const cinemaTitle = cinema.title;
+export const cinemaSlots = cinema.slots.map(({ id, start, end }) => {
+  const from = start % 12 || 12;
+  const to = end % 12 || 12;
+  const startPeriod = start < 12 ? "صباحًا" : "مساءً";
+  const endPeriod = end < 12 ? "صباحًا" : "مساءً";
+  return {
+    id,
+    label: `${from}${startPeriod === endPeriod ? "" : " " + startPeriod}–${to} ${endPeriod}`,
+    description: `من ${from} ${startPeriod} إلى ${to} ${endPeriod}`,
+  };
 });
 
-const cinemaOptions = [
-  { id: "cinema-early", time: "7–10 مساء" },
-  { id: "cinema-late", time: "11 مساء–2 صباحا" },
-].map(
-  ({ id, time }): BookingAddon => ({
+const cinemaOptions = cinemaSlots.map(
+  ({ id, label }): BookingAddon => ({
     id,
     property: "resort",
     group: "cinema",
-    title: `سينما · ${time}`,
+    title: `${cinemaTitle} · ${label}`,
     price: cinema.price,
     variantGroup: "cinema",
-    variantLabel: time,
+    variantLabel: label,
     details: cinema.contents,
   }),
 );
@@ -178,23 +208,33 @@ const sharedHospitality = {
   quantity: true,
 } as const;
 
-function essentialsFor(property: BookingAddon["property"]) {
-  const ids = ["towels", "bath-kit"];
-  if (property !== "stay") ids.push("incense");
-  if (property === "resort") ids.push("ice-box", "floor-mattress");
+export const essentialsInfo = {
+  title: "الطلبات الإضافية",
+  hint: "مستلزمات وخدمات لراحتك أثناء الإقامة",
+};
 
-  return ids.map((id): BookingAddon => {
-    const item = serviceCatalog.essentials.find((entry) => entry.id === id)!;
-    return {
-      ...item,
-      id: property === "resort" ? id : `${property}-${id}`,
-      title: property === "chalet" && id === "incense" ? "تبخير الشاليه" : item.title,
-      property,
-      group: "essentials",
-      quantity: true,
-    };
-  });
+function essentialsFor(property: BookingAddon["property"]) {
+  return serviceCatalog.essentials
+    .filter(
+      ({ id }) =>
+        property === "resort" ||
+        id === "towels" ||
+        id === "bath-kit" ||
+        (property === "chalet" && id === "incense"),
+    )
+    .map(
+      (item): BookingAddon => ({
+        ...item,
+        id: property === "resort" ? item.id : `${property}-${item.id}`,
+        title: property === "chalet" && item.id === "incense" ? "تبخير الشاليه" : item.title,
+        property,
+        group: "essentials",
+        quantity: true,
+      }),
+    );
 }
+
+export const resortEssentials = essentialsFor("resort");
 
 export const BOOKING_ADDONS: BookingAddon[] = [
   ...serviceCatalog.hospitality.map(
@@ -217,21 +257,15 @@ export const BOOKING_ADDONS: BookingAddon[] = [
   ...seating.map(
     (item): BookingAddon => ({
       ...item,
+      variantLabel: item.title,
+      title: `${item.title} · ${guestCount(item.capacity)}`,
       property: "resort",
       group: "seating",
       variantGroup: "outdoor",
       details: [],
     }),
   ),
-  {
-    id: "seating-cake",
-    property: "resort",
-    group: "seating",
-    requiresGroup: "outdoor",
-    title: "كيك وعصير مع الجلسة",
-    price: 170,
-    details: [],
-  },
+  seatingCake,
   ...cinemaOptions,
   { ...waterPackage, id: "resort-water", property: "resort", group: "water" },
   {
@@ -252,7 +286,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     details: games.contents,
     variantGroup: "games",
   },
-  ...essentialsFor("resort"),
+  ...resortEssentials,
   driverRoom,
   { ...sharedHospitality, id: "stay-saudi-hospitality", property: "stay" },
   staySlide,

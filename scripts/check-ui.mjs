@@ -246,15 +246,32 @@ async function checkStayAndChaletExtras(page, click, id) {
   assert.equal(await extras.locator("dd").innerText(), expected);
 }
 
-async function checkResortExtras(page, click) {
-  const open = (title) => page.locator(".extras-trigger").filter({ hasText: title }).click();
+async function checkGuestServicesLink(container) {
+  const link = container.getByRole("link", { name: "استعرض خدمات الإقامة", exact: true });
+  await link.waitFor();
+  assert.equal(await link.getAttribute("href"), "https://familydaystay.com/guest-services/");
+  assert.equal(await link.getAttribute("target"), "_blank");
+}
 
+async function checkResortExtras(page, click) {
+  const open = (title) => page.locator(".extras-trigger").getByText(title, { exact: true }).click();
+
+  await open("الجلسات الخارجية");
+  const seat = page.locator(".seating-option .extra-add").first();
+  await seat.waitFor();
+  assert.deepEqual(await page.locator(".seating-capacity-line").allTextContents(), ["شخصين", "شخصين"]);
+  await seat.click();
+  assert.equal(await page.locator(".seating-optional-label").innerText(), "إضافات اختيارية");
+  await click("إضافة كيك وعصير مع الجلسة");
+  assert.equal(await page.locator(".seating-total strong").innerText(), "470 ر.س");
+  await seat.click();
+  assert.equal(await page.locator(".seating-selected").count(), 0);
   await open("تجهيز طاولة الطعام");
   const guests = page.locator(".dining-picker").getByRole("button", { name: "12", exact: true });
   await guests.click();
   await checkAddonPhoto(page, click, "طاولة الطعام");
   assert.equal(await guests.getAttribute("aria-pressed"), "true");
-  await open("السينما");
+  await open("جلسة السينما");
   await checkAddonPhoto(page, click, "جلسة السينما");
 
   const subtotal = page.locator(".view-addons .booking-price-action strong");
@@ -291,6 +308,7 @@ async function checkResortExtras(page, click) {
   await click("إضافة · باقة ألعاب مائية");
   assert.match(await subtotal.innerText(), /^135\s/);
   await open("الألعاب الترفيهية");
+  await page.getByText("يُرجى المحافظة على الألعاب", { exact: false }).waitFor();
   await click("إضافة بوكس الألعاب");
   assert.match(await subtotal.innerText(), /^135\s/);
   await open("باقات الضيافة");
@@ -315,10 +333,7 @@ async function checkResortExtras(page, click) {
   assert.equal(await trigger.locator("small").innerText(), "اطلب وجبتك من داخل كوخك");
   assert.equal(await trigger.getAttribute("aria-expanded"), "false");
   await trigger.click();
-  const link = restaurant.getByRole("link", { name: "استعرض خدمات الإقامة", exact: true });
-  await link.waitFor();
-  assert.equal(await link.getAttribute("href"), "https://familydaystay.com/guest-services/");
-  assert.equal(await link.getAttribute("target"), "_blank");
+  await checkGuestServicesLink(restaurant);
   const content = restaurant.locator('[data-slot="accordion-content"]');
   await content
     .getByText(
@@ -344,6 +359,79 @@ async function checkResortExtras(page, click) {
   await driver.getByRole("button").click();
   await driver.waitFor({ state: "detached" });
   assert.equal(await total.innerText(), withDriver);
+}
+
+async function checkRestaurantGuide(detail) {
+  const menu = await detail.locator(".guide-menu-list").innerText();
+  assert.match(menu, /برجر لحم/);
+  assert.doesNotMatch(menu, /مع الجبن/);
+  assert.match(await detail.innerText(), /أوقات العمل[\s\S]+يمكنك طلب وجبتك من داخل الكوخ أثناء إقامتك/);
+  await checkGuestServicesLink(detail);
+  const categories = detail.locator(".restaurant-menu-categories button");
+  assert.equal(await categories.count(), 6);
+  const note = detail.getByText("تتوفر شواية في جميع الأكواخ", { exact: false });
+  for (const category of await categories.all()) {
+    const name = await category.innerText();
+    await category.click();
+    assert.equal(await note.isVisible(), name === "بوكسات الشواء", name);
+  }
+}
+
+async function checkResortGuide(page, click) {
+  const groups = page.locator(".guide-service-group");
+  await groups.first().waitFor();
+  const directory = await groups.evaluateAll((sections) =>
+    sections.map((section) =>
+      Array.from(section.querySelectorAll("h3, .guide-service-row strong"), (el) => el.textContent),
+    ),
+  );
+  assert.deepEqual(directory, [
+    ["الضيافة والمطعم", "باقات الضيافة", "المطعم"],
+    ["التنسيقات والجلسات", "تنسيقات المناسبات", "الجلسات الخارجية", "تجهيز طاولة الطعام", "جلسة السينما"],
+    ["خدمات الإقامة والترفيه", "الألعاب المائية", "الألعاب الترفيهية", "الطلبات الإضافية", "غرفة السائق"],
+  ]);
+
+  const detail = page.locator(".guide-service-selected");
+  async function open(title) {
+    if (await detail.isVisible()) await click("رجوع");
+    await click(title);
+    assert.equal(await detail.locator(".guide-service-title h3").innerText(), title);
+  }
+
+  await open("المطعم");
+  await checkRestaurantGuide(detail);
+  await open("تنسيقات المناسبات");
+  assert.equal(await detail.locator(".guide-item-name").count(), 6);
+  await open("الجلسات الخارجية");
+  await detail.getByText("جلسات لشخصين أو 4 أو 8 أو 12 شخصًا").waitFor();
+  assert.equal(await detail.getByText("شخصين", { exact: true }).count(), 2);
+  await detail.getByText("إضافات اختيارية", { exact: true }).waitFor();
+  await open("تجهيز طاولة الطعام");
+  await detail.getByText("تجهيزات لـ 6 أو 12 أو 18 أو 24 أو 32 ضيفًا").waitFor();
+  assert.deepEqual(await detail.locator("thead th").allTextContents(), [
+    "عدد الضيوف",
+    "بدون تنسيق",
+    "مع تنسيق",
+  ]);
+  await open("جلسة السينما");
+  await detail.getByText("المواعيد المتاحة", { exact: true }).waitFor();
+  assert.match(await detail.innerText(), /من 7 مساءً إلى 10 مساءً\.?\s*\n\s*من 11 مساءً إلى 2 صباحًا/);
+  for (const title of ["الألعاب المائية", "الألعاب الترفيهية"]) {
+    await open(title);
+    assert.doesNotMatch(await detail.innerText(), /المحافظة على الألعاب/);
+  }
+  await detail.getByText("بدون طاولة", { exact: true }).waitFor();
+  await open("الطلبات الإضافية");
+  await detail.getByText("مستلزمات وخدمات لراحتك أثناء الإقامة").waitFor();
+  assert.deepEqual(await detail.locator(".guide-item-name strong").allTextContents(), [
+    "روب ومناشف لشخص واحد",
+    "مجموعة مستلزمات الاستحمام",
+    "تبخير الكوخ",
+    "حافظة كبيرة مع الثلج",
+    "مرتبة أرضية إضافية",
+  ]);
+  await open("غرفة السائق");
+  assert.match(await detail.innerText(), /مجانية حسب التوفر/);
 }
 
 async function checkUnit(unit) {
@@ -407,28 +495,7 @@ async function checkUnit(unit) {
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   await visit("account", 320, checkAccount);
-  await visit("services/resort", 390, async (page, click) => {
-    const groups = page.locator(".guide-service-group");
-    await groups.first().waitFor();
-    const directory = await groups.evaluateAll((sections) =>
-      sections.map((section) =>
-        Array.from(section.querySelectorAll("h3, .guide-service-row strong"), (el) => el.textContent),
-      ),
-    );
-    assert.deepEqual(directory, [
-      ["الضيافة والمطعم", "باقات الضيافة", "المطعم"],
-      ["التنسيقات والجلسات", "تنسيقات المناسبات", "الجلسات الخارجية", "تجهيز طاولة الطعام", "جلسة السينما"],
-      ["خدمات الإقامة والترفيه", "الألعاب المائية", "الألعاب الترفيهية", "الطلبات الإضافية", "غرفة السائق"],
-    ]);
-    await click("تنسيقات المناسبات");
-    assert.equal(await page.locator(".guide-service-title h3").innerText(), "تنسيقات المناسبات");
-    assert.equal(await page.locator(".guide-content .guide-item-name").count(), 6);
-    await click("رجوع");
-    await click("المطعم");
-    const menu = await page.locator(".guide-menu-list").innerText();
-    assert.match(menu, /برجر لحم/);
-    assert.doesNotMatch(menu, /مع الجبن/);
-  });
+  await visit("services/resort", 390, checkResortGuide);
   for (const width of [1024, 1440]) await visit("home", width, checkDesktopOffers);
   for (const width of [320, 390, 1440]) await visit("home", width, checkSearch);
   for (let i = 0; i < units.length; i += 3) await Promise.all(units.slice(i, i + 3).map(checkUnit));

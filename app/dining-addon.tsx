@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { AddonOption, AddonPhoto } from "./addon-item";
-import type { BookingAddon } from "./booking-addons";
+import { availableCapacities, type BookingAddon } from "./booking-addons";
 import guide from "./guest-service-guide.json";
 
 type Props = { options: BookingAddon[]; selectedId?: string; onChoose: (addon: BookingAddon) => void };
 
 export default function DiningAddon({ options, selectedId, onChoose }: Props) {
   const chosen = options.find((item) => item.id === selectedId);
-  const capacities = [...new Set(options.map((item) => item.capacity!))].sort((a, b) => a - b);
+  const capacities = availableCapacities(options);
   const [people, setPeople] = useState(chosen?.capacity ?? capacities[0]);
   const setups = options.filter((item) => item.capacity === people);
   const details = setups.find((item) => item.details.length)?.details;

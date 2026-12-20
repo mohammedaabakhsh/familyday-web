@@ -257,15 +257,15 @@
       "description": "للاستخدام أثناء الإقامة"
     },
     {
-      "id": "incense",
-      "title": "تبخير الكوخ",
-      "price": 20,
-      "details": []
-    },
-    {
       "id": "bath-kit",
       "title": "مجموعة مستلزمات الاستحمام",
       "price": 15,
+      "details": []
+    },
+    {
+      "id": "incense",
+      "title": "تبخير الكوخ",
+      "price": 20,
       "details": []
     },
     {
@@ -297,18 +297,18 @@
       "image": "/assets/imgs/tarfihi_1.webp"
     },
     "cinema": {
+      "title": "جلسة السينما",
       "price": 150,
       "duration": "3 ساعات",
+      "slots": [
+        { "id": "cinema-early", "start": 19, "end": 22 },
+        { "id": "cinema-late", "start": 23, "end": 2 }
+      ],
       "contents": [
         "شاشة عرض خارجية",
         "كرسيان مريحان",
         "كوبان من الفشار",
         "كوبان من الموهيتو"
-      ],
-      "notes": [
-        "يُرجى طلب الجلسة مسبقًا والالتزام بموعد بدايتها.",
-        "يُرجى المحافظة على الشاشة وجهاز العرض.",
-        "أبلغنا فورًا عند هبوب رياح قوية."
       ],
       "image": "/assets/imgs/coordination/complete/13-lighting-v4.webp"
     }

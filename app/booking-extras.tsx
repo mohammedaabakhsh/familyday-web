@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import {
   Armchair,
-  ArrowUpRight,
   Coffee,
   Dice5,
   Flower2,
@@ -19,14 +18,14 @@ import LeisureAddon from "./leisure-addon";
 import DiningAddon from "./dining-addon";
 import SeatingAddons from "./seating-addons";
 import { addonQuantity, changeAddon, type AddonSelection } from "./addon-selection";
-import type { BookingAddon } from "./booking-addons";
+import { cinemaTitle, essentialsInfo, type BookingAddon } from "./booking-addons";
+import { GuestServicesLink } from "./guest-services-link";
 import type { Property } from "./property-catalog";
 
 const essentials = {
   id: "essentials",
-  title: "الطلبات الإضافية",
+  ...essentialsInfo,
   icon: ShoppingBasket,
-  hint: "مستلزمات وخدمات لراحتك أثناء الإقامة",
 } as const;
 
 const resortGroups = [
@@ -34,7 +33,7 @@ const resortGroups = [
   { id: "decor", title: "تنسيقات المناسبات", icon: Flower2, hint: "صور الباقات وتفاصيل التجهيز" },
   { id: "dining", title: "تجهيز طاولة الطعام", icon: UtensilsCrossed, hint: "عدد الضيوف وتجهيز الطاولة" },
   { id: "seating", title: "الجلسات الخارجية", icon: Armchair, hint: "اختر الجلسة وعدد الأشخاص" },
-  { id: "cinema", title: "السينما", icon: Projector, hint: "اختر وقت جلسة السينما" },
+  { id: "cinema", title: cinemaTitle, icon: Projector, hint: "اختر وقت جلسة السينما" },
   { id: "water", title: "الألعاب المائية", icon: Waves, hint: "ألعاب للكبار والأطفال" },
   { id: "games", title: "الألعاب الترفيهية", icon: Dice5, hint: "بوكس الألعاب أو طاولة مع البوكس" },
   essentials,
@@ -47,16 +46,7 @@ function RestaurantInfo() {
       <p className="extras-hint">
         بعد تأكيد حجزك، سيصلك رابط خدمات الإقامة، ويمكنك من خلاله طلب وجباتك ومشروباتك أثناء إقامتك.
       </p>
-      <a
-        className="secondary"
-        href="https://familydaystay.com/guest-services/"
-        target="_blank"
-        rel="noopener noreferrer"
-        title="يفتح في تبويب جديد"
-      >
-        استعرض خدمات الإقامة
-        <ArrowUpRight size={18} aria-hidden="true" />
-      </a>
+      <GuestServicesLink className="secondary" />
     </>
   );
 }
