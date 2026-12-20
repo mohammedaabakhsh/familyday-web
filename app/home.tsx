@@ -27,6 +27,7 @@ import { selectionName } from "./stays";
 import { dateLabel as label } from "./format";
 import type { DateField } from "./booking-navigation";
 import reference from "./guide-reference.json";
+import guide from "./guest-service-guide.json";
 import { chalet } from "./chalet-data";
 function ResortIntro() {
   const sections = [
@@ -314,10 +315,10 @@ const HOME_EXPERIENCES = [
     subtitle: "المنتجع",
   },
   {
-    title: "الزحليقة الهوائية الكبيرة",
+    title: guide.staySlide.title,
     venue: "stay",
-    section: "الزحليقة الهوائية الكبيرة",
-    photo: "/assets/stay-slide.webp",
+    section: guide.staySlide.title,
+    photo: guide.staySlide.image,
     subtitle: "الاستراحة",
   },
 ];

@@ -2,7 +2,7 @@
 
 import { formatNumber } from "./format";
 import { useState, type ReactNode } from "react";
-import { BedSingle, CakeSlice, ChevronDown, ChevronLeft, ConciergeBell, Utensils } from "lucide-react";
+import { BedSingle, CakeSlice, ChevronDown, ChevronLeft, Utensils } from "lucide-react";
 import {
   availableCapacities,
   cinemaSlots,
@@ -15,11 +15,14 @@ import {
   resortEssentials,
   seatingCake,
   seatingExtrasLabel,
+  stayEssentials,
+  stayHospitality,
+  staySlide,
   tableDecor,
   waterPackage,
   type BookingAddon,
 } from "./booking-addons";
-import { PackagePhotos } from "./addon-item";
+import { AddonPhoto, PackagePhotos } from "./addon-item";
 import guide from "./guest-service-guide.json";
 import serviceCatalog from "./resort-service-catalog.json";
 import { PROPERTIES } from "./property-catalog";
@@ -240,6 +243,15 @@ type Service = {
 };
 type Group = { title?: string; services: Service[] };
 
+function essentialsService(items: BookingAddon[]): Service {
+  return {
+    title: essentialsInfo.title,
+    subtitle: essentialsInfo.hint,
+    icon: SuppliesIcon,
+    content: items.map((item) => <Item key={item.id} item={item} />),
+  };
+}
+
 function leisure(venue: "resort" | "chalet"): Service[] {
   const chalet = venue === "chalet";
   const options = getAllowedAddons(venue).filter((item) => item.group === "games");
@@ -386,12 +398,7 @@ const resortGroups: Group[] = [
     title: "خدمات الإقامة والترفيه",
     services: [
       ...leisure("resort"),
-      {
-        title: essentialsInfo.title,
-        subtitle: essentialsInfo.hint,
-        icon: SuppliesIcon,
-        content: resortEssentials.map((item) => <Item key={item.id} item={item} />),
-      },
+      essentialsService(resortEssentials),
       {
         title: driverRoom.title,
         icon: BedSingle,
@@ -401,32 +408,38 @@ const resortGroups: Group[] = [
   },
 ];
 
+const stayServices: Service[] = [
+  {
+    title: stayHospitality.title,
+    icon: DallahIcon,
+    subtitle: <span className="guide-price">{currency(stayHospitality.price)}</span>,
+    content: (
+      <ul className="guide-bullets">
+        {stayHospitality.details.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    title: staySlide.title,
+    icon: InflatableSlideIcon,
+    subtitle: (
+      <>
+        <span className="guide-price">{currency(staySlide.price)}</span>
+        <br />
+        {guide.staySlide.description}
+      </>
+    ),
+    content: <AddonPhoto title={staySlide.title} src={staySlide.image} width={720} height={720} />,
+  },
+  essentialsService(stayEssentials),
+];
+
 const directory: Record<string, Group[]> = {
   resort: resortGroups,
   chalet: [{ services: leisure("chalet") }],
-  stay: [
-    {
-      services: guide.restHouse.map((item) => ({
-        title: item.title,
-        subtitle: (
-          <>
-            <span className="guide-price">{currency(item.price)}</span>
-            <br />
-            {item.description}
-          </>
-        ),
-        icon: item.id === "inflatable-slide" ? InflatableSlideIcon : ConciergeBell,
-        content: item.image && (
-          <img
-            className="guide-section-photo"
-            src={item.image}
-            alt={item.title + " في القسم الثاني"}
-            loading="lazy"
-          />
-        ),
-      })),
-    },
-  ],
+  stay: [{ services: stayServices }],
 };
 
 type Props = {

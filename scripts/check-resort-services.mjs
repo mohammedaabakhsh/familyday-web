@@ -650,7 +650,9 @@ try {
   assert.deepEqual(upperExtras, [sharedExtras[0], slide, ...sharedExtras.slice(1)]);
   assert.equal(slide.price, 450);
   assert.equal(slide.description, undefined);
-  assert.equal(slide.image, guide.restHouse.find((item) => item.id === "inflatable-slide").image);
+  assert.equal(slide.image, guide.staySlide.image);
+  assert.equal(slide.title, guide.staySlide.title);
+  assert.equal(slide.price, guide.staySlide.price);
 
   selection = EMPTY_ADDONS;
   const counts = { "stay-saudi-hospitality": 2, "stay-towels": 3, "stay-bath-kit": 4 };

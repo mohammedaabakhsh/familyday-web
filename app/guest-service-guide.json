@@ -233,14 +233,11 @@
   "notes": {
     "driver": "حسب التوفر، ويُفضّل طلبها مسبقًا."
   },
-  "restHouse": [
-    {
-      "id": "inflatable-slide",
-      "title": "الزحليقة الهوائية الكبيرة",
-      "description": "متوفرة في القسم الثاني (الدور العلوي) فقط",
-      "price": 450,
-      "image": "/assets/stay-slide.webp"
-    }
-  ],
+  "staySlide": {
+    "title": "الزحليقة الهوائية الكبيرة",
+    "description": "متوفرة في القسم الثاني (الدور العلوي) فقط",
+    "price": 450,
+    "image": "/assets/stay-slide.webp"
+  },
   "diningImage": "/assets/imgs/tawilat_1.webp"
 }

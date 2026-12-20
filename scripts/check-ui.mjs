@@ -181,14 +181,14 @@ async function checkIllustratedTour(page, unit) {
   await page.locator("iframe.exploration-frame").waitFor({ state: "detached" });
 }
 
-async function checkAddonPhoto(page, click, title) {
-  const photo = page.locator(".view-addons").getByRole("img", { name: title });
+async function checkAddonPhoto(page, click, title, bottomBar = ".view-addons .sticky-action") {
+  const photo = page.getByRole("img", { name: title, exact: true });
   assert.equal(await photo.isVisible(), false);
   await click("عرض صورة " + title);
   await photo.waitFor();
   await photo.evaluate((image) => image.decode());
   const bounds = await photo.boundingBox();
-  const bar = await page.locator(".view-addons .sticky-action").boundingBox();
+  const bar = await page.locator(bottomBar).boundingBox();
   assert.ok(bounds.y + bounds.height <= bar.y, title);
   await click("إخفاء صورة " + title);
   await photo.waitFor({ state: "hidden" });
@@ -432,6 +432,34 @@ async function checkResortGuide(page, click) {
   assert.match(await detail.innerText(), /مجانية حسب التوفر/);
 }
 
+async function checkStayGuide(page, click) {
+  const hospitality = "الضيافة السعودية";
+  const slide = "الزحليقة الهوائية الكبيرة";
+  const essentials = "الطلبات الإضافية";
+  const rows = page.locator(".guide-service-row strong");
+  await rows.first().waitFor();
+  assert.deepEqual(await rows.allTextContents(), [hospitality, slide, essentials]);
+  assert.equal(await page.locator(".guide-service-group").count(), 0);
+  const detail = page.locator(".guide-service-selected");
+  await click(hospitality);
+  assert.equal(await detail.locator(".guide-price").innerText(), "59 ر.س");
+  assert.equal(await detail.locator(".guide-bullets li").count(), 4);
+  await click("رجوع");
+  await click(slide);
+  const header = detail.locator(".guide-service-title");
+  assert.match(await header.innerText(), /450 ر\.س[\s\S]+متوفرة في القسم الثاني \(الدور العلوي\) فقط/);
+  await checkAddonPhoto(page, click, slide, ".bottom-nav");
+  assert.equal(await detail.locator(".extra-add").count(), 0);
+  await click("رجوع");
+  await click(essentials);
+  assert.equal(await header.locator("p").innerText(), "مستلزمات وخدمات لراحتك أثناء الإقامة");
+  assert.deepEqual(await detail.locator(".guide-item-name strong").allTextContents(), [
+    "روب ومناشف لشخص واحد",
+    "مجموعة مستلزمات الاستحمام",
+  ]);
+  assert.deepEqual(await detail.locator(".guide-price").allTextContents(), ["20 ر.س", "15 ر.س"]);
+}
+
 async function checkUnit(unit) {
   await visit("cabin/" + unit.id, 390, async (page, click) => {
     const map = page.locator('a[href*="maps.app.goo.gl"]');
@@ -494,6 +522,7 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   await visit("account", 320, checkAccount);
   await visit("services/resort", 390, checkResortGuide);
+  await visit("services/stay", 390, checkStayGuide);
   for (const width of [1024, 1440]) await visit("home", width, checkDesktopOffers);
   for (const width of [320, 390, 1440]) await visit("home", width, checkSearch);
   for (let i = 0; i < units.length; i += 3) await Promise.all(units.slice(i, i + 3).map(checkUnit));

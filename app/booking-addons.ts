@@ -15,7 +15,6 @@ const gamesBox = {
   details: games.contents,
   note: games.notes[0],
 };
-const slide = guide.restHouse.find((item) => item.id === "inflatable-slide")!;
 const saudiHospitality = serviceCatalog.hospitality.find((item) => item.id === "saudi-hospitality")!;
 
 export type BookingAddon = {
@@ -194,9 +193,9 @@ export const staySlide = {
   id: "water-game",
   property: "stay",
   group: "water",
-  title: slide.title,
-  price: slide.price,
-  image: slide.image,
+  title: guide.staySlide.title,
+  price: guide.staySlide.price,
+  image: guide.staySlide.image,
   details: [],
 } satisfies BookingAddon;
 
@@ -207,6 +206,12 @@ const sharedHospitality = {
   details: saudiHospitality.details,
   quantity: true,
 } as const;
+
+export const stayHospitality = {
+  ...sharedHospitality,
+  id: "stay-saudi-hospitality",
+  property: "stay",
+} satisfies BookingAddon;
 
 export const essentialsInfo = {
   title: "الطلبات الإضافية",
@@ -235,6 +240,7 @@ function essentialsFor(property: BookingAddon["property"]) {
 }
 
 export const resortEssentials = essentialsFor("resort");
+export const stayEssentials = essentialsFor("stay");
 
 export const BOOKING_ADDONS: BookingAddon[] = [
   ...serviceCatalog.hospitality.map(
@@ -288,9 +294,9 @@ export const BOOKING_ADDONS: BookingAddon[] = [
   },
   ...resortEssentials,
   driverRoom,
-  { ...sharedHospitality, id: "stay-saudi-hospitality", property: "stay" },
+  stayHospitality,
   staySlide,
-  ...essentialsFor("stay"),
+  ...stayEssentials,
   {
     ...sharedHospitality,
     id: "chalet-saudi-hospitality",
