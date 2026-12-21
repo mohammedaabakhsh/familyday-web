@@ -541,7 +541,7 @@ function SupportPage({
           />
         </svg>
         <h2>كيف نقدر نساعدك؟</h2>
-        <p>تصفّح الأسئلة الشائعة أو تواصل مع فريق يوم العائلة.</p>
+        <p>تصفّح الأسئلة الشائعة أو تواصل مع فريق يوم العائلة</p>
       </section>
       <section className="support-contacts" aria-label="طرق التواصل">
         <button className="support-faq" onClick={onFaq}>
