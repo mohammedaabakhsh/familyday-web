@@ -24,7 +24,7 @@ import { useOfferAvailability } from "../offers/offer-availability";
 import { getStayAvailability } from "./availability";
 import { selectedStay, validSelection, selectionName } from "../stays/stays";
 import { initialFilters } from "../stays/search-results";
-import { accountInfoTitles } from "../account/account-pages";
+import { accountInfoTitles } from "../account/account-navigation";
 import { useAvailability } from "./use-availability";
 import cabinData from "../stays/cabins.json";
 import reference from "../stays/guide-reference.json";

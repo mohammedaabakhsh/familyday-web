@@ -3,7 +3,10 @@ import reference from "../stays/guide-reference.json";
 
 type Answer = string | Record<string, string>;
 const fact = (question: string, answer: Answer, loyaltyTerms = false) => ({ question, answer, loyaltyTerms });
-const policyAnswer = (id: string) => reference.policy.find((item) => item.id === id)!.answer;
+function policyFact(id: "changes" | "cancellation") {
+  const { question, answer } = reference.policy.find((item) => item.id === id)!;
+  return fact(question, answer);
+}
 
 export const guestFaq = {
   "الحجز والعروض": [
@@ -17,8 +20,8 @@ export const guestFaq = {
       `نعم، يتوفر في المنتجع فقط، من الأحد إلى الأربعاء، من الساعة 4 عصرًا حتى 2 فجرًا، باستثناء الإجازات والمواسم. ويمكن التمديد حسب التوفر مقابل ${EXTENSION_HOURLY_RATE} ريالًا للساعة حتى 10 صباحًا.`,
     ),
     fact("هل يمكن حجز قسمي الاستراحة معًا؟", "نعم، يمكنك حجز القسمين معًا أو حجز كل قسم على حدة."),
-    fact("هل يمكن تعديل الحجز؟", policyAnswer("changes")),
-    fact("هل يمكن إلغاء الحجز؟", policyAnswer("cancellation")),
+    policyFact("changes"),
+    policyFact("cancellation"),
     fact(
       "كيف أستفيد من برنامج الولاء؟",
       "تحصل على ختم واحد بعد كل إقامة مكتملة في أي من وجهات يوم العائلة، وبعد جمع 3 أختام تحصل على ليلة مجانية في حجزك الرابع.",

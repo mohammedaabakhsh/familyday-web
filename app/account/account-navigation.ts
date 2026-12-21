@@ -1,0 +1,17 @@
+export const accountInfoTitles: Record<string, string> = {
+  help: "المساعدة والتواصل",
+  faq: "الأسئلة الشائعة",
+  about: "من نحن",
+  privacy: "سياسة الخصوصية",
+  terms: "الشروط والأحكام",
+  loyalty: "برنامج الولاء",
+  loyaltyTerms: "برنامج الولاء",
+  feedback: "رأيك يهمنا",
+  reviews: "تقييم الوجهات",
+  appRating: "تقييم التطبيق",
+  profile: "البيانات الشخصية",
+  login: "تسجيل الدخول",
+  favoriteLogin: "تسجيل الدخول",
+  notifications: "إعدادات الإشعارات",
+  cookieSettings: "إعدادات الخصوصية",
+};

@@ -1,5 +1,6 @@
 import { CalendarDays, ChevronLeft, Heart, Tag } from "lucide-react";
-import { CabinMap, CabinComparison, StayComparison, ChaletMap } from "./guide-exploration";
+import { CabinMap, ChaletMap } from "./guide-exploration";
+import { CabinComparison, StayComparison } from "./stay-comparison";
 import { getStayAvailability, type AvailabilityResult } from "../booking/availability";
 import { PROPERTIES, getProperty } from "./property-catalog";
 import { stayNights } from "../booking/booking-dates";

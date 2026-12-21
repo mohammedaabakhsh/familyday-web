@@ -11,7 +11,7 @@ type StayRates = {
   lastOfferNight: string;
 };
 
-export const DEMO_NIGHTLY_RATE = settings.demoNightly;
+const DEMO_NIGHTLY_RATE = settings.demoNightly;
 
 // All offer previews and quotes resolve the same base rate for a unit.
 const RESORT_RATES: Record<string, number> = Object.fromEntries(

@@ -321,8 +321,6 @@
   outline-offset: 2px;
 }
 
-/* Branch locations and sharing */
-
 /* Branch photos and directions */
 .main-content.view-locations,
 .main-content.view-account-info:has(.branch-locations) {

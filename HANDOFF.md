@@ -14,7 +14,8 @@
 | حالة الحجز والرجوع واستعادة الموضع | `booking/use-booking.ts`، `booking/booking-draft.ts`، `browsing-position.ts` |
 | الرئيسية والوجهات وخرائط الفروع | `home.tsx`، `stays/property-catalog.ts`، `stays/venue-locations.tsx` |
 | الوحدات والصور والسعات والمميزات | `stays/cabins.json`، `stays/chalet-data.ts`، `stays/stays.ts`، `stays/stay-summary.ts` |
-| البحث والعرض والتفاصيل والمقارنة | `stays/search-results.tsx`، `stays/stay-detail-view.tsx`، `stays/cabin-details.tsx`، `stays/guide-exploration.tsx` |
+| البحث والعرض والتفاصيل والمقارنة | `stays/search-results.tsx`، `stays/stay-detail-view.tsx`، `stays/cabin-details.tsx`، `stays/guide-exploration.tsx`، `stays/stay-comparison.tsx` |
+| المميزات الخاصة في المقارنة | `comparisonFeatures` داخل سجل الكوخ في `stays/cabins.json` |
 | التواريخ والتوفر | `booking/search-calendar.tsx`، `booking/resort-dates.tsx`، `booking/booking-dates.ts`، `booking/availability.ts`، `booking/use-availability.ts` |
 | الأسعار والعروض | `booking/resort-pricing.ts`، `booking/resort-price.tsx`، `offers/resort-offers.ts`، `booking/stay-pricing.ts`، `stay-offer.json`، `offers/offers-showcase.tsx` |
 | إعداد العروض المحدودة والهدايا | `offers/limited-offer-catalog.ts`، `offers/limited-offer-types.ts`، `offers/limited-offers.ts`، `offers/offer-gifts.ts` |
@@ -22,6 +23,8 @@
 | الإضافات وبطاقة المميزات والمراجعة | `services/booking-addons.ts`، `services/addon-selection.ts`، `services/booking-extras.tsx`، `offers/offer-benefits.tsx`، `booking/booking-checkout.tsx` |
 | المشاركة وملخص الحجز | `page-share.tsx`، `share.ts`، `offers/offer-details.ts`، `offers/offer-share.ts`، `booking/review-model.ts`، `booking/review-lines.ts`، `booking/review-share.ts` |
 | الحساب وتسجيل الدخول وبيانات الضيف | `account/account-pages.tsx`، `account/account-access.tsx`، `account/guest-faq.ts` |
+| حجوزاتي وبطاقة الحجز | `account/booking-history.tsx`، `account/reservation-card.tsx` |
+| عناوين الحساب والتفضيلات والتقييم | `account/account-navigation.ts`، `account/preferences.tsx`، `account/feedback.tsx` |
 | الهوية والتجاوب | `globals.css`، `app-design.css`، `styles/visitor-guide.css`، والمكونات المشتركة في `components/ui/` بجذر المشروع |
 
 تستخدم شاشات الجوال والكمبيوتر المكونات نفسها. يجمع `app-design.css` ملفات التنسيق في `styles/`، ويحمّل `experience.tsx` تنسيقات دليل الخدمات. توجد قواعد الكمبيوتر داخل ملف كل شاشة عند عرض 1024 بكسل فأكثر. يتحدد مقاس صور الإقامة والخدمات بحسب ارتفاع الشاشة مع الحفاظ على أبعاد الصورة. يبدأ تحميل صور التجارب عند الاقتراب منها في الرئيسية.
@@ -219,7 +222,7 @@
 
 ### جرس الإشعارات
 
-يفتح [الجرس في الرئيسية](app/home.tsx) حاليًا [نافذة](app/experience.tsx) تعرض «لا توجد إشعارات جديدة». تحفظ [إعدادات الإشعارات](app/account/account-pages.tsx) الاختيارات في المتصفح فقط. يتولى مطوّر التطبيق والخادم تنفيذ السجل والإرسال واختبارهما قبل الإطلاق.
+يفتح [الجرس في الرئيسية](app/home.tsx) حاليًا [نافذة](app/experience.tsx) تعرض «لا توجد إشعارات جديدة». تحفظ [إعدادات الإشعارات](app/account/preferences.tsx) الاختيارات في المتصفح فقط. يتولى مطوّر التطبيق والخادم تنفيذ السجل والإرسال واختبارهما قبل الإطلاق.
 
 #### من لوحة التحكم إلى الضيف
 

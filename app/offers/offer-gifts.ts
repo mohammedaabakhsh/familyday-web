@@ -30,7 +30,7 @@ function discountedService(item: BookingAddon, price?: number) {
   return { ...item, price, originalPrice: item.price };
 }
 
-export function automaticServices(offer: LimitedOffer, catalog: BookingAddon[]) {
+function automaticServices(offer: LimitedOffer, catalog: BookingAddon[]) {
   const prices = offer.automaticServicePrices;
   if (!prices) return [];
   return catalog.flatMap((item) => {

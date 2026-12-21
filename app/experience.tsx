@@ -1,6 +1,6 @@
 "use client";
-import { MemberContext } from "./account/member";
-import { ReservationCard } from "./account/reservation-card";
+import { MemberContext, type Reservation } from "./account/member";
+import { BookingHistory } from "./account/booking-history";
 import {
   Activity,
   useContext,
@@ -12,7 +12,7 @@ import {
   Suspense,
   useState,
 } from "react";
-import { Bell, X, CalendarDays, Heart } from "lucide-react";
+import { Bell, X, Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 
 import { AccountMenu, AccountInfo } from "./account/account-pages";
@@ -121,14 +121,13 @@ function BookingExperience() {
     navigate,
     back,
   } = useBooking();
-  const [bookingTab, setBookingTab] = useState<"upcoming" | "past" | "cancelled">("upcoming");
+  const [bookingTab, setBookingTab] = useState<Reservation["status"]>("upcoming");
 
   const member = useContext(MemberContext);
   const favorites = member?.favorites ?? [];
   const pendingFavorite = useRef<string | null>(null);
 
   const [favoriteError, setFavoriteError] = useState(false);
-  const historyItems = member?.reservations.filter((item) => item.status === bookingTab) ?? [];
   function toggleFavorite(key: string) {
     if (!member) {
       pendingFavorite.current = key;
@@ -337,60 +336,13 @@ function BookingExperience() {
               />
             )}
             {route.screen === "bookings" && (
-              <>
-                <div className="filter-row booking-history-tabs" role="group" aria-label="حجوزاتي">
-                  {(
-                    [
-                      { id: "upcoming", label: "القادمة" },
-                      { id: "past", label: "السابقة" },
-                      { id: "cancelled", label: "الملغاة" },
-                    ] as const
-                  ).map((item) => (
-                    <button
-                      key={item.id}
-                      className={bookingTab === item.id ? "active" : ""}
-                      aria-pressed={bookingTab === item.id}
-                      onClick={() => setBookingTab(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-                {!member ? (
-                  <div className="empty-state">
-                    <CalendarDays size={42} />
-                    <h2>سجّل دخولك لاستعراض حجوزاتك</h2>
-                    <button className="primary" onClick={() => navigate("account-info", "login")}>
-                      تسجيل الدخول
-                    </button>
-                  </div>
-                ) : historyItems.length ? (
-                  historyItems.map((item) => <ReservationCard key={item.id} booking={item} member={member} />)
-                ) : (
-                  <div className="empty-state">
-                    <CalendarDays size={42} />
-                    <h1>
-                      {bookingTab === "upcoming"
-                        ? "لا توجد حجوزات قادمة"
-                        : bookingTab === "past"
-                          ? "لا توجد حجوزات سابقة"
-                          : "لا توجد حجوزات ملغاة"}
-                    </h1>
-                    <p>
-                      {bookingTab === "upcoming"
-                        ? "تظهر هنا حجوزاتك القادمة."
-                        : bookingTab === "past"
-                          ? "تظهر هنا إقاماتك السابقة."
-                          : "تظهر هنا الحجوزات التي تم إلغاؤها."}
-                    </p>
-                    {bookingTab === "upcoming" && (
-                      <button className="primary" onClick={browseAll}>
-                        استعرض الأماكن
-                      </button>
-                    )}
-                  </div>
-                )}
-              </>
+              <BookingHistory
+                member={member}
+                bookingTab={bookingTab}
+                onTabChange={setBookingTab}
+                onLogin={() => navigate("account-info", "login")}
+                browseAll={browseAll}
+              />
             )}
             {route.screen === "account" && (
               <AccountMenu

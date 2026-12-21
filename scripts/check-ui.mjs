@@ -180,6 +180,19 @@ async function checkDesktopOffers(page, click) {
   await checkCalendarHelp(page, click);
 }
 
+async function checkCabinComparison(page) {
+  await page.getByRole("button", { name: "مقارنة الأكواخ", exact: true }).click();
+  const selects = page.locator(".comparison-selects select");
+  await selects.first().selectOption("9");
+  await selects.last().selectOption("3");
+  const cells = page.locator(".comparison-table tr").filter({ hasText: "مميزات خاصة" }).locator("td");
+  const royal = await cells.first().locator(".compare-line").allTextContents();
+  const classic = await cells.last().locator(".compare-line").allTextContents();
+  assert(royal.includes("أكبر أكواخ المنتجع") && !classic.includes("أكبر أكواخ المنتجع"));
+  assert(classic.includes("صالة واسعة") && !royal.includes("صالة واسعة"));
+  await page.keyboard.press("Escape");
+}
+
 async function checkStorageScope(page) {
   const favorite = page.locator('[data-unit-id="1"] .favorite-button');
   await favorite.waitFor();
@@ -860,6 +873,7 @@ try {
   await visit("services/resort", 390, checkResortGuide);
   await visit("services/stay", 390, checkStayGuide);
   await visit("services/chalet", 390, checkChaletGuide);
+  await visit("availability/resort", 390, checkCabinComparison);
   await visit("availability/resort", 390, checkStorageScope);
   await checkDesktopPhotos(1366, 768);
   await checkDesktopPhotos(1920, 1080);

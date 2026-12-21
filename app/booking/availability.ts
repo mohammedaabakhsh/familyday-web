@@ -1,7 +1,7 @@
 // Read-only integration boundary. No fake occupied dates, prices or reservations.
 export type StayAvailability = "available" | "unavailable" | "unknown";
 // Cabin-specific checks also carry exact arrival/departure times for short stays.
-export type AvailabilityQuery = {
+type AvailabilityQuery = {
   arrival: string;
   departure: string;
   cabinId?: string;
