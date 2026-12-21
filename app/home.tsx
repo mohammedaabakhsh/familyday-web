@@ -21,7 +21,7 @@ import {
 import { PhoneLinks, SocialLinks } from "./contact-links";
 import { LOYALTY_CARD_URL } from "./account/account-pages";
 import { REGULAR_OFFERS } from "./offers/offer-details";
-import { LimitedOfferRail, OfferRail, revealTile } from "./offers/offer-cards";
+import { OfferBanner, LimitedOfferRail, OfferRail, revealTile } from "./offers/offer-cards";
 import { useOfferAvailability } from "./offers/offer-availability";
 import { getProperty, PROPERTIES } from "./stays/property-catalog";
 import { selectionName } from "./stays/stays";
@@ -204,9 +204,7 @@ function DestinationIntro({
   );
 }
 
-const HOME_OFFERS = REGULAR_OFFERS.filter(
-  (offer) => offer.venue === "resort" || offer.id === "stay-midweek" || offer.id === "chalet-midweek",
-);
+const HOME_OFFERS = REGULAR_OFFERS.filter((offer) => offer.featured);
 
 export function HomeContact() {
   return (
@@ -222,44 +220,41 @@ export function HomeContact() {
   );
 }
 
-const HOME_EXPERIENCES = [
+const experiences = [
   {
     title: "تنسيقات المناسبات",
     venue: "resort",
     section: "تنسيقات المناسبات",
     photo: "/assets/imgs/coordination/vip/01-yellow-bed-v2.webp",
     photoPosition: "center top",
-    subtitle: "المنتجع",
   },
   {
     title: "الجلسات الخارجية",
     venue: "resort",
     section: "الجلسات الخارجية",
     photo: "/assets/imgs/services/jalsat_3.webp",
-    subtitle: "المنتجع",
-  },
-  {
-    title: "السينما الخاصة",
-    venue: "resort",
-    section: "جلسة السينما",
-    photo: servicePhotos.cinema.src,
-    subtitle: "المنتجع",
   },
   {
     title: "طاولات الطعام",
     venue: "resort",
     section: "تجهيز طاولة الطعام",
     photo: servicePhotos.dining.src,
-    subtitle: "المنتجع",
+  },
+  {
+    title: "السينما الخاصة",
+    venue: "resort",
+    section: "جلسة السينما",
+    photo: servicePhotos.cinema.src,
   },
   {
     title: staySlide.title,
     venue: "stay",
     section: staySlide.title,
     photo: servicePhotos.slide.src,
-    subtitle: "الاستراحة",
   },
 ];
+
+const HOME_EXPERIENCES = PROPERTIES.flatMap((place) => experiences.filter((item) => item.venue === place.id));
 
 const HOME_BRANCHES = [...PROPERTIES].sort(
   (a, b) => Number(Boolean(a.disabled)) - Number(Boolean(b.disabled)),
@@ -408,29 +403,24 @@ export function HomeContent({
       </section>
       <div className="home-discover">
         <LimitedOfferRail offers={offers} onDetails={onOffer} />
-        <OfferRail
-          className="featured-offers-list"
-          title="عروض مميزة لك"
-          onShowAll={() => openDirectory("offers")}
-        >
-          {HOME_OFFERS.map((offer) => (
-            <button
-              key={offer.id}
-              type="button"
-              className="home-offer-tile"
-              onClick={() => onOffer(offer.id)}
-            >
-              <img src={offer.image} alt="" loading="lazy" />
-              <span>
-                <small>
-                  <strong>{getProperty(offer.venue)!.shortName}</strong> · {offer.daysLabel}
-                </small>
-                <strong>{offer.title}</strong>
-                <b>خصم {offer.discount}٪</b>
-              </span>
-            </button>
-          ))}
-        </OfferRail>
+        {HOME_OFFERS.length > 0 && (
+          <OfferRail
+            className="featured-offers-list"
+            title="عروض مميزة لك"
+            onShowAll={() => openDirectory("offers")}
+          >
+            {HOME_OFFERS.map((offer) => (
+              <button
+                key={offer.id}
+                type="button"
+                className="home-offer-tile"
+                onClick={() => onOffer(offer.id)}
+              >
+                <OfferBanner offer={offer} />
+              </button>
+            ))}
+          </OfferRail>
+        )}
         <section className="home-discover-section">
           <div className="section-heading">
             <h2>تجارب يوم العائلة</h2>
@@ -439,10 +429,10 @@ export function HomeContent({
             </button>
           </div>
           <div ref={list} className="home-experience-list" onFocusCapture={revealTile}>
-            {HOME_EXPERIENCES.map(({ title, venue, section, photo, photoPosition, subtitle }) => (
+            {HOME_EXPERIENCES.map(({ title, venue, section, photo, photoPosition }) => (
               <button
                 className="home-experience-card"
-                key={title}
+                key={venue + section}
                 type="button"
                 onClick={() => openDirectory("services", venue + "~" + encodeURIComponent(section))}
               >
@@ -450,8 +440,8 @@ export function HomeContent({
                   <img src={photo} alt="" loading="lazy" style={{ objectPosition: photoPosition }} />
                 )}
                 <span>
+                  <small>{getProperty(venue)!.shortName}</small>
                   <strong>{title}</strong>
-                  {subtitle && <small>{subtitle}</small>}
                 </span>
               </button>
             ))}
@@ -463,10 +453,13 @@ export function HomeContent({
           </div>
           <a className="home-loyalty-card" href={LOYALTY_CARD_URL} target="_blank" rel="noopener noreferrer">
             <span className="home-loyalty-copy">
-              <small>احصل على بطاقة الولاء</small>
-              <strong>واكسب ليلة مجانية</strong>
+              <strong>
+                اختم 3 حجوزات
+                <br />
+                والرابع علينا
+              </strong>
               <span>
-                اختم 3 حجوزات والرابع مجانًا <ChevronLeft size={15} aria-hidden="true" />
+                حمّل بطاقتك الآن <ChevronLeft size={15} aria-hidden="true" />
               </span>
             </span>
             <span className="home-loyalty-art" aria-hidden="true">

@@ -1,3 +1,4 @@
+import { REGULAR_OFFERS } from "../offers/resort-offers";
 import { resortCabins, stayKey } from "../stays/stays";
 import settings from "../stay-offer.json";
 import { getStayAvailability, type AvailabilityResult } from "./availability";
@@ -28,57 +29,9 @@ export function getNightlyRate(cabinId?: string): number | null {
       : getOtherNightlyRate(cabinId);
 }
 
-type OtherVenue = "stay" | "chalet";
-export const OTHER_OFFERS: {
-  id: string;
-  venue: OtherVenue;
-  title: string;
-  discount: number;
-  days: number[];
-  daysLabel: string;
-  image: string;
-}[] = [
-  {
-    id: "stay-midweek",
-    image: "/assets/imgs/stay/sec1_1.webp",
-    venue: "stay",
-    title: "عرض وسط الأسبوع",
-    discount: 25,
-    days: [6, 0, 1, 2, 3],
-    daysLabel: "السبت إلى الأربعاء",
-  },
-  {
-    id: "stay-thursday",
-    image: "/assets/imgs/stay/sec2_1.webp",
-    venue: "stay",
-    title: "عرض الخميس",
-    discount: 10,
-    days: [4],
-    daysLabel: "الخميس",
-  },
-  {
-    id: "chalet-midweek",
-    image: "/assets/imgs/chalet/chalet_2.webp",
-    venue: "chalet",
-    title: "عرض وسط الأسبوع",
-    discount: 15,
-    days: [6, 0, 1, 2, 3],
-    daysLabel: "السبت إلى الأربعاء",
-  },
-  {
-    id: "chalet-weekend",
-    image: "/assets/imgs/chalet/chalet_1.webp",
-    venue: "chalet",
-    title: "عرض نهاية الأسبوع",
-    discount: 10,
-    days: [4, 5],
-    daysLabel: "الخميس والجمعة",
-  },
-];
-
 export function otherOffersFor(id: string) {
   const venue = id === "chalet" ? "chalet" : id === "20" || id === "21" ? "stay" : null;
-  return OTHER_OFFERS.filter((offer) => offer.venue === venue);
+  return REGULAR_OFFERS.filter((offer) => offer.venue === venue);
 }
 
 const day = 86_400_000;

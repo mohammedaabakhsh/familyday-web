@@ -1,20 +1,8 @@
 import { formatNumber } from "../format";
 import { addDays } from "date-fns";
 import { parseDate, dateKey, stayNights } from "../booking/booking-dates";
-import { selectedStay } from "../stays/stays";
+import { regularOfferCatalog, type RegularOfferInput } from "./regular-offer-catalog";
 
-type ResortOfferId = "ten-hours" | "midweek" | "thursday" | "friday";
-type ResortOffer = {
-  id: ResortOfferId;
-  title: string;
-  discount: number;
-  shortStay: boolean;
-  days: number[];
-  image: string;
-  timeLabel: string;
-  daysLabel: string;
-  terms: string[];
-};
 export const EXTENSION_HOURLY_RATE = 40;
 export const MAX_EXTENSION_HOURS = 8;
 const ACCOMMODATION_OFFER_TERM = "الخصم على الإقامة فقط، ولا يُجمع مع عرض آخر.";
@@ -25,69 +13,70 @@ function offerDaysTerm(daysLabel: string) {
 const ADDONS_OFFER_TERM = "لا يشمل الخصم الإضافات.";
 const HOLIDAY_OFFER_TERM = "لا يشمل العرض الإجازات الرسمية والعطلات المدرسية.";
 
-export function standardOfferTerms(daysLabel: string) {
-  return [offerDaysTerm(daysLabel), ADDONS_OFFER_TERM, ACCOMMODATION_OFFER_TERM, HOLIDAY_OFFER_TERM];
-}
-
-export const RESORT_OFFERS: ResortOffer[] = [
-  {
-    id: "ten-hours",
-    image: selectedStay("1").images[0],
-    title: "عرض 10 ساعات",
-    discount: 45,
-    days: [0, 1, 2, 3],
-    shortStay: true,
-    daysLabel: "الأحد إلى الأربعاء",
-    timeLabel: "4 عصرًا — 2 ليلًا",
-    terms: [
-      offerDaysTerm("الأحد إلى الأربعاء"),
+function offerTerms(daysLabel: string, shortStay: boolean) {
+  if (shortStay)
+    return [
+      offerDaysTerm(daysLabel),
       "إقامة لمدة 10 ساعات، والخروج الساعة 2 ليلًا من اليوم التالي.",
       `التمديد اختياري بسعر ${EXTENSION_HOURLY_RATE} ريالًا للساعة حتى الساعة 10 صباحًا كحد أقصى، حسب التوفر.`,
       "لا يشمل الخصم الإضافات أو ساعات التمديد.",
       ACCOMMODATION_OFFER_TERM,
       HOLIDAY_OFFER_TERM,
-    ],
-  },
-  {
-    id: "midweek",
-    image: selectedStay("2").images[0],
-    title: "عرض وسط الأسبوع",
-    discount: 20,
-    days: [6, 0, 1, 2, 3],
-    shortStay: false,
-    daysLabel: "السبت إلى الأربعاء",
-    timeLabel: "4 عصرًا — 12 ظهرًا",
-    terms: standardOfferTerms("السبت إلى الأربعاء"),
-  },
-  {
-    id: "thursday",
-    title: "عرض الخميس",
-    discount: 15,
-    days: [4],
-    shortStay: false,
-    daysLabel: "الخميس",
-    timeLabel: "4 عصرًا — 12 ظهرًا",
-    image: selectedStay("10").images[0],
-    terms: standardOfferTerms("الخميس"),
-  },
-  {
-    id: "friday",
-    title: "عرض الجمعة",
-    discount: 10,
-    days: [5],
-    shortStay: false,
-    daysLabel: "الجمعة",
-    timeLabel: "4 عصرًا — 12 ظهرًا",
-    image: selectedStay("9").images[0],
-    terms: standardOfferTerms("الجمعة"),
-  },
-];
+    ];
+  return [offerDaysTerm(daysLabel), ADDONS_OFFER_TERM, ACCOMMODATION_OFFER_TERM, HOLIDAY_OFFER_TERM];
+}
+
+const weekdays = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+function describeDays(days: number[]) {
+  const names = days.map((day) => weekdays[day]);
+  if (days.length > 2 && days.every((day, i) => day === (days[0] + i) % 7))
+    return names[0] + " إلى " + names.at(-1);
+  return names.join(" و");
+}
+
+export function buildRegularOffers(entries: RegularOfferInput[]) {
+  const seen = new Set<string>();
+  return entries.map((entry) => {
+    const { id, days, discount, shortStay = false } = entry;
+    if (
+      !/^[a-z0-9-]+$/.test(id) ||
+      id.startsWith("limited-") ||
+      seen.has(id) ||
+      !entry.title.trim() ||
+      !entry.image.trim() ||
+      !["resort", "stay", "chalet"].includes(entry.venue) ||
+      typeof entry.featured !== "boolean" ||
+      typeof shortStay !== "boolean" ||
+      !Number.isFinite(discount) ||
+      discount <= 0 ||
+      discount > 100 ||
+      !days.length ||
+      new Set(days).size !== days.length ||
+      days.some((day) => !Number.isInteger(day) || day < 0 || day > 6) ||
+      (shortStay && entry.venue !== "resort")
+    )
+      throw new Error("Invalid recurring offer: " + id);
+    seen.add(id);
+    const daysLabel = describeDays(days);
+    return {
+      ...entry,
+      shortStay,
+      daysLabel,
+      timeLabel: shortStay ? "4 عصرًا — 2 ليلًا" : "4 عصرًا — 12 ظهرًا",
+      terms: offerTerms(daysLabel, shortStay),
+    };
+  });
+}
+
+export const REGULAR_OFFERS = buildRegularOffers(regularOfferCatalog);
+export type RegularOffer = (typeof REGULAR_OFFERS)[number];
 
 // Populate from the owner's authoritative holiday/blackout calendar before live booking.
 // These exclusions apply to the recurring discounts. Limited offers have their own schedule.
 const RESORT_OFFER_EXCLUDED_DATES: string[] = [];
 export const nextStayDate = (date: string) => dateKey(addDays(parseDate(date), 1));
-type OfferSchedule = Pick<ResortOffer, "days" | "shortStay" | "daysLabel">;
+type OfferSchedule = Pick<RegularOffer, "days" | "shortStay" | "daysLabel">;
 export const isOfferDay = (
   date: Date,
   excludedDates = RESORT_OFFER_EXCLUDED_DATES,
@@ -116,7 +105,7 @@ export function getOfferIssue(
 
 export const normalizeExtensionHours = (hours: number) =>
   Number.isFinite(hours) ? Math.max(0, Math.min(MAX_EXTENSION_HOURS, Math.floor(hours))) : 0;
-export function offerCheckoutLabel(offer: Pick<ResortOffer, "shortStay"> | null, hours = 0) {
+export function offerCheckoutLabel(offer: Pick<RegularOffer, "shortStay"> | null, hours = 0) {
   if (!offer?.shortStay) return "12 ظهرًا";
   const hour = 2 + normalizeExtensionHours(hours);
   return hour === 2 ? "2 ليلًا" : `${formatNumber(hour)} صباحًا`;

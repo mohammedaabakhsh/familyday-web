@@ -137,7 +137,7 @@ export function offerHeadline(offer: LimitedOffer) {
     return name + (service.price === 0 ? " " : " بـ") + formatAddonPrice(service.price);
   }
   if (giftChoiceCount) return giftChoiceLabel(giftChoiceCount);
-  return gifts.length > 1 ? "هدايا مجانية" : "هدية مجانية";
+  return gifts.length > 1 ? "هدايا مع إقامتك" : "هدية مع إقامتك";
 }
 
 export function offerBenefit(

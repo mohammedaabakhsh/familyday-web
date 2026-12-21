@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode, type FocusEvent } from "react";
 import { ChevronLeft, ChevronRight, Gift } from "lucide-react";
+import type { RegularOffer } from "./resort-offers";
 import type { LimitedOffer } from "./limited-offer-types";
 import { limitedPeriod, offerBenefit, offerHeadline } from "./limited-offers";
 import { getProperty } from "../stays/property-catalog";
@@ -85,16 +86,24 @@ export function useOfferStatus() {
   };
 }
 
-type BannerOffer =
-  | LimitedOffer
-  | {
-      id: string;
-      title: string;
-      venue: string;
-      image: string;
-      discount: number;
-      daysLabel: string;
-    };
+type BannerOffer = LimitedOffer | RegularOffer;
+
+function bannerSubtitle(offer: BannerOffer) {
+  if ("unitIds" in offer) {
+    if (
+      !offer.deal &&
+      !offer.companionId &&
+      !offer.servicePrices &&
+      !offer.automaticServicePrices &&
+      !offer.giftChoiceCount &&
+      offer.gifts.length
+    )
+      return offer.gifts.map((gift) => gift.title).join(" و");
+    return offerBenefit(offer);
+  }
+  if (offer.days.length === 1 && offer.title.includes(offer.daysLabel)) return null;
+  return offer.daysLabel.includes(" إلى ") ? "من " + offer.daysLabel : offer.daysLabel;
+}
 
 export function OfferBanner({
   offer,
@@ -105,6 +114,7 @@ export function OfferBanner({
   status?: string;
   detailed?: boolean;
 }) {
+  const subtitle = bannerSubtitle(offer);
   const Title = detailed ? "h1" : "span";
   const Banner = detailed ? "div" : "span";
   const place = getProperty(offer.venue)!;
@@ -122,10 +132,12 @@ export function OfferBanner({
           {limited ? offerHeadline(offer) : "خصم " + offer.discount + "٪"}
           {limited && offer.deal?.type === "nightly" && <small> / ليلة</small>}
         </strong>
-        <small className="offer-showcase-days">
-          {limited && offer.gifts.length > 0 && <Gift size={15} aria-hidden="true" />}
-          {limited ? offerBenefit(offer) : offer.daysLabel}
-        </small>
+        {subtitle && (
+          <small className="offer-showcase-days">
+            {limited && offer.gifts.length > 0 && <Gift size={15} aria-hidden="true" />}
+            {subtitle}
+          </small>
+        )}
       </Banner>
     </Banner>
   );

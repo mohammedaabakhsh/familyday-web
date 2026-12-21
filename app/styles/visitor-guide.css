@@ -457,9 +457,7 @@
 .branch-locations .home-contact {
   margin-top: 24px;
   padding-top: 20px;
-}
-.branch-locations .home-contact :is(.section-heading, .home-contact-links) {
-  justify-content: center;
+  border-top: 1px solid var(--border);
 }
 @media (min-width: 1024px) {
   .main-content.view-locations {

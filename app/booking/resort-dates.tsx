@@ -465,7 +465,7 @@ function DateSelection({
           )}
           {offer && (
             <p className="calendar-caption">
-              {offer.shortStay ? "عرض 10 ساعات من الأحد إلى الأربعاء." : `ليالي العرض: ${offer.daysLabel}.`}
+              {offer.shortStay ? `${offer.title} من ${offer.daysLabel}.` : `ليالي العرض: ${offer.daysLabel}.`}
               {limited && (
                 <span>
                   {offerHeadline(limited)} ·{" "}

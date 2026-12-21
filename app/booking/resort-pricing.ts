@@ -22,7 +22,7 @@ import {
 import {
   EXTENSION_HOURLY_RATE,
   getOfferIssue,
-  RESORT_OFFERS,
+  REGULAR_OFFERS,
   nextStayDate,
   normalizeExtensionHours,
   offerCheckoutLabel,
@@ -49,15 +49,9 @@ export type BookingPlan = {
 };
 
 const timeLabel = "4 عصرًا — 12 ظهرًا";
+const resortPlans = REGULAR_OFFERS.filter((offer) => offer.venue === "resort");
 const standardPlans = new Map(
-  stays
-    .map(stayKey)
-    .map((id) => [
-      id,
-      isResortCabin(id)
-        ? RESORT_OFFERS
-        : otherOffersFor(id).map((plan) => ({ ...plan, shortStay: false, timeLabel })),
-    ]),
+  stays.map(stayKey).map((id) => [id, isResortCabin(id) ? resortPlans : otherOffersFor(id)]),
 );
 
 // A single list controls the date picker, draft recovery, search and final price.

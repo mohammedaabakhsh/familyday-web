@@ -121,7 +121,24 @@ try {
   // Detail links must be unambiguous across venues, including offers with identical titles.
   const published = { offers: activeOffers(now), hasDates: () => true, isSoldOut: () => false };
   const allOffers = [...REGULAR_OFFERS, ...published.offers];
-  assert.equal(REGULAR_OFFERS.length, 8);
+  const { buildRegularOffers } = await vite.ssrLoadModule("/app/offers/resort-offers.ts");
+  const { regularOfferCatalog } = await vite.ssrLoadModule("/app/offers/regular-offer-catalog.ts");
+  assert.equal(REGULAR_OFFERS.length, regularOfferCatalog.length);
+  const sample = {
+    id: "sample",
+    title: "عرض خاص",
+    venue: "resort",
+    featured: true,
+    image: "unit.jpg",
+    discount: 37,
+    days: [6, 0, 1],
+  };
+  const [custom] = buildRegularOffers([sample]);
+  assert.equal(custom.daysLabel, "السبت إلى الاثنين");
+  assert.equal(custom.discount, 37);
+  assert.throws(() => buildRegularOffers([sample, sample]));
+  for (const change of [{ discount: 101 }, { days: [7] }, { id: "limited-test" }])
+    assert.throws(() => buildRegularOffers([{ ...sample, ...change }]));
   assert.equal(new Set(allOffers.map((item) => item.id)).size, allOffers.length);
   for (const item of allOffers) {
     const route = readRoute(routeHash("offers", item.id));

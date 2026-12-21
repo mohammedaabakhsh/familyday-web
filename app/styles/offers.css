@@ -294,7 +294,7 @@
   --offer-gap: 10px;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * var(--offer-gap)) / 2.25);
+  grid-auto-columns: max(158px, calc((100% - 2 * var(--offer-gap)) / 2.25));
   gap: var(--offer-gap);
   overflow-x: auto;
   overscroll-behavior-inline: contain;
