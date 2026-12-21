@@ -18,6 +18,7 @@ import { dateKey as iso, jeddahDateKey, parseDate } from "./booking-dates";
 import { type AddonSelection, EMPTY_ADDONS } from "../services/addon-selection";
 import { getProperty } from "../stays/property-catalog";
 import { getResortPrice, plansForUnit, bookingPlanIssue } from "./resort-pricing";
+import { changeOfferExtras } from "../offers/offer-gifts";
 import { isLimitedPlanId } from "../offers/limited-offers";
 import { useOfferAvailability } from "../offers/offer-availability";
 import { getStayAvailability } from "./availability";
@@ -405,6 +406,15 @@ export function useBooking() {
     return () => life.abort();
   }, [navigate]);
 
+  function retainExtrasForOffer(nextId: string | null) {
+    const plans = plansForUnit(selectedKey);
+    const previous = plans.find((plan) => plan.id === planId)?.limited;
+    const next = plans.find((plan) => plan.id === nextId)?.limited;
+    // A withdrawn campaign can no longer tell us which items were discounted.
+    if (limitedSelection && !previous) setExtras(EMPTY_ADDONS);
+    else setExtras((current) => changeOfferExtras(current, selectedKey, previous, giftIds, next));
+  }
+
   function openSelection(key: string) {
     const preserve =
       editingCabin.current && !limitedSelection && selectedStay(key).property === selectedPlace.id;
@@ -413,7 +423,7 @@ export function useBooking() {
     // Reopening the same result is not a new rate selection.
     const keepRate = key === selectedKey && offerCabinId === key && canSkipDate;
     if (!keepRate) {
-      if (limitedSelection) setExtras(EMPTY_ADDONS);
+      if (limitedSelection && key === selectedKey) retainExtrasForOffer(null);
       clearBookingOffer();
     }
     selectedKeyRef.current = key;
@@ -450,7 +460,7 @@ export function useBooking() {
       offerCabinId === selectedKey &&
       getResortPrice(arrival, departure, [], {}, priceContext)?.offerIssue
     ) {
-      if (limitedSelection) setExtras(EMPTY_ADDONS);
+      if (limitedSelection) retainExtrasForOffer(null);
       clearBookingOffer();
     }
     setFrom(arrival);
@@ -471,7 +481,8 @@ export function useBooking() {
       setTo("");
     }
     if (selectedKey !== unitId || planId !== id) {
-      setExtras(EMPTY_ADDONS);
+      if (selectedKey === unitId) retainExtrasForOffer(id);
+      else setExtras(EMPTY_ADDONS);
       setGiftIds([]);
       setConfirmedPlanId(null);
     }
@@ -501,8 +512,8 @@ export function useBooking() {
     setOfferCabinId(selectedKey);
     const destination = dateDestination(offer);
     if (changesCampaign(offer)) {
+      retainExtrasForOffer(offer);
       setGiftIds([]);
-      setExtras(EMPTY_ADDONS);
     }
     setPlanId(offer);
     setConfirmedPlanId(offer);

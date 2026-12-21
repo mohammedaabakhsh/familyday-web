@@ -146,6 +146,7 @@ export function BookingCheckout({
           gifts={gifts}
           choice={choice}
           savings={resortTotalPrice.savings}
+          checkoutLabel={resortTotalPrice.checkoutLabel}
           services={serviceBenefits(catalog, resortTotalPrice, extras.quantities)}
           reviewing={screen === "review"}
         />

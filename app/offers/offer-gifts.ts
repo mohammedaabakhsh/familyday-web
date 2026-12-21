@@ -6,7 +6,7 @@ import {
   normalizeAddons,
   type AddonSelection,
 } from "../services/addon-selection";
-import { BOOKING_ADDONS, type BookingAddon } from "../services/booking-addons";
+import { BOOKING_ADDONS, getAllowedAddons, type BookingAddon } from "../services/booking-addons";
 import type { LimitedOffer } from "./limited-offer-types";
 
 // Only explicit choices belong in the draft. A stale, missing or duplicate ID
@@ -74,6 +74,30 @@ export function giftedServices(
   catalog?: BookingAddon[],
 ) {
   return offerGrants(offer, giftIds, catalog).granted;
+}
+
+// Carry independent requests across offers on the same stay. Never convert a
+// campaign discount into a full-price order or a gift into a paid selection.
+export function changeOfferExtras(
+  selection: AddonSelection,
+  unitId: string,
+  previous: LimitedOffer | undefined,
+  giftIds: string[],
+  next: LimitedOffer | undefined,
+): AddonSelection {
+  const venue = next?.venue ?? previous?.venue;
+  if (!venue) return selection;
+  const catalog = getAllowedAddons(venue, next?.companionId ? "both" : unitId);
+  const before = offerGrants(previous, giftIds);
+  const after = offerGrants(next, [], catalog);
+  const eligible = offerCatalog(catalog, next, after.granted).filter((item) => {
+    const oldPrice = previous?.servicePrices?.[item.id];
+    return oldPrice === undefined || (item.price !== undefined && item.price <= oldPrice);
+  });
+  const allowed = new Set(eligible.map((item) => item.id));
+  const ids = selection.ids.filter((id) => allowed.has(id));
+  const retained = normalizeAddons(ids, selection.quantities, venue, after.granted);
+  return absorbIncluded(retained, before.covered, after.covered);
 }
 
 export function chooseOfferGift(

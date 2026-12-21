@@ -72,9 +72,8 @@ try {
   const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/services/booking-addons.ts");
   const { selectedStay } = await vite.ssrLoadModule("/app/stays/stays.ts");
   const { readBookingDraft } = await vite.ssrLoadModule("/app/booking/booking-draft.ts");
-  const { chooseOfferGift, offerCatalog, quoteExtras, serviceBenefits } = await vite.ssrLoadModule(
-    "/app/offers/offer-gifts.ts",
-  );
+  const { changeOfferExtras, chooseOfferGift, offerCatalog, quoteExtras, serviceBenefits } =
+    await vite.ssrLoadModule("/app/offers/offer-gifts.ts");
   const { isDateKey, jeddahDateKey, parseDate } = await vite.ssrLoadModule("/app/booking/booking-dates.ts");
   assert.equal(jeddahDateKey(new Date("2026-12-31T20:59:59.999Z")), "2026-12-31");
   assert.equal(jeddahDateKey(new Date("2026-12-31T21:00:00.000Z")), "2027-01-01");
@@ -308,6 +307,17 @@ try {
   assert.deepEqual(quoteExtras(slideOffer, [], [], {}, getAllowedAddons("stay", "20")).autoServices, []);
   // An optional reduction still needs a paid selection, and cannot alter catalogue prices.
   const optional = { ...slideOffer, automaticServicePrices: undefined, servicePrices: { [slide.id]: 150 } };
+  const independent = { ids: [hospitality.id], quantities: { [hospitality.id]: 2 } };
+  const withSlide = { ids: [slide.id, hospitality.id], quantities: independent.quantities };
+  assert.deepEqual(changeOfferExtras(withSlide, "21", undefined, [], slideOffer), independent);
+  assert.deepEqual(changeOfferExtras(independent, "21", slideOffer, [], undefined), independent);
+  assert.deepEqual(changeOfferExtras(withSlide, "21", optional, [], undefined), independent);
+  assert.deepEqual(changeOfferExtras(withSlide, "20", price("20").offer.limited, [], undefined), independent);
+  const withTowels = { ids: ["towels"], quantities: { towels: 3 } };
+  const towelGift = price("7").offer.limited;
+  const leftover = changeOfferExtras(withTowels, "7", undefined, [], towelGift);
+  assert.deepEqual(leftover, { ids: ["towels"], quantities: { towels: 1 } });
+  assert.deepEqual(changeOfferExtras(leftover, "7", towelGift, [], undefined), leftover);
   const skipped = serviceQuote(optional, []);
   assert.equal(skipped.amount, 0);
   assert.equal(skipped.benefits[0].automatic, false);

@@ -232,6 +232,7 @@ async function checkRegularOffer([unit, title, day, discount]) {
     const rate = unit === 20 ? rates.firstSectionNightly : rates.demoNightly;
     const total = (rate * (100 - discount)) / 100 + extension;
     const benefits = [new RegExp(discount + "\\s*[٪%]")];
+    if (extension) benefits.push(/ينتهي العرض الساعة 4 صباحًا من اليوم التالي/);
     assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
     const dates = await page.locator(".cabin-date-fields").innerText();
     await click(page, "اختيار الإضافات");
@@ -255,14 +256,22 @@ async function checkRegularOffer([unit, title, day, discount]) {
 }
 
 async function removeSlideOffer(page) {
+  await click(page, "تعديل الإضافات");
+  await page.locator(".extras-trigger").filter({ hasText: "الطلبات الإضافية" }).click();
+  await click(page, "إضافة · روب ومناشف لشخص واحد");
+  const subtotal = page.locator(".view-addons .booking-price-action");
+  assert.equal(await amount(subtotal), 170);
+  await click(page, "مراجعة الحجز");
   await click(page, "تعديل الموعد والعروض");
   await page.locator(".pilot-offers-toggle").click();
   await page.locator(".pilot-offer-card").filter({ hasText: "بدون عرض" }).click();
   await page.locator(".pilot-offers-sheet").waitFor({ state: "hidden" });
   assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), rates.secondSectionNightly);
   await page.locator(".date-sticky-action .primary").click();
+  assert.equal(await amount(subtotal), 20);
   await click(page, "مراجعة الحجز");
-  assert.equal(await amount(page.locator(".view-review .price-total dd")), rates.secondSectionNightly);
+  assert.equal(await amount(page.locator(".view-review .price-total dd")), rates.secondSectionNightly + 20);
+  assert.equal(await page.locator(".view-review .offer-benefits").count(), 0);
   assert.doesNotMatch(await page.locator(".view-review").innerText(), /الزحليقة/);
 }
 

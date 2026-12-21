@@ -20,6 +20,7 @@ type GiftChoice = {
 type Props = {
   plan: BookingPlan;
   savings: number;
+  checkoutLabel: string;
   services: ReturnType<typeof serviceBenefits>;
   gifts: OfferGift[];
   choice?: GiftChoice;
@@ -92,7 +93,7 @@ function GiftPicker({ gifts, choice }: { gifts: OfferGift[]; choice: GiftChoice 
   );
 }
 
-export function OfferBenefits({ plan, savings, services, gifts, choice, reviewing }: Props) {
+export function OfferBenefits({ plan, savings, checkoutLabel, services, gifts, choice, reviewing }: Props) {
   const offer = plan.limited;
   const stay = offer?.deal
     ? stayBenefit(offer.deal, savings)
@@ -118,7 +119,10 @@ export function OfferBenefits({ plan, savings, services, gifts, choice, reviewin
       </h2>
       {stay && (
         <div className="offer-benefit">
-          <strong>{stay.title}</strong>
+          <span>
+            <strong>{stay.title}</strong>
+            {plan.shortStay && <small>ينتهي العرض الساعة {checkoutLabel} من اليوم التالي</small>}
+          </span>
           <b>{stay.value}</b>
         </div>
       )}
