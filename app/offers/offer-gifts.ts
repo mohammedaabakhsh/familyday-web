@@ -7,58 +7,89 @@ import {
   type AddonSelection,
 } from "../services/addon-selection";
 import { BOOKING_ADDONS, type BookingAddon } from "../services/booking-addons";
-import type { LimitedOffer, OfferGift } from "./limited-offer-types";
+import type { LimitedOffer } from "./limited-offer-types";
 
-type GiftChoice = string | null | undefined;
-
-// Only the choice id belongs in the draft. Everything granted by the offer is
-// derived again for each stay, never once per night or as a paid selection.
-function selectedGifts(offer: LimitedOffer | undefined, giftId: GiftChoice): OfferGift[] {
-  if (!offer?.gifts.length) return [];
-  if (!offer.chooseOne) return offer.gifts;
-  return [offer.gifts.find((gift) => gift.id === giftId) ?? offer.gifts[0]];
+// Only explicit choices belong in the draft. A stale, missing or duplicate ID
+// can never earn a default gift or satisfy a second required choice.
+export function giftChoiceIds(offer: LimitedOffer | undefined, ids?: string[]): string[] {
+  const count = offer?.giftChoiceCount;
+  if (!offer || !count || !Number.isInteger(count) || count < 1 || !Array.isArray(ids)) return [];
+  const available = new Set(offer.gifts.map((gift) => gift.id));
+  return [...new Set(ids)].filter((id) => available.has(id)).slice(0, count);
 }
 
-// External gifts have no service id. For catalog gifts, grant the service
-// itself and the contents of each included package.
-function giftBenefits(offer: LimitedOffer | undefined, giftId: GiftChoice) {
-  const gifts = selectedGifts(offer, giftId);
+function discountedService(item: BookingAddon, price?: number) {
+  if (
+    price === undefined ||
+    !Number.isFinite(price) ||
+    price < 0 ||
+    item.price === undefined ||
+    price >= item.price
+  )
+    return null;
+  return { ...item, price, originalPrice: item.price };
+}
+
+export function automaticServices(offer: LimitedOffer, catalog: BookingAddon[]) {
+  const prices = offer.automaticServicePrices;
+  if (!prices) return [];
+  return catalog.flatMap((item) => {
+    if (item.property !== offer.venue) return [];
+    const service = discountedService(item, prices[item.id]);
+    return service ? [service] : [];
+  });
+}
+
+// A grant reserves a service's variant slot, permits dependent extras and
+// covers its package contents. External gifts have no service to reserve.
+function offerGrants(offer: LimitedOffer | undefined, giftIds?: string[], catalog = BOOKING_ADDONS) {
+  const choices = giftChoiceIds(offer, giftIds);
+  const count = offer?.giftChoiceCount ?? 0;
+  const gifts = offer?.gifts.filter((gift) => !count || choices.includes(gift.id)) ?? [];
+  const giftsComplete = choices.length === count;
   const granted: BookingAddon[] = [];
   const covered: Record<string, number> = {};
-  for (const gift of gifts) {
-    if (!gift.serviceId) continue;
-    const service = BOOKING_ADDONS.find(
-      (item) => item.id === gift.serviceId && item.property === offer?.venue,
-    );
-    if (!service) continue;
+
+  function grant(service: BookingAddon, quantity: number) {
     granted.push(service);
-    const quantity = gift.quantity ?? 1;
     covered[service.id] = (covered[service.id] ?? 0) + quantity;
-    for (const [id, count] of Object.entries(service.included ?? {})) {
-      covered[id] = (covered[id] ?? 0) + (count ?? 0) * quantity;
+    for (const [id, units] of Object.entries(service.included ?? {})) {
+      covered[id] = (covered[id] ?? 0) + (units ?? 0) * quantity;
     }
   }
-  return { gifts, granted, covered };
+
+  for (const gift of gifts) {
+    if (!gift.serviceId) continue;
+    const item = catalog.find((entry) => entry.id === gift.serviceId && entry.property === offer?.venue);
+    if (item) grant(item, gift.quantity ?? 1);
+  }
+  const autoServices = offer ? automaticServices(offer, catalog).filter((item) => !covered[item.id]) : [];
+  for (const item of autoServices) grant(item, 1);
+  return { gifts, giftsComplete, autoServices, granted, covered };
 }
 
-export function giftedServices(offer: LimitedOffer | undefined, giftId: GiftChoice) {
-  return giftBenefits(offer, giftId).granted;
+export function giftedServices(
+  offer: LimitedOffer | undefined,
+  giftIds?: string[],
+  catalog?: BookingAddon[],
+) {
+  return offerGrants(offer, giftIds, catalog).granted;
 }
 
 export function chooseOfferGift(
   selection: AddonSelection,
   offer: LimitedOffer,
-  currentId: GiftChoice,
-  nextId: string,
+  currentIds: string[] | undefined,
+  nextIds: string[],
 ) {
-  const before = giftBenefits(offer, currentId);
-  const after = giftBenefits(offer, nextId);
+  const before = offerGrants(offer, currentIds);
+  const after = offerGrants(offer, nextIds);
   const next = normalizeAddons(selection.ids, selection.quantities, offer.venue, after.granted);
   return absorbIncluded(next, before.covered, after.covered);
 }
 
-// Apply prices to this booking only. Changing an offer never alters the guide
-// or the normal price of a service on a different booking.
+// A guest may order extra units of a counted gift. A service automatically
+// priced with this offer is already on the bill and cannot be added again.
 export function offerCatalog(
   items: BookingAddon[],
   offer: LimitedOffer | undefined,
@@ -70,50 +101,46 @@ export function offerCatalog(
       (item) =>
         !granted.some(
           (service) =>
-            (service.id === item.id && !item.quantity) ||
+            (service.id === item.id && (!item.quantity || service.originalPrice !== undefined)) ||
             (item.variantGroup && item.variantGroup === service.variantGroup),
         ),
     )
-    .map((item) => {
-      const price = offer.servicePrices?.[item.id];
-      if (
-        price === undefined ||
-        !Number.isFinite(price) ||
-        price < 0 ||
-        item.price === undefined ||
-        price >= item.price
-      ) {
-        return item;
-      }
-      return { ...item, price, originalPrice: item.price };
-    });
+    .map((item) => discountedService(item, offer.servicePrices?.[item.id]) ?? item);
 }
 
-// Quote the same eligible services the guest can actually order. Savings are
-// informational only. The discounted unit price is already in the subtotal.
+// Savings are informational. Discounted prices already contribute to the subtotal.
 export function serviceBenefits(
   catalog: BookingAddon[],
-  { selectedServices, covered }: ReturnType<typeof quoteExtras>,
+  { selectedServices, autoServices, covered }: ReturnType<typeof quoteExtras>,
   quantities: AddonSelection["quantities"],
 ) {
-  return catalog.flatMap((item) => {
+  return [...autoServices, ...catalog].flatMap((item, index) => {
     const { id, title, price, originalPrice } = item;
-    if (originalPrice === undefined || price === undefined || (!item.quantity && covered[id])) return [];
-    const selected = selectedServices.some((service) => service.id === id);
-    const count = selected ? addonQuantity(item, quantities) : 0;
+    if (originalPrice === undefined || price === undefined) return [];
+    const automatic = index < autoServices.length;
+    if (!automatic && !item.quantity && covered[id]) return [];
+    const selected = automatic || selectedServices.some((service) => service.id === id);
+    const count = automatic ? 1 : selected ? addonQuantity(item, quantities) : 0;
     const savings = ((Math.round(originalPrice * 100) - Math.round(price * 100)) * count) / 100;
-    return [{ id, title, price, originalPrice, selected, savings }];
+    return [{ id, title, price, originalPrice, selected, automatic, savings }];
   });
 }
 
 export function quoteExtras(
   offer: LimitedOffer | undefined,
-  giftId: GiftChoice,
+  giftIds: string[] | undefined,
   addons: BookingAddon[],
   quantities: Record<string, number>,
+  eligibleCatalog: BookingAddon[],
 ) {
-  const { gifts, granted, covered } = giftBenefits(offer, giftId);
-  const billable = offerCatalog(addons, offer, granted);
+  const benefits = offerGrants(offer, giftIds, eligibleCatalog);
+  const { gifts, granted, covered, autoServices } = benefits;
+  const requested = new Set(addons.map((item) => item.id));
+  const billable = offerCatalog(
+    eligibleCatalog.filter((item) => requested.has(item.id)),
+    offer,
+    granted,
+  );
   const selectedServices = billable.filter(
     (item) =>
       !item.requiresGroup ||
@@ -123,17 +150,16 @@ export function quoteExtras(
     covered[id] = (covered[id] ?? 0) + count;
   }
   const unpriced = selectedServices.filter((item) => item.price === undefined).map((item) => item.title);
-  const extrasAmount = selectedServices.reduce(
-    (sum, item) => sum + (addonLinePrice(item, quantities, covered) ?? 0),
-    0,
+  const automaticCents = autoServices.reduce((sum, item) => sum + Math.round(item.price * 100), 0);
+  const extrasCents = selectedServices.reduce(
+    (sum, item) => sum + Math.round((addonLinePrice(item, quantities, covered) ?? 0) * 100),
+    automaticCents,
   );
   return {
-    extrasAmount,
+    ...benefits,
+    extrasAmount: extrasCents / 100,
     unpriced,
-    hasExtras: selectedServices.length > 0 || gifts.length > 0,
+    hasExtras: selectedServices.length > 0 || gifts.length > 0 || autoServices.length > 0,
     selectedServices,
-    gifts,
-    granted,
-    covered,
   };
 }

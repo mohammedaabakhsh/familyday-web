@@ -1,6 +1,6 @@
 import { formatNumber } from "../format";
 import { isDateKey, stayNights } from "./booking-dates";
-import type { BookingAddon } from "../services/booking-addons";
+import { getAllowedAddons, type BookingAddon } from "../services/booking-addons";
 import { quoteExtras } from "../offers/offer-gifts";
 import {
   activeOffers,
@@ -11,8 +11,14 @@ import {
   limitedStayAmount,
   type LimitedOffer,
 } from "../offers/limited-offers";
-import { resortCabins, stays, stayKey } from "../stays/stays";
-import { DEMO_NIGHTLY_RATE, getOtherNightlyRate, otherOffersFor, stayQuote } from "./stay-pricing";
+import { stays, stayKey } from "../stays/stays";
+import {
+  getNightlyRate,
+  isResortCabin,
+  getOtherNightlyRate,
+  otherOffersFor,
+  stayQuote,
+} from "./stay-pricing";
 import {
   EXTENSION_HOURLY_RATE,
   getOfferIssue,
@@ -22,17 +28,7 @@ import {
   offerCheckoutLabel,
 } from "../offers/resort-offers";
 
-// Demo prices for every resort cabin.
-const RESORT_RATES: Record<string, number> = Object.fromEntries(
-  resortCabins.map((cabin) => [stayKey(cabin), DEMO_NIGHTLY_RATE]),
-);
-export function getNightlyRate(cabinId?: string): number | null {
-  return cabinId === undefined
-    ? Math.min(...Object.values(RESORT_RATES))
-    : Object.hasOwn(RESORT_RATES, cabinId)
-      ? RESORT_RATES[cabinId]
-      : getOtherNightlyRate(cabinId);
-}
+export { getNightlyRate };
 
 export const nightCountLabel = (nights: number) =>
   nights === 1
@@ -58,7 +54,7 @@ const standardPlans = new Map(
     .map(stayKey)
     .map((id) => [
       id,
-      Object.hasOwn(RESORT_RATES, id)
+      isResortCabin(id)
         ? RESORT_OFFERS
         : otherOffersFor(id).map((plan) => ({ ...plan, shortStay: false, timeLabel })),
     ]),
@@ -90,7 +86,7 @@ export type ResortPriceContext = {
   offerId?: string | null;
   otherOfferId?: string | null;
   extensionHours?: number;
-  giftId?: string | null;
+  giftIds?: string[];
   now?: Date;
 };
 
@@ -103,7 +99,7 @@ export function getResortPrice(
 ) {
   const nights = stayNights(from, to);
   if (!nights) return null;
-  const { cabinId, giftId } = context;
+  const { cabinId, giftIds } = context;
   const planId = context.otherOfferId ?? context.offerId;
   const requested =
     cabinId && planId ? plansForUnit(cabinId, context.now).find((plan) => plan.id === planId) : undefined;
@@ -115,7 +111,11 @@ export function getResortPrice(
   const offer = offerIssue ? null : (requested ?? null);
   // Never reprice selected campaign-only extras at full price while redirecting to dates.
   const eligibleExtras = offerIssue && isLimitedPlanId(planId) ? [] : addons;
-  const extras = quoteExtras(offer?.limited, giftId, eligibleExtras, quantities);
+  const limited = offer?.limited;
+  const catalog = limited
+    ? getAllowedAddons(limited.venue, limited.companionId ? "both" : cabinId)
+    : eligibleExtras;
+  const extras = quoteExtras(limited, giftIds, eligibleExtras, quantities, catalog);
   const nightlyRate = getNightlyRate(cabinId);
   const baseStayAmount = nightlyRate === null ? null : (Math.round(nightlyRate * 100) * nights) / 100;
   let savings = 0;
@@ -129,7 +129,7 @@ export function getResortPrice(
     context.otherOfferId === undefined &&
     context.offerId !== null &&
     !offerIssue &&
-    !Object.hasOwn(RESORT_RATES, cabinId)
+    !isResortCabin(cabinId)
   ) {
     // Legacy estimates omit the plan. An explicit null always means base price.
     savings = stayQuote(cabinId, from, to)?.savings ?? 0;

@@ -115,7 +115,7 @@ async function checkRails(page) {
 
 const slide = "الزحليقة الهوائية الكبيرة";
 
-async function checkBenefits(page, step, { id, benefits = [], gift, otherGifts }, addedSlide = false) {
+async function checkBenefits(page, step, { id, benefits = [], gift, otherGifts, total }) {
   const view = page.locator(".view-" + step);
   await view.locator(".selection-summary").waitFor();
   assert.equal(await view.locator(".offer-benefits").count(), 1);
@@ -123,6 +123,10 @@ async function checkBenefits(page, step, { id, benefits = [], gift, otherGifts }
   assert.ok(await panel.isVisible(), "Offer benefits should follow the stay summary");
   const text = await panel.innerText();
   for (const benefit of benefits) assert.match(text, benefit);
+  if (step === "addons") {
+    assert.match(await view.locator(".sticky-action .primary").innerText(), /مراجعة الحجز/);
+    if (total !== undefined) assert.equal(await amount(view.locator(".sticky-action .price-amount")), total);
+  }
   if (gift) {
     assert.match(text, gift);
     assert.match(text, /مجان/);
@@ -132,23 +136,108 @@ async function checkBenefits(page, step, { id, benefits = [], gift, otherGifts }
     }
   }
   if (id === 21) {
-    if (addedSlide) {
-      assert.match(text, /300/);
-      assert.match(text, /تمت الإضافة/);
-    } else {
-      assert.doesNotMatch(text, /300/);
-      assert.match(text, step === "addons" ? /اختيارية/ : /لم ت/);
-    }
+    assert.doesNotMatch(text, /اختيارية|لم تُضَف/);
+    assert.equal(await view.getByRole("button", { name: "إضافة · " + slide }).count(), 0);
+    assert.equal(await view.getByRole("button", { name: "حذف " + slide }).count(), 0);
+    assert.equal(await view.locator(".extras-trigger, .addon-list").filter({ hasText: slide }).count(), 0);
   }
 }
 
+async function checkChoices(page, { choices, gift }) {
+  const options = page.locator(".offer-gift input");
+  assert.equal(await options.count(), choices);
+  const selected = page.locator(".offer-gift input:checked");
+  assert.equal(await selected.count(), 0);
+  const error = page.getByText("يرجى اختيار هديتك للمتابعة.", { exact: true });
+  assert.ok(await error.isHidden());
+  await page.locator(".view-addons .sticky-action .primary").click();
+  await error.waitFor();
+  assert.equal(await page.locator(".view-review").count(), 0);
+  await page.locator(".offer-gift").filter({ hasText: gift }).click();
+  await error.waitFor({ state: "hidden" });
+  assert.equal(await selected.count(), 1);
+}
+
+async function checkPriceSummary(page, { id, total, gift, otherGifts, giftCount, nights, extension = 0 }) {
+  const summary = page.locator(".view-review .price-breakdown");
+  const rows = (kind) => summary.locator('[data-kind="' + kind + '"]');
+  assert.equal(await amount(summary.locator(".price-total dd")), total);
+  assert.equal(await amount(page.locator(".review-sticky-action .price-amount")), total);
+  if (nights === 2) {
+    assert.equal(await rows("stay").count(), 2);
+    assert.equal(await amount(rows("stay").first().locator("dd")), rates.demoNightly);
+    const second = rows("stay").last();
+    assert.match(await second.innerText(), /الليلة الثانية/);
+    if (total === rates.demoNightly) assert.match(await second.locator("dd").innerText(), /مجان/);
+    else assert.equal(await amount(second.locator("dd")), total - rates.demoNightly);
+  } else {
+    assert.equal(await amount(rows("stay").locator("dd")), total - (id === 21 ? 150 : 0) - extension);
+  }
+  assert.equal(await rows("extension").count(), extension ? 1 : 0);
+  if (extension) assert.equal(await amount(rows("extension").locator("dd")), extension);
+  assert.equal(await rows("gift").count(), giftCount ?? (gift ? 1 : 0));
+  if (gift) {
+    assert.match((await rows("gift").allInnerTexts()).join(" "), gift);
+    for (const line of await rows("gift").locator("dd").allInnerTexts()) assert.match(line, /مجان/);
+  }
+  if (otherGifts) assert.doesNotMatch(await summary.innerText(), otherGifts);
+  assert.equal(await rows("addon").count(), 0);
+  assert.equal(await rows("companion").count(), id === 20 ? 1 : 0);
+  if (id === 20) assert.match(await rows("companion").innerText(), /القسم الثاني[\s\S]*مجان/);
+  assert.equal(await rows("automatic").count(), id === 21 ? 1 : 0);
+  if (id === 21) {
+    assert.ok((await rows("automatic").innerText()).includes(slide));
+    assert.equal(await amount(rows("automatic").locator("dd")), 150);
+    assert.equal(await amount(rows("automatic").locator("del")), 450);
+    assert.equal((await summary.innerText()).split(slide).length, 2);
+  }
+}
+
+async function checkRegularOffer([unit, title, day, discount]) {
+  await visit("dates/" + unit, 390, async (page) => {
+    await click(page, "استعراض العروض");
+    await page.locator(".pilot-offer-card").filter({ hasText: title }).click();
+    await page.locator(".pilot-offers-toggle small").waitFor();
+    await date(page, "2026-12-" + day).click();
+    const extension = discount === 45 ? 80 : 0;
+    if (extension) await page.locator(".offer-extension select").selectOption("2");
+    else await date(page, "2026-12-" + (day + 1)).click();
+    const rate = unit === 20 ? rates.firstSectionNightly : rates.demoNightly;
+    const total = (rate * (100 - discount)) / 100 + extension;
+    const benefits = [new RegExp(discount + "\\s*[٪%]")];
+    assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
+    await click(page, "التالي");
+    await checkBenefits(page, "addons", { benefits, total });
+    await page.locator(".view-addons .sticky-action .primary").click();
+    await checkBenefits(page, "review", { benefits });
+    await checkPriceSummary(page, { total, extension });
+  });
+}
+
+async function removeSlideOffer(page) {
+  await click(page, "تعديل الموعد والعروض");
+  await page.locator(".pilot-offers-toggle").click();
+  await page.locator(".pilot-offer-card").filter({ hasText: "بدون عرض" }).click();
+  await page.locator(".pilot-offers-sheet").waitFor({ state: "hidden" });
+  assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), rates.secondSectionNightly);
+  await page.locator(".date-sticky-action .primary").click();
+  await click(page, "متابعة بدون إضافات");
+  assert.equal(await amount(page.locator(".view-review .price-total dd")), rates.secondSectionNightly);
+  assert.doesNotMatch(await page.locator(".view-review").innerText(), /الزحليقة/);
+}
+
 async function checkOffer(scenario) {
-  const { id, width = 390, nights = 1, total, gift, extras = 0, choices = 0 } = scenario;
+  const { id, width = 390, nights = 1, total, choices } = scenario;
   await visit("home", width, async (page) => {
     await page.locator(promo(id)).click();
     const detail = page.locator(".limited-offer-detail");
     await detail.waitFor();
     assert.match(await detail.innerText(), /ديسمبر[\s\S]*يناير/);
+    if (id === 21) {
+      const text = await detail.innerText();
+      for (const price of [/150/, /450/, /1,?000/]) assert.match(text, price);
+      assert.doesNotMatch(text, /إضافة اختيارية/);
+    }
     await checkWidth(page);
     await click(page, "اختيار العرض");
     await page.locator(".pilot-offers-toggle small").waitFor();
@@ -167,46 +256,25 @@ async function checkOffer(scenario) {
       await date(page, "2026-12-25").and(page.locator("[data-range-end=true]")).waitFor();
       assert.equal(await amount(date(page, "2026-12-24").locator(".calendar-day-price")), total - 850);
     }
-    assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total - extras);
+    assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
     await click(page, "التالي");
     await checkBenefits(page, "addons", scenario);
-    if (choices) {
-      const options = page.locator("input[name=offer-gift]");
-      assert.equal(await options.count(), choices);
-      assert.ok(await options.first().isChecked());
-      await page.locator(".offer-gift").filter({ hasText: gift }).click();
-      assert.equal(await page.locator("input[name=offer-gift]:checked").count(), 1);
-    }
+    if (choices) await checkChoices(page, scenario);
+    else assert.equal(await page.locator(".offer-gift input").count(), 0);
     const next = page.locator(".view-addons .sticky-action .primary");
     const review = page.locator(".view-review");
-    const finalPrice = review.locator(".review-sticky-action .price-amount");
-    if (id === 21) {
-      // The discounted slide is optional. Previewing the offer must not charge the guest.
-      await next.click();
-      await checkBenefits(page, "review", scenario);
-      assert.equal(await amount(finalPrice), total - extras);
-      await click(page, "تعديل الإضافات");
-      await page.locator(".extras-trigger").getByText(slide, { exact: true }).click();
-      await click(page, "إضافة · " + slide);
-      assert.equal(await amount(page.locator(".view-addons .booking-price-action strong")), extras);
-      await checkBenefits(page, "addons", scenario, true);
-    }
     await checkWidth(page);
     await next.click();
-    await checkBenefits(page, "review", scenario, id === 21);
-    assert.equal(await amount(finalPrice), total);
-    assert.equal(await amount(review.locator(".price-total dd")), total);
+    await checkBenefits(page, "review", scenario);
+    await checkPriceSummary(page, scenario);
+    await checkWidth(page);
     assert.doesNotMatch(await review.innerText(), /خصم 0٪|وفّرت 0 /);
     if (choices || id === 21) {
       await page.reload();
-      assert.equal(await amount(finalPrice), total);
-      await checkBenefits(page, "review", scenario, id === 21);
-    }
-    if (id === 21) {
-      await click(page, "حذف " + slide);
       await checkBenefits(page, "review", scenario);
-      assert.equal(await amount(finalPrice), total - extras);
+      await checkPriceSummary(page, scenario);
     }
+    if (id === 21) await removeSlideOffer(page);
   });
 }
 
@@ -222,11 +290,13 @@ async function checkOpenBookingExpiry(id) {
       await date(page, "2027-01-11").click();
       await date(page, "2027-01-12").click();
       await click(page, "التالي");
-      await page.locator(".extras-trigger").getByText(slide, { exact: true }).click();
-      await click(page, "إضافة · " + slide);
+      if (id === 20) {
+        await page.locator(".extras-trigger").getByText(slide, { exact: true }).click();
+        await click(page, "إضافة · " + slide);
+      }
       await click(page, "مراجعة الحجز");
-      const extras = page.locator(".view-review .addon-list");
-      assert.match(await extras.innerText(), /الزحليقة/);
+      const extras = page.locator(".view-review .price-breakdown").getByText(slide, { exact: true });
+      await extras.waitFor();
 
       await page.clock.setFixedTime(new Date("2027-01-12T00:01:00+03:00"));
       await page.evaluate(() => window.dispatchEvent(new Event("focus")));
@@ -258,17 +328,35 @@ try {
     { id: 4, total: 700, benefits: [/150/] },
     { id: 5, nights: 2, total: 1275, benefits: [/50\s*[٪%]/, /الليلة الثانية/] },
     { id: 6, total: 850, gift: /بوكس شوكولاتة/, choices: 2, otherGifts: /بوكس الألعاب/ },
-    { id: 7, total: 599, benefits: [/599/, /الضيافة السعودية/, /جلسة خارجية/], gift: /روب ومناشف/ },
-    { id: 8, total: 850, benefits: [/تبخير/], gift: /روب ومناشف/ },
+    {
+      id: 7,
+      total: 599,
+      benefits: [/599/, /الضيافة السعودية/, /جلسة خارجية/],
+      gift: /روب ومناشف/,
+      giftCount: 3,
+    },
+    { id: 8, total: 850, benefits: [/تبخير/], gift: /روب ومناشف/, giftCount: 2 },
     { id: 9, total: 599, benefits: [/599/] },
     { id: 10, total: 595, benefits: [/30\s*[٪%]/] },
     { id: 12, total: 850, gift: /بوكس شوكولاتة/ },
     { id: 13, total: 700, benefits: [/150/] },
     { id: 20, total: rates.firstSectionNightly, benefits: [/القسم الثاني/, /مجان/] },
-    { id: 21, total: rates.secondSectionNightly + 150, extras: 150, benefits: [/الزحليقة/, /150/, /450/] },
+    { id: 21, width: 320, total: rates.secondSectionNightly + 150, benefits: [/الزحليقة/, /150/, /450/] },
     { id: "chalet", width: 1366, nights: 2, total: 850, benefits: [/الليلة الثانية/, /مجان/] },
   ];
   for (let i = 0; i < scenarios.length; i += 3) await Promise.all(scenarios.slice(i, i + 3).map(checkOffer));
+  const recurring = [
+    [2, "عرض 10 ساعات", 23, 45],
+    [2, "عرض وسط الأسبوع", 23, 20],
+    [2, "عرض الخميس", 24, 15],
+    [2, "عرض الجمعة", 25, 10],
+    [20, "عرض وسط الأسبوع", 23, 25],
+    [20, "عرض الخميس", 24, 10],
+    ["chalet", "عرض وسط الأسبوع", 23, 15],
+    ["chalet", "عرض نهاية الأسبوع", 24, 10],
+  ];
+  for (let i = 0; i < recurring.length; i += 3)
+    await Promise.all(recurring.slice(i, i + 3).map(checkRegularOffer));
 
   await visit(
     "home",
@@ -288,16 +376,16 @@ try {
       await page.locator(".pilot-offers-toggle small").waitFor();
       await date(page, "2027-01-13").click();
       await click(page, "التالي");
-      await page.locator(".view-addons .selection-summary").waitFor();
-      assert.equal(await page.locator(".offer-benefits").count(), 0);
+      const regular = { benefits: [/45\s*[٪%]/] };
+      await checkBenefits(page, "addons", regular);
       await page.locator(".view-addons .sticky-action .primary").click();
-      await page.locator(".view-review .selection-summary").waitFor();
-      assert.equal(await page.locator(".offer-benefits").count(), 0);
+      await checkBenefits(page, "review", regular);
+      assert.equal(await page.locator(".price-breakdown [data-kind=gift]").count(), 0);
     },
     "2027-01-11T23:59:59+03:00",
   );
   console.log(
-    "Passed all 15 limited offers, benefit panels on both steps, campaign rails, offer selection, calendar pricing, gifts, paired sections, optional slide, consecutive nights, saved choices, expiry and regular offers.",
+    "Passed 15 limited and 8 regular offers, benefit panels, itemized totals, gift validation, paired sections, automatic slide, consecutive nights, saved choices and expiry.",
   );
 } finally {
   await browser?.close();

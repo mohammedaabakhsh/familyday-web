@@ -1,13 +1,8 @@
-import { formatNumber } from "../format";
-import {
-  bookingPlanIssue,
-  getNightlyRate,
-  nightCountLabel,
-  plansForUnit,
-  type ResortPrice,
-} from "./resort-pricing";
+import { formatAddonPrice, formatNumber } from "../format";
+import { bookingPlanIssue, getNightlyRate, plansForUnit, type ResortPrice } from "./resort-pricing";
 import { Tag, Clock3 } from "lucide-react";
 import { stayNights } from "./booking-dates";
+import { lineValue, type SummaryLine } from "./review-lines";
 import { limitedStayAmount, requiredNights } from "../offers/limited-offers";
 
 // Use the same eligibility check as the date picker for every night of the stay.
@@ -73,7 +68,13 @@ export function BookingAmount({ amount }: { amount: number }) {
   );
 }
 
-export function ResortPriceSummary({ price }: { price: ResortPrice }) {
+export function ResortPriceSummary({
+  price,
+  summaryLines,
+}: {
+  price: ResortPrice;
+  summaryLines: SummaryLine[];
+}) {
   const partial = price.unpriced.length > 0;
   const limited = price.offer?.limited;
   return (
@@ -94,54 +95,23 @@ export function ResortPriceSummary({ price }: { price: ResortPrice }) {
         </div>
       )}
       <dl className="price-breakdown">
-        <div>
-          <dt>
-            {price.offer?.shortStay ? "سعر الإقامة الأساسي" : "الإقامة · " + nightCountLabel(price.nights)}
-          </dt>
-          <dd>
-            {price.baseStayAmount === null ? (
-              "حدد موعد إقامتك"
-            ) : (
-              <BookingAmount amount={price.baseStayAmount} />
-            )}
-          </dd>
-        </div>
-        {price.savings > 0 && (
-          <div className="offer-saving">
-            <dt>
-              {limited?.deal?.type === "second-night"
-                ? "خصم الليلة الثانية"
-                : price.offer?.discount
-                  ? `خصم ${formatNumber(price.offer.discount)}٪`
-                  : "خصم العرض"}
-            </dt>
-            <dd>−{formatNumber(price.savings)} ر.س</dd>
-          </div>
-        )}
-        {price.extensionHours > 0 && (
-          <div>
-            <dt>
-              تمديد {formatNumber(price.extensionHours)} {price.extensionHours === 1 ? "ساعة" : "ساعات"}
-            </dt>
+        {summaryLines.map((line) => (
+          <div key={line.kind + ":" + (line.id ?? line.title)} data-kind={line.kind}>
+            <dt>{line.title}</dt>
             <dd>
-              <BookingAmount amount={price.extensionAmount} />
+              {line.amount !== undefined && line.amount > 0 ? (
+                <BookingAmount amount={line.amount} />
+              ) : (
+                <span className={line.amount === 0 ? "price-amount" : undefined}>{lineValue(line)}</span>
+              )}
+              {line.originalPrice !== undefined && (
+                <small className="price-before-offer">
+                  بدلًا من <del>{formatAddonPrice(line.originalPrice)}</del>
+                </small>
+              )}
             </dd>
           </div>
-        )}
-        <div>
-          <dt>{partial ? "الإضافات المسعّرة" : "الإضافات"}</dt>
-          <dd>
-            {!price.hasExtras ? (
-              "دون إضافات"
-            ) : partial && price.extrasAmount === 0 ? (
-              "بانتظار التسعير"
-            ) : price.gifts.length && price.extrasAmount === 0 ? (
-              "مشمولة في العرض"
-            ) : (
-              <BookingAmount amount={price.extrasAmount} />
-            )}
-          </dd>
-        </div>
+        ))}
         <div className="price-total">
           <dt>{partial ? "المجموع الجزئي" : "الإجمالي"}</dt>
           <dd>{price.total === null ? "بانتظار سعر الإقامة" : <BookingAmount amount={price.total} />}</dd>
@@ -154,7 +124,6 @@ export function ResortPriceSummary({ price }: { price: ResortPrice }) {
           {price.offer.shortStay ? " في اليوم التالي" : ""}
         </p>
       )}
-      {partial && <p className="price-pending">بانتظار تسعير {price.unpriced.join("، ")}</p>}
     </section>
   );
 }
@@ -164,12 +133,13 @@ export function ResortPriceAction({ price }: { price: ResortPrice | null }) {
   return (
     <output className="booking-price-action">
       <small>
-        سعر الإقامة{price?.offer && <span className="sticky-offer-title">{price.offer.title}</span>}
+        {price?.autoServices.length ? "إجمالي العرض" : "سعر الإقامة"}
+        {price?.offer && <span className="sticky-offer-title">{price.offer.title}</span>}
       </small>
-      {price?.stayAmount == null || price.offerIssue ? (
+      {price?.total == null || price.offerIssue ? (
         <strong>{prompt}</strong>
       ) : (
-        <BookingAmount amount={price.stayAmount} />
+        <BookingAmount amount={price.total} />
       )}
     </output>
   );

@@ -108,7 +108,7 @@ function OfferPicker({
                   <small>
                     {plan.daysLabel} · {plan.timeLabel}
                   </small>
-                  {limited && <small>{offerBenefit(limited)}</small>}
+                  {limited && <small>{offerBenefit(limited, { unitId: cabinId })}</small>}
                   {plan.shortStay && <small>إقامة واحدة · تمديد اختياري حسب التوفر</small>}
                 </button>
               );
@@ -468,7 +468,8 @@ function DateSelection({
               {offer.shortStay ? "عرض 10 ساعات من الأحد إلى الأربعاء." : `ليالي العرض: ${offer.daysLabel}.`}
               {limited && (
                 <span>
-                  {offerHeadline(limited)} · {offerBenefit(limited)}
+                  {offerHeadline(limited)} ·{" "}
+                  {offerBenefit(limited, { unitId: cabinId, quoted: !!price && !offerIssue })}
                 </span>
               )}
             </p>

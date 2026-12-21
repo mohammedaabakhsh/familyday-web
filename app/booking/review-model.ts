@@ -3,6 +3,7 @@ import { addonLinePrice, addonQuantity, type AddonSelection } from "../services/
 import { driverRoom, getAllowedAddons } from "../services/booking-addons";
 import { getProperty } from "../stays/property-catalog";
 import { selectedStay, selectionName, validSelection } from "../stays/stays";
+import { offerLines } from "./review-lines";
 import { getResortPrice, plansForUnit, type ResortPriceContext } from "./resort-pricing";
 
 export type ReviewInput = {
@@ -41,9 +42,32 @@ export function reviewModel({ selectedKey, from, to, extras, priceContext }: Rev
     const amount = addonLinePrice(item, extras.quantities, price.covered);
     const isRequest = item.id === driverRoom.id;
     const label = isRequest ? `طلب ${item.title} (حسب التوفر)` : item.title;
-    const title = quantity > 1 ? `${label} ×\u00a0${formatNumber(quantity)}` : label;
+    const count = quantity > 1 ? ` ×\u00a0${formatNumber(quantity)}` : "";
+    // A guest may explicitly order more of a service already granted by a gift or package.
+    const extra = item.quantity && price.covered[item.id] ? " · طلب إضافي" : "";
+    const title = label + count + extra;
     const included = amount === 0 && item.price !== 0;
     return { item, isRequest, title, amount, included, quantity };
   });
-  return { selected, selectedPlace, selectedName: selectionName(selectedKey), price, allowed, lines };
+  const summaryLines = offerLines(price);
+  for (const { item, title, amount, included, quantity } of lines) {
+    summaryLines.push({
+      kind: "addon",
+      id: item.id,
+      title,
+      amount,
+      included: included ? "مشمول في الباقة" : undefined,
+      originalPrice:
+        !included && item.originalPrice !== undefined ? item.originalPrice * quantity : undefined,
+    });
+  }
+  return {
+    selected,
+    selectedPlace,
+    selectedName: selectionName(selectedKey),
+    price,
+    allowed,
+    lines,
+    summaryLines,
+  };
 }

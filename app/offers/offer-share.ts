@@ -1,17 +1,21 @@
-import { formatAddonPrice } from "../format";
-import { getAllowedAddons } from "../services/booking-addons";
 import { getProperty } from "../stays/property-catalog";
 import { selectionName } from "../stays/stays";
 import type { LimitedOffer } from "./limited-offer-types";
-import { giftLabel, limitedPeriod, offerDays, stayBenefit } from "./limited-offers";
+import {
+  giftChoiceLabel,
+  giftLabel,
+  limitedPeriod,
+  offerDays,
+  offerServiceDetails,
+  stayBenefit,
+} from "./limited-offers";
 import type { useOfferAvailability } from "./offer-availability";
 import { findOffer } from "./offer-details";
-import { offerCatalog } from "./offer-gifts";
 
 type Availability = Pick<ReturnType<typeof useOfferAvailability>, "offers" | "hasDates" | "isSoldOut">;
 
 function campaignLines(offer: LimitedOffer) {
-  const { deal, companionId, servicePrices, gifts, chooseOne } = offer;
+  const { deal, companionId, gifts, giftChoiceCount } = offer;
   const lines: string[] = [];
   if (offer.unitIds.length > 1) lines.push(offer.unitIds.map(selectionName).join("، "));
   if (deal) {
@@ -20,18 +24,14 @@ function campaignLines(offer: LimitedOffer) {
     lines.push(title + " " + value + condition);
   }
   if (companionId) lines.push(selectionName(companionId) + (deal ? " مشمول" : " مجانًا") + " لنفس الموعد");
-  if (servicePrices) {
-    const addons = getAllowedAddons(offer.venue, offer.unitIds[0]);
-    for (const item of offerCatalog(addons, offer, [])) {
-      if (item.originalPrice === undefined) continue;
-      lines.push(
-        `${item.title} · إضافة اختيارية ${formatAddonPrice(item.price)} بدلًا من ${formatAddonPrice(item.originalPrice)}`,
-      );
-    }
-  }
+  lines.push(...offerServiceDetails(offer));
   if (gifts.length) {
     const names = gifts.map(giftLabel).join("، ");
-    lines.push(chooseOne ? "اختر هدية واحدة مجانًا من بين " + names : names + " مجانًا مع الحجز");
+    lines.push(
+      giftChoiceCount
+        ? giftChoiceLabel(giftChoiceCount) + " مجانًا من بين " + names
+        : names + " مجانًا مع الحجز",
+    );
   }
   lines.push("فترة الإقامة " + limitedPeriod(offer));
   if (offer.days) lines.push(offerDays(offer.days));

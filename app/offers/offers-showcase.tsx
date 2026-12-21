@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { getProperty } from "../stays/property-catalog";
 import { selectionName } from "../stays/stays";
-import { giftLabel, limitedPeriod, offerTerms } from "./limited-offers";
+import { giftChoiceLabel, giftLabel, limitedPeriod, offerServiceDetails, offerTerms } from "./limited-offers";
 import type { LimitedOffer } from "./limited-offer-types";
 import { useOfferAvailability } from "./offer-availability";
 import { OfferBanner, OfferCard, LimitedOfferRail, useOfferStatus } from "./offer-cards";
@@ -52,11 +52,16 @@ function LimitedOfferDetails({
           <li>
             <strong>فترة الإقامة</strong> · {limitedPeriod(offer)}
           </li>
-          {offer.chooseOne && <li>اختر هدية واحدة في خطوة «الإضافات».</li>}
+          {offerServiceDetails(offer, unitId).map((line) => (
+            <li key={line}>{line.replaceAll(" ر.س", "\u00a0ر.س")}</li>
+          ))}
+          {!!offer.giftChoiceCount && (
+            <li>{giftChoiceLabel(offer.giftChoiceCount)} مجانًا في خطوة «الإضافات».</li>
+          )}
           {offer.gifts.map((gift) => (
             <li key={gift.id}>
               <strong>{giftLabel(gift)}</strong>
-              {!offer.chooseOne && " مجانًا"}
+              {!offer.giftChoiceCount && " مجانًا"}
               {gift.description && " · " + gift.description}
               {gift.image && <img className="offer-gift-photo" src={gift.image} loading="lazy" alt="" />}
             </li>

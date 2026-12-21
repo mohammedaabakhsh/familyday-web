@@ -68,6 +68,7 @@ async function checkSavedReview(page, expected) {
   const draft = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
   const before = await draft();
   assert.equal(before.selectedKey, "3");
+  assert.deepEqual(before.giftIds, ["games-box"]);
   await page.goto(base + "#cabin/2");
   await page.locator(".view-cabin .gallery-photo").waitFor();
   assert.deepEqual(await draft(), before);
@@ -78,17 +79,43 @@ async function checkSavedReview(page, expected) {
   await page.goto(base + "#review/3");
   await page.locator(".view-review .price-total").waitFor();
   assert.deepEqual(await share(page, "مشاركة ملخص الحجز", expected.url), expected);
+
+  // Even a direct review link cannot skip a missing required selection.
+  await page.evaluate((key) => {
+    const value = JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key, JSON.stringify({ ...value, giftIds: [] }));
+  }, key);
+  await page.reload();
+  await page.locator(".view-addons .offer-gift").first().waitFor();
+  assert.equal(await button(page, "مشاركة ملخص الحجز").count(), 0);
+  assert.equal(await page.locator(".offer-gift input:checked").count(), 0);
+}
+
+async function chooseNight(page) {
+  await button(page, "اختيار العرض").click();
+  await page.locator(".pilot-offers-toggle small").waitFor();
+  for (const day of ["2026-12-23", "2026-12-24"])
+    await page.locator('.fd-calendar td[data-day="' + day + '"] button').click();
+  await button(page, "التالي").click();
+}
+
+async function shareSlide() {
+  const page = await openPage(390, base + "#offers/limited-21");
+  await chooseNight(page);
+  await button(page, "مراجعة الحجز").click();
+  const { text } = await share(page, "مشاركة ملخص الحجز", base + "#cabin/21");
+  assert.match(text, /الإقامة.*850/);
+  assert.match(text, /الزحليقة.*150.*450/);
+  assert.equal(text.match(/الزحليقة/g)?.length, 1);
+  assert.match(text, /الإجمالي.*1,?000/);
+  await page.close();
 }
 
 async function shareReview() {
   const page = await openPage(320, base + "?source=private-test#offers/limited-3");
   const offer = await share(page, "مشاركة العرض", base + "#offers/limited-3");
   assert.match(offer.text, /اختر هدية واحدة/);
-  await button(page, "اختيار العرض").click();
-  await page.locator(".pilot-offers-toggle small").waitFor();
-  for (const day of ["2026-12-23", "2026-12-24"])
-    await page.locator('.fd-calendar td[data-day="' + day + '"] button').click();
-  await button(page, "التالي").click();
+  await chooseNight(page);
   await page.locator(".offer-gift").filter({ hasText: "بوكس الألعاب" }).click();
   await page.locator(".extras-trigger").getByText("الطلبات الإضافية", { exact: true }).click();
   const towels = "روب ومناشف لشخص واحد";
@@ -98,7 +125,7 @@ async function shareReview() {
   const summary = await share(page, label, base + "#cabin/3");
   assert.match(summary.text, /الكوخ الكلاسيكي/);
   assert.match(summary.text, /23 ديسمبر[\s\S]*24 ديسمبر/);
-  assert.match(summary.text, /بوكس الألعاب/);
+  assert.match(summary.text, /بوكس الألعاب.*مجان/);
   assert.doesNotMatch(summary.text, /الضيافة السعودية|جلسة السينما/);
   assert.match(summary.text, /روب ومناشف.*20/);
   assert.match(summary.text, /الإجمالي.*870/);
@@ -130,6 +157,7 @@ async function shareReview() {
 
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  await shareSlide();
   // A recipient without a draft opens the public lodging, never the sender's review.
   const url = await shareReview();
   const page = await openPage(1366, url);
@@ -147,7 +175,7 @@ try {
   for (const [id, title, expected] of [
     ["midweek", /عرض وسط الأسبوع/, /20\s*[٪%]/],
     ["limited-2", /الكوخ الهرمي/, /399[\s\S]*الضيافة السعودية/],
-    ["limited-21", /القسم الثاني/, /اختيارية.*150.*450/],
+    ["limited-21", /القسم الثاني/, /الزحليقة.*150.*450[\s\S]*1,?000/],
   ]) {
     const link = base + "#offers/" + id;
     await page.goto(link);

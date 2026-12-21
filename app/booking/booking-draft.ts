@@ -5,7 +5,7 @@ import { normalizeAddons } from "../services/addon-selection";
 import { normalizeExtensionHours } from "../offers/resort-offers";
 import { bookingPlanIssue, plansForUnit } from "./resort-pricing";
 import { isLimitedPlanId } from "../offers/limited-offers";
-import { giftedServices } from "../offers/offer-gifts";
+import { giftChoiceIds, giftedServices } from "../offers/offer-gifts";
 
 export const DRAFT_TTL = 24 * 60 * 60 * 1000;
 export function readBookingDraft(raw: string | null, today: string, now = Date.now()) {
@@ -28,17 +28,15 @@ export function readBookingDraft(raw: string | null, today: string, now = Date.n
     const offer = valid ? plan : null;
     // Reconfirm dates rather than converting a discounted service to a paid one.
     if (isLimitedPlanId(planId) && !offer) return null;
-    const giftId = offer?.limited?.chooseOne
-      ? (offer.limited.gifts.find((g) => g.id === d.giftId)?.id ?? null)
-      : null;
-    const allowed = new Set(
-      getAllowedAddons(property, offer?.limited?.companionId ? "both" : selectedKey).map((item) => item.id),
-    );
+    // Earlier drafts saved a single explicit selection, never infer one from the list.
+    const giftIds = giftChoiceIds(offer?.limited, Array.isArray(d.giftIds) ? d.giftIds : [d.giftId]);
+    const catalog = getAllowedAddons(property, offer?.limited?.companionId ? "both" : selectedKey);
+    const allowed = new Set(catalog.map((item) => item.id));
     const { ids: addons, quantities } = normalizeAddons(
       dates && Array.isArray(d.addons) ? d.addons.filter((id: string) => allowed.has(id)) : [],
       d.addonQuantities ?? {},
       property,
-      giftedServices(offer?.limited, giftId),
+      giftedServices(offer?.limited, giftIds, catalog),
     );
     return {
       selectedKey,
@@ -46,7 +44,9 @@ export function readBookingDraft(raw: string | null, today: string, now = Date.n
       to: dates ? (d.to as string) : "",
       addons,
       addonQuantities: quantities,
-      giftId,
+      giftIds,
+      // Older drafts could skip a now-bundled paid service. Show its price again first.
+      confirmedPlanId: offer && dates && d.confirmedPlanId === offer.id ? offer.id : null,
       offerCabinId: offer ? selectedKey : null,
       resortOfferId: property === "resort" ? (offer?.id ?? null) : null,
       otherOfferId: property === "resort" ? null : (offer?.id ?? null),

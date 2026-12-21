@@ -398,11 +398,18 @@ async function checkStayAndChaletExtras(page, click, id) {
     for (const name of essentials) await click("إضافة · " + name);
     await click("زيادة كمية " + towels);
   }
-  const expected = id === "chalet" ? "79 ر.س" : id === 21 ? "450 ر.س" : "114 ر.س";
-  assert.equal(await subtotal.innerText(), expected);
+  const services = id === 21 ? [[slide, 450]] : [[hospitality, 59]];
+  if (id === "chalet") services.push(["تبخير الشاليه", 20]);
+  if (id === 20) services.push([towels, 40], [essentials[1], 15]);
+  const expected = services.reduce((sum, [, price]) => sum + price, 0);
+  assert.equal(await subtotal.innerText(), expected + " ر.س");
   await click("مراجعة الحجز");
-  const extras = page.locator(".price-breakdown > div").filter({ hasText: "الإضافات" });
-  assert.equal(await extras.locator("dd").innerText(), expected);
+  const extras = page.locator('.price-breakdown [data-kind="addon"]');
+  await extras.first().waitFor();
+  assert.equal(await extras.count(), services.length);
+  for (const [name, price] of services) {
+    assert.equal(await extras.filter({ hasText: name }).locator("dd").innerText(), price + " ر.س");
+  }
 }
 
 async function checkResortExtras(page, click) {

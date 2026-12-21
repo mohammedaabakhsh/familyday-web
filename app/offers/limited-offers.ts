@@ -1,9 +1,11 @@
 import { addDays } from "date-fns";
-import { BOOKING_ADDONS } from "../services/booking-addons";
+import { getAllowedAddons, staySlide } from "../services/booking-addons";
 import { dateKey, parseDate, stayNights } from "../booking/booking-dates";
+import { getNightlyRate } from "../booking/stay-pricing";
 import { dateLabel, formatAddonPrice, formatNumber } from "../format";
 import { LIMITED_OFFERS } from "./limited-offer-catalog";
 import type { AccommodationDeal, LimitedOffer, OfferGift } from "./limited-offer-types";
+import { offerCatalog, quoteExtras, serviceBenefits } from "./offer-gifts";
 import { selectionName } from "../stays/stays";
 
 export { LIMITED_OFFERS };
@@ -75,7 +77,47 @@ function companionLabel(id: string) {
   return selectionName(id);
 }
 
-export function offerHeadline({ deal, companionId, servicePrices, chooseOne, gifts }: LimitedOffer) {
+export function giftChoiceLabel(count: number) {
+  if (count === 1) return "اختر هدية واحدة";
+  if (count === 2) return "اختر هديتين";
+  return `اختر ${formatNumber(count)} ${count <= 10 ? "هدايا" : "هدية"}`;
+}
+
+// Without search dates use the shortest eligible stay. A mandatory service is
+// charged once per reservation, even when the offer requires multiple nights.
+function servicePreview(offer: LimitedOffer, unitId?: string, nights = requiredNights(offer)) {
+  if (!offer.automaticServicePrices && !offer.servicePrices) return null;
+  const unit = unitId || (offer.unitIds.length === 1 ? offer.unitIds[0] : undefined);
+  const catalog = getAllowedAddons(offer.venue, offer.companionId ? "both" : unit);
+  const quote = quoteExtras(offer, undefined, [], {}, catalog);
+  const services = serviceBenefits(offerCatalog(catalog, offer, quote.granted), quote, {});
+  const first = services[0];
+  if (!first) return null;
+  const rate = unit ? getNightlyRate(unit) : null;
+  const stay = rate === null ? null : limitedStayAmount(offer, rate, nights);
+  const total = stay !== null && first.automatic ? Math.round((stay + quote.extrasAmount) * 100) / 100 : null;
+  return { services, first, stay, total, duration: nights === 1 ? "ليلة" : "ليلتين" };
+}
+
+export function offerServiceDetails(offer: LimitedOffer, unitId?: string) {
+  const preview = servicePreview(offer, unitId);
+  if (!preview) return [];
+  const { services, stay, total, duration } = preview;
+  const lines = services.map((item) => {
+    const label = item.automatic ? `تُضاف ${item.title} تلقائيًا` : `${item.title} · إضافة اختيارية`;
+    return `${label} · ${formatAddonPrice(item.price)} بدلًا من ${formatAddonPrice(item.originalPrice)}`;
+  });
+  if (total !== null && stay !== null) {
+    const withService = services.length === 1 && services[0].id === staySlide.id ? "الزحليقة" : "الإضافات";
+    lines.push(
+      `الإقامة ل${duration} ${formatAddonPrice(stay)} · الإجمالي مع ${withService} ${formatAddonPrice(total)}`,
+    );
+  }
+  return lines;
+}
+
+export function offerHeadline(offer: LimitedOffer) {
+  const { deal, companionId, giftChoiceCount, gifts } = offer;
   if (deal) {
     switch (deal.type) {
       case "nightly":
@@ -89,28 +131,39 @@ export function offerHeadline({ deal, companionId, servicePrices, chooseOne, gif
     }
   }
   if (companionId) return "القسمان بسعر قسم";
-  if (servicePrices && Object.keys(servicePrices).length) {
-    const [id, price] = Object.entries(servicePrices)[0];
-    const name = id === "water-game" ? "الزحليقة" : "خدمة";
-    return name + (price === 0 ? " " : " بـ") + formatAddonPrice(price);
+  const service = servicePreview(offer)?.first;
+  if (service) {
+    const name = service.id === staySlide.id ? "الزحليقة" : service.title;
+    return name + (service.price === 0 ? " " : " بـ") + formatAddonPrice(service.price);
   }
-  if (chooseOne) return "اختر هديتك";
+  if (giftChoiceCount) return giftChoiceLabel(giftChoiceCount);
   return gifts.length > 1 ? "هدايا مجانية" : "هدية مجانية";
 }
 
-export function offerBenefit(offer: LimitedOffer) {
-  const { gifts, deal, chooseOne, companionId, servicePrices } = offer;
+export function offerBenefit(
+  offer: LimitedOffer,
+  { unitId, quoted, nights }: { unitId?: string; quoted?: boolean; nights?: number } = {},
+) {
+  const { gifts, deal, giftChoiceCount, companionId } = offer;
+  const preview = servicePreview(offer, unitId, nights);
+  if (preview?.first.automatic) {
+    const { first, duration, total } = preview;
+    const price = deal || companionId ? first.title + " " + formatAddonPrice(first.price) + " " : "";
+    const details =
+      quoted || total === null
+        ? "مرة واحدة لكل حجز"
+        : nights
+          ? "الإجمالي " + formatAddonPrice(total)
+          : `إجمالي ${duration} ${formatAddonPrice(total)}`;
+    return price + "بدلًا من " + formatAddonPrice(first.originalPrice) + " · " + details;
+  }
   if (gifts.length) {
-    if (chooseOne) return "هدية من اختيارك مع الإقامة";
+    if (giftChoiceCount) return (deal ? giftChoiceLabel(giftChoiceCount) + " " : "") + "مجانًا مع الإقامة";
     return gifts.map((gift) => gift.title).join(" و") + " مجانًا";
   }
   if (companionId)
     return deal ? "القسمان معًا لنفس الموعد" : companionLabel(companionId) + " مجانًا لنفس الموعد";
-  if (servicePrices && Object.keys(servicePrices).length) {
-    const item = BOOKING_ADDONS.find((entry) => entry.id === Object.keys(servicePrices)[0]);
-    if (item?.id === "water-game") return "بدلًا من " + formatAddonPrice(item.price) + " مع حجز القسم الثاني";
-    if (item) return item.title + " بدلًا من " + formatAddonPrice(item.price);
-  }
+  if (preview) return "إضافة اختيارية بدلًا من " + formatAddonPrice(preview.first.originalPrice);
   if (deal?.type === "second-night")
     return deal.percent === 100 ? "ليلتان متتاليتان بسعر ليلة" : "على الليلة الثانية من ليلتين متتاليتين";
   if (deal?.type === "nightly") return "سعر خاص لليلة الواحدة";
@@ -151,17 +204,16 @@ export function offerTerms(offer: LimitedOffer) {
   if (offer.deal?.type === "second-night")
     terms.push("يشترط حجز ليلتين متتاليتين ضمن فترة العرض. يُطبّق الخصم على الليلة الثانية فقط.");
   if (offer.companionId) terms.push("يشترط توفر القسمين معًا طوال مدة الإقامة.");
-  for (const [id, price] of Object.entries(offer.servicePrices ?? {})) {
-    const service = BOOKING_ADDONS.find((item) => item.id === id);
-    if (service)
-      terms.push(
-        `اختر «${service.title}» من إضافات الإقامة ${price === 0 ? "" : "بسعر "}${formatAddonPrice(price)} بدلًا من ${formatAddonPrice(service.price)}.`,
-      );
+  const preview = servicePreview(offer);
+  if (preview?.first.automatic) {
+    terms.push("تُضاف الخدمات المشمولة تلقائيًا مرة واحدة لكل حجز مهما كان عدد الليالي.");
   }
+  if (preview?.services.some((item) => !item.automatic))
+    terms.push("تُحسب الخدمة الاختيارية عند إضافتها فقط.");
   if (offer.gifts.length)
     terms.push(
-      offer.chooseOne
-        ? "اختر هدية واحدة من إضافات الإقامة لكل حجز."
+      offer.giftChoiceCount
+        ? "يسري اختيار الهدايا مرة واحدة لكل حجز."
         : offer.gifts.length === 1
           ? "تُضاف الهدية مرة واحدة لكل حجز."
           : "تُضاف الهدايا المشمولة مرة واحدة لكل حجز.",

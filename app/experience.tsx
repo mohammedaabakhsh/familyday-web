@@ -100,7 +100,7 @@ function BookingExperience() {
     cancelBooking,
     chooseStay,
     chooseLimited,
-    setGiftId,
+    setGiftIds,
     review,
     editStay,
     confirmCabinDates,
@@ -115,7 +115,7 @@ function BookingExperience() {
   const cardProps = { from, to, availability, favorites, toggleFavorite, openSelection };
   const menu = { route, property, navigate };
   const checkout = { selectedKey, from, to, priceContext, extras };
-  const checkoutReady = ready && canSkipDate;
+  const checkoutReady = ready && canSkipDate && (route.screen !== "review" || resortBasePrice?.giftsComplete);
   let shareAction = null;
   if (route.screen === "cabin") shareAction = <PageShare kind="cabin" id={selectedKey} />;
   if (route.screen === "offers" && route.id)
@@ -220,7 +220,7 @@ function BookingExperience() {
                 screen={route.screen}
                 {...checkout}
                 setExtras={setExtras}
-                onGiftChange={setGiftId}
+                onGiftChange={setGiftIds}
                 stayPolicy={stayPolicy}
                 onChangeStay={editStay}
                 onChangeExtras={() => navigate("addons", selectedKey)}

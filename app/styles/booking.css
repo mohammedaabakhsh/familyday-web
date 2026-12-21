@@ -179,9 +179,22 @@
 .offer-benefits h2 svg {
   color: #936725;
 }
-.offer-benefits h3 {
-  font-size: 0.9375rem;
-  margin-block: 8px;
+.offer-gift-picker {
+  min-width: 0;
+  scroll-margin-block: 110px;
+}
+.offer-gift-picker legend,
+.offer-gift-error {
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+.offer-gift-picker legend {
+  color: var(--muted-foreground);
+}
+.offer-gift-error {
+  margin-top: 8px;
+  font-weight: 700;
+  color: #a22d24;
 }
 .offer-benefit {
   justify-content: space-between;
@@ -225,7 +238,12 @@
   padding-inline: 10px;
   background: white;
 }
+.offer-gift:has(:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
 .offer-gift input {
+  flex-shrink: 0;
   width: 17px;
   height: 17px;
   accent-color: var(--brand-text);
@@ -339,6 +357,12 @@
   font-size: 1rem;
   margin: 0;
   white-space: nowrap;
+  text-align: end;
+}
+.price-before-offer {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
 }
 .price-breakdown .price-total {
   border-top: 1px solid #dce5ec;
@@ -354,12 +378,6 @@
 .card-offer-price strong span {
   font-size: 0.875rem;
   font-weight: 500;
-}
-.price-pending {
-  font-size: 0.8125rem;
-  line-height: 1.8;
-  margin-top: 12px;
-  color: #725a36;
 }
 .booking-price-action {
   display: block;
@@ -425,10 +443,6 @@
   display: block;
   font-size: 0.75rem;
   margin-top: 2px;
-}
-.price-breakdown .offer-saving {
-  color: #2c6850;
-  font-weight: 700;
 }
 .offer-stay-times {
   display: flex;

@@ -27,7 +27,10 @@ export type LimitedOffer = {
   deal?: AccommodationDeal;
   companionId?: string;
   gifts: OfferGift[];
-  chooseOne?: boolean;
+  // Omitted or zero grants every gift. A positive count requires distinct guest choices.
+  giftChoiceCount?: number;
+  // Automatic prices apply once per stay, optional prices only to ordered extras.
+  automaticServicePrices?: Record<string, number>;
   servicePrices?: Record<string, number>;
   terms?: string[];
 };

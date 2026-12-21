@@ -1,5 +1,5 @@
 import { CalendarDays, Check, Clock3, UsersRound, X } from "lucide-react";
-import type { Dispatch, SetStateAction } from "react";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { LoginMethods } from "../account/account-access";
 import type { DateField } from "./booking-navigation";
@@ -17,7 +17,7 @@ import { BookingAmount, ResortPriceSummary } from "./resort-price";
 type Props = ReviewInput & {
   screen: "addons" | "review";
   setExtras: Dispatch<SetStateAction<AddonSelection>>;
-  onGiftChange: (giftId: string) => void;
+  onGiftChange: (giftIds: string[]) => void;
   stayPolicy: { question: string; answer: string }[];
   onChangeStay: () => void;
   onChangeExtras: () => void;
@@ -39,10 +39,21 @@ export function BookingCheckout({
   review,
   openDates,
 }: Props) {
+  const giftPicker = useRef<HTMLFieldSetElement>(null);
+  const [attemptedReview, setAttemptedReview] = useState(false);
   const model = reviewModel({ selectedKey, from, to, priceContext, extras });
   if (!model) return null;
-  const { selected, selectedPlace, selectedName, price: resortTotalPrice, allowed, lines } = model;
   const {
+    selected,
+    selectedPlace,
+    selectedName,
+    price: resortTotalPrice,
+    allowed,
+    lines,
+    summaryLines,
+  } = model;
+  const {
+    offer: plan,
     selectedServices,
     granted,
     covered,
@@ -50,19 +61,42 @@ export function BookingCheckout({
     total: reviewTotal,
     extrasAmount: extrasSubtotal,
   } = resortTotalPrice;
-  const offer = resortTotalPrice.offer?.limited;
+  const offer = plan?.limited;
   const catalog = offerCatalog(allowed, offer, granted);
   const reviewPartial = resortTotalPrice.unpriced.length > 0;
   const choice =
-    screen === "addons" && offer?.chooseOne && gifts.length
+    screen === "addons" && offer?.giftChoiceCount
       ? {
-          selectedId: gifts[0].id,
-          onSelect: (id: string) => {
-            setExtras((current) => chooseOfferGift(current, offer, priceContext.giftId, id));
-            onGiftChange(id);
+          pickerRef: giftPicker,
+          count: offer.giftChoiceCount,
+          selectedIds: gifts.map((gift) => gift.id),
+          showError: attemptedReview,
+          onChange: (ids: string[]) => {
+            setExtras((current) => chooseOfferGift(current, offer, priceContext.giftIds, ids));
+            onGiftChange(ids);
           },
         }
       : undefined;
+  function continueToReview() {
+    if (resortTotalPrice.giftsComplete) {
+      review();
+      return;
+    }
+    setAttemptedReview(true);
+    // Bring the error and choices back into view even from the last accordion.
+    requestAnimationFrame(() => {
+      const group = giftPicker.current;
+      group?.querySelector<HTMLInputElement>("input:not(:checked)")?.focus({ preventScroll: true });
+      group?.scrollIntoView({ block: "center" });
+    });
+  }
+
+  const totalAction = (
+    <div className="booking-price-action" role="status" aria-atomic="true">
+      <small>{reviewPartial ? "المجموع الجزئي" : "الإجمالي"}</small>
+      {reviewTotal === null ? <strong>حدد موعد إقامتك</strong> : <BookingAmount amount={reviewTotal} />}
+    </div>
+  );
   const dates = (
     <div className="date-fields">
       <button onClick={() => openDates("arrival")} aria-label="اختيار تاريخ الوصول">
@@ -106,10 +140,10 @@ export function BookingCheckout({
           )}
         </div>
       </section>
-      {offer && (
+      {plan && (
         <OfferBenefits
-          offer={offer}
-          gifts={choice ? offer.gifts : gifts}
+          plan={plan}
+          gifts={gifts}
           choice={choice}
           savings={resortTotalPrice.savings}
           services={serviceBenefits(catalog, resortTotalPrice, extras.quantities)}
@@ -123,7 +157,9 @@ export function BookingCheckout({
       <>
         {summary}
         <h2 className="addons-page-title">أضف إلى إقامتك</h2>
-        <p className="addons-intro">اختر ما يناسب إقامتك، أو تابع بدون إضافات</p>
+        <p className="addons-intro">
+          {plan ? "يمكنك إضافة خدمات أخرى إلى حجزك" : "اختر ما يناسب إقامتك، أو تابع بدون إضافات"}
+        </p>
         <BookingExtras
           venue={selectedPlace}
           catalog={catalog}
@@ -134,21 +170,23 @@ export function BookingCheckout({
           onChange={setExtras}
         />
         <div className="sticky-action">
-          {selectedServices.length > 0 && (
-            <div className="booking-price-action" role="status" aria-live="polite" aria-atomic="true">
-              <small>مجموع الإضافات</small>
-              {reviewPartial && !extrasSubtotal ? (
-                <strong>قيد التحديد</strong>
-              ) : (
-                <>
-                  <BookingAmount amount={extrasSubtotal} />
-                  {reviewPartial && <small>+ سعر قيد التحديد</small>}
-                </>
+          {plan
+            ? totalAction
+            : selectedServices.length > 0 && (
+                <div className="booking-price-action" role="status" aria-atomic="true">
+                  <small>مجموع الإضافات</small>
+                  {reviewPartial && !extrasSubtotal ? (
+                    <strong>قيد التحديد</strong>
+                  ) : (
+                    <>
+                      <BookingAmount amount={extrasSubtotal} />
+                      {reviewPartial && <small>+ سعر قيد التحديد</small>}
+                    </>
+                  )}
+                </div>
               )}
-            </div>
-          )}
-          <button className="primary" onClick={review}>
-            {resortTotalPrice.hasExtras ? "مراجعة الحجز" : "متابعة بدون إضافات"}
+          <button className="primary" onClick={continueToReview}>
+            {plan || resortTotalPrice.hasExtras ? "مراجعة الحجز" : "متابعة بدون إضافات"}
           </button>
         </div>
       </>
@@ -211,11 +249,11 @@ export function BookingCheckout({
               ))}
             </ul>
           ) : (
-            <p role="status">{gifts.length ? "لا توجد إضافات أخرى" : "دون إضافات"}</p>
+            <p role="status">{resortTotalPrice.hasExtras ? "لا توجد إضافات أخرى" : "دون إضافات"}</p>
           )}
         </section>
       </div>
-      <ResortPriceSummary price={resortTotalPrice} />
+      <ResortPriceSummary price={resortTotalPrice} summaryLines={summaryLines} />
       <details className="review-panel policy-preview">
         <summary>معلومات الإقامة والسياسات</summary>
         {stayPolicy.map((p) => (
@@ -241,10 +279,7 @@ export function BookingCheckout({
           <LoginMethods />
         </DialogContent>
         <div className="sticky-action review-sticky-action">
-          <div className="booking-price-action" role="status">
-            <small>{reviewPartial ? "المجموع الجزئي" : "الإجمالي"}</small>
-            {reviewTotal === null ? <strong>حدد موعد إقامتك</strong> : <BookingAmount amount={reviewTotal} />}
-          </div>
+          {totalAction}
           <DialogTrigger asChild>
             <button className="primary" type="button">
               تسجيل الدخول والمتابعة

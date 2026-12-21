@@ -1,3 +1,4 @@
+import { resortCabins, stayKey } from "../stays/stays";
 import settings from "../stay-offer.json";
 import { getStayAvailability, type AvailabilityResult } from "./availability";
 
@@ -10,6 +11,22 @@ type StayRates = {
 };
 
 export const DEMO_NIGHTLY_RATE = settings.demoNightly;
+
+// All offer previews and quotes resolve the same base rate for a unit.
+const RESORT_RATES: Record<string, number> = Object.fromEntries(
+  resortCabins.map((cabin) => [stayKey(cabin), DEMO_NIGHTLY_RATE]),
+);
+export function isResortCabin(id: string) {
+  return Object.hasOwn(RESORT_RATES, id);
+}
+
+export function getNightlyRate(cabinId?: string): number | null {
+  return cabinId === undefined
+    ? Math.min(...Object.values(RESORT_RATES))
+    : isResortCabin(cabinId)
+      ? RESORT_RATES[cabinId]
+      : getOtherNightlyRate(cabinId);
+}
 
 type OtherVenue = "stay" | "chalet";
 export const OTHER_OFFERS: {

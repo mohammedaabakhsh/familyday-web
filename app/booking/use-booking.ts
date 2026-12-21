@@ -44,7 +44,8 @@ export function useBooking() {
   const [to, setTo] = useState("");
   const [planId, setPlanId] = useState<string | null>(null);
   const [offerCabinId, setOfferCabinId] = useState<string | null>(null);
-  const [giftId, setGiftId] = useState<string | null>(null);
+  const [giftIds, setGiftIds] = useState<string[]>([]);
+  const [confirmedPlanId, setConfirmedPlanId] = useState<string | null>(null);
   const [resortExtensionHours, setResortExtensionHours] = useState(0);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
@@ -62,7 +63,7 @@ export function useBooking() {
     cabinId: selectedKey,
     offerId: offerCabinId === selectedKey ? planId : null,
     extensionHours: resortExtensionHours,
-    giftId,
+    giftIds,
   };
   const resortBasePrice = getResortPrice(from, to, [], {}, priceContext);
   const selectedOffer = resortBasePrice?.offer;
@@ -88,6 +89,7 @@ export function useBooking() {
   const canSkipDate =
     hasDates &&
     from >= jeddahDateKey() &&
+    (!resortBasePrice?.autoServices.length || confirmedPlanId === planId) &&
     (!campaign || !isSoldOut(campaign, selectedKey)) &&
     (!companion || !unavailable(companion)) &&
     !resortBasePrice?.offerIssue &&
@@ -131,7 +133,8 @@ export function useBooking() {
   const clearBookingOffer = useCallback(() => {
     setOfferCabinId(null);
     setPlanId(null);
-    setGiftId(null);
+    setGiftIds([]);
+    setConfirmedPlanId(null);
     setResortExtensionHours(0);
   }, []);
   const syncLocation = useCallback(() => {
@@ -272,7 +275,8 @@ export function useBooking() {
             setExtras({ ids: draft.addons, quantities: draft.addonQuantities });
             setOfferCabinId(draft.offerCabinId);
             setPlanId(draft.resortOfferId ?? draft.otherOfferId);
-            setGiftId(draft.giftId);
+            setGiftIds(draft.giftIds);
+            setConfirmedPlanId(draft.confirmedPlanId);
             setResortExtensionHours(draft.resortExtensionHours);
           }
         } else localStorage.removeItem(storageKeys.draft);
@@ -305,10 +309,14 @@ export function useBooking() {
     return restorePosition(window.history.state?.familyDayPosition);
   }, [route, ready]);
   useEffect(() => {
-    if (!ready || canSkipDate || (route.screen !== "addons" && route.screen !== "review")) return;
-    const frame = requestAnimationFrame(() => navigate("dates", selectedKey, { replace: true }));
+    if (!ready || (route.screen !== "addons" && route.screen !== "review")) return;
+    // Deep links and history navigation must enforce the same gates as the buttons.
+    if (canSkipDate && (route.screen !== "review" || resortBasePrice?.giftsComplete)) return;
+    const frame = requestAnimationFrame(() =>
+      navigate(canSkipDate ? "addons" : "dates", selectedKey, { replace: true }),
+    );
     return () => cancelAnimationFrame(frame);
-  }, [ready, route.screen, canSkipDate, selectedKey, navigate]);
+  }, [ready, route.screen, canSkipDate, resortBasePrice?.giftsComplete, selectedKey, navigate]);
   useEffect(() => {
     if (ready)
       try {
@@ -338,7 +346,8 @@ export function useBooking() {
           addonQuantities,
           offerCabinId,
           planId,
-          giftId,
+          confirmedPlanId,
+          giftIds,
           resortExtensionHours,
         }),
       );
@@ -354,7 +363,8 @@ export function useBooking() {
     addonQuantities,
     offerCabinId,
     planId,
-    giftId,
+    confirmedPlanId,
+    giftIds,
     resortExtensionHours,
   ]);
   useEffect(() => {
@@ -462,7 +472,8 @@ export function useBooking() {
     }
     if (selectedKey !== unitId || planId !== id) {
       setExtras(EMPTY_ADDONS);
-      setGiftId(null);
+      setGiftIds([]);
+      setConfirmedPlanId(null);
     }
     selectedKeyRef.current = unitId;
     setSelectedKey(unitId);
@@ -484,10 +495,11 @@ export function useBooking() {
     setOfferCabinId(selectedKey);
     const changedCampaign = planId !== offer && (limitedSelection || isLimitedPlanId(offer));
     if (changedCampaign) {
-      setGiftId(null);
+      setGiftIds([]);
       setExtras(EMPTY_ADDONS);
     }
     setPlanId(offer);
+    setConfirmedPlanId(offer);
     setResortExtensionHours(extension);
     if (route.resume && !changedCampaign) returnTo(route.resume, selectedKey);
     else continueBooking("addons");
@@ -568,7 +580,7 @@ export function useBooking() {
     cancelBooking,
     chooseStay,
     chooseLimited,
-    setGiftId,
+    setGiftIds,
     review,
     editStay,
     confirmCabinDates,

@@ -60,13 +60,16 @@ function cardListing(
   return { offers, price: getAccommodationCardPrice(key, from, to, bookable) };
 }
 
-function limitedBadge(offer: LimitedOffer) {
+function limitedBadge(offer: LimitedOffer, unitId: string, nights: number) {
   const headline = offerHeadline(offer);
+  if (offer.automaticServicePrices) {
+    return headline + " " + offerBenefit(offer, { unitId, nights: nights || undefined });
+  }
   if (offer.deal?.type === "second-night") {
     return offer.deal.percent === 100 ? "ليلتان بسعر ليلة" : headline + " على الليلة الثانية";
   }
   if (offer.deal?.type === "amount") return headline + " من إجمالي الإقامة";
-  if (!offer.gifts.length || offer.chooseOne) return headline;
+  if (!offer.gifts.length || offer.giftChoiceCount) return headline;
   const gift = offer.gifts.length > 2 ? n(offer.gifts.length) + " هدايا مجانية" : offerBenefit(offer);
   return offer.deal ? headline + " · " + gift : gift;
 }
@@ -82,6 +85,7 @@ export function StayCard({
   listing,
 }: CardProps & { unit: Stay; listing?: ReturnType<typeof cardListing> }) {
   const hasDates = !!from && !!to;
+  const nights = stayNights(from, to);
   const key = stayKey(c);
   const status = hasDates ? getStayAvailability(key, availability) : "unknown";
   const isChalet = c.property === "chalet";
@@ -148,7 +152,7 @@ export function StayCard({
                 <span key={plan.id} className={plan.limited ? "card-limited-offer" : undefined}>
                   <Tag size={14} aria-hidden="true" />
                   {plan.limited
-                    ? limitedBadge(plan.limited) + (status ? " · " + status : "")
+                    ? limitedBadge(plan.limited, key, nights) + (status ? " · " + status : "")
                     : plan.title.replace(/^عرض /, "") + " · خصم " + n(plan.discount) + "٪"}
                 </span>
               ))}
@@ -157,7 +161,7 @@ export function StayCard({
         </div>
       </button>
       <div className="stay-card-booking-row">
-        <AccommodationCardPrice price={price} multipleNights={stayNights(from, to) > 1} />
+        <AccommodationCardPrice price={price} multipleNights={nights > 1} />
         <button
           type="button"
           className="primary"
