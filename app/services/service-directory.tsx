@@ -199,7 +199,7 @@ function DiningTable() {
   return (
     <>
       <table className="guide-pricing-table">
-        <caption>تجهيز طاولات الطعام</caption>
+        <caption>الأسعار حسب عدد الضيوف</caption>
         <thead>
           <tr>
             <th scope="col">عدد الضيوف</th>
