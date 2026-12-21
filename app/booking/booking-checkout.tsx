@@ -191,7 +191,6 @@ export function BookingCheckout({
     <>
       <div className="page-intro">
         <h1>راجع اختياراتك</h1>
-        <p>المكان والموعد والإضافات في مكان واحد</p>
         {showReviewMap && <VenueMapLink place={selectedPlace} />}
       </div>
       {summary}
@@ -245,7 +244,7 @@ export function BookingCheckout({
               ))}
             </ul>
           ) : (
-            <p role="status">{resortTotalPrice.hasExtras ? "لا توجد إضافات أخرى" : "دون إضافات"}</p>
+            <p role="status">دون إضافات</p>
           )}
         </section>
       </div>

@@ -95,14 +95,9 @@ export function useBooking() {
     (!companion || !unavailable(companion)) &&
     !resortBasePrice?.offerIssue &&
     !unavailable(selectedKey);
-  const policyAccommodation =
-    selectedPlace.id === "chalet" ? "الشاليه" : selectedPlace.id === "stay" ? "القسم" : "الكوخ";
-  const stayPolicy = reference.policy.map((policy) => ({
-    ...policy,
-    answer:
-      policy.id === "stay-times" && resortBasePrice
-        ? `الدخول الساعة 4 عصرًا، والخروج الساعة ${resortBasePrice.checkoutLabel}${resortBasePrice.offer?.shortStay ? " في اليوم التالي" : ""}.`
-        : policy.answer.replaceAll("الكوخ", policyAccommodation),
+  const stayPolicy = reference.policy.map(({ question, answer, resortAnswer }) => ({
+    question,
+    answer: selectedPlace.id === "resort" && resortAnswer ? resortAnswer : answer,
   }));
 
   const [serviceVenue, encodedServiceSection] = (

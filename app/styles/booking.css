@@ -444,18 +444,6 @@
   font-size: 0.75rem;
   margin-top: 2px;
 }
-.offer-stay-times {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  line-height: 1.8;
-  font-size: 0.75rem;
-  margin-top: 12px;
-  color: var(--muted-foreground);
-}
-.offer-stay-times > svg {
-  margin-top: 3px;
-}
 .booking-price-action .sticky-offer-title {
   font-size: 0.75rem;
   color: #2c6850;

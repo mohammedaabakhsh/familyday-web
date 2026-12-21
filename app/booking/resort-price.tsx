@@ -1,6 +1,6 @@
 import { formatAddonPrice, formatNumber } from "../format";
 import { bookingPlanIssue, getNightlyRate, plansForUnit, type ResortPrice } from "./resort-pricing";
-import { Tag, Clock3 } from "lucide-react";
+import { Tag } from "lucide-react";
 import { stayNights } from "./booking-dates";
 import { lineValue, type SummaryLine } from "./review-lines";
 import { limitedStayAmount, requiredNights } from "../offers/limited-offers";
@@ -103,13 +103,6 @@ export function ResortPriceSummary({
           <dd>{price.total === null ? "بانتظار سعر الإقامة" : <BookingAmount amount={price.total} />}</dd>
         </div>
       </dl>
-      {price.offer && (
-        <p className="offer-stay-times">
-          <Clock3 size={15} />
-          الدخول 4 عصرًا · الخروج {price.checkoutLabel}
-          {price.offer.shortStay ? " في اليوم التالي" : ""}
-        </p>
-      )}
     </section>
   );
 }

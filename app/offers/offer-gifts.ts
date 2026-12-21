@@ -159,7 +159,6 @@ export function quoteExtras(
     ...benefits,
     extrasAmount: extrasCents / 100,
     unpriced,
-    hasExtras: selectedServices.length > 0 || gifts.length > 0 || autoServices.length > 0,
     selectedServices,
   };
 }
