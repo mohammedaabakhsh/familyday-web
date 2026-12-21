@@ -13,7 +13,6 @@ import {
   Info,
   UserRound,
   Phone,
-  Search,
   Star,
   MapPin,
 } from "lucide-react";
@@ -465,25 +464,9 @@ export function AccountInfo({
 
 const isFaqVenue = (id: string): id is FaqVenue => Object.hasOwn(guestFaq, id);
 
-function normalizeSearch(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/[ً-ْـ]/g, "")
-    .replace(/ة/g, "ه")
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 function GuestFaq({ initialVenue, onHelp }: { initialVenue: string; onHelp: () => void }) {
   const [venue, setVenue] = useState<FaqVenue>(isFaqVenue(initialVenue) ? initialVenue : "resort");
-  const [category, setCategory] = useState<FaqCategory>("الحجز والدفع");
-  const [query, setQuery] = useState("");
-  const search = normalizeSearch(query);
-  const facts = guestFaq[venue][category].filter((item) =>
-    normalizeSearch(item.question + " " + item.answer).includes(search),
-  );
+  const [category, setCategory] = useState<FaqCategory>(faqCategories[0]);
 
   return (
     <>
@@ -500,8 +483,7 @@ function GuestFaq({ initialVenue, onHelp }: { initialVenue: string; onHelp: () =
                 onClick={() => {
                   if (id !== venue) {
                     setVenue(id);
-                    setCategory("الحجز والدفع");
-                    setQuery("");
+                    setCategory(faqCategories[0]);
                   }
                 }}
               >
@@ -517,43 +499,22 @@ function GuestFaq({ initialVenue, onHelp }: { initialVenue: string; onHelp: () =
             type="button"
             aria-pressed={category === title}
             className={category === title ? "active" : ""}
-            onClick={() => {
-              if (title !== category) {
-                setCategory(title);
-                setQuery("");
-              }
-            }}
+            onClick={() => setCategory(title)}
           >
             {title}
           </button>
         ))}
       </div>
-      <label className="account-faq-search">
-        <Search size={20} />
-        <input
-          type="search"
-          placeholder="ابحث في هذا القسم"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="ابحث في القسم المختار"
-        />
-      </label>
-      {facts.length > 0 ? (
-        <Accordion key={venue + category} type="multiple" className="account-faq-list">
-          {facts.map((item) => (
-            <AccordionItem key={item.question} value={item.question}>
-              <AccordionTrigger>{item.question}</AccordionTrigger>
-              <AccordionContent>
-                <p>{item.answer}</p>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      ) : (
-        <p className="account-no-faq" role="status">
-          لا توجد نتائج في هذا القسم. جرّب كلمة أخرى أو اختر قسمًا مختلفًا.
-        </p>
-      )}
+      <Accordion key={venue + category} type="multiple" className="account-faq-list">
+        {guestFaq[venue][category].map(({ question, answer }) => (
+          <AccordionItem key={question} value={question}>
+            <AccordionTrigger>{question}</AccordionTrigger>
+            <AccordionContent>
+              <p>{answer}</p>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
       <button className="secondary account-contact-action" onClick={onHelp}>
         لم تجد إجابتك؟ تواصل معنا
       </button>

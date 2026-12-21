@@ -107,32 +107,6 @@
   min-height: 46px;
   white-space: normal;
 }
-.account-faq-search {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 0 13px;
-  margin-bottom: 14px;
-  color: var(--brand-text);
-}
-.account-faq-search:focus-within {
-  outline: 2px solid var(--brand-text);
-  outline-offset: 2px;
-}
-.account-faq-search input {
-  flex: 1;
-  min-width: 0;
-  padding: 12px 0;
-  color: var(--primary);
-  font-size: 16px;
-  outline: none;
-}
-.account-faq-search input::placeholder {
-  color: var(--muted-foreground);
-  opacity: 1;
-}
 .account-faq-list {
   border: 1px solid var(--border);
   border-radius: 13px;
@@ -146,10 +120,6 @@
 }
 .account-faq-list [data-slot="accordion-content"] p {
   line-height: 1.8;
-}
-.account-no-faq {
-  text-align: center;
-  padding: 20px;
 }
 .account-contact-action {
   margin-top: 18px;
