@@ -515,6 +515,7 @@ function SupportPage({
   return (
     <div className="support-page">
       <section className="support-intro">
+        <img src={reference.logo} width={400} height={400} alt="شعار يوم العائلة" />
         <svg viewBox="0 0 108 76" aria-hidden="true">
           <circle cx="54" cy="38" r="37" fill="#edf8f9" />
           <path

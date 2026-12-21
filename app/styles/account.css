@@ -313,19 +313,34 @@
 
 /* Help and contact */
 .view-account-info:has(.support-page) {
-  padding-block: clamp(16px, 4svh, 40px) calc(24px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  min-height: min(840px, 100svh - var(--header-height));
+  padding-block: 14px calc(24px + env(safe-area-inset-bottom, 0px));
 }
 .support-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  width: 100%;
   max-width: 560px;
   margin-inline: auto;
   text-align: center;
 }
 .support-intro {
-  margin-bottom: clamp(18px, 3.5svh, 30px);
+  margin-bottom: 20px;
+}
+/* Keep the transparent margins of the square logo out of the page spacing. */
+.support-intro img {
+  width: clamp(110px, 17.5svh, 160px);
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+  object-position: center 43%;
+  margin: 0 auto 10px;
 }
 .support-intro svg {
-  width: clamp(76px, 12svh, 108px);
-  margin: 0 auto 12px;
+  width: clamp(56px, 9.4svh, 84px);
+  margin: 0 auto 8px;
 }
 .support-intro h2 {
   font-size: 1.55rem;
@@ -414,7 +429,7 @@
   border-color: var(--brand-text);
 }
 .support-social {
-  margin-top: clamp(22px, 4svh, 36px);
+  margin-top: 24px;
 }
 .support-social h2 {
   display: flex;
@@ -444,31 +459,39 @@
     padding-inline: 12px;
   }
 }
+@media (max-width: 380px) {
+  .view-account-info:has(.support-page) {
+    padding-inline: 16px;
+  }
+}
 @media (max-width: 340px) {
   .support-contacts a small {
     max-width: 110px;
   }
 }
-@media (max-height: 730px) {
+@media (max-height: 760px) {
   .view-account-info:has(.support-page) {
-    padding-block: 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    padding-block: 8px calc(14px + env(safe-area-inset-bottom, 0px));
   }
   .support-intro {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
+  .support-intro img,
   .support-intro svg {
-    width: 72px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .support-contacts a,
   .support-contacts button {
-    padding-block: 12px;
+    padding-block: 10px;
   }
   .support-faq {
     min-height: 58px;
   }
   .support-social {
-    margin-top: 18px;
+    margin-top: 14px;
+  }
+  .support-social > div {
+    margin-top: 8px;
   }
 }
 .account-login {
