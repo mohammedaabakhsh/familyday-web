@@ -100,7 +100,6 @@ function BookingExperience() {
     startSearch,
     cancelBooking,
     chooseStay,
-    stayConfirmed,
     dateDestination,
     chooseLimited,
     setGiftIds,
@@ -211,7 +210,6 @@ function BookingExperience() {
                 checkoutLabel={resortBasePrice?.checkoutLabel}
                 onPolicy={() => setDialog("policy")}
                 openSelection={openSelection}
-                nextLabel={stayConfirmed ? "اختيار الإضافات" : "اختيار الموعد والعروض"}
                 onNext={chooseStay}
               />
             )}

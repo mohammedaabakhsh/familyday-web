@@ -216,7 +216,8 @@ async function checkPriceSummary(page, { id, total, gift, otherGifts, giftCount,
 }
 
 async function checkRegularOffer([unit, title, day, discount]) {
-  await visit("dates/" + unit, 390, async (page) => {
+  await visit("cabin/" + unit, 390, async (page) => {
+    await click(page, "اختيار الموعد والعروض");
     await click(page, "استعراض العروض");
     await page.locator(".pilot-offer-card").filter({ hasText: title }).click();
     await page.locator(".pilot-offers-toggle small").waitFor();
@@ -228,11 +229,24 @@ async function checkRegularOffer([unit, title, day, discount]) {
     const total = (rate * (100 - discount)) / 100 + extension;
     const benefits = [new RegExp(discount + "\\s*[٪%]")];
     assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
+    const dates = await page.locator(".cabin-date-fields").innerText();
     await click(page, "اختيار الإضافات");
     await checkBenefits(page, "addons", { benefits, total });
     await page.locator(".view-addons .sticky-action .primary").click();
     await checkBenefits(page, "review", { benefits });
     await checkPriceSummary(page, { total, extension });
+
+    for (const screen of ["addons", "dates", "cabin"]) {
+      await click(page, "رجوع");
+      await page.locator(".view-" + screen).waitFor();
+    }
+    await click(page, "اختيار الموعد والعروض");
+    await page.locator(".pilot-offers-toggle small").waitFor();
+    assert.equal(await page.locator(".cabin-date-fields").innerText(), dates);
+    assert.ok((await page.locator(".pilot-offers-toggle").innerText()).includes(title));
+    assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
+    await click(page, "اختيار الإضافات");
+    await checkBenefits(page, "addons", { benefits, total });
   });
 }
 

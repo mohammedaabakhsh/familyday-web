@@ -13,7 +13,6 @@ type Props = {
   checkoutLabel?: string;
   onPolicy: () => void;
   openSelection: (key: string) => void;
-  nextLabel: string;
   onNext: () => void;
 };
 export function StayDetailView({
@@ -25,7 +24,6 @@ export function StayDetailView({
   checkoutLabel,
   onPolicy,
   openSelection,
-  nextLabel,
   onNext,
 }: Props) {
   const touch = useRef<Touch | null>(null);
@@ -92,7 +90,7 @@ export function StayDetailView({
         </div>
         <div className="sticky-action resort-sticky-action">
           <button className="primary" onClick={onNext}>
-            {nextLabel}
+            اختيار الموعد والعروض
           </button>
         </div>
       </div>

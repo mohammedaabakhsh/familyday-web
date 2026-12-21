@@ -487,11 +487,8 @@ export function useBooking() {
     setResortExtensionHours(0);
     navigate("dates", unitId);
   }
-  // Search dates alone still need the unit's offer picker.
-  const stayConfirmed = canSkipDate && offerCabinId === selectedKey && confirmedPlanId === planId;
   function chooseStay() {
-    if (stayConfirmed) continueBooking("addons");
-    else navigate("dates", selectedKey);
+    navigate("dates", selectedKey);
   }
   function review() {
     if (canSkipDate) continueBooking("review");
@@ -594,7 +591,6 @@ export function useBooking() {
     startSearch,
     cancelBooking,
     chooseStay,
-    stayConfirmed,
     chooseLimited,
     setGiftIds,
     review,
