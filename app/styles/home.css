@@ -9,8 +9,6 @@
 .destination-description ul {
   display: grid;
   gap: 8px;
-}
-.destination-description .resort-features {
   list-style: disc;
   padding-inline-start: 20px;
 }
