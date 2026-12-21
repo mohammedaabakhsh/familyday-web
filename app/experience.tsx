@@ -100,6 +100,8 @@ function BookingExperience() {
     startSearch,
     cancelBooking,
     chooseStay,
+    stayConfirmed,
+    dateConfirmLabel,
     chooseLimited,
     setGiftIds,
     review,
@@ -168,13 +170,7 @@ function BookingExperience() {
                   offerId={priceContext.offerId}
                   extensionHours={priceContext.extensionHours}
                   initialField={dateRoute.field}
-                  confirmLabel={
-                    dateRoute.resume === "review"
-                      ? "حفظ الموعد والعودة للمراجعة"
-                      : dateRoute.resume === "cabin"
-                        ? "حفظ الموعد"
-                        : "التالي"
-                  }
+                  confirmLabel={dateConfirmLabel}
                   onConfirm={confirmCabinDates}
                 />
               </Suspense>
@@ -215,6 +211,7 @@ function BookingExperience() {
                 checkoutLabel={resortBasePrice?.checkoutLabel}
                 onPolicy={() => setDialog("policy")}
                 openSelection={openSelection}
+                nextLabel={stayConfirmed ? "اختيار الإضافات" : "اختيار الموعد والعروض"}
                 onNext={chooseStay}
               />
             )}

@@ -91,7 +91,7 @@ async function checkDesktopPhotos(width, height) {
     width,
     async (page) => {
       await checkDesktopPhoto(page.locator(".gallery-photo img"), Math.min(440, height * 0.52));
-      const next = page.getByRole("button", { name: "التالي", exact: true });
+      const next = page.getByRole("button", { name: "اختيار الموعد والعروض", exact: true });
       const button = await next.boundingBox();
       assert.ok(button.y >= 0 && button.y + button.height <= height, "Next button must fit above the fold");
       assert.ok(await next.isEnabled());
@@ -166,7 +166,7 @@ async function checkDesktopOffers(page, click) {
   await page.locator('[data-unit-id="chalet"]').waitFor();
   assert.equal(await page.locator(".stay-card").count(), 1);
   await page.locator(".stay-card .stay-open").click();
-  await click("التالي");
+  await click("اختيار الموعد والعروض");
   const calendarView = page.locator(".view-dates .fd-calendar");
   const dateSummary = page.locator(".date-sticky-action");
   await Promise.all([calendarView.waitFor(), dateSummary.waitFor()]);
@@ -775,7 +775,7 @@ async function checkUnit(unit) {
       assert.ok(await page.locator(".stay-amenities .stay-highlights li").count(), unit.name);
     }
     if (unit.property !== "stay") await checkIllustratedTour(page, unit);
-    await click("التالي");
+    await click("اختيار الموعد والعروض");
     const days = page
       .locator('[data-slot="calendar"] button[data-day]:enabled:not([aria-disabled="true"])')
       .filter({ has: page.locator(".calendar-day-price") });
@@ -797,7 +797,7 @@ async function checkUnit(unit) {
       await click(day);
       if (unit.id === 21) await checkCalendarHelp(page, click);
     }
-    await click("التالي");
+    await click("اختيار الإضافات");
     assert.equal(await page.locator(".view-addons .selection-summary h2").innerText(), unit.name);
     const sections = await page.locator(".view-addons .extras-trigger strong").allTextContents();
     if (unit.property === "resort") assert.deepEqual(sections.slice(-2), ["الطلبات الإضافية", "المطعم"]);
@@ -806,7 +806,7 @@ async function checkUnit(unit) {
       await checkResortExtras(page, click);
     } else if (unit.property === "stay" || unit.property === "chalet") {
       await checkStayAndChaletExtras(page, click, unit.id);
-    } else await click("متابعة بدون إضافات");
+    } else await click("مراجعة الحجز");
     assert.equal(await page.locator(".view-review .selection-summary h2").innerText(), unit.name);
     await checkBookingSteps(page);
     assert.equal(await map.count(), 1);

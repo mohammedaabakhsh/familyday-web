@@ -228,7 +228,7 @@ async function checkRegularOffer([unit, title, day, discount]) {
     const total = (rate * (100 - discount)) / 100 + extension;
     const benefits = [new RegExp(discount + "\\s*[٪%]")];
     assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
-    await click(page, "التالي");
+    await click(page, "اختيار الإضافات");
     await checkBenefits(page, "addons", { benefits, total });
     await page.locator(".view-addons .sticky-action .primary").click();
     await checkBenefits(page, "review", { benefits });
@@ -243,7 +243,7 @@ async function removeSlideOffer(page) {
   await page.locator(".pilot-offers-sheet").waitFor({ state: "hidden" });
   assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), rates.secondSectionNightly);
   await page.locator(".date-sticky-action .primary").click();
-  await click(page, "متابعة بدون إضافات");
+  await click(page, "مراجعة الحجز");
   assert.equal(await amount(page.locator(".view-review .price-total dd")), rates.secondSectionNightly);
   assert.doesNotMatch(await page.locator(".view-review").innerText(), /الزحليقة/);
 }
@@ -282,7 +282,7 @@ async function checkOffer(scenario) {
       assert.equal(await amount(date(page, "2026-12-24").locator(".calendar-day-price")), total - 850);
     }
     assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
-    await click(page, "التالي");
+    await click(page, "اختيار الإضافات");
     await checkBenefits(page, "addons", scenario);
     if (choices) await checkChoices(page, scenario);
     else assert.equal(await page.locator(".offer-gift input").count(), 0);
@@ -314,7 +314,7 @@ async function checkOpenBookingExpiry(id) {
       await page.locator(".pilot-offers-toggle small").waitFor();
       await date(page, "2027-01-11").click();
       await date(page, "2027-01-12").click();
-      await click(page, "التالي");
+      await click(page, "اختيار الإضافات");
       if (id === 20) {
         await page.locator(".extras-trigger").getByText(slide, { exact: true }).click();
         await click(page, "إضافة · " + slide);
@@ -331,10 +331,10 @@ async function checkOpenBookingExpiry(id) {
       await date(page, "2027-01-13").click();
       await date(page, "2027-01-14").click();
       const base = await amount(page.locator(".date-sticky-action .price-amount"));
-      await click(page, "التالي");
+      await click(page, "اختيار الإضافات");
       await page.locator(".view-addons .selection-summary").waitFor();
       assert.equal(await page.locator(".view-addons .booking-price-action").count(), 0);
-      await click(page, "متابعة بدون إضافات");
+      await click(page, "مراجعة الحجز");
       assert.equal(await amount(page.locator(".view-review .price-total dd")), base);
       assert.equal(await extras.count(), 0);
     },
@@ -400,7 +400,7 @@ try {
       await first.click();
       await page.locator(".pilot-offers-toggle small").waitFor();
       await date(page, "2027-01-13").click();
-      await click(page, "التالي");
+      await click(page, "اختيار الإضافات");
       const regular = { benefits: [/45\s*[٪%]/] };
       await checkBenefits(page, "addons", regular);
       await page.locator(".view-addons .sticky-action .primary").click();

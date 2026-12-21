@@ -1,6 +1,6 @@
 import { useRef, type Touch } from "react";
 import { ChevronRight, ChevronLeft, Heart } from "lucide-react";
-import { resortCabins, type Stay } from "./stays";
+import { stays, stayKey, type Stay } from "./stays";
 import CabinDetails from "./cabin-details";
 import { formatNumber as n } from "../format";
 
@@ -13,6 +13,7 @@ type Props = {
   checkoutLabel?: string;
   onPolicy: () => void;
   openSelection: (key: string) => void;
+  nextLabel: string;
   onNext: () => void;
 };
 export function StayDetailView({
@@ -24,13 +25,16 @@ export function StayDetailView({
   checkoutLabel,
   onPolicy,
   openSelection,
+  nextLabel,
   onNext,
 }: Props) {
   const touch = useRef<Touch | null>(null);
   const { images, imageLabels } = unit;
-  const index = resortCabins.findIndex((c) => c.id === unit.id);
-  const previousCabin = resortCabins[index - 1],
-    nextCabin = resortCabins[index + 1];
+  const siblings = stays.filter((stay) => stay.property === unit.property);
+  const index = siblings.findIndex((stay) => stay.id === unit.id);
+  const section = unit.property === "stay";
+  const previous = siblings[index - 1];
+  const next = siblings[index + 1];
   function moveGallery(step: number) {
     onGallery(Math.max(0, Math.min(images.length - 1, gallery + step)));
   }
@@ -88,30 +92,32 @@ export function StayDetailView({
         </div>
         <div className="sticky-action resort-sticky-action">
           <button className="primary" onClick={onNext}>
-            التالي
+            {nextLabel}
           </button>
         </div>
       </div>
       <div className="specifications">
         <CabinDetails key={unit.id} cabin={unit} checkoutLabel={checkoutLabel} onPolicy={onPolicy} />
-        {unit.property === "resort" && (
-          <nav className="cabin-neighbors" aria-label="التنقل بين الأكواخ">
-            <button
-              className="secondary"
-              disabled={!previousCabin}
-              onClick={() => previousCabin && openSelection(String(previousCabin.id))}
-            >
-              <ChevronRight size={18} />
-              <span>الكوخ السابق{previousCabin && <small>{previousCabin.name}</small>}</span>
-            </button>
-            <button
-              className="secondary"
-              disabled={!nextCabin}
-              onClick={() => nextCabin && openSelection(String(nextCabin.id))}
-            >
-              <span>الكوخ التالي{nextCabin && <small>{nextCabin.name}</small>}</span>
-              <ChevronLeft size={18} />
-            </button>
+        {(previous || next) && (
+          <nav className="cabin-neighbors" aria-label={section ? "التنقل بين القسمين" : "التنقل بين الأكواخ"}>
+            {previous && (
+              <button className="secondary" onClick={() => openSelection(stayKey(previous))}>
+                <ChevronRight size={18} />
+                <span>
+                  {section ? "القسم السابق" : "الكوخ السابق"}
+                  <small>{previous.name}</small>
+                </span>
+              </button>
+            )}
+            {next && (
+              <button className="secondary" onClick={() => openSelection(stayKey(next))}>
+                <span>
+                  {section ? "القسم التالي" : "الكوخ التالي"}
+                  <small>{next.name}</small>
+                </span>
+                <ChevronLeft size={18} />
+              </button>
+            )}
           </nav>
         )}
       </div>

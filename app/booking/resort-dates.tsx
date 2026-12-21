@@ -38,7 +38,7 @@ type Props = {
   offerId?: string | null;
   extensionHours?: number;
   initialField?: DateField;
-  confirmLabel: string;
+  confirmLabel: (offer: string | null) => string;
   onConfirm: (from: string, to: string, offerId: string | null, extensionHours: number) => void;
 };
 
@@ -550,7 +550,7 @@ function DateSelection({
           onClick={() => onConfirm(arrival, departure, offer?.id ?? null, offer?.shortStay ? extraHours : 0)}
         >
           <CalendarDays size={18} />
-          {confirmLabel}
+          {confirmLabel(offer?.id ?? null)}
         </button>
       </div>
     </section>

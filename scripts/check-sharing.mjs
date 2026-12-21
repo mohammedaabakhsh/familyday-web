@@ -96,7 +96,7 @@ async function chooseNight(page) {
   await page.locator(".pilot-offers-toggle small").waitFor();
   for (const day of ["2026-12-23", "2026-12-24"])
     await page.locator('.fd-calendar td[data-day="' + day + '"] button').click();
-  await button(page, "التالي").click();
+  await button(page, "اختيار الإضافات").click();
 }
 
 async function shareSlide() {

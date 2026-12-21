@@ -487,18 +487,31 @@ export function useBooking() {
     setResortExtensionHours(0);
     navigate("dates", unitId);
   }
+  // Search dates alone still need the unit's offer picker.
+  const stayConfirmed = canSkipDate && offerCabinId === selectedKey && confirmedPlanId === planId;
   function chooseStay() {
-    navigate("dates", selectedKey);
+    if (stayConfirmed) continueBooking("addons");
+    else navigate("dates", selectedKey);
   }
   function review() {
     if (canSkipDate) continueBooking("review");
     else navigate("dates", selectedKey, { resume: "review" });
   }
+  function changesCampaign(offer: string | null) {
+    return planId !== offer && (limitedSelection || isLimitedPlanId(offer));
+  }
+  function dateConfirmLabel(offer: string | null) {
+    if (!changesCampaign(offer)) {
+      if (dateRoute?.resume === "review") return "حفظ الموعد والعودة للمراجعة";
+      if (dateRoute?.resume === "cabin") return "حفظ الموعد";
+    }
+    return "اختيار الإضافات";
+  }
   function confirmCabinDates(arrival: string, departure: string, offer: string | null, extension: number) {
     setFrom(arrival);
     setTo(departure);
     setOfferCabinId(selectedKey);
-    const changedCampaign = planId !== offer && (limitedSelection || isLimitedPlanId(offer));
+    const changedCampaign = changesCampaign(offer);
     if (changedCampaign) {
       setGiftIds([]);
       setExtras(EMPTY_ADDONS);
@@ -585,11 +598,13 @@ export function useBooking() {
     startSearch,
     cancelBooking,
     chooseStay,
+    stayConfirmed,
     chooseLimited,
     setGiftIds,
     review,
     editStay,
     confirmCabinDates,
+    dateConfirmLabel,
     selectResortStep,
     navigate,
     back,

@@ -186,7 +186,7 @@ export function BookingCheckout({
                 </div>
               )}
           <button className="primary" onClick={continueToReview}>
-            {plan || resortTotalPrice.hasExtras ? "مراجعة الحجز" : "متابعة بدون إضافات"}
+            مراجعة الحجز
           </button>
         </div>
       </>

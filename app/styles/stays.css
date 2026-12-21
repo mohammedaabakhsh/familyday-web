@@ -386,8 +386,8 @@
   color: var(--muted-foreground);
   font-size: 0.68rem;
 }
-.cabin-neighbors button:disabled {
-  opacity: 0.42;
+.cabin-neighbors button:only-child {
+  grid-column: 1 / -1;
 }
 
 .cabin-complete-details .cabin-title h1 {
