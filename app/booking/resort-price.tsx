@@ -22,39 +22,25 @@ export function getAccommodationCardPrice(
   // remain visible as badges until the guest selects two consecutive nights.
   const nights = stayNights(from, to) || 1;
   let amount = base;
-  let unit = "/ ليلة";
   for (const plan of offers) {
     if (plan.limited && requiredNights(plan.limited) > nights) continue;
     const rate = plan.limited
       ? Math.round((limitedStayAmount(plan.limited, base, nights) * 100) / nights) / 100
       : (Math.round(base * 100) - Math.round(base * plan.discount)) / 100;
-    if (rate < amount) {
-      amount = rate;
-      unit = plan.shortStay ? "/ 10 ساعات" : "/ ليلة";
-    }
+    amount = Math.min(amount, rate);
   }
-  return { base, amount, unit };
+  return { base, amount };
 }
 
-export function AccommodationCardPrice({
-  price,
-  multipleNights,
-}: {
-  price: ReturnType<typeof getAccommodationCardPrice>;
-  multipleNights: boolean;
-}) {
+export function AccommodationCardPrice({ price }: { price: ReturnType<typeof getAccommodationCardPrice> }) {
   if (!price) return null;
   return (
     <div className="stay-price">
-      <div>
-        <small className="card-price-prefix">{multipleNights ? "متوسط سعر الليلة" : "يبدأ من"}</small>
-        <div className="card-offer-price">
-          {price.amount < price.base && <del>{formatNumber(price.base)} ر.س</del>}
-          <strong>
-            {formatNumber(price.amount)} <span>ر.س</span>{" "}
-            <small className="card-price-unit">{price.unit}</small>
-          </strong>
-        </div>
+      <small className="card-price-prefix">يبدأ من</small>
+      <div className="card-offer-price">
+        <strong>
+          {formatNumber(price.amount)} <span>ر.س</span>
+        </strong>
       </div>
     </div>
   );

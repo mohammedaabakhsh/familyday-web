@@ -105,8 +105,8 @@ try {
     assert.equal(card.amount, amount);
   }
   // A single offer must cover all nights. The departure day itself is excluded.
-  for (const [id, start, end, amount, unit = "/ ليلة"] of [
-    ["1", "2026-12-13", "2026-12-14", 467.5, "/ 10 ساعات"],
+  for (const [id, start, end, amount] of [
+    ["1", "2026-12-13", "2026-12-14", 467.5],
     ["1", "2026-12-13", "2026-12-15", 680],
     ["1", "2026-12-17", "2026-12-18", 722.5],
     ["1", "2026-12-18", "2026-12-19", 765],
@@ -117,7 +117,7 @@ try {
     ["chalet", "2026-12-17", "2026-12-19", 765],
     ["chalet", "2026-12-18", "2026-12-20", 850],
   ]) {
-    assert.deepEqual(getAccommodationCardPrice(id, start, end), { base: baseFor(id), amount, unit });
+    assert.deepEqual(getAccommodationCardPrice(id, start, end), { base: baseFor(id), amount });
   }
   assert.deepEqual(eligibleCardOffers("20", "2026-12-18", "2026-12-19"), []);
   assert.deepEqual(

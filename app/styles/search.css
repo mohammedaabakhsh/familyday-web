@@ -17,13 +17,8 @@
 .stay-open:focus-visible {
   outline-offset: -4px;
 }
-.stay-open {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  text-align: right;
-}
 .stay-image {
+  display: block;
   position: relative;
   width: 100%;
   flex-shrink: 0;
@@ -69,17 +64,8 @@
   font-size: 1.1rem;
   line-height: 1.45;
 }
-.card-offer-price {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.card-offer-price del {
-  color: var(--muted-foreground);
-  font-size: 0.88rem;
-}
 .card-offer-price strong {
+  white-space: nowrap;
   font-size: 1.25rem;
 }
 .stay-heading {
@@ -165,12 +151,6 @@
 }
 .destination-results {
   margin-bottom: 28px;
-}
-.stay-price {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
 }
 .search-results-title {
   margin-top: 18px;
@@ -386,20 +366,8 @@ html:has(.search-date-sticky) {
   font-size: 0.75rem;
   line-height: 1.2;
 }
-.stay-card-booking-row .card-price-unit {
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-.stay-card-booking-row .card-offer-price {
-  gap: 4px 7px;
-}
-.stay-card-booking-row .card-offer-price > * {
-  white-space: nowrap;
-}
-
 .stay-card--booking .stay-card-details {
-  display: inline-block;
+  align-self: flex-start;
   margin-block-start: 8px;
 }
 @container (max-width:310px) {
@@ -466,9 +434,6 @@ html:has(.search-date-sticky) {
   .stay-card--booking {
     display: flex;
     flex-direction: column;
-  }
-  .stay-card--booking .stay-open {
-    flex: 1;
   }
   .stay-card--booking .stay-image img {
     aspect-ratio: 1.65;

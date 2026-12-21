@@ -105,63 +105,63 @@ export function StayCard({
         <Heart size={21} fill={favorite ? "currentColor" : "none"} />
       </button>
       <button
-        className="stay-open"
+        className="stay-open stay-image"
         onClick={() => openSelection(key)}
         aria-label={"عرض تفاصيل " + c.name}
         aria-describedby={"facts-" + key}
       >
-        <div className="stay-image">
-          <img
-            src={c.images[0]}
-            alt={c.name}
-            loading={c.id === 1 || c.id === 20 || isChalet ? "eager" : "lazy"}
-          />
-          {status !== "unknown" && (
-            <span className={"availability-badge " + status}>
-              {status === "available" ? "متاح" : "غير متاح"}
-            </span>
-          )}
+        <img
+          src={c.images[0]}
+          alt={c.name}
+          loading={c.id === 1 || c.id === 20 || isChalet ? "eager" : "lazy"}
+        />
+        {status !== "unknown" && (
+          <span className={"availability-badge " + status}>
+            {status === "available" ? "متاح" : "غير متاح"}
+          </span>
+        )}
+      </button>
+      <div className="stay-info" id={"facts-" + key}>
+        <div className="stay-heading">
+          <h3>{isChalet ? "الشاليه" : c.name}</h3>
+          <span className="stay-audience">{c.suitable}</span>
         </div>
-        <div className="stay-info" id={"facts-" + key}>
-          <div className="stay-heading">
-            <h3>{isChalet ? "الشاليه" : c.name}</h3>
-            <span className="stay-audience">{c.suitable}</span>
-          </div>
-          <div className="stay-facts">
-            {stayFacts(c).map(({ icon: Icon, title, value }) => (
-              <span key={title}>
+        <div className="stay-facts">
+          {stayFacts(c).map(({ icon: Icon, title, value }) => (
+            <span key={title}>
+              <Icon size={16} aria-hidden="true" />
+              {value}
+            </span>
+          ))}
+        </div>
+        {highlights.length > 0 && (
+          <div className="stay-highlights">
+            {highlights.map(({ icon: Icon, label }) => (
+              <span key={label}>
                 <Icon size={16} aria-hidden="true" />
-                {value}
+                {label}
               </span>
             ))}
           </div>
-          {highlights.length > 0 && (
-            <div className="stay-highlights">
-              {highlights.map(({ icon: Icon, label }) => (
-                <span key={label}>
-                  <Icon size={16} aria-hidden="true" />
-                  {label}
-                </span>
-              ))}
-            </div>
-          )}
-          <span className="stay-card-details">عرض التفاصيل والصور</span>
-          {offers.length > 0 && (
-            <div className="card-matching-offers">
-              {offers.map(({ plan, status }) => (
-                <span key={plan.id} className={plan.limited ? "card-limited-offer" : undefined}>
-                  <Tag size={14} aria-hidden="true" />
-                  {plan.limited
-                    ? limitedBadge(plan.limited, key, nights) + (status ? " · " + status : "")
-                    : plan.title.replace(/^عرض /, "") + " · خصم " + n(plan.discount) + "٪"}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </button>
+        )}
+        <button type="button" className="stay-card-details" onClick={() => openSelection(key)}>
+          عرض التفاصيل والصور
+        </button>
+        {offers.length > 0 && (
+          <div className="card-matching-offers">
+            {offers.map(({ plan, status }) => (
+              <span key={plan.id} className={plan.limited ? "card-limited-offer" : undefined}>
+                <Tag size={14} aria-hidden="true" />
+                {plan.limited
+                  ? limitedBadge(plan.limited, key, nights) + (status ? " · " + status : "")
+                  : plan.title.replace(/^عرض /, "") + " · خصم " + n(plan.discount) + "٪"}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
       <div className="stay-card-booking-row">
-        <AccommodationCardPrice price={price} multipleNights={nights > 1} />
+        <AccommodationCardPrice price={price} />
         <button
           type="button"
           className="primary"
@@ -250,9 +250,6 @@ export function SearchResults({ venue, filters, onFilters, onDates, onVenue, ...
       )}
       <div className="section-heading search-results-title">
         <h2>{hasDates ? "نتائج البحث" : "جميع أماكن الإقامة"}</h2>
-        <small>
-          {hasLiveResults ? "الأماكن المتاحة" : "عدد الأماكن"} · {n(results.length)}
-        </small>
       </div>
       <div className="filter-row search-destination-filters" role="group" aria-label="تصفية نتائج الوجهات">
         {[{ id: "all", shortName: "الكل" }, ...PROPERTIES.filter((p) => !p.disabled)].map((p) => (
