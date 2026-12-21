@@ -157,9 +157,7 @@ export function BookingCheckout({
       <>
         {summary}
         <h2 className="addons-page-title">أضف إلى إقامتك</h2>
-        <p className="addons-intro">
-          {plan ? "يمكنك إضافة خدمات أخرى إلى حجزك" : "اختر ما يناسب إقامتك، أو تابع بدون إضافات"}
-        </p>
+        <p className="addons-intro">اختر ما يناسب إقامتك، أو تابع بدون إضافات</p>
         <BookingExtras
           venue={selectedPlace}
           catalog={catalog}
