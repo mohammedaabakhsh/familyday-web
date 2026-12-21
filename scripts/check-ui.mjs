@@ -157,6 +157,8 @@ async function checkDesktopOffers(page, click) {
   assert.equal(await cards.count(), 2);
   await cards.first().click();
   await page.locator(".offer-terms").waitFor();
+  assert.equal(await page.locator(".offer-steps li").first().innerText(), "العرض متاح لفترة معيّنة.");
+  assert.equal(await page.locator(".offer-showcase-place").innerText(), "الشاليه");
   await click("رجوع");
   await page.locator(".offer-places .active").filter({ hasText: "الشاليه" }).waitFor();
   await cards.first().click();

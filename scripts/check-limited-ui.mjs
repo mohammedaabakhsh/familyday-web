@@ -73,7 +73,12 @@ async function checkRails(page) {
   const pyramid = page.locator(promo(2));
   assert.match(await pyramid.innerText(), /399/);
   assert.match(await pyramid.innerText(), /الضيافة السعودية/);
-  assert.doesNotMatch(await pyramid.innerText(), /ديسمبر|يناير/);
+  await page.getByRole("heading", { name: "عروض حصرية لفترة محدودة", exact: true }).waitFor();
+  assert.equal(await pyramid.locator(".offer-period").innerText(), "21 ديسمبر – 11 يناير");
+  assert.doesNotMatch(await pyramid.locator(".offer-showcase-banner").innerText(), /ديسمبر|يناير|خليج سلمان/);
+  const dateBox = await pyramid.locator(".offer-period").boundingBox();
+  const moreBox = await pyramid.locator(".offer-more-label").boundingBox();
+  assert.ok(dateBox.x >= moreBox.x + moreBox.width, "Stay dates should be right of the details link");
   const rows = await page.locator(".view-home .home-offers-list").evaluateAll((rails) =>
     rails.map((row) => {
       const rects = [...row.children].map((card) => card.getBoundingClientRect());
@@ -229,10 +234,12 @@ async function removeSlideOffer(page) {
 async function checkOffer(scenario) {
   const { id, width = 390, nights = 1, total, choices } = scenario;
   await visit("home", width, async (page) => {
-    await page.locator(promo(id)).click();
+    const card = page.locator(promo(id));
+    const period = await card.locator(".offer-period").innerText();
+    await card.click();
     const detail = page.locator(".limited-offer-detail");
     await detail.waitFor();
-    assert.match(await detail.innerText(), /ديسمبر[\s\S]*يناير/);
+    assert.equal(await detail.locator(".offer-steps li").first().innerText(), "فترة الإقامة · " + period);
     if (id === 21) {
       const text = await detail.innerText();
       for (const price of [/150/, /450/, /1,?000/]) assert.match(text, price);

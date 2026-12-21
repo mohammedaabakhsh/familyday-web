@@ -284,7 +284,10 @@
 }
 .home-offer-tile small {
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
+}
+.home-offer-tile small strong {
+  font-size: 1.1em;
 }
 .home-offer-tile strong {
   font-size: 0.95rem;

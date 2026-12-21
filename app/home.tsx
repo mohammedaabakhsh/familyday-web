@@ -20,11 +20,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { LOYALTY_CARD_URL } from "./account/account-pages";
-import { RESORT_OFFERS } from "./offers/resort-offers";
+import { REGULAR_OFFERS } from "./offers/offer-details";
 import { LimitedOfferRail, OfferRail, revealTile } from "./offers/offer-cards";
 import { useOfferAvailability } from "./offers/offer-availability";
-import { OTHER_OFFERS } from "./booking/stay-pricing";
-import { PROPERTIES } from "./stays/property-catalog";
+import { getProperty, PROPERTIES } from "./stays/property-catalog";
 import { selectionName } from "./stays/stays";
 import { dateLabel as label } from "./format";
 import type { DateField } from "./booking/booking-navigation";
@@ -203,18 +202,9 @@ function DestinationIntro({
   );
 }
 
-const HOME_OFFERS = [
-  ...RESORT_OFFERS.map((offer) => ({
-    ...offer,
-    label: "المنتجع",
-  })),
-  ...OTHER_OFFERS.filter((offer) => offer.id === "stay-midweek" || offer.id === "chalet-midweek").map(
-    (offer) => ({
-      ...offer,
-      label: offer.venue === "stay" ? "الاستراحة" : "الشاليه",
-    }),
-  ),
-];
+const HOME_OFFERS = REGULAR_OFFERS.filter(
+  (offer) => offer.venue === "resort" || offer.id === "stay-midweek" || offer.id === "chalet-midweek",
+);
 
 export function HomeContact() {
   const phone = reference.phones.resort;
@@ -488,7 +478,7 @@ export function HomeContent({
               <img src={offer.image} alt="" loading="lazy" />
               <span>
                 <small>
-                  {offer.label} · {offer.daysLabel}
+                  <strong>{getProperty(offer.venue)!.shortName}</strong> · {offer.daysLabel}
                 </small>
                 <strong>{offer.title}</strong>
                 <b>خصم {offer.discount}٪</b>

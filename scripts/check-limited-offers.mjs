@@ -64,8 +64,10 @@ try {
     jointCalendar({ connection: "error", days: [] }, calendar([start, "available"], [end, "unavailable"])),
     calendar([start, "unknown"], [end, "unavailable"]),
   );
-  const { LIMITED_OFFERS, activeOffers, limitedIssue, limitedStayAmount, offerBenefit } =
+  const { LIMITED_OFFERS, activeOffers, limitedIssue, limitedPeriod, limitedStayAmount, offerBenefit } =
     await vite.ssrLoadModule("/app/offers/limited-offers.ts");
+  assert.equal(limitedPeriod({ start, end: start }), "31 ديسمبر");
+  assert.equal(limitedPeriod({ start, end }), "31 ديسمبر – 1 يناير");
   const { getResortPrice } = await vite.ssrLoadModule("/app/booking/resort-pricing.ts");
   const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/services/booking-addons.ts");
   const { selectedStay } = await vite.ssrLoadModule("/app/stays/stays.ts");

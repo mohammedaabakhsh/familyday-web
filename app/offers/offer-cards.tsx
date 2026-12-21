@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type FocusEvent } from "react";
 import { ChevronLeft, ChevronRight, Gift } from "lucide-react";
 import type { LimitedOffer } from "./limited-offer-types";
-import { offerBenefit, offerHeadline } from "./limited-offers";
+import { limitedPeriod, offerBenefit, offerHeadline } from "./limited-offers";
 import { getProperty } from "../stays/property-catalog";
 import { useOfferAvailability } from "./offer-availability";
 
@@ -114,7 +114,7 @@ export function OfferBanner({
       <img src={offer.image} alt="" loading={detailed ? "eager" : "lazy"} />
       <Banner className="offer-showcase-copy">
         <small className="offer-showcase-place">
-          {place.shortName} · {place.branch}
+          {place.shortName}
           {limited && <span className="limited-offer-tag">{status || "لفترة محدودة"}</span>}
         </small>
         <Title className="offer-title">{offer.title}</Title>
@@ -140,17 +140,25 @@ export function OfferCard({
   status?: string;
   onDetails: (id: string) => void;
 }) {
+  const limited = "unitIds" in offer;
   return (
     <button
       type="button"
       className="offer-banner-button"
-      data-limited-offer={"unitIds" in offer ? offer.id : undefined}
+      data-limited-offer={limited ? offer.id : undefined}
       onClick={() => onDetails(offer.id)}
     >
       <span className="offer-showcase-item">
         <OfferBanner offer={offer} status={status} />
         <span className="secondary offer-showcase-more">
-          مزيد من المعلومات <ChevronLeft size={17} aria-hidden="true" />
+          {limited && (
+            <>
+              <span className="sr-only">فترة الإقامة</span>
+              <span className="offer-period">{limitedPeriod(offer)}</span>
+            </>
+          )}
+          <span className="offer-more-label">مزيد من المعلومات</span>
+          <ChevronLeft size={17} aria-hidden="true" />
         </span>
       </span>
     </button>
@@ -167,7 +175,7 @@ export function LimitedOfferRail({
   const offerStatus = useOfferStatus();
   if (!offers.length) return null;
   return (
-    <OfferRail className="limited-offers-list" title="عروض لفترة محدودة">
+    <OfferRail className="limited-offers-list" title="عروض حصرية لفترة محدودة">
       {offers.map((offer) => (
         <OfferCard key={offer.id} offer={offer} status={offerStatus(offer)} onDetails={onDetails} />
       ))}

@@ -112,6 +112,7 @@ export default function OffersShowcase({ selectedId, onDetails, onChoose, onChoo
         <div className="offer-steps">
           <h2>للاستفادة من العرض</h2>
           <ul>
+            <li>العرض متاح لفترة معيّنة.</li>
             <li>
               اضغط <strong>«اختيار العرض»</strong> لعرض أماكن الإقامة.
             </li>
