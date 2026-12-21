@@ -466,9 +466,6 @@ const isFaqVenue = (id: string): id is FaqVenue => Object.hasOwn(guestFaq, id);
 
 function GuestFaq({ initialVenue, onHelp }: { initialVenue: string; onHelp: () => void }) {
   const [venue, setVenue] = useState<FaqVenue>(isFaqVenue(initialVenue) ? initialVenue : "resort");
-  const [categoryIndex, setCategoryIndex] = useState(0);
-  const categories = Object.entries(guestFaq[venue]);
-  const [category, questions] = categories[categoryIndex];
 
   return (
     <>
@@ -482,41 +479,28 @@ function GuestFaq({ initialVenue, onHelp }: { initialVenue: string; onHelp: () =
                 type="button"
                 aria-pressed={venue === id}
                 className={venue === id ? "active" : ""}
-                onClick={() => {
-                  if (id !== venue) {
-                    setVenue(id);
-                    setCategoryIndex(0);
-                  }
-                }}
+                onClick={() => setVenue(id)}
               >
                 {shortName}
               </button>
             ),
         )}
       </div>
-      <div className="filter-row account-faq-categories" role="group" aria-label="أقسام الأسئلة الشائعة">
-        {categories.map(([title], index) => (
-          <button
-            key={title}
-            type="button"
-            aria-pressed={category === title}
-            className={category === title ? "active" : ""}
-            onClick={() => setCategoryIndex(index)}
-          >
-            {title}
-          </button>
-        ))}
-      </div>
-      <Accordion key={venue + category} type="multiple" className="account-faq-list">
-        {questions.map(({ question, answer }) => (
-          <AccordionItem key={question} value={question}>
-            <AccordionTrigger>{question}</AccordionTrigger>
-            <AccordionContent>
-              <p>{answer}</p>
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
+      {Object.entries(guestFaq[venue]).map(([title, questions], index) => (
+        <section key={venue + title} className="account-faq-section" aria-labelledby={`faq-section-${index}`}>
+          <h2 id={`faq-section-${index}`}>{title}</h2>
+          <Accordion type="multiple" className="account-faq-list">
+            {questions.map(({ question, answer }) => (
+              <AccordionItem key={question} value={question}>
+                <AccordionTrigger>{question}</AccordionTrigger>
+                <AccordionContent>
+                  <p>{answer}</p>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </section>
+      ))}
       <button className="secondary account-contact-action" onClick={onHelp}>
         لم تجد إجابتك؟ تواصل معنا
       </button>

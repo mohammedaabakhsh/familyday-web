@@ -45,18 +45,22 @@ try {
     assert.equal(quote.total, 467.5 + extensionAmount);
   }
   const { guestFaq } = await vite.ssrLoadModule("/app/account/guest-faq.ts");
-  for (const venue of ["resort", "stay", "chalet"]) {
+  const faqSizes = { resort: [3, 5, 3, 5], stay: [3, 5, 2, 3], chalet: [3, 4, 2, 3] };
+  for (const [venue, sizes] of Object.entries(faqSizes)) {
     const questions = new Set();
     const sections = Object.entries(guestFaq[venue]);
-    assert.equal(sections.length, 4);
-    assert.equal(sections[0][0], venue === "resort" ? "الحجز والعروض" : "الحجز والدفع");
-    if (venue === "resort")
-      assert.deepEqual(
-        sections.map(([, entries]) => entries.length),
-        [3, 5, 3, 5],
-      );
-    for (const [category, entries] of sections) {
-      assert.ok(entries.length > 0, venue + " " + category);
+    assert.deepEqual(Object.keys(guestFaq[venue]), [
+      "الحجز والعروض",
+      "المرافق والتجهيزات",
+      "الخدمات الإضافية",
+      "معلومات الإقامة",
+    ]);
+    assert.deepEqual(
+      sections.map(([, entries]) => entries.length),
+      sizes,
+      venue,
+    );
+    for (const [, entries] of sections) {
       for (const { question, answer } of entries) {
         assert.ok(question.trim() && answer.trim());
         assert.ok(!questions.has(question), question);
