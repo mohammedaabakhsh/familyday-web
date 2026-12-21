@@ -109,7 +109,7 @@ export function BookingCheckout({
       <button onClick={() => openDates("departure")} aria-label="اختيار تاريخ المغادرة">
         <CalendarDays size={21} />
         <span>
-          <small>{`الخروج · ${resortTotalPrice.checkoutLabel}`}</small>
+          <small>الخروج · 12 ظهرًا</small>
           <strong>{label(to)}</strong>
         </span>
       </button>
