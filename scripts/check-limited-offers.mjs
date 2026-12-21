@@ -68,7 +68,7 @@ try {
   const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/booking-addons.ts");
   const { selectedStay } = await vite.ssrLoadModule("/app/stays.ts");
   const { readBookingDraft } = await vite.ssrLoadModule("/app/booking-draft.ts");
-  const { quoteExtras } = await vite.ssrLoadModule("/app/offer-gifts.ts");
+  const { offerCatalog, quoteExtras, serviceBenefits } = await vite.ssrLoadModule("/app/offer-gifts.ts");
   const { isDateKey } = await vite.ssrLoadModule("/app/booking-dates.ts");
   const ids = new Set();
   for (const campaign of LIMITED_OFFERS) {
@@ -125,13 +125,35 @@ try {
   const promo = price("1").offer.limited;
   assert.equal(limitedIssue(promo, "2027-01-11", "2027-01-12"), null);
   assert.equal(limitedStayAmount({ ...promo, deal: { type: "amount", amount: 950 } }, 850, 1), 0);
-  const slides = BOOKING_ADDONS.filter((item) => item.id === "water-game");
-  assert.equal(
-    quoteExtras({ gifts: [], servicePrices: { "water-game": 0 } }, null, slides, {}).extrasAmount,
-    0,
+  // A saving is displayed only for services actually ordered. Reuse the
+  // quoted catalogue so switching to a different plan also clears the saving.
+  const slide = BOOKING_ADDONS.find((item) => item.id === "water-game");
+  const hospitality = BOOKING_ADDONS.find((item) => item.id === "stay-saudi-hospitality");
+  const slideOffer = price("21").offer.limited;
+  const serviceQuote = (offer, selected, quantities = {}) => {
+    const quote = quoteExtras(offer, null, selected, quantities);
+    const catalog = offerCatalog([slide, hospitality], offer, quote.granted);
+    return { amount: quote.extrasAmount, benefits: serviceBenefits(catalog, quote, quantities) };
+  };
+  const skipped = serviceQuote(slideOffer, []);
+  assert.equal(skipped.amount, 0);
+  assert.equal(skipped.benefits[0].selected, false);
+  assert.equal(skipped.benefits[0].savings, 0);
+  const added = serviceQuote(slideOffer, [slide]);
+  assert.equal(added.amount, 150);
+  assert.equal(added.benefits[0].savings, 300);
+  assert.deepEqual(serviceQuote(price("20").offer.limited, [slide]), { amount: 450, benefits: [] });
+
+  const mixed = serviceQuote(
+    { ...slideOffer, servicePrices: { [slide.id]: 0, [hospitality.id]: 39 } },
+    [slide, hospitality],
+    { [hospitality.id]: 2 },
   );
-  assert.equal(quoteExtras(price("21").offer.limited, null, slides, {}).extrasAmount, 150);
-  assert.equal(quoteExtras(price("20").offer.limited, null, slides, {}).extrasAmount, 450);
+  assert.equal(mixed.amount, 78);
+  assert.deepEqual(
+    mixed.benefits.map((item) => item.savings),
+    [450, (hospitality.price - 39) * 2],
+  );
   const draft = JSON.stringify({
     version: 1,
     savedAt: +now,

@@ -5,8 +5,8 @@ import { LoginMethods } from "./account-access";
 import type { DateField } from "./booking-navigation";
 import { driverRoom, getAllowedAddons } from "./booking-addons";
 import { addonLinePrice, addonQuantity, changeAddon, type AddonSelection } from "./addon-selection";
-import { OfferGiftList } from "./offer-gift-list";
-import { chooseOfferGift, offerCatalog } from "./offer-gifts";
+import { OfferBenefits } from "./offer-benefits";
+import { chooseOfferGift, offerCatalog, serviceBenefits } from "./offer-gifts";
 import { getProperty } from "./property-catalog";
 import { selectedStay, selectionName } from "./stays";
 import { capacity } from "./stay-summary";
@@ -64,9 +64,10 @@ export function BookingCheckout({
   } = resortTotalPrice;
   const offer = resortTotalPrice.offer?.limited;
   const allowed = getAllowedAddons(selectedPlace.id, offer?.companionId ? "both" : selectedKey);
+  const catalog = offerCatalog(allowed, offer, granted);
   const reviewPartial = resortTotalPrice.unpriced.length > 0;
   const choice =
-    offer?.chooseOne && gifts.length
+    screen === "addons" && offer?.chooseOne && gifts.length
       ? {
           selectedId: gifts[0].id,
           onSelect: (id: string) => {
@@ -95,42 +96,50 @@ export function BookingCheckout({
   );
   const showReviewMap = screen === "review" && Boolean(selectedPlace.mapUrl);
   const summary = (
-    <section className="selection-summary">
-      <img src={selected.images[0]} alt="" />
-      <div>
-        {!showReviewMap && (
-          <small>
-            {selectedPlace.shortName} · {selectedPlace.branch}
-          </small>
-        )}
-        <h2>{selectedName}</h2>
-        {offer?.companionId && (
-          <strong className="companion-stay">{selectionName(offer.companionId)} مجانًا لنفس الموعد</strong>
-        )}
-        {screen === "review" && selectedPlace.id === "resort" && (
-          <button className="text-button" onClick={onChangeStay}>
-            تعديل الكوخ
-          </button>
-        )}
-        {screen === "addons" && (
-          <button onClick={() => openDates()} aria-label="تعديل موعد الإقامة">
-            <CalendarDays size={16} />
-            {label(from)} — {label(to)}
-          </button>
-        )}
-      </div>
-    </section>
+    <>
+      <section className="selection-summary">
+        <img src={selected.images[0]} alt="" />
+        <div>
+          {!showReviewMap && (
+            <small>
+              {selectedPlace.shortName} · {selectedPlace.branch}
+            </small>
+          )}
+          <h2>{selectedName}</h2>
+          {screen === "review" && selectedPlace.id === "resort" && (
+            <button className="text-button" onClick={onChangeStay}>
+              تعديل الكوخ
+            </button>
+          )}
+          {screen === "addons" && (
+            <button onClick={() => openDates()} aria-label="تعديل موعد الإقامة">
+              <CalendarDays size={16} />
+              {label(from)} — {label(to)}
+            </button>
+          )}
+        </div>
+      </section>
+      {offer && (
+        <OfferBenefits
+          offer={offer}
+          gifts={choice ? offer.gifts : gifts}
+          choice={choice}
+          savings={resortTotalPrice.savings}
+          services={serviceBenefits(catalog, resortTotalPrice, addonQuantities)}
+          reviewing={screen === "review"}
+        />
+      )}
+    </>
   );
   if (screen === "addons")
     return (
       <>
         {summary}
-        <OfferGiftList gifts={choice && offer ? offer.gifts : gifts} choice={choice} />
         <h2 className="addons-page-title">أضف إلى إقامتك</h2>
         <p className="addons-intro">اختر ما يناسب إقامتك، أو تابع بدون إضافات</p>
         <BookingExtras
           venue={selectedPlace}
-          catalog={offerCatalog(allowed, offer, granted)}
+          catalog={catalog}
           granted={granted}
           selected={selectedServices}
           covered={covered}
@@ -188,7 +197,6 @@ export function BookingCheckout({
               تعديل الإضافات
             </button>
           </div>
-          <OfferGiftList gifts={gifts} />
           {selectedServices.length ? (
             <ul className="addon-list">
               {selectedServices.map((item) => {
@@ -227,9 +235,9 @@ export function BookingCheckout({
                 );
               })}
             </ul>
-          ) : !gifts.length ? (
-            <p role="status">دون إضافات</p>
-          ) : null}
+          ) : (
+            <p role="status">{gifts.length ? "لا توجد إضافات أخرى" : "دون إضافات"}</p>
+          )}
         </section>
       </div>
       <ResortPriceSummary price={resortTotalPrice} />

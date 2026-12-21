@@ -1,6 +1,7 @@
 import {
   absorbIncluded,
   addonLinePrice,
+  addonQuantity,
   includedUnits,
   normalizeAddons,
   type AddonSelection,
@@ -86,6 +87,23 @@ export function offerCatalog(
       }
       return { ...item, price, originalPrice: item.price };
     });
+}
+
+// Quote the same eligible services the guest can actually order. Savings are
+// informational only. The discounted unit price is already in the subtotal.
+export function serviceBenefits(
+  catalog: BookingAddon[],
+  { selectedServices, covered }: ReturnType<typeof quoteExtras>,
+  quantities: AddonSelection["quantities"],
+) {
+  return catalog.flatMap((item) => {
+    const { id, title, price, originalPrice } = item;
+    if (originalPrice === undefined || price === undefined || (!item.quantity && covered[id])) return [];
+    const selected = selectedServices.some((service) => service.id === id);
+    const count = selected ? addonQuantity(item, quantities) : 0;
+    const savings = ((Math.round(originalPrice * 100) - Math.round(price * 100)) * count) / 100;
+    return [{ id, title, price, originalPrice, selected, savings }];
+  });
 }
 
 export function quoteExtras(

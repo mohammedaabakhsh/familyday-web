@@ -1037,55 +1037,61 @@ small {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.companion-stay {
-  display: block;
-  color: var(--brand-text);
-  font-size: 0.9375rem;
-}
-.offer-gifts {
+.offer-benefits {
   padding: 14px;
   border: 1px solid #e9dcbd;
   border-radius: 14px;
   background: #fffdf8;
   margin-bottom: 20px;
 }
-.offer-gifts h3 {
+.offer-benefits h2 {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 1rem;
   margin-bottom: 8px;
 }
-.offer-gifts h3 svg {
+.offer-benefits h2 svg {
   color: #936725;
 }
-.offer-gift {
+.offer-benefits h3 {
+  font-size: 0.9375rem;
+  margin-block: 8px;
+}
+.offer-benefit {
+  justify-content: space-between;
   display: flex;
   align-items: center;
   gap: 10px;
   padding-block: 7px;
   font-size: 0.9375rem;
 }
-.offer-gift img {
+.offer-benefit img {
+  flex-shrink: 0;
   width: 46px;
   height: 46px;
   border-radius: 8px;
   object-fit: contain;
 }
-.offer-gift span {
+.offer-benefit > strong,
+.offer-benefit > span {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.offer-gift small {
+.offer-benefit small {
   display: block;
   color: var(--muted-foreground);
 }
-.offer-gift b {
+.offer-benefit b {
   color: var(--brand-text);
   white-space: nowrap;
 }
-label.offer-gift {
+.offer-service-price {
+  text-align: end;
+  white-space: nowrap;
+}
+.offer-gift {
   cursor: pointer;
   margin-top: 7px;
   min-height: 48px;
@@ -1107,9 +1113,6 @@ label.offer-gift {
 .offer-gift:has(:focus-visible) {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-.review-panel .offer-gifts:last-child {
-  margin-bottom: 0;
 }
 .addon-list {
   display: grid;
