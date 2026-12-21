@@ -101,7 +101,7 @@ function BookingExperience() {
     cancelBooking,
     chooseStay,
     stayConfirmed,
-    dateConfirmLabel,
+    dateDestination,
     chooseLimited,
     setGiftIds,
     review,
@@ -170,7 +170,7 @@ function BookingExperience() {
                   offerId={priceContext.offerId}
                   extensionHours={priceContext.extensionHours}
                   initialField={dateRoute.field}
-                  confirmLabel={dateConfirmLabel}
+                  destinationFor={dateDestination}
                   onConfirm={confirmCabinDates}
                 />
               </Suspense>

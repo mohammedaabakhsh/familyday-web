@@ -2,7 +2,7 @@
 
 import { formatNumber, dateLabel } from "../format";
 import { useEffect, useState } from "react";
-import { CalendarDays, Tag, X } from "lucide-react";
+import { CalendarDays, ShoppingBasket, Tag, X } from "lucide-react";
 import { addDays } from "date-fns";
 import { arSA } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
@@ -27,7 +27,7 @@ import {
 } from "../offers/resort-offers";
 import { ResortPriceAction } from "./resort-price";
 import { dateKey, parseDate, pickNightlyDate, todayInJeddah } from "./booking-dates";
-import type { DateField } from "./booking-navigation";
+import type { DateField, DateReturn } from "./booking-navigation";
 import { loadAvailability, getStayAvailability, type StayAvailability } from "./availability";
 
 type Props = {
@@ -38,7 +38,7 @@ type Props = {
   offerId?: string | null;
   extensionHours?: number;
   initialField?: DateField;
-  confirmLabel: (offer: string | null) => string;
+  destinationFor: (offer: string | null) => DateReturn | "addons";
   onConfirm: (from: string, to: string, offerId: string | null, extensionHours: number) => void;
 };
 
@@ -215,7 +215,7 @@ function DateSelection({
   offerId = null,
   extensionHours = 0,
   initialField,
-  confirmLabel,
+  destinationFor,
   onConfirm,
 }: Props) {
   const today = todayInJeddah();
@@ -344,6 +344,8 @@ function DateSelection({
   const rateChanged =
     offer?.id !== (offerId ?? undefined) ||
     (offer?.shortStay && extraHours !== normalizeExtensionHours(extensionHours));
+  const destination = destinationFor(offer?.id ?? null);
+  const ActionIcon = destination === "addons" ? ShoppingBasket : CalendarDays;
   const canConfirm = (!editing || rateChanged) && (status === "available" || status === "not_configured");
   function disabledDay(day: Date) {
     const key = dateKey(day);
@@ -549,8 +551,12 @@ function DateSelection({
           disabled={!canConfirm}
           onClick={() => onConfirm(arrival, departure, offer?.id ?? null, offer?.shortStay ? extraHours : 0)}
         >
-          <CalendarDays size={18} />
-          {confirmLabel(offer?.id ?? null)}
+          <ActionIcon size={18} aria-hidden="true" />
+          {destination === "addons"
+            ? "اختيار الإضافات"
+            : destination === "review"
+              ? "حفظ الموعد والعودة للمراجعة"
+              : "حفظ الموعد"}
         </button>
       </div>
     </section>

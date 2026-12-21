@@ -120,7 +120,7 @@ export function useBooking() {
     availability: hasDates ? "نتائج البحث" : "أماكن الإقامة",
     home: "يوم العائلة",
     cabin: selectedName,
-    dates: "موعد الإقامة",
+    dates: "الموعد والعروض",
     addons: "إضافات الإقامة",
     review: "مراجعة الحجز",
     favorites: "المفضلة",
@@ -500,26 +500,22 @@ export function useBooking() {
   function changesCampaign(offer: string | null) {
     return planId !== offer && (limitedSelection || isLimitedPlanId(offer));
   }
-  function dateConfirmLabel(offer: string | null) {
-    if (!changesCampaign(offer)) {
-      if (dateRoute?.resume === "review") return "حفظ الموعد والعودة للمراجعة";
-      if (dateRoute?.resume === "cabin") return "حفظ الموعد";
-    }
-    return "اختيار الإضافات";
+  function dateDestination(offer: string | null): DateReturn | "addons" {
+    return changesCampaign(offer) ? "addons" : (dateRoute?.resume ?? "addons");
   }
   function confirmCabinDates(arrival: string, departure: string, offer: string | null, extension: number) {
     setFrom(arrival);
     setTo(departure);
     setOfferCabinId(selectedKey);
-    const changedCampaign = changesCampaign(offer);
-    if (changedCampaign) {
+    const destination = dateDestination(offer);
+    if (changesCampaign(offer)) {
       setGiftIds([]);
       setExtras(EMPTY_ADDONS);
     }
     setPlanId(offer);
     setConfirmedPlanId(offer);
     setResortExtensionHours(extension);
-    if (route.resume && !changedCampaign) returnTo(route.resume, selectedKey);
+    if (destination !== "addons") returnTo(destination, selectedKey);
     else continueBooking("addons");
   }
   function continueBooking(step: "addons" | "review") {
@@ -604,7 +600,7 @@ export function useBooking() {
     review,
     editStay,
     confirmCabinDates,
-    dateConfirmLabel,
+    dateDestination,
     selectResortStep,
     navigate,
     back,
