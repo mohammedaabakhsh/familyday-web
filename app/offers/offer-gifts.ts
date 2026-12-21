@@ -134,7 +134,7 @@ export function quoteExtras(
   eligibleCatalog: BookingAddon[],
 ) {
   const benefits = offerGrants(offer, giftIds, eligibleCatalog);
-  const { gifts, granted, covered, autoServices } = benefits;
+  const { granted, covered, autoServices } = benefits;
   const requested = new Set(addons.map((item) => item.id));
   const billable = offerCatalog(
     eligibleCatalog.filter((item) => requested.has(item.id)),
