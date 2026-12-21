@@ -93,6 +93,8 @@ function compareSpecials(c: Cabin) {
     (t) => !t.includes("مسبح خاص") && /بانيو|جاكوزي|سرير تشميس داخل/.test(t),
   );
   if (pool.includes("جاكوزي")) features.push("جاكوزي داخل المسبح");
+  if (c.id === 3) features.push("صالة واسعة");
+  if (c.id === 9) features.push("أكبر أكواخ المنتجع");
   if (c.combinedNote)
     features.push(c.id === 3 ? "باب داخلي للربط مع كوخ رويال" : "باب داخلي للربط مع الكوخ الكلاسيكي");
   return lines(features);
