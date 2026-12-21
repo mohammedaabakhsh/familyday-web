@@ -44,6 +44,16 @@ try {
     assert.equal(quote.extensionAmount, extensionAmount);
     assert.equal(quote.total, 467.5 + extensionAmount);
   }
+  const { changeAction } = await vite.ssrLoadModule("/app/account/member.ts");
+  const reservation = { status: "upcoming", arrival: "2027-01-04T16:00:00+03:00", changes: 0 };
+  const cutoff = Date.parse("2027-01-01T16:00:00+03:00");
+  assert.equal(changeAction(reservation, 0, cutoff), "confirm");
+  assert.equal(changeAction(reservation, 150, cutoff), "pay");
+  assert.equal(changeAction(reservation, -150, cutoff), "contact");
+  assert.equal(changeAction(reservation, 0, cutoff + 1), "contact");
+  assert.equal(changeAction({ ...reservation, changes: 1 }, 0, cutoff), "contact");
+  assert.equal(changeAction({ ...reservation, status: "cancelled" }, 0, cutoff), "contact");
+
   const { guestFaq } = await vite.ssrLoadModule("/app/account/guest-faq.ts");
   assert.deepEqual(Object.keys(guestFaq), [
     "الحجز والعروض",
@@ -54,7 +64,7 @@ try {
   const sections = Object.values(guestFaq);
   assert.deepEqual(
     sections.map((entries) => entries.length),
-    [4, 6, 4, 5],
+    [7, 6, 4, 5],
   );
   const questions = new Set();
   for (const { question, answer } of sections.flat()) {

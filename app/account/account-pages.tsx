@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { storageKeys } from "../storage-keys";
 import {
   Bell,
+  ArrowUpLeft,
+  Smartphone,
+  Trees,
   CalendarDays,
   ChevronLeft,
   CircleHelp,
-  FileText,
   Gift,
   Heart,
   Info,
@@ -21,25 +23,25 @@ import { PhoneLinks, SocialLinks } from "../contact-links";
 import { LoginMethods, PersonalData } from "./account-access";
 import reference from "../stays/guide-reference.json";
 import { guestFaq } from "./guest-faq";
-import { PROPERTIES } from "../stays/property-catalog";
-import { REVIEW_LINKS } from "../stays/venue-locations";
+import VenueLocations from "../stays/venue-locations";
 
-export const LOYALTY_CARD_URL = "https://loyapro.com/c/MjUyNg==";
+import { Loyalty } from "./loyalty";
+import { MemberContext } from "./member";
 
 export const accountInfoTitles: Record<string, string> = {
   help: "المساعدة والتواصل",
   faq: "الأسئلة الشائعة",
-  policies: "سياسات الحجز والإلغاء",
   about: "من نحن",
-  bio: "نبذة عن يوم العائلة",
   privacy: "سياسة الخصوصية",
   terms: "الشروط والأحكام",
   loyalty: "برنامج الولاء",
+  loyaltyTerms: "برنامج الولاء",
   feedback: "رأيك يهمنا",
-  reviews: "تقييم تجربتك في وجهاتنا",
+  reviews: "تقييم الوجهات",
   appRating: "تقييم التطبيق",
   profile: "البيانات الشخصية",
   login: "تسجيل الدخول",
+  favoriteLogin: "تسجيل الدخول",
   notifications: "إعدادات الإشعارات",
   cookieSettings: "إعدادات الخصوصية",
 };
@@ -51,6 +53,7 @@ type MenuProps = {
   onHelp: () => void;
 };
 export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp }: MenuProps) {
+  const member = useContext(MemberContext);
   const groups = [
     {
       title: "إدارة الحساب",
@@ -71,7 +74,6 @@ export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp }: MenuPro
       title: "المساعدة والمعلومات",
       entries: [
         { name: "الأسئلة الشائعة", Icon: CircleHelp, action: () => onInfo("faq") },
-        { name: "سياسات الحجز والإلغاء", Icon: FileText, action: () => onInfo("policies") },
         { name: "المساعدة والتواصل", Icon: Phone, action: onHelp },
       ],
     },
@@ -90,11 +92,13 @@ export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp }: MenuPro
           <UserRound size={31} />
         </span>
         <div>
-          <h2>مرحبا بك في يوم العائلة</h2>
+          <h2>مرحبًا {member?.profile?.name ?? "بك في يوم العائلة"}</h2>
         </div>
-        <button className="account-sign-in" onClick={() => onInfo("login")}>
-          تسجيل الدخول
-        </button>
+        {!member && (
+          <button className="account-sign-in" onClick={() => onInfo("login")}>
+            تسجيل الدخول
+          </button>
+        )}
       </section>
       {groups.map((group) => (
         <section key={group.title} className="account-group">
@@ -114,22 +118,6 @@ export function AccountMenu({ onInfo, onBookings, onFavorites, onHelp }: MenuPro
   );
 }
 
-const policySections = [
-  {
-    question: "الدخول والمغادرة",
-    answer:
-      "الدخول الساعة 4 عصرًا والخروج الساعة 12 ظهرًا في يوم المغادرة. في عرض 10 ساعات يكون الخروج الساعة 2 فجر اليوم التالي أو في نهاية التمديد المختار.",
-  },
-  {
-    question: "تعديل الحجز",
-    answer: "يمكن تعديل الحجز قبل موعد الوصول بثلاثة أيام أو أكثر. بعد ذلك لا يمكن التعديل.",
-  },
-  {
-    question: "إلغاء الحجز",
-    answer:
-      "يمكن إلغاء الحجز قبل موعد الوصول بثلاثة أيام أو أكثر. بعد ذلك لا يمكن الإلغاء، بما في ذلك بسبب الأحوال الجوية.",
-  },
-];
 function Rows({ items, onInfo }: { items: { id: string; label: string }[]; onInfo: (id: string) => void }) {
   return (
     <div className="account-group-card account-simple-rows">
@@ -228,6 +216,7 @@ export function AccountInfo({
   onFaq,
   onInfo,
   onLocations,
+  onExplore,
   supportVenue,
 }: {
   id?: string;
@@ -236,6 +225,7 @@ export function AccountInfo({
   onInfo: (id: string) => void;
   onLocations: () => void;
   supportVenue: string;
+  onExplore: () => void;
 }) {
   if (!id || !Object.hasOwn(accountInfoTitles, id))
     return (
@@ -246,6 +236,7 @@ export function AccountInfo({
         </button>
       </div>
     );
+  if (id === "reviews") return <VenueLocations reviewsOnly />;
   if (id === "help")
     return (
       <SupportPage
@@ -256,112 +247,7 @@ export function AccountInfo({
     );
   return (
     <div className="account-info-page">
-      {id === "faq" && <GuestFaq onHelp={onHelp} />}
-      {id === "policies" && (
-        <div className="account-info-card">
-          {policySections.map((item) => (
-            <div key={item.question}>
-              <h3>{item.question}</h3>
-              <p>{item.answer}</p>
-            </div>
-          ))}
-          <button className="secondary" onClick={onHelp}>
-            استفسر عن حجزك
-          </button>
-        </div>
-      )}
-      {id === "terms" && (
-        <div className="account-info-card">
-          <p>ملخص الشروط الرسمية ليوم العائلة. للاطلاع على جميع البنود، اقرأ النص الكامل أدناه.</p>
-          <h3>الحجز والدخول</h3>
-          <p>
-            اعتماد الحجز مرتبط باستكمال الدفع. قبل الدخول يلزم توقيع العقد وإبراز الهوية وتسوية المبالغ
-            المستحقة.
-          </p>
-          <h3>الإلغاء والتأخر</h3>
-          <p>
-            وفق الشروط الرسمية، لا يرد مبلغ الحجز عند الإلغاء. إذا تأخر الاستلام حتى السابعة مساء مع عدم
-            استكمال السداد وتعذر التواصل، قد يعاد تأجير المكان ويؤجل الحجز.
-          </p>
-          <h3>السلامة والمسؤولية</h3>
-          <p>
-            على الضيف تفقد المكان والإبلاغ عن الأعطال، والإشراف على الأطفال قرب المسابح، وتحمل تكاليف الضرر
-            الناتج عن الإهمال أو سوء الاستخدام. الظروف الجوية والطوارئ والمفقودات تخضع للشروط الرسمية.
-          </p>
-          <h3>المحافظة على المرافق</h3>
-          <p>
-            تمنع الزينة المسببة للتلف والأصباغ في المسابح، ودخول المركبات إلى الفناء أو المستودع الخاص
-            بالإدارة وإضافة الأجهزة الكهربائية. يمنع نقل الأثاث الداخلي للخارج أو إتلاف أدوات السلامة والمطبخ
-            والأسطح. تترتب غرامات وتعويضات حسب المخالفة.
-          </p>
-          <h3>قواعد الإقامة</h3>
-          <p>يلتزم الضيوف بالأنظمة والتعليمات، وقد يؤدي الإخلال بها إلى الإخلاء وفق العقد.</p>
-          <a
-            className="secondary"
-            href="https://familyday-sa.com/ar/terms"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            قراءة الشروط والأحكام كاملة <ChevronLeft size={17} />
-          </a>
-        </div>
-      )}
-      {id === "privacy" && (
-        <>
-          <div className="account-info-card">
-            <h3>سياسة الخصوصية</h3>
-            <p>ملخص سياسة التطبيق والموقع الرسمي ليوم العائلة، آخر تحديث 19 أكتوبر 2026.</p>
-            <h3>البيانات واستخدامها</h3>
-            <p>
-              تتناول السياسة بيانات الحساب والتواصل والحجوزات والمعاملات والجهاز، واستخدامها لإدارة الإقامة
-              والدفع والدعم والأمان. يعالج مزود الدفع معلومات البطاقة، ولا يحتفظ يوم العائلة برقمها الكامل.
-            </p>
-            <h3>مشاركة البيانات</h3>
-            <p>
-              توضح السياسة مشاركة المعلومات اللازمة مع جهات الدفع والاستضافة والحجز والإشعارات وتسجيل الدخول،
-              وقد تتم المعالجة خارج المملكة وفق الضمانات المنطبقة.
-            </p>
-            <h3>التحليلات والتسويق</h3>
-            <p>
-              في الخدمة الرسمية، تشترط السياسة الموافقة على أدوات التحليل والإعلانات الاختيارية. يمكن إدارة
-              هذه التفضيلات من إعدادات الخصوصية.
-            </p>
-            <h3>الاحتفاظ بالبيانات وحقوقك</h3>
-            <p>
-              يمكن طلب الاطلاع على البيانات أو تعديلها أو حذفها أو سحب الموافقة، مع مراعاة السجلات اللازمة
-              للالتزامات النظامية. يتيح الموقع الرسمي طلب إزالة الحساب.
-            </p>
-            <h3>الأمان والأطفال</h3>
-            <p>
-              توضح السياسة تدابير الحماية وحدودها، وتخصص الحجز للبالغين، ولا تستهدف الخدمة الأطفال دون 13
-              عاما.
-            </p>
-            <h3>التواصل بشأن الخصوصية</h3>
-            <p>
-              <a href="mailto:support@familyday-sa.com" dir="ltr">
-                support@familyday-sa.com
-              </a>
-            </p>
-            <a
-              className="secondary"
-              href="https://familyday-sa.com/ar/privacy"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              قراءة سياسة الخصوصية كاملة <ChevronLeft size={17} />
-            </a>
-            <a
-              className="secondary"
-              href="https://familyday-sa.com/account-deletion"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              طلب حذف الحساب والبيانات <ChevronLeft size={17} />
-            </a>
-          </div>
-          <Rows items={[{ id: "cookieSettings", label: "إعدادات الخصوصية" }]} onInfo={onInfo} />
-        </>
-      )}
+      {id === "faq" && <GuestFaq onHelp={onHelp} onTerms={() => onInfo("loyaltyTerms")} />}
       {id === "cookieSettings" && <Preferences privacy />}
       {id === "about" && (
         <>
@@ -374,107 +260,156 @@ export function AccountInfo({
               alt="يوم العائلة"
             />
           </div>
+          <div className="about-intro">
+            <h2>خصوصية تليق بكم… وراحة تستحقونها</h2>
+            <p>يوم العائلة وجهات إقامة خاصة في جدة، تجمع بين الخصوصية والراحة ومتعة الأوقات العائلية</p>
+            <button className="primary" onClick={onExplore}>
+              استكشف وجهاتنا
+            </button>
+          </div>
           <Rows
             items={[
-              { id: "bio", label: "نبذة عن يوم العائلة" },
               { id: "terms", label: "الشروط والأحكام" },
               { id: "privacy", label: "سياسة الخصوصية" },
+              { id: "cookieSettings", label: "إعدادات الخصوصية" },
             ]}
             onInfo={onInfo}
           />
         </>
       )}
-      {id === "bio" && (
-        <div className="account-info-card">
-          <h2>خصوصية تليق بكم… وراحة تستحقونها</h2>
-          <p>يوم العائلة وجهات إقامة خاصة في جدة، تجمع بين الخصوصية والراحة ومتعة الأوقات العائلية.</p>
-          <button className="primary" onClick={onLocations}>
-            استكشف وجهاتنا
-          </button>
-        </div>
-      )}
-      {id === "feedback" && (
-        <Rows
-          items={[
-            { id: "reviews", label: "تقييم تجربتك في وجهاتنا" },
-            { id: "appRating", label: "ما مدى رضاك عن تطبيقنا؟" },
-          ]}
-          onInfo={onInfo}
-        />
-      )}
-      {id === "reviews" && (
-        <div className="account-review-list">
-          {PROPERTIES.filter((p) => !p.disabled && REVIEW_LINKS[p.id]).map((p) => (
-            <div className="account-info-card" key={p.id}>
-              <h3>{p.name}</h3>
-              <a className="secondary" href={REVIEW_LINKS[p.id]} target="_blank" rel="noopener noreferrer">
-                <Star size={18} /> قيّم تجربتك على Google
-              </a>
-            </div>
-          ))}
-        </div>
-      )}
-      {id === "appRating" && (
-        <div className="account-info-card">
-          <h2>ما مدى رضاك عن تطبيقنا؟</h2>
-          <p>شاركنا تقييمك عبر متجر التطبيقات.</p>
-          <a
-            className="secondary"
-            href="https://apps.apple.com/sa/app/يوم-العائلة/id6475359813?action=write-review"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            تقييم التطبيق على App Store
-          </a>
-          <a
-            className="secondary"
-            href="https://play.google.com/store/apps/details?id=com.familydaysa"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            تقييم التطبيق على Google Play
-          </a>
-        </div>
-      )}
-      {id === "profile" && <PersonalData />}
-      {id === "login" && (
+      {id === "feedback" && <Feedback onInfo={onInfo} />}
+      {id === "appRating" && <Feedback onInfo={onInfo} app />}
+      {id === "profile" && <PersonalData onLogin={() => onInfo("login")} />}
+      {(id === "login" || id === "favoriteLogin") && (
         <section className="account-login">
-          <h2>اختر طريقة تسجيل الدخول</h2>
+          <h2>
+            {id === "favoriteLogin" ? "سجّل دخولك لإضافة هذا المكان إلى المفضلة" : "اختر طريقة تسجيل الدخول"}
+          </h2>
           <LoginMethods />
         </section>
       )}
       {id === "notifications" && <Preferences />}
-      {id === "loyalty" && (
-        <div className="account-info-card loyalty-info">
-          <Gift size={38} />
-          <h2>بطاقة ولاء يوم العائلة</h2>
-          <p>اختم 3 حجوزات… والرابع علينا</p>
-          <div className="loyalty-stamps">
-            {[1, 2, 3, 4].map((n) => (
-              <span key={n}>
-                {n === 4 ? <Gift size={22} /> : n}
-                <small>{n === 4 ? "مجانا" : "حجز"}</small>
-              </span>
-            ))}
-          </div>
-          <p>استمتع بالعروض والخصومات الحصرية مع بطاقة الولاء.</p>
-          <a className="primary" href={LOYALTY_CARD_URL} target="_blank" rel="noopener noreferrer">
-            بطاقة الولاء
-          </a>
-        </div>
+      {(id === "loyalty" || id === "loyaltyTerms") && (
+        <Loyalty showTerms={id === "loyaltyTerms"} onLogin={() => onInfo("login")} />
       )}
     </div>
   );
 }
 
-function GuestFaq({ onHelp }: { onHelp: () => void }) {
+function Feedback({ app = false, onInfo }: { app?: boolean; onInfo: (id: string) => void }) {
+  return (
+    <section className="feedback-panel">
+      <div className="feedback-art" aria-hidden="true">
+        <svg width="148" height="118" viewBox="0 0 148 118" fill="none">
+          <circle cx="74" cy="60" r="55" fill="#edf8f8" />
+          <path
+            d="M16 32h10m-5-5v10m97 54h10m-5-5v10"
+            stroke="#17a4a9"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle cx="31" cy="85" r="3" fill="#e6ad4a" />
+          <circle cx="118" cy="22" r="3" fill="#e6ad4a" />
+          {app ? (
+            <g stroke="currentColor" strokeWidth="5">
+              <rect x="47" y="9" width="54" height="100" rx="11" fill="white" />
+              <path d="M69 99h10M67 17h14" strokeLinecap="round" />
+            </g>
+          ) : (
+            <path d="M50 46h54a16 16 0 0 1 16 16v13a16 16 0 0 1-16 16h-1v15L82 91H50z" fill="currentColor" />
+          )}
+          <rect
+            x={app ? 24 : 17}
+            y={app ? 33 : 21}
+            width="100"
+            height="49"
+            rx="17"
+            stroke="white"
+            strokeWidth="3"
+            fill="#117982"
+          />
+          {!app && <path d="M36 64v21l24-20" fill="#117982" />}
+        </svg>
+        <div style={{ top: app ? 47 : 35, left: app ? 38 : 31 }}>
+          {[1, 2, 3].map((n) => (
+            <Star key={n} size={21} fill="currentColor" />
+          ))}
+        </div>
+      </div>
+      <h2>{app ? "ما مدى رضاك عن تطبيقنا؟" : "كيف كانت تجربتك؟"}</h2>
+      <p>{app ? "اختر متجر جهازك لمشاركة تقييمك" : "شاركنا رأيك في إقامتك أو في استخدام التطبيق"}</p>
+      {app ? (
+        <>
+          <a
+            href="https://apps.apple.com/sa/app/يوم-العائلة/id6475359813?action=write-review"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="store-apple" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor">
+                <path d="M17 1c0 3-2 5-5 5 0-3 2-5 5-5M21 17c-1 3-3 6-5 6-1.5 0-2.3-1-4-1s-2.5 1-4 1C5 23 2 16 2 12c0-4 3-6 6-6 1.5 0 3 1 4 1s3-1 5-1q3 0 4 2c-4 2-4 7 0 9" />
+              </svg>
+            </span>
+            <strong>
+              <bdi>App Store</bdi>
+              <small>تقييم تطبيق الآيفون</small>
+            </strong>
+            <ArrowUpLeft />
+          </a>
+          <a
+            href="https://play.google.com/store/apps/details?id=com.familydaysa"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="store-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26">
+                <path fill="#4285f4" d="M3 2v20l11-10z" />
+                <path fill="#34a853" d="M3 2l11 10 3-3z" />
+                <path fill="#ea4335" d="M3 22l11-10 3 3z" />
+                <path fill="#fbbc04" d="M14 12l3-3 5 3-5 3z" />
+              </svg>
+            </span>
+            <strong>
+              <bdi>Google Play</bdi>
+              <small>تقييم تطبيق الأندرويد</small>
+            </strong>
+            <ArrowUpLeft />
+          </a>
+        </>
+      ) : (
+        <>
+          <button onClick={() => onInfo("reviews")}>
+            <span>
+              <Trees />
+            </span>
+            <strong>
+              تقييم تجربتك في وجهاتنا<small>المنتجع والاستراحة والشاليه</small>
+            </strong>
+            <ChevronLeft />
+          </button>
+          <button onClick={() => onInfo("appRating")}>
+            <span>
+              <Smartphone />
+            </span>
+            <strong>
+              تقييم التطبيق<small>شاركنا رأيك في سهولة الحجز</small>
+            </strong>
+            <ChevronLeft />
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
+function GuestFaq({ onHelp, onTerms }: { onHelp: () => void; onTerms: () => void }) {
   return (
     <>
       {Object.entries(guestFaq).map(([title, questions], index) => (
         <section key={title} className="account-faq-section" aria-labelledby={`faq-section-${index}`}>
           <h2 id={`faq-section-${index}`}>{title}</h2>
           <Accordion type="multiple" className="account-faq-list">
-            {questions.map(({ question, answer }) => (
+            {questions.map(({ question, answer, loyaltyTerms }) => (
               <AccordionItem key={question} value={question}>
                 <AccordionTrigger>{question}</AccordionTrigger>
                 <AccordionContent>
@@ -489,6 +424,11 @@ function GuestFaq({ onHelp }: { onHelp: () => void }) {
                         </div>
                       ))}
                     </dl>
+                  )}
+                  {loyaltyTerms && (
+                    <button className="text-button" onClick={onTerms}>
+                      اطّلع على شروط برنامج الولاء <ChevronLeft size={16} />
+                    </button>
                   )}
                 </AccordionContent>
               </AccordionItem>

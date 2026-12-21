@@ -49,7 +49,7 @@ export function useBooking() {
   const [giftIds, setGiftIds] = useState<string[]>([]);
   const [confirmedPlanId, setConfirmedPlanId] = useState<string | null>(null);
   const [resortExtensionHours, setResortExtensionHours] = useState(0);
-  const [favorites, setFavorites] = useState<string[]>([]);
+
   const [ready, setReady] = useState(false);
   const [extras, setExtras] = useState<AddonSelection>(EMPTY_ADDONS);
   const { ids: addons, quantities: addonQuantities } = extras;
@@ -134,7 +134,9 @@ export function useBooking() {
     setConfirmedPlanId(null);
     setResortExtensionHours(0);
   }, []);
+  const syncedHash = useRef("");
   const syncLocation = useCallback(() => {
+    syncedHash.current = window.location.hash;
     const nextRoute = readRoute(window.location.hash, window.history.state?.familyDayField);
     const { screen, id } = nextRoute;
     if (screen !== "availability") editingCabin.current = false;
@@ -153,6 +155,12 @@ export function useBooking() {
       if (place && !place.disabled) setProperty(place.id);
       else if (screen === "home") setProperty("resort");
       if (screen === "availability") setFilters(state?.familyDayFilters ?? initialFilters);
+    }
+    if (screen === "account-info" && (id === "policies" || id === "bio")) {
+      const target = id === "policies" ? "faq" : "about";
+      window.history.replaceState(state, "", routeHash("account-info", target));
+      setRoute({ screen: "account-info", id: target });
+      return;
     }
     if (screen === "account-info" && (!id || !Object.hasOwn(accountInfoTitles, id))) {
       window.history.replaceState(state, "", routeHash("account"));
@@ -256,13 +264,6 @@ export function useBooking() {
     queueMicrotask(() => {
       if (!mounted) return;
       try {
-        const stored = JSON.parse(localStorage.getItem(storageKeys.favorites) ?? "[]");
-        if (Array.isArray(stored))
-          setFavorites(Array.from(new Set(stored.filter((v) => typeof v === "string" && validSelection(v)))));
-      } catch {
-        /* Device-local favorites are optional. */
-      }
-      try {
         const draft = readBookingDraft(localStorage.getItem(storageKeys.draft), jeddahDateKey());
         if (draft) {
           const { screen, id } = readRoute(location.hash);
@@ -289,11 +290,17 @@ export function useBooking() {
     });
     const previousScrollRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
-    window.addEventListener("hashchange", syncLocation);
+    // History traversal can fire both events. Restore scroll and form state only once.
+    const onHashChange = () => {
+      if (syncedHash.current !== window.location.hash) syncLocation();
+    };
+    window.addEventListener("popstate", syncLocation);
+    window.addEventListener("hashchange", onHashChange);
     return () => {
       mounted = false;
       window.history.scrollRestoration = previousScrollRestoration;
-      window.removeEventListener("hashchange", syncLocation);
+      window.removeEventListener("popstate", syncLocation);
+      window.removeEventListener("hashchange", onHashChange);
     };
   }, [syncLocation]);
 
@@ -318,14 +325,6 @@ export function useBooking() {
     );
     return () => cancelAnimationFrame(frame);
   }, [ready, route.screen, canSkipDate, resortBasePrice?.giftsComplete, selectedKey, navigate]);
-  useEffect(() => {
-    if (ready)
-      try {
-        localStorage.setItem(storageKeys.favorites, JSON.stringify(favorites));
-      } catch {
-        /* Storage is optional. */
-      }
-  }, [favorites, ready]);
   useEffect(() => {
     if (!ready) return;
     try {
@@ -430,9 +429,6 @@ export function useBooking() {
     setSelectedKey(key);
     setGallery(0);
     navigate("cabin", key, { unit: key });
-  }
-  function toggleFavorite(key: string) {
-    setFavorites((prev) => (prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]));
   }
 
   function openDates(field?: DateField) {
@@ -541,7 +537,9 @@ export function useBooking() {
       return;
     }
     // A shared link opened directly has no in-app predecessor.
-    if (route.screen === "offers" && route.id) returnTo("offers");
+    if (route.screen === "account-info" && ["privacy", "cookieSettings", "terms"].includes(route.id ?? ""))
+      returnTo("account-info", "about");
+    else if (route.screen === "offers" && route.id) returnTo("offers");
     else if (route.screen === "services" && serviceSection) returnTo("services", serviceVenue);
     else if (route.screen === "dates")
       returnTo(route.resume === "review" && canSkipDate ? "review" : "cabin", selectedKey);
@@ -584,8 +582,7 @@ export function useBooking() {
     stayPolicy,
     extras,
     setExtras,
-    favorites,
-    toggleFavorite,
+
     gallery,
     setGallery,
     openSelection,

@@ -8,11 +8,10 @@ import "../app/app-design.css";
 // removing the original values shared by older Pages deployments.
 function migrateWebPreferences() {
   if (!/^\/familyday-web\/(?:index\.html)?$/.test(location.pathname)) return;
-  const marker = storageKeys.favorites + ":migrated";
+  const marker = "familyday:/familyday-web/:favorites:migrated";
   try {
     if (localStorage.getItem(marker)) return;
     const previous = [
-      ["familyday-favorites", storageKeys.favorites],
       ["familyday-booking-draft-v1", storageKeys.draft],
       ["fd-privacy-preferences", storageKeys.privacy],
       ["fd-notification-preferences", storageKeys.notifications],

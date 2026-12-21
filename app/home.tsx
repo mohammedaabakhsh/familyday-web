@@ -19,7 +19,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { PhoneLinks, SocialLinks } from "./contact-links";
-import { LOYALTY_CARD_URL } from "./account/account-pages";
+
 import { REGULAR_OFFERS } from "./offers/offer-details";
 import { OfferBanner, LimitedOfferRail, OfferRail, revealTile } from "./offers/offer-cards";
 import { useOfferAvailability } from "./offers/offer-availability";
@@ -351,6 +351,7 @@ export function HomeContent({
   onClear,
   onSearch,
   onBrowse,
+  onLoyalty,
   onOffer,
   openDirectory,
 }: {
@@ -359,6 +360,7 @@ export function HomeContent({
   onDates: (field: DateField) => void;
   onClear: () => void;
   onSearch: () => void;
+  onLoyalty: () => void;
   onBrowse: () => void;
   onOffer: (id: string) => void;
   openDirectory: (screen: "offers" | "services", id?: string) => void;
@@ -451,7 +453,7 @@ export function HomeContent({
           <div className="section-heading">
             <h2>بطاقة الولاء</h2>
           </div>
-          <a className="home-loyalty-card" href={LOYALTY_CARD_URL} target="_blank" rel="noopener noreferrer">
+          <button type="button" className="home-loyalty-card" onClick={onLoyalty}>
             <span className="home-loyalty-copy">
               <strong>
                 اختم 3 حجوزات
@@ -459,7 +461,7 @@ export function HomeContent({
                 والرابع علينا
               </strong>
               <span>
-                حمّل بطاقتك الآن <ChevronLeft size={15} aria-hidden="true" />
+                عرض بطاقة الولاء <ChevronLeft size={15} aria-hidden="true" />
               </span>
             </span>
             <span className="home-loyalty-art" aria-hidden="true">
@@ -475,7 +477,7 @@ export function HomeContent({
                 </i>
               </span>
             </span>
-          </a>
+          </button>
         </section>
         <HomeContact />
       </div>

@@ -1,5 +1,17 @@
 "use client";
-import { Activity, Component, lazy, type ReactNode, Suspense, useState } from "react";
+import { MemberContext } from "./account/member";
+import { ReservationCard } from "./account/reservation-card";
+import {
+  Activity,
+  useContext,
+  useEffect,
+  useRef,
+  Component,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useState,
+} from "react";
 import { Bell, X, CalendarDays, Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 
@@ -87,8 +99,7 @@ function BookingExperience() {
     stayPolicy,
     extras,
     setExtras,
-    favorites,
-    toggleFavorite,
+
     gallery,
     setGallery,
     openSelection,
@@ -111,6 +122,40 @@ function BookingExperience() {
     back,
   } = useBooking();
   const [bookingTab, setBookingTab] = useState<"upcoming" | "past" | "cancelled">("upcoming");
+
+  const member = useContext(MemberContext);
+  const favorites = member?.favorites ?? [];
+  const pendingFavorite = useRef<string | null>(null);
+
+  const [favoriteError, setFavoriteError] = useState(false);
+  const historyItems = member?.reservations.filter((item) => item.status === bookingTab) ?? [];
+  function toggleFavorite(key: string) {
+    if (!member) {
+      pendingFavorite.current = key;
+      navigate("account-info", "favoriteLogin");
+      return;
+    }
+    setFavoriteError(false);
+    void member.setFavorite(key, !favorites.includes(key)).catch(() => setFavoriteError(true));
+  }
+  useEffect(() => {
+    const login = route.screen === "account-info" && (route.id === "login" || route.id === "favoriteLogin");
+    const profile = route.screen === "account-info" && route.id === "profile";
+    if (!login && !profile) {
+      pendingFavorite.current = null;
+    }
+    if (!member) return;
+    if (!member.profile) {
+      if (!profile) navigate("account-info", "profile", { replace: login });
+      return;
+    }
+    const key = pendingFavorite.current;
+    if (key) {
+      pendingFavorite.current = null;
+      void member.setFavorite(key, true).catch(() => setFavoriteError(true));
+    }
+    if (login || key) back();
+  }, [route, member, back, navigate]);
 
   const resultPlace = route.id ? getProperty(route.id) : undefined;
   const venue = resultPlace && !resultPlace.disabled ? resultPlace.id : "all";
@@ -136,6 +181,7 @@ function BookingExperience() {
         onNotice={() => setDialog("notifications")}
       />
       <main id="content" tabIndex={-1} className={"main-content view-" + route.screen} aria-label={title}>
+        {favoriteError && <p role="alert">تعذّر تحديث المفضلة، حاول مرة أخرى</p>}
         {bookingInProgress && (
           <div className="booking-cancel-row">
             <button
@@ -184,6 +230,7 @@ function BookingExperience() {
                 to={to}
                 onDates={openDates}
                 onSearch={startSearch}
+                onLoyalty={() => navigate("account-info", "loyalty")}
                 onBrowse={browseAll}
                 onClear={clearSearchDates}
                 onOffer={(id) => navigate("offers", id)}
@@ -232,7 +279,15 @@ function BookingExperience() {
                   <h1>أماكنك المفضلة</h1>
                   <p>كل الأماكن التي حفظتها للرجوع إليها</p>
                 </div>
-                {favorites.length ? (
+                {!member ? (
+                  <div className="empty-state">
+                    <Heart size={40} />
+                    <h2>سجّل دخولك لحفظ أماكنك المفضلة</h2>
+                    <button className="primary" onClick={() => navigate("account-info", "login")}>
+                      تسجيل الدخول
+                    </button>
+                  </div>
+                ) : favorites.length ? (
                   <div className="stay-grid">
                     {stays
                       .filter((unit) => favorites.includes(stayKey(unit)))
@@ -301,28 +356,40 @@ function BookingExperience() {
                     </button>
                   ))}
                 </div>
-                <div className="empty-state">
-                  <CalendarDays size={42} />
-                  <h1>
-                    {bookingTab === "upcoming"
-                      ? "لا توجد حجوزات قادمة"
-                      : bookingTab === "past"
-                        ? "لا توجد حجوزات سابقة"
-                        : "لا توجد حجوزات ملغاة"}
-                  </h1>
-                  <p>
-                    {bookingTab === "upcoming"
-                      ? "تظهر هنا حجوزاتك القادمة."
-                      : bookingTab === "past"
-                        ? "تظهر هنا إقاماتك السابقة."
-                        : "تظهر هنا الحجوزات التي تم إلغاؤها."}
-                  </p>
-                  {bookingTab === "upcoming" && (
-                    <button className="primary" onClick={browseAll}>
-                      استعرض الأماكن
+                {!member ? (
+                  <div className="empty-state">
+                    <CalendarDays size={42} />
+                    <h2>سجّل دخولك لاستعراض حجوزاتك</h2>
+                    <button className="primary" onClick={() => navigate("account-info", "login")}>
+                      تسجيل الدخول
                     </button>
-                  )}
-                </div>
+                  </div>
+                ) : historyItems.length ? (
+                  historyItems.map((item) => <ReservationCard key={item.id} booking={item} member={member} />)
+                ) : (
+                  <div className="empty-state">
+                    <CalendarDays size={42} />
+                    <h1>
+                      {bookingTab === "upcoming"
+                        ? "لا توجد حجوزات قادمة"
+                        : bookingTab === "past"
+                          ? "لا توجد حجوزات سابقة"
+                          : "لا توجد حجوزات ملغاة"}
+                    </h1>
+                    <p>
+                      {bookingTab === "upcoming"
+                        ? "تظهر هنا حجوزاتك القادمة."
+                        : bookingTab === "past"
+                          ? "تظهر هنا إقاماتك السابقة."
+                          : "تظهر هنا الحجوزات التي تم إلغاؤها."}
+                    </p>
+                    {bookingTab === "upcoming" && (
+                      <button className="primary" onClick={browseAll}>
+                        استعرض الأماكن
+                      </button>
+                    )}
+                  </div>
+                )}
               </>
             )}
             {route.screen === "account" && (
@@ -337,6 +404,7 @@ function BookingExperience() {
               <AccountInfo
                 key={route.id}
                 id={route.id}
+                onExplore={() => navigate("home", "resort")}
                 supportVenue={property}
                 onInfo={(id) => navigate("account-info", id)}
                 onLocations={() => openDirectory("locations")}

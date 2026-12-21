@@ -192,14 +192,13 @@ async function checkStorageScope(page) {
   await favorite.waitFor();
   assert.equal(await favorite.getAttribute("aria-pressed"), "false");
   await favorite.click();
-  await page.waitForFunction(
-    () => localStorage.getItem("familyday:" + location.pathname + ":favorites") === '["1"]',
-  );
-  await page.reload();
-  await page.locator('[data-unit-id="1"] .favorite-button[aria-pressed=true]').waitFor();
-  await favorite.click();
-  await page.waitForFunction(
-    () => localStorage.getItem("familyday:" + location.pathname + ":favorites") === "[]",
+  await page.getByText("سجّل دخولك لإضافة هذا المكان إلى المفضلة").waitFor();
+  await page.locator(".back-button").click();
+  await favorite.waitFor();
+  assert.equal(await favorite.getAttribute("aria-pressed"), "false");
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("familyday:" + location.pathname + ":favorites")),
+    null,
   );
   assert.deepEqual(
     await page.evaluate(() =>
@@ -267,12 +266,32 @@ async function checkAccount(page, click) {
   }
 }
 
+async function checkPrivacyNavigation(page, click) {
+  const about = page.locator(".account-about-logo");
+  await click("رجوع");
+  await about.waitFor();
+  for (const title of ["سياسة الخصوصية", "إعدادات الخصوصية", "الشروط والأحكام"]) {
+    await click(title);
+    await about.waitFor({ state: "detached" });
+    if (title === "سياسة الخصوصية" || title === "الشروط والأحكام") {
+      assert.equal(await page.locator(".account-info-page").innerText(), "");
+    }
+    await click("رجوع");
+    await about.waitFor();
+  }
+  await click("سياسة الخصوصية");
+  await page.goBack();
+  await about.waitFor();
+  await click("رجوع");
+  await page.locator(".account-page").waitFor();
+}
+
 async function checkGuestFaq(page) {
   const sections = page.locator(".account-faq-section");
   await sections.first().waitFor();
   assert.equal(await page.getByRole("group", { name: "الوجهة" }).count(), 0);
   assert.equal(await sections.locator("h2").count(), 4);
-  assert.equal(await sections.getByRole("button", { expanded: false }).count(), 19);
+  assert.equal(await sections.getByRole("button", { expanded: false }).count(), 22);
   for (const section of await sections.all()) {
     const question = section.getByRole("button").first();
     await question.click();
@@ -282,6 +301,9 @@ async function checkGuestFaq(page) {
   await sections.getByRole("button", { name: /عدد الضيوف/ }).click();
   assert.deepEqual(await sections.locator("dt").allTextContents(), ["المنتجع", "الاستراحة", "الشاليه"]);
   assert.equal(await sections.getByRole("button", { expanded: true }).count(), 5);
+  await sections.getByRole("button", { name: /كيف أستفيد من برنامج الولاء/ }).click();
+  await page.getByText("اطّلع على شروط برنامج الولاء").click();
+  await page.locator(".loyalty-terms[open] li").first().waitFor();
 }
 
 async function checkIllustratedTour(page, unit) {
@@ -833,6 +855,7 @@ async function checkUnit(unit) {
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   await visit("account", 320, checkAccount);
+  await visit("account-info/privacy", 390, checkPrivacyNavigation);
   await visit("account-info/faq", 320, checkGuestFaq);
   await visit("services/resort", 390, checkResortGuide);
   await visit("services/stay", 390, checkStayGuide);

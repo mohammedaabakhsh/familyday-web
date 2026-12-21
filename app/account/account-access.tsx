@@ -1,32 +1,114 @@
 import { Mail } from "lucide-react";
+import { useContext, useState } from "react";
+import { MemberContext } from "./member";
 
-export function PersonalData() {
+function digits(text: string) {
+  return text.replace(/[٠-٩۰-۹]/g, (c) => String(c.charCodeAt(0) & 15));
+}
+
+export function PersonalData({ onLogin }: { onLogin: () => void }) {
+  const member = useContext(MemberContext);
+  const data = member?.profile;
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
   return (
-    <div className="account-fields">
-      <p>الاسم ورقم الجوال مطلوبان عند أول حجز.</p>
+    <form
+      className="account-fields"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (!member || busy) return;
+        const form = new FormData(event.currentTarget);
+        const value = (key: string) => String(form.get(key) ?? "").trim();
+        const mobile = digits(value("mobile"))
+          .replace(/[\s()-]/g, "")
+          .replace(/^00966/, "+966");
+        const gender = value("gender");
+        if (!value("name") || !(gender === "male" || gender === "female"))
+          return setStatus("أكمل البيانات المطلوبة");
+        if (
+          !/^(?:05\d{8}|\+[1-9]\d{7,14})$/.test(mobile) ||
+          (mobile.startsWith("+966") && !/^\+9665\d{8}$/.test(mobile))
+        )
+          return setStatus("أدخل رقم جوال صحيحًا مثل 05XXXXXXXX");
+        setBusy(true);
+        setStatus("");
+        try {
+          await member.saveProfile({
+            name: value("name"),
+            mobile,
+            gender,
+            email: value("email") || undefined,
+            birthday: value("birthday") || undefined,
+          });
+          setStatus("تم حفظ البيانات");
+        } catch {
+          setStatus("تعذّر حفظ البيانات، حاول مرة أخرى");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <p>
+        {member
+          ? data
+            ? "يمكنك تعديل بيانات التواصل هنا"
+            : "أكمل بياناتك لإتمام التسجيل"
+          : "سجّل دخولك لعرض بياناتك الشخصية وتعديلها"}
+      </p>
       <label>
         الاسم الكامل
-        <input type="text" required disabled />
+        <input name="name" autoComplete="name" defaultValue={data?.name} required disabled={!member} />
       </label>
       <label>
         رقم الجوال
-        <input type="tel" dir="ltr" placeholder="05XXXXXXXX" required disabled />
+        <input
+          name="mobile"
+          type="tel"
+          dir="ltr"
+          autoComplete="tel"
+          defaultValue={data?.mobile}
+          placeholder="05XXXXXXXX"
+          required
+          disabled={!member}
+        />
       </label>
-      <label>
-        البريد الإلكتروني (اختياري)
-        <input type="email" dir="ltr" disabled />
-      </label>
-      <fieldset className="account-gender" disabled>
-        <legend>الجنس (اختياري)</legend>
-        <div className="filter-row account-gender-options">
-          <button type="button">ذكر</button>
-          <button type="button">أنثى</button>
+      <fieldset className="account-gender" disabled={!member}>
+        <legend>الجنس</legend>
+        <div className="account-gender-options">
+          {(["male", "female"] as const).map((g) => (
+            <label key={g}>
+              <input type="radio" name="gender" value={g} required defaultChecked={data?.gender === g} />
+              {g === "male" ? "ذكر" : "أنثى"}
+            </label>
+          ))}
         </div>
       </fieldset>
-      <button className="primary" type="button" disabled>
-        حفظ التعديلات
-      </button>
-    </div>
+      <label>
+        البريد الإلكتروني (اختياري)
+        <input name="email" type="email" autoComplete="email" defaultValue={data?.email} disabled={!member} />
+      </label>
+      <label>
+        تاريخ الميلاد (اختياري)
+        <input
+          name="birthday"
+          type="date"
+          autoComplete="bday"
+          max={new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Riyadh" })}
+          defaultValue={data?.birthday}
+          disabled={!member}
+        />
+      </label>
+      {status && <p role="status">{status}</p>}
+      {member ? (
+        <button className="primary" type="submit" disabled={busy}>
+          {data ? "حفظ التعديلات" : "إتمام التسجيل"}
+        </button>
+      ) : (
+        <button className="primary" type="button" onClick={onLogin}>
+          تسجيل الدخول
+        </button>
+      )}
+    </form>
   );
 }
 

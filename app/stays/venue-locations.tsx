@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ChevronLeft, Copy, MapPin, Navigation, Share2, Star } from "lucide-react";
 import { shareOrCopy } from "../share";
 import { PROPERTIES, type Property } from "./property-catalog";
-export const REVIEW_LINKS: Partial<Record<string, string>> = {
+const REVIEW_LINKS: Partial<Record<string, string>> = {
   resort: "https://search.google.com/local/writereview?placeid=ChIJkfXGX69nwRURYJSW6ifyHqY",
   stay: "https://search.google.com/local/writereview?placeid=ChIJ9cqaFpNnwRURFlcvpptWW_4",
   chalet: "https://search.google.com/local/writereview?placeid=ChIJBx9eaoVnwRURtljowMtrzV4",
@@ -23,7 +23,7 @@ export function VenueMapLink({ place }: { place: Property }) {
   );
 }
 
-function LocationRow({ place }: { place: Property }) {
+function LocationRow({ place, reviewsOnly }: { place: Property; reviewsOnly: boolean }) {
   const [feedback, setFeedback] = useState<"copied" | "link" | null>(null);
   async function share() {
     setFeedback(null);
@@ -50,26 +50,30 @@ function LocationRow({ place }: { place: Property }) {
           جدة · {place.branch}
         </span>
       </div>
-      <button
-        type="button"
-        className="branch-location-tool"
-        onClick={share}
-        aria-label={"مشاركة موقع " + place.name}
-        title="مشاركة الموقع"
-      >
-        <Share2 size={19} aria-hidden="true" />
-      </button>
-      <div className="branch-location-actions">
-        <a
-          className="primary branch-location-map"
-          href={place.mapUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={"فتح خريطة " + place.name}
+      {!reviewsOnly && (
+        <button
+          type="button"
+          className="branch-location-tool"
+          onClick={share}
+          aria-label={"مشاركة موقع " + place.name}
+          title="مشاركة الموقع"
         >
-          <Navigation size={17} aria-hidden="true" />
-          فتح الخريطة
-        </a>
+          <Share2 size={19} aria-hidden="true" />
+        </button>
+      )}
+      <div className="branch-location-actions">
+        {!reviewsOnly && (
+          <a
+            className="primary branch-location-map"
+            href={place.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={"فتح خريطة " + place.name}
+          >
+            <Navigation size={17} aria-hidden="true" />
+            فتح الخريطة
+          </a>
+        )}
         {REVIEW_LINKS[place.id] && (
           <a
             className="branch-location-review"
@@ -79,7 +83,7 @@ function LocationRow({ place }: { place: Property }) {
             aria-label={"قيّم تجربتك في " + place.name + " على Google"}
           >
             <Star size={18} aria-hidden="true" />
-            قيّم تجربتك
+            {reviewsOnly ? "قيّم تجربتك على Google" : "قيّم تجربتك"}
           </a>
         )}
       </div>
@@ -106,12 +110,20 @@ function LocationRow({ place }: { place: Property }) {
   );
 }
 
-export default function VenueLocations({ children }: { children?: ReactNode }) {
+export default function VenueLocations({
+  children,
+  reviewsOnly = false,
+}: {
+  children?: ReactNode;
+  reviewsOnly?: boolean;
+}) {
   return (
-    <section className="branch-locations" aria-label="مواقع فروعنا">
+    <section className="branch-locations" aria-label={reviewsOnly ? "تقييم وجهاتنا" : "مواقع فروعنا"}>
       <ul className="branch-location-list">
-        {PROPERTIES.filter((place) => !place.disabled && place.mapUrl).map((place) => (
-          <LocationRow key={place.id} place={place} />
+        {PROPERTIES.filter(
+          (place) => !place.disabled && (reviewsOnly ? REVIEW_LINKS[place.id] : place.mapUrl),
+        ).map((place) => (
+          <LocationRow key={place.id} place={place} reviewsOnly={reviewsOnly} />
         ))}
       </ul>
       {children}
