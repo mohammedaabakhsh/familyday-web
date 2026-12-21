@@ -295,28 +295,21 @@ export function CabinComparison() {
 }
 
 const staySections = stays.filter((c) => c.property === "stay").sort((a, b) => a.id - b.id);
-function stayPoolComparison(c: Cabin) {
-  return [c.pool, ...(c.poolNotes ?? [])].map(
-    (item) =>
-      item && (
-        <span className="compare-line" key={item}>
-          {item.split(/(\d+ × \d+ م|\d+ إلى \d+ م|\d+ سم)/).map((part, index) => {
-            if (index % 2 === 0) return part;
-            const size = part.match(/^(\d+ × \d+) م$/);
-            return (
-              <span key={index} style={{ whiteSpace: "nowrap" }}>
-                {size ? (
-                  <>
-                    <bdi dir="ltr">{size[1]}</bdi> م
-                  </>
-                ) : (
-                  part
-                )}
-              </span>
-            );
-          })}
-        </span>
-      ),
+function stayPoolComparison(c: Cabin, group: "للكبار" | "للأطفال") {
+  const pool = c.outdoor.find((item) => item.startsWith(`مسبح خاص ${group}`));
+  if (!pool) return "غير متوفر";
+
+  const [, size, depth] = pool.match(/بمقاس (.+?) م وعمق (.+?)[.]?$/) ?? [];
+  if (!size || !depth) return pool;
+  return (
+    <>
+      <span className="compare-line">
+        <bdi dir="ltr">{size}</bdi> م
+      </span>
+      <span className="compare-line">
+        العمق {depth.replace(/(من .*|\d+ سم)$/, (value) => value.replaceAll(" ", "\u00a0"))}
+      </span>
+    </>
   );
 }
 export function StayComparison() {
@@ -334,8 +327,8 @@ export function StayComparison() {
             <X size={23} />
           </button>
         </DialogClose>
-        <DialogTitle>مقارنة القسمين للاستراحة</DialogTitle>
-        <DialogDescription>قارن بين القسم الأول والثاني</DialogDescription>
+        <DialogTitle>مقارنة القسمين</DialogTitle>
+        <DialogDescription className="sr-only">قارن بين القسم الأول والثاني</DialogDescription>
         <ComparisonTable
           units={staySections}
           rows={[
@@ -349,7 +342,8 @@ export function StayComparison() {
               title: "الحمامات",
               read: (c) => lines([...c.indoor, ...c.outdoor].filter((t) => /حمام|دورة مياه/.test(t))),
             },
-            { title: "المسابح", read: stayPoolComparison },
+            { title: "مسبح الكبار", read: (c) => stayPoolComparison(c, "للكبار") },
+            { title: "مسبح الأطفال", read: (c) => stayPoolComparison(c, "للأطفال") },
             {
               title: "المنطقة الخارجية",
               read: (c) => lines(c.outdoor.filter((t) => !t.startsWith("مسبح ") && !t.includes("حمام"))),
