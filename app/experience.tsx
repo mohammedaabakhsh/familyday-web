@@ -3,31 +3,31 @@ import { Component, lazy, type ReactNode, Suspense, useState } from "react";
 import { Bell, X, CalendarDays, Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 
-import { AccountMenu, AccountInfo } from "./account-pages";
+import { AccountMenu, AccountInfo } from "./account/account-pages";
 import { HomeContent, HomeContact } from "./home";
 import { SiteHeader, SiteNav } from "./site-header";
-import { OfferAvailabilityProvider } from "./offer-availability";
-import { useBooking } from "./use-booking";
-import { isBookingStep } from "./booking-navigation";
-import { StayCard, SearchResults } from "./search-results";
-import { stays, stayKey } from "./stays";
-import { getProperty } from "./property-catalog";
-import ResortBookingSteps from "./resort-booking-steps";
-import VenueLocations from "./venue-locations";
-import "./visitor-guide.css";
+import { OfferAvailabilityProvider } from "./offers/offer-availability";
+import { useBooking } from "./booking/use-booking";
+import { isBookingStep } from "./booking/booking-navigation";
+import { StayCard, SearchResults } from "./stays/search-results";
+import { stays, stayKey } from "./stays/stays";
+import { getProperty } from "./stays/property-catalog";
+import ResortBookingSteps from "./booking/resort-booking-steps";
+import VenueLocations from "./stays/venue-locations";
+import "./styles/visitor-guide.css";
 
-const ServiceDirectory = lazy(() => import("./service-directory"));
+const ServiceDirectory = lazy(() => import("./services/service-directory"));
 const StayDetailView = lazy(() =>
-  import("./stay-detail-view").then((module) => ({ default: module.StayDetailView })),
+  import("./stays/stay-detail-view").then((module) => ({ default: module.StayDetailView })),
 );
 const SearchCalendar = lazy(() =>
-  import("./search-calendar").then((module) => ({ default: module.SearchCalendar })),
+  import("./booking/search-calendar").then((module) => ({ default: module.SearchCalendar })),
 );
 const BookingCheckout = lazy(() =>
-  import("./booking-checkout").then((module) => ({ default: module.BookingCheckout })),
+  import("./booking/booking-checkout").then((module) => ({ default: module.BookingCheckout })),
 );
-const ResortDates = lazy(() => import("./resort-dates"));
-const OffersShowcase = lazy(() => import("./offers-showcase"));
+const ResortDates = lazy(() => import("./booking/resort-dates"));
+const OffersShowcase = lazy(() => import("./offers/offers-showcase"));
 
 // A visitor may still have the previous deployment open when a new chunk is requested.
 class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {

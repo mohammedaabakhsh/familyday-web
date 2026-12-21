@@ -45,15 +45,8 @@
 @media(max-width:599px){
  #ov #panoramic-tour .dt-labels .dt-label:last-child{grid-column:auto}
 }
-#ov #panoramic-tour .dt-title-meta{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-#ov #panoramic-tour .dt-capacity{display:inline-flex;align-items:center;white-space:nowrap;min-height:30px;padding:4px 9px;border:1px solid #294f60;border-radius:999px;background:#082536;color:#a9dce6;font-size:11px;font-weight:700}
-#ov #panoramic-tour .dt-details.is-empty{display:none}
 @media(max-width:599px){
  #ov #panoramic-tour .dt-tour{padding-bottom:8px}
- #ov #panoramic-tour .dt-heading{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;margin:0 8px 8px;align-items:center}
- #ov #panoramic-tour .dt-title-meta{display:block}
- #ov #panoramic-tour .dt-heading .dt-title{font-size:19px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #ov #panoramic-tour .dt-capacity{margin-top:3px;min-height:24px;padding:2px 7px;font-size:10px}
  #ov #panoramic-tour .dt-stage{display:flex;flex-direction:column;padding:0}
  #ov #panoramic-tour .dt-labels{position:relative;inset:auto;display:grid;padding:0 8px;direction:rtl}
  #ov #panoramic-tour .dt-labels--top{order:1;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:6px}
@@ -65,12 +58,10 @@
  #ov #panoramic-tour .dt-labels--bottom .dt-label{min-height:44px}
  #ov #panoramic-tour .dt-lines{z-index:2}
  #ov #panoramic-tour .dt-details{display:block;min-height:0;margin:7px 10px 0;padding:8px;border:1px solid #21566b;border-radius:16px;background:#062131}
- #ov #panoramic-tour .dt-details.is-empty{display:none}
  #ov #panoramic-tour .dt-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible;padding:0}
  #ov #panoramic-tour .dt-card{min-width:0;min-height:66px;padding:7px 5px}
  #ov #panoramic-tour .dt-card svg{width:18px;height:18px}
  #ov #panoramic-tour .dt-card strong{font-size:11px;line-height:1.35}
  #ov #panoramic-tour .dt-card strong[dir=ltr]{font-size:13px}
  #ov #panoramic-tour .dt-card span{font-size:10px}
- #ov #panoramic-tour .dt-note{font-size:11px;line-height:1.45;margin:6px 2px 0}
 }

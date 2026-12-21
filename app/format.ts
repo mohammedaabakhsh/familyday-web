@@ -1,4 +1,4 @@
-import { parseDate } from "./booking-dates";
+import { parseDate } from "./booking/booking-dates";
 
 const number = new Intl.NumberFormat("ar-SA-u-nu-latn");
 const day = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "short" });

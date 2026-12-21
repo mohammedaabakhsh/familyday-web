@@ -1,10 +1,6 @@
 /* Opt-in presentation for the remaining cabin tours, matching Bohemian.
    Per-cabin images, hotspots and desktop label positions stay in their own files. */
-#ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-heading-copy{min-width:0}
 #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-image-space{display:contents}
-@media(min-width:600px){
- #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-swipe-hint{display:none}
-}
 @media(max-width:599px){
  body{min-height:100svh;min-height:100dvh}
  .tour-page{padding:0 8px}
@@ -19,8 +15,6 @@
    margin:0;
    padding:8px 0 max(12px,env(safe-area-inset-bottom));
  }
- #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-heading{margin:0 8px;min-height:44px}
- #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-title{font-size:21px;margin:0}
  #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-stage{
    display:grid;
    grid-template-rows:auto minmax(0,1fr) auto;
@@ -63,7 +57,6 @@
  #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-card svg{width:18px;height:18px}
  #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-card strong{font-size:11px;line-height:1.35}
  #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-card span{font-size:10px}
- #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-note{font-size:11px;line-height:1.45;margin:6px 2px 0}
  #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-occupancy{margin:0;padding:0;font-size:13px;align-self:end}
  #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-cards.is-scrollable{
    display:flex;
@@ -82,17 +75,6 @@
    min-width:108px;
    scroll-snap-align:start;
  }
- #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-swipe-hint{
-   display:flex;
-   align-items:center;
-   justify-content:center;
-   gap:6px;
-   margin:6px 0 0;
-   color:#8fcbd6;
-   font-size:11px;
-   line-height:1.2;
- }
- #ov :is(#pyramid-tour,#classic-tour,#rustic-tour,#royal-tour,#palm-tour,#french-tour,#panoramic-tour) .dt-swipe-hint span{font:700 15px/1 var(--font-body);color:#5fe3f3}
 }
 
 /* Same desktop canvas and capacity baseline as the approved tours. */
@@ -122,18 +104,14 @@
  #ov #panoramic-tour .dt-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  #ov #panoramic-tour .dt-card{min-height:76px;padding:6px 4px;gap:3px}
  #ov #panoramic-tour .dt-card strong{font-size:13px}
- #ov #panoramic-tour .dt-note{margin-top:12px}
  #ov #panoramic-tour .dt-occupancy{grid-area:occupancy;align-self:end;margin:0 0 10px}
 }
 @media(max-width:599px){
- #ov #panoramic-tour .dt-heading{display:flex;gap:12px}
- #ov #panoramic-tour .dt-heading .dt-title{font-size:21px;line-height:1.4;white-space:normal;overflow:visible;text-overflow:clip}
  #ov #panoramic-tour .dt-labels--top .dt-label:nth-child(n){grid-column:auto}
  #ov #panoramic-tour .dt-labels--bottom{grid-template-columns:repeat(3,minmax(0,1fr));padding-inline:8px}
  #ov #panoramic-tour .dt-labels--bottom .dt-label{min-height:40px}
  #ov #panoramic-tour .dt-card{gap:3px}
  #ov #panoramic-tour .dt-card strong[dir=ltr]{font-size:14px}
- #ov #panoramic-tour .dt-details.is-empty{display:block;visibility:hidden}
 }
 
 /* Connecting-cabin information sits immediately above each cabin's own capacity. */

@@ -1,0 +1,485 @@
+.inventory > .section-heading {
+  margin: 8px 0 13px;
+}
+.stay-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+.stay-card {
+  position: relative;
+  border: 1px solid #e0e5e9;
+  border-radius: 17px;
+  overflow: hidden;
+  background: #fff;
+  min-width: 0;
+}
+.stay-open:focus-visible {
+  outline-offset: -4px;
+}
+.stay-open {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: right;
+}
+.stay-image {
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.stay-image img {
+  width: 100%;
+  height: auto;
+  /* Reserve the cover space before lazy loading so returning to a card stays stable. */
+  aspect-ratio: auto 1 / 1;
+  object-fit: contain;
+  background: transparent;
+}
+.favorite-button {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  z-index: 2;
+  width: 39px;
+  height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid #e9edf1;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px #04111e12;
+}
+.favorite-button[aria-pressed="true"] {
+  background: #eaf0f4;
+  color: var(--primary);
+}
+.stay-info {
+  padding: 12px 14px 11px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container-type: inline-size;
+}
+.stay-card .stay-heading h3 {
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+.card-offer-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-offer-price del {
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+}
+.card-offer-price strong {
+  font-size: 1.25rem;
+}
+.stay-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stay-facts,
+.stay-highlights {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.stay-facts {
+  gap: 6px 14px;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.stay-facts span,
+.stay-highlights > span,
+.stay-amenities li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.stay-facts span {
+  gap: 4px;
+}
+.stay-facts svg,
+.stay-highlights svg,
+.stay-equipment svg {
+  flex: none;
+}
+.stay-highlights {
+  font-weight: 700;
+  color: var(--brand-text);
+}
+.stay-info .stay-highlights {
+  margin-top: 6px;
+  gap: 5px 16px;
+  font-size: 14px;
+}
+.availability-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 0.875rem;
+  color: #fff;
+  line-height: 1.4;
+}
+.availability-badge.available {
+  background: #16754d;
+}
+.availability-badge.unavailable {
+  background: #63717c;
+}
+@media (min-width: 700px) {
+  .stay-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+@media (min-width: 1020px) {
+  .stay-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stay-heading {
+    gap: 5px;
+  }
+}
+@media (max-width: 360px) {
+  .stay-info {
+    padding-inline: 11px;
+  }
+}
+.view-availability > .filter-row {
+  margin-bottom: 22px;
+}
+.destination-results {
+  margin-bottom: 28px;
+}
+.stay-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.search-results-title {
+  margin-top: 18px;
+}
+.view-availability .search-destination-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.search-destination-filters button {
+  min-width: 0;
+  padding-inline: 4px;
+  white-space: normal;
+  font-size: clamp(0.76rem, 3.2vw, 0.94rem);
+}
+.search-result-count {
+  font-size: 0.8em;
+}
+.search-date-sticky {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 10px #1335480c;
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+html:has(.search-date-sticky) {
+  scroll-padding-top: calc(var(--header-height) + 76px);
+}
+.search-date-sticky > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.search-date-sticky svg {
+  color: var(--brand-light);
+}
+.search-date-sticky button {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+}
+.card-matching-offers {
+  display: flex;
+  gap: 5px;
+  margin: 8px 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+}
+.card-matching-offers span {
+  flex: none;
+  scroll-snap-align: start;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  color: #126b74;
+  background: #e7f7f8;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.card-matching-offers .card-limited-offer {
+  color: var(--primary);
+  background: var(--offer-gold);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.card-limited-offer svg {
+  flex: none;
+}
+.inventory-tools button:hover {
+  background: var(--accent);
+}
+.search-sort {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+.search-sort label {
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.search-sort select {
+  max-width: 75%;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 10px;
+  background: #fff;
+  color: var(--primary);
+  font-size: 0.9rem;
+}
+.view-availability {
+  padding-top: 14px;
+}
+.results-choose-date {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.view-availability .destination-results {
+  margin-top: 0;
+}
+.view-availability .destination-results-heading {
+  gap: 12px;
+  margin-bottom: 3px;
+}
+.view-availability .destination-results-heading h2 {
+  font-size: 1.03rem;
+}
+.view-availability .inventory-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 14px;
+  margin: 0 0 5px;
+}
+.view-availability .inventory-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  min-height: 40px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--brand-text);
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+.view-availability .inventory-tools button:hover {
+  text-decoration: underline;
+}
+.view-availability .inventory :is(.result-room-filters, .section-filters) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.view-availability .inventory :is(.result-room-filters, .section-filters) button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.stay-card--booking .stay-info {
+  padding-block-end: 0;
+}
+.stay-card-details {
+  color: var(--brand-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stay-card--booking .card-matching-offers {
+  border-block: 1px solid var(--border);
+  margin-block: 9px 0;
+  padding-block: 8px;
+}
+.stay-card-booking-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px 12px;
+}
+.stay-card--booking .stay-card-booking-row .stay-price {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.stay-card-booking-row .primary {
+  width: auto;
+  min-height: 42px;
+  padding: 7px 11px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* Keep the offer estimate compact beside the booking action. */
+.stay-card-booking-row .card-price-prefix {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.stay-card-booking-row .card-price-unit {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.stay-card-booking-row .card-offer-price {
+  gap: 4px 7px;
+}
+.stay-card-booking-row .card-offer-price > * {
+  white-space: nowrap;
+}
+
+.stay-card--booking .stay-card-details {
+  display: inline-block;
+  margin-block-start: 8px;
+}
+@container (max-width:310px) {
+  .stay-facts {
+    column-gap: 9px;
+    font-size: 12px;
+  }
+  .stay-info .stay-highlights {
+    column-gap: 9px;
+    font-size: 13px;
+  }
+  .stay-card .stay-heading h3 {
+    font-size: 1rem;
+  }
+  .stay-audience {
+    padding-inline: 7px;
+  }
+}
+@media (min-width: 1024px) {
+  .view-availability {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px 28px;
+    align-items: center;
+    align-content: start;
+  }
+  .view-availability .results-choose-date {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    min-height: 44px;
+    padding-block: 8px;
+  }
+  .view-availability .search-results-title {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: flex-start;
+    gap: 20px;
+    margin: 0;
+  }
+  .view-availability .search-date-sticky,
+  .view-availability > [aria-live] {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .view-availability .search-date-sticky + .search-results-title {
+    grid-row: auto;
+    grid-column: 1/-1;
+  }
+  .view-availability .search-sort,
+  .view-availability .search-destination-filters {
+    margin: 0;
+  }
+  .view-availability .search-sort select {
+    font-size: 0.95rem;
+  }
+  .view-availability .inventory-tools button,
+  .view-availability .inventory :is(.result-room-filters, .section-filters) button {
+    font-size: 0.94rem;
+  }
+  .view-availability .inventory :is(.result-room-filters, .section-filters) {
+    margin-bottom: 16px;
+  }
+  .stay-card--booking {
+    display: flex;
+    flex-direction: column;
+  }
+  .stay-card--booking .stay-open {
+    flex: 1;
+  }
+  .stay-card--booking .stay-image img {
+    aspect-ratio: 1.65;
+    object-fit: cover;
+  }
+  .stay-card--booking .card-matching-offers {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-top: auto;
+  }
+  .stay-card--booking .stay-card-details {
+    margin-bottom: 10px;
+  }
+}

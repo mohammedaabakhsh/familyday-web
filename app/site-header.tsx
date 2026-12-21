@@ -10,8 +10,8 @@ import {
   ConciergeBell,
   MapPin,
 } from "lucide-react";
-import type { Route, Screen } from "./booking-navigation";
-import { isBookingStep, isBookingInProgress } from "./booking-navigation";
+import type { Route, Screen } from "./booking/booking-navigation";
+import { isBookingStep, isBookingInProgress } from "./booking/booking-navigation";
 import { HomeHeader } from "./home";
 const NAV = [
   { id: "home", label: "الرئيسية", icon: Home },

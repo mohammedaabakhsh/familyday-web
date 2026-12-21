@@ -41,11 +41,8 @@
 @media(min-width:900px) and (max-width:1099px){
  #ov #bohemian-tour .dt-label--twin{width:130px}
 }
-#ov #bohemian-tour .dt-details.is-empty{display:none}
 @media(max-width:599px){
  #ov #bohemian-tour{margin-top:4px;padding-top:8px;padding-bottom:8px}
- #ov #bohemian-tour .dt-heading{margin-bottom:5px}
- #ov #bohemian-tour .dt-title{font-size:21px;margin-bottom:3px}
  #ov #bohemian-tour .dt-stage{display:flex;flex-direction:column;padding:0}
  #ov #bohemian-tour .dt-labels{position:relative;inset:auto;display:grid;padding:0 8px;direction:rtl}
  #ov #bohemian-tour .dt-labels--top{order:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
@@ -62,31 +59,21 @@
  #ov #bohemian-tour .dt-cards.is-scrollable{display:flex;grid-template-columns:none;overflow-x:auto;direction:rtl;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px 1px 4px}
  #ov #bohemian-tour .dt-cards.is-scrollable::-webkit-scrollbar{display:none}
  #ov #bohemian-tour .dt-cards.is-scrollable .dt-card{flex:0 0 108px;min-width:108px;scroll-snap-align:start}
- #ov #bohemian-tour .dt-swipe-hint{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0;color:#8fcbd6;font-size:11px;line-height:1.2}
- #ov #bohemian-tour .dt-swipe-hint span{font:700 15px/1 var(--font-body);color:#5fe3f3}
- #ov #bohemian-tour .dt-note{font-size:11px;line-height:1.45;margin:6px 2px 0}
  #ov #bohemian-tour .dt-occupancy{margin:12px 0 0;font-size:13px}
 }
 #ov #bohemian-tour .dt-image-space{display:contents}
-@media(min-width:600px){
- #ov #bohemian-tour .dt-swipe-hint{display:none}
-}
 @media(max-width:599px){
  body{min-height:100svh;min-height:100dvh}
  .tour-page{padding:0 8px}
  #ov #bohemian-tour{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(260px,1fr) 136px auto;gap:12px;height:100svh;height:100dvh;margin:0;padding:8px 0 max(12px,env(safe-area-inset-bottom))}
- #ov #bohemian-tour .dt-heading{margin:0 8px;min-height:44px}
- #ov #bohemian-tour .dt-title{margin:0}
  #ov #bohemian-tour .dt-stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:clamp(12px,2dvh,20px);gap:8px;min-height:0}
  #ov #bohemian-tour .dt-labels--top{order:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:12px 24px;margin:0}
  #ov #bohemian-tour .dt-image-space{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
  #ov #bohemian-tour .dt-image{width:auto;height:auto;max-width:94%;max-height:100%;margin:0}
  #ov #bohemian-tour .dt-labels--bottom{order:0;margin:0}
  #ov #bohemian-tour .dt-details{align-self:start;margin:0 10px}
- #ov #bohemian-tour .dt-details.is-empty{display:block;visibility:hidden}
  #ov #bohemian-tour .dt-occupancy{margin:0;padding:0;align-self:end}
 }
-#ov #bohemian-tour .dt-heading-copy{min-width:0}
 
 /* Compact feature container: fit its actual card count without shrinking cards. */
 @media(max-width:599px){

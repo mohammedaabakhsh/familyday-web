@@ -1,0 +1,472 @@
+.addons-page-title {
+  margin: 14px 0;
+  font-size: 1.25rem;
+}
+.policy-preview summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary);
+}
+.policy-preview div,
+.policy-content div {
+  margin-top: 12px;
+}
+.policy-preview p {
+  font-size: 0.9rem;
+  margin-block: 4px;
+}
+.booking-cancel-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+.booking-cancel-button {
+  min-height: 40px;
+  padding: 4px 0;
+  color: #a82d36;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.resort-booking-steps {
+  display: flex;
+  gap: 4px;
+  max-width: 32rem;
+  margin: 0 auto 14px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+.resort-booking-steps li {
+  flex: 1 0 auto;
+}
+.resort-booking-steps :is(button, .step-static) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.resort-booking-steps button {
+  border-radius: 8px;
+}
+.resort-booking-steps button:hover {
+  background: var(--secondary);
+}
+.resort-booking-steps .step-number {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #d2dbe0;
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+.resort-booking-steps .current {
+  color: var(--primary);
+  font-weight: 700;
+}
+.resort-booking-steps .current .step-number {
+  color: white;
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.resort-booking-steps .complete {
+  color: var(--brand-text);
+}
+.resort-booking-steps .complete .step-number {
+  border-color: currentColor;
+}
+.resort-booking-steps .step-check {
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  border-radius: 50%;
+  background: var(--background);
+  stroke-width: 3;
+}
+@media (max-width: 410px) {
+  .resort-booking-steps {
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+  }
+  .resort-booking-steps :is(button, .step-static) {
+    gap: 3px;
+  }
+  .resort-booking-steps .step-number {
+    width: 17px;
+    height: 17px;
+    font-size: 0.67rem;
+  }
+  .resort-booking-steps .step-check {
+    width: 10px;
+    height: 10px;
+  }
+}
+.view-review .page-intro:has(.venue-map-link) {
+  margin-bottom: 12px;
+}
+.view-review .page-intro .venue-map-link {
+  margin: 2px 0 0;
+}
+.selection-summary {
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  margin: 0 0 25px;
+}
+.selection-summary > img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+.selection-summary small {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.selection-summary h2 {
+  font-size: 1.125rem;
+  margin: 2px 0 5px;
+}
+.selection-summary button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.offer-benefits {
+  padding: 14px;
+  border: 1px solid #e9dcbd;
+  border-radius: 14px;
+  background: #fffdf8;
+  margin-bottom: 20px;
+}
+.offer-benefits h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+.offer-benefits h2 svg {
+  color: #936725;
+}
+.offer-benefits h3 {
+  font-size: 0.9375rem;
+  margin-block: 8px;
+}
+.offer-benefit {
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 7px;
+  font-size: 0.9375rem;
+}
+.offer-benefit img {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.offer-benefit > strong,
+.offer-benefit > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.offer-benefit small {
+  display: block;
+  color: var(--muted-foreground);
+}
+.offer-benefit b {
+  color: var(--brand-text);
+  white-space: nowrap;
+}
+.offer-service-price {
+  text-align: end;
+  white-space: nowrap;
+}
+.offer-gift {
+  cursor: pointer;
+  margin-top: 7px;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding-inline: 10px;
+  background: white;
+}
+.offer-gift input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--brand-text);
+  cursor: pointer;
+}
+.offer-gift:has(:checked) {
+  border-color: var(--brand-text);
+  background: #effafb;
+}
+.offer-gift:has(:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.addon-list {
+  display: grid;
+  gap: 11px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.addon-list li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.addon-list svg {
+  margin-top: 4px;
+  color: #516b7c;
+}
+.addon-review-price {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+.review-remove {
+  color: #954033;
+  padding: 6px 9px;
+  min-height: 44px;
+  font-size: 0.83rem;
+  text-decoration: underline;
+}
+.review-grid {
+  display: grid;
+  gap: 18px;
+}
+.review-panel {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+.review-spec {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+}
+.empty-state {
+  text-align: center;
+  max-width: 430px;
+  margin: 55px auto 25px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+}
+.policy-content {
+  display: grid;
+  gap: 17px;
+}
+.policy-content p {
+  margin-block: 4px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 1rem;
+}
+@media (min-width: 700px) {
+  .view-addons,
+  .view-review {
+    max-width: 780px;
+    margin: auto;
+  }
+  .review-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .review-grid .date-fields {
+    gap: 5px;
+  }
+  .review-grid .date-fields button {
+    padding: 8px;
+  }
+}
+.resort-price-summary {
+  padding: 17px 18px;
+  margin: 18px 0 24px;
+  border: 1px solid #d9e4eb;
+  border-radius: 15px;
+  background: #f6f9fb;
+}
+.price-summary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--primary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.price-breakdown {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.price-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.price-breakdown dt {
+  min-width: 0;
+}
+.price-breakdown dd {
+  font-size: 1rem;
+  margin: 0;
+  white-space: nowrap;
+}
+.price-breakdown .price-total {
+  border-top: 1px solid #dce5ec;
+  padding-top: 12px;
+  margin-top: 2px;
+  color: var(--primary);
+  font-weight: 700;
+}
+.price-total dd {
+  font-size: 1.375rem;
+}
+.price-amount > span,
+.card-offer-price strong span {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.price-pending {
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  margin-top: 12px;
+  color: #725a36;
+}
+.booking-price-action {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  color: var(--primary);
+}
+.booking-price-action > small {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+.booking-price-action > strong {
+  display: block;
+  font-size: 1.375rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sticky-action:has(.booking-price-action) > .primary {
+  flex: 1.2;
+  min-width: 0;
+}
+@media (max-width: 360px) {
+  .resort-price-summary {
+    padding: 14px;
+  }
+  .price-summary-heading {
+    font-size: 0.875rem;
+  }
+  .price-breakdown > div {
+    gap: 8px;
+    font-size: 0.8125rem;
+  }
+  .price-total dd,
+  .booking-price-action > strong {
+    font-size: 1.25rem;
+  }
+  .sticky-action:has(.booking-price-action) > .primary {
+    font-size: 0.8125rem;
+  }
+}
+/* Resort offers: clear stay duration and an explicit choice before booking. */
+.applied-resort-offer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #d5e5de;
+  background: #edf5f0;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  color: #2c6850;
+}
+.applied-resort-offer strong {
+  display: block;
+  font-size: 0.875rem;
+}
+.applied-resort-offer small {
+  display: block;
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+.price-breakdown .offer-saving {
+  color: #2c6850;
+  font-weight: 700;
+}
+.offer-stay-times {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.8;
+  font-size: 0.75rem;
+  margin-top: 12px;
+  color: var(--muted-foreground);
+}
+.offer-stay-times > svg {
+  margin-top: 3px;
+}
+.booking-price-action .sticky-offer-title {
+  font-size: 0.75rem;
+  color: #2c6850;
+}
+.booking-in-progress .sticky-action {
+  bottom: 0;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+.booking-in-progress .view-addons,
+.booking-in-progress .view-review {
+  padding-bottom: calc(115px + env(safe-area-inset-bottom));
+}
+.review-sticky-action .primary {
+  min-width: 0;
+}
+.addons-intro {
+  margin: 14px 0 10px;
+}
+@media (min-width: 1024px) {
+  .resort-booking-steps,
+  .stay-equipment li {
+    font-size: 0.94rem;
+  }
+}

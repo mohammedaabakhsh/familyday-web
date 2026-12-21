@@ -1,0 +1,468 @@
+.view-addons > .addon-groups {
+  margin: 20px 0;
+}
+.addon-groups [data-slot="accordion-content"] {
+  animation: none;
+}
+
+.extras-trigger {
+  padding: 19px 0;
+  align-items: center;
+  text-align: right;
+}
+.extras-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.extras-heading > svg {
+  color: var(--brand-light);
+}
+.extras-heading strong {
+  display: block;
+  font-size: 1.15rem;
+}
+.extras-heading small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.7;
+  margin-top: 3px;
+}
+.addon-photo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 5px;
+  border-radius: 6px;
+  color: var(--brand-text);
+  font-weight: 700;
+}
+.addon-photo-toggle:focus-visible {
+  outline-offset: -2px;
+}
+.addon-photo-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.service-item .guide-section-photo {
+  width: auto;
+  max-width: min(100%, 33rem);
+  max-height: var(--service-photo-height, 50svh);
+}
+.extra-row {
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0f3;
+}
+.extra-row:last-child {
+  border-bottom: 0;
+}
+.extra-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.extra-row-main strong,
+.extra-variants strong,
+.seating-copy h3,
+.seating-cake strong {
+  font-size: 1rem;
+}
+.extra-row-main small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin-top: 3px;
+}
+.extra-row-main .included-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand-text);
+  font-weight: 700;
+}
+.included-label svg {
+  flex-shrink: 0;
+}
+.extra-add {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid #cbd6dd;
+  border-radius: 9px;
+  color: var(--primary);
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+.extra-add.selected,
+.extra-variants button.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+.extra-details {
+  margin-top: 10px;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.extra-details summary {
+  cursor: pointer;
+  color: var(--primary);
+  min-height: 35px;
+  padding-block: 5px;
+}
+.extra-details ul {
+  padding-inline-start: 20px;
+  line-height: 1.9;
+  margin: 8px 0;
+}
+.addon-option-group {
+  min-width: 0;
+}
+.extra-variants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.extra-variants button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding: 11px;
+  text-align: start;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+.extra-variants small {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.extra-variants .option-price {
+  margin-block-start: auto;
+  font-weight: 700;
+}
+.extra-variants .option-action {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand-text);
+  text-decoration: underline;
+}
+.extra-variants .selected :is(small, .service-price, .option-action) {
+  color: inherit;
+}
+.extras-hint {
+  font-size: 0.875rem;
+  margin: 8px 0;
+}
+.extra-quantity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.875rem;
+}
+.extra-quantity > span:first-child {
+  margin-inline-end: auto;
+}
+.extra-quantity button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.extra-quantity button:disabled {
+  opacity: 0.35;
+}
+.extra-quantity output {
+  min-width: 1.5em;
+  text-align: center;
+}
+.seating-picker {
+  padding: 4px 0 16px;
+}
+.seating-count {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+  min-width: 0;
+}
+.seating-count legend,
+.dining-count legend,
+.dining-setup legend {
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+.seating-count > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.seating-count button {
+  min-height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  background: #fff;
+}
+.seating-count button.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.seating-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.seating-option {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: white;
+  min-width: 0;
+}
+.seating-option.chosen {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.seating-photo {
+  position: relative;
+  background: transparent;
+  overflow: hidden;
+}
+.seating-photo img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.seating-photo > span {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 20px;
+  background: white;
+  color: var(--primary);
+  padding: 6px 10px;
+  font-size: 0.8125rem;
+}
+.seating-copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 15px;
+}
+.seating-capacity-line {
+  display: block;
+  white-space: nowrap;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 3px 0;
+}
+.seating-copy p {
+  margin: 8px 0 15px;
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+.seating-option-bottom {
+  display: flex;
+  margin-block-start: auto;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.seating-option-bottom button {
+  min-height: 44px;
+}
+.seating-selected {
+  margin-top: 18px;
+  border-radius: 14px;
+  background: #f0f9fa;
+  padding: 15px;
+}
+.seating-cake {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+}
+.seating-cake > span {
+  display: grid;
+  gap: 4px;
+}
+.seating-cake .seating-optional-label {
+  display: block;
+  margin: 0 0 4px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.seating-cake .extra-add {
+  margin-inline-start: auto;
+  min-height: 44px;
+}
+.seating-total {
+  border-top: 1px solid #dce5df;
+  margin-top: 13px;
+  padding-top: 13px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+.seating-current {
+  padding: 12px;
+  background: #f0f9fa;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 0.875rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+@media (min-width: 700px) {
+  .seating-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .seating-count > div {
+    max-width: 480px;
+  }
+  .seating-option:only-child {
+    max-width: 480px;
+  }
+}
+.dining-picker {
+  padding: 4px 0 18px;
+}
+.dining-count,
+.dining-setup {
+  border: 0;
+  margin: 17px 0;
+  padding: 0;
+  min-width: 0;
+}
+.dining-count > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 480px;
+}
+.dining-count button {
+  min-height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: white;
+}
+.dining-count button.selected {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.dining-setup .extra-variants {
+  margin-top: 0;
+}
+.dining-setup button {
+  min-height: 120px;
+}
+
+.service-item .extra-details summary {
+  width: fit-content;
+  min-height: 42px;
+  padding-block: 10px;
+}
+.service-item .extra-details ul {
+  list-style: disc;
+}
+.package-note {
+  margin-block-start: 8px;
+}
+.package-photos {
+  margin: 2px 0 10px;
+  max-width: 36rem;
+}
+.package-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  background: transparent;
+}
+@media (min-width: 1024px) {
+  .view-services,
+  .view-addons {
+    --service-photo-height: clamp(240px, 42svh, 390px);
+  }
+  .package-photos {
+    margin-inline: auto;
+  }
+  .package-photos img,
+  .seating-photo img {
+    width: auto;
+    max-width: 100%;
+    max-height: var(--service-photo-height);
+    margin-inline: auto;
+  }
+}
+.package-photos figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 4px;
+  color: var(--primary);
+}
+.package-photos button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 42px;
+}
+.package-photos button:disabled {
+  opacity: 0.3;
+}
+@media (min-width: 700px) {
+  .service-item .extra-details ul {
+    columns: 2;
+    column-gap: 32px;
+  }
+  .service-item .extra-details li {
+    break-inside: avoid;
+  }
+}
+.extra-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  list-style: none;
+}
+.extra-details > summary::-webkit-details-marker {
+  display: none;
+}
+.extra-details > summary::marker {
+  content: "";
+}
+.extra-details[open] > summary > svg {
+  transform: rotate(-90deg);
+}

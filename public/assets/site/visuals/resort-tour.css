@@ -65,12 +65,6 @@ html.resort-details #ov .dt-tour .dt-card span {
 html.resort-details #ov .dt-tour .dt-card strong span {
   font: inherit !important;
 }
-html.resort-details #ov .dt-tour .dt-note {
-  font-size: 12px !important;
-  line-height: 1.6 !important;
-  margin: 8px 0 0 !important;
-  color: #a4bbc5;
-}
 html.resort-details #ov .dt-tour .dt-spec-navigation {
   margin-top: 8px;
 }

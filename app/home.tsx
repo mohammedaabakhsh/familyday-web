@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   Bell,
   Gift,
@@ -19,18 +19,19 @@ import {
   SheetClose,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { LOYALTY_CARD_URL } from "./account-pages";
-import { RESORT_OFFERS } from "./resort-offers";
-import { LimitedOfferRail, OfferRail, revealTile } from "./offer-cards";
-import { useOfferAvailability } from "./offer-availability";
-import { OTHER_OFFERS } from "./stay-pricing";
-import { PROPERTIES } from "./property-catalog";
-import { selectionName } from "./stays";
+import { LOYALTY_CARD_URL } from "./account/account-pages";
+import { RESORT_OFFERS } from "./offers/resort-offers";
+import { LimitedOfferRail, OfferRail, revealTile } from "./offers/offer-cards";
+import { useOfferAvailability } from "./offers/offer-availability";
+import { OTHER_OFFERS } from "./booking/stay-pricing";
+import { PROPERTIES } from "./stays/property-catalog";
+import { selectionName } from "./stays/stays";
 import { dateLabel as label } from "./format";
-import type { DateField } from "./booking-navigation";
-import reference from "./guide-reference.json";
-import guide from "./guest-service-guide.json";
-import { chalet } from "./chalet-data";
+import type { DateField } from "./booking/booking-navigation";
+import reference from "./stays/guide-reference.json";
+import { servicePhotos, staySlide } from "./services/booking-addons";
+import { chalet } from "./stays/chalet-data";
+
 function ResortIntro() {
   const sections = [
     {
@@ -299,28 +300,28 @@ const HOME_EXPERIENCES = [
     title: "الجلسات الخارجية",
     venue: "resort",
     section: "الجلسات الخارجية",
-    photo: "/assets/jalsat_3.webp",
+    photo: "/assets/imgs/services/jalsat_3.webp",
     subtitle: "المنتجع",
   },
   {
     title: "السينما الخاصة",
     venue: "resort",
     section: "جلسة السينما",
-    photo: "/assets/imgs/coordination/complete/13-lighting-v4.webp",
+    photo: servicePhotos.cinema.src,
     subtitle: "المنتجع",
   },
   {
     title: "طاولات الطعام",
     venue: "resort",
     section: "تجهيز طاولة الطعام",
-    photo: "/assets/imgs/tawilat_1.webp",
+    photo: servicePhotos.dining.src,
     subtitle: "المنتجع",
   },
   {
-    title: guide.staySlide.title,
+    title: staySlide.title,
     venue: "stay",
-    section: guide.staySlide.title,
-    photo: guide.staySlide.image,
+    section: staySlide.title,
+    photo: servicePhotos.slide.src,
     subtitle: "الاستراحة",
   },
 ];
@@ -384,6 +385,35 @@ export function HomeHeader({
   );
 }
 
+// Native lazy loading can fetch the entire photo strip several screens in advance.
+function useExperiencePhotos() {
+  const list = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const rail = list.current;
+    if (!rail) return;
+    const reveal = () => setVisible(true);
+    if (typeof IntersectionObserver === "undefined") {
+      reveal();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          reveal();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "32px 0px" },
+    );
+    observer.observe(rail);
+    return () => observer.disconnect();
+  }, []);
+
+  return { list, visible };
+}
+
 export function HomeContent({
   from,
   to,
@@ -404,6 +434,7 @@ export function HomeContent({
   openDirectory: (screen: "offers" | "services", id?: string) => void;
 }) {
   const { offers } = useOfferAvailability();
+  const { list, visible } = useExperiencePhotos();
   const hasDates = !!from && !!to;
   return (
     <>
@@ -472,7 +503,7 @@ export function HomeContent({
               عرض الكل <ChevronLeft size={16} />
             </button>
           </div>
-          <div className="home-experience-list" onFocusCapture={revealTile}>
+          <div ref={list} className="home-experience-list" onFocusCapture={revealTile}>
             {HOME_EXPERIENCES.map(({ title, venue, section, photo, photoPosition, subtitle }) => (
               <button
                 className="home-experience-card"
@@ -480,7 +511,9 @@ export function HomeContent({
                 type="button"
                 onClick={() => openDirectory("services", venue + "~" + encodeURIComponent(section))}
               >
-                <img src={photo} alt="" loading="lazy" style={{ objectPosition: photoPosition }} />
+                {visible && (
+                  <img src={photo} alt="" loading="lazy" style={{ objectPosition: photoPosition }} />
+                )}
                 <span>
                   <strong>{title}</strong>
                   {subtitle && <small>{subtitle}</small>}

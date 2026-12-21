@@ -1,0 +1,508 @@
+.view-services,
+.view-locations {
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+}
+.guide-venues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 3px;
+  padding: 4px;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.guide-venues button {
+  min-height: 80px;
+  border-radius: 12px;
+  color: var(--muted-foreground);
+  padding: 6px 2px;
+}
+.guide-venues button[aria-pressed="true"] {
+  background: var(--primary);
+  color: white;
+}
+.guide-venues strong,
+.guide-venues small {
+  display: block;
+}
+.guide-venues strong {
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.guide-venues .guide-venue-branch {
+  font-size: 0.73rem;
+  line-height: 1.5;
+  margin-top: 3px;
+  white-space: normal;
+}
+.guide-service-group {
+  margin: 0 0 24px;
+}
+.guide-service-group h3 {
+  font-size: 0.98rem;
+  color: var(--primary);
+  margin: 12px 4px 9px;
+}
+.guide-service-group-rows {
+  border-top: 1px solid var(--border);
+}
+.guide-service-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  width: 100%;
+  padding: 13px 5px;
+  text-align: right;
+  color: var(--primary);
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.guide-service-row svg {
+  color: var(--brand-text);
+  flex-shrink: 0;
+}
+.guide-service-row svg:last-child {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+}
+.guide-service-row strong {
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.guide-service-row:hover {
+  background: var(--secondary);
+}
+.guide-service-row:focus-visible,
+.guide-item > summary:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: -2px;
+}
+.guide-service-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 18px;
+  color: var(--primary);
+}
+.guide-service-title > svg {
+  color: var(--brand-text);
+  flex-shrink: 0;
+}
+.guide-service-title p {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  margin-top: 3px;
+}
+.guide-item > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.guide-item > summary::-webkit-details-marker {
+  display: none;
+}
+.guide-simple-item > div,
+.guide-menu-list li > div,
+.guide-item-name {
+  flex: 1;
+  min-width: 0;
+}
+.guide-item-name strong,
+.guide-simple-item strong {
+  display: block;
+}
+.guide-item-name small,
+.guide-simple-item small,
+.guide-menu-list small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  margin-top: 3px;
+}
+.guide-chevron {
+  color: var(--brand-text);
+}
+.guide-item[open] > summary > .guide-chevron {
+  transform: rotate(180deg);
+}
+
+.guide-content {
+  padding: 0 4px 19px;
+}
+
+.guide-item-body,
+.guide-bullets {
+  color: var(--muted-foreground);
+}
+.guide-item,
+.guide-simple-item {
+  border-bottom: 1px solid #e8edef;
+}
+.guide-item:last-child,
+.guide-simple-item:last-child {
+  border-bottom: 0;
+}
+.guide-item > summary,
+.guide-simple-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 54px;
+  padding: 10px 0;
+  color: var(--primary);
+}
+.guide-item-name .guide-seating-capacity {
+  display: block;
+  white-space: nowrap;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.guide-seating-extra {
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid #c6e3e6;
+  border-radius: 14px;
+  background: #f0f9fa;
+}
+.guide-seating-extra h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.guide-seating-extra .guide-simple-item {
+  min-height: 0;
+  padding: 7px 0 0;
+}
+.guide-text,
+.guide-item-body p {
+  margin-top: 8px;
+}
+.guide-item-body {
+  padding: 3px 0 14px;
+}
+.guide-item-body ul,
+.guide-bullets {
+  list-style: disc;
+  padding-inline-start: 1.3em;
+}
+.guide-item-body li,
+.guide-bullets li {
+  padding-block: 2px;
+}
+.guide-item-body .package-photos,
+.guide-section-photo {
+  width: 100%;
+  max-width: 33rem;
+  margin: 5px auto 14px;
+}
+.guide-section-photo {
+  display: block;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 12px;
+  background: transparent;
+}
+.guide-pricing-table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  color: var(--primary);
+}
+.guide-pricing-table caption {
+  text-align: start;
+  padding-bottom: 7px;
+  font-weight: 700;
+}
+.guide-pricing-table th,
+.guide-pricing-table td {
+  padding: 9px 5px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.91rem;
+}
+.guide-pricing-table thead th {
+  color: var(--muted-foreground);
+}
+.guide-menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.guide-menu-list li {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.venue-map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin: 4px 0;
+  color: var(--brand-text);
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+.venue-map-link:hover {
+  text-decoration: underline;
+}
+.cabin-combined-note {
+  margin: 14px 0;
+  padding-inline-start: 13px;
+  border-inline-start: 2px solid var(--brand-light);
+  font-size: 0.9rem;
+  color: var(--primary);
+}
+
+.guide-subheading {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 20px 0 10px;
+}
+.guide-inclusions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.guide-inclusions li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 58px;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--primary);
+  background: #fff;
+  overflow-wrap: break-word;
+}
+
+.restaurant-menu-categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.restaurant-menu-categories button {
+  min-height: 46px;
+  padding: 9px 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.restaurant-menu-categories button[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.restaurant-menu-categories button:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+
+/* Branch locations and sharing */
+
+.app-shell:has(> .view-locations) {
+  display: flex;
+  flex-direction: column;
+}
+.app-shell:has(> .view-locations) > .app-header {
+  flex-shrink: 0;
+}
+.main-content.view-locations {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.branch-locations {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  margin-block: 4px 0;
+}
+.branch-location-list {
+  display: grid;
+  flex: 1;
+  align-content: space-between;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.branch-location-row {
+  min-width: 0;
+  padding: 4px 12px 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+}
+.branch-location-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 54px;
+}
+.branch-location-map {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+  min-height: 48px;
+  color: var(--primary);
+  text-decoration: none;
+  font-size: clamp(0.9rem, 3.8vw, 1.05rem);
+}
+.branch-location-map:hover {
+  text-decoration: underline;
+}
+.branch-location-pin {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--brand-text);
+  background: #eef7f8;
+}
+.branch-location-name {
+  display: grid;
+  gap: 2px;
+}
+.branch-location-name small {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+.branch-location-review {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-inline-start: 45px;
+  color: var(--brand-text);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+.branch-location-review span {
+  white-space: nowrap;
+  border-bottom: 1px solid currentColor;
+}
+.branch-location-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.branch-location-tool {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--brand-text);
+}
+.branch-location-tool:hover {
+  background: #eef7f8;
+}
+.branch-location-map:focus-visible,
+.branch-location-tool:focus-visible,
+.branch-location-review:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+.branch-location-row .location-feedback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: var(--primary);
+  margin-block: 4px 10px;
+  font-size: 0.875rem;
+}
+.branch-location-row .location-feedback input {
+  min-height: 44px;
+  background: white;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+@media (min-width: 1024px) {
+  .main-content.view-services,
+  .main-content.view-locations {
+    max-width: 920px;
+  }
+  .guide-section-photo {
+    width: auto;
+    max-width: min(100%, 33rem);
+    max-height: var(--service-photo-height);
+  }
+  .guide-venues button {
+    min-height: 58px;
+  }
+  .guide-venues strong {
+    font-size: 1.04rem;
+  }
+  .guide-venues .guide-venue-branch {
+    font-size: 0.86rem;
+  }
+  .guide-service-group h3 {
+    font-size: 1.12rem;
+  }
+  .guide-service-group-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+  .guide-service-row:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .guide-service-row {
+    min-height: 54px;
+    padding: 10px 8px;
+  }
+  .guide-service-row strong {
+    font-size: 1rem;
+  }
+  .branch-locations .branch-location-list {
+    flex: none;
+    align-content: start;
+    gap: 14px;
+  }
+  .branch-locations .branch-location-row {
+    padding: 10px 18px;
+  }
+  .branch-locations .branch-location-name small,
+  .branch-locations .branch-location-review {
+    font-size: 0.93rem;
+  }
+}

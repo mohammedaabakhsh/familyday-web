@@ -9,7 +9,9 @@ const vite = await createServer({
 });
 
 try {
-  const { offerInventoryStatus, jointCalendar } = await vite.ssrLoadModule("/app/offer-availability.tsx");
+  const { offerInventoryStatus, jointCalendar } = await vite.ssrLoadModule(
+    "/app/offers/offer-availability.tsx",
+  );
   const start = "2026-12-31";
   const end = "2027-01-01";
   const offer = { unitIds: ["20", "21"], start, end };
@@ -62,14 +64,19 @@ try {
     jointCalendar({ connection: "error", days: [] }, calendar([start, "available"], [end, "unavailable"])),
     calendar([start, "unknown"], [end, "unavailable"]),
   );
-  const { LIMITED_OFFERS, activeOffers, limitedIssue, limitedStayAmount } =
-    await vite.ssrLoadModule("/app/limited-offers.ts");
-  const { getResortPrice } = await vite.ssrLoadModule("/app/resort-pricing.ts");
-  const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/booking-addons.ts");
-  const { selectedStay } = await vite.ssrLoadModule("/app/stays.ts");
-  const { readBookingDraft } = await vite.ssrLoadModule("/app/booking-draft.ts");
-  const { offerCatalog, quoteExtras, serviceBenefits } = await vite.ssrLoadModule("/app/offer-gifts.ts");
-  const { isDateKey } = await vite.ssrLoadModule("/app/booking-dates.ts");
+  const { LIMITED_OFFERS, activeOffers, limitedIssue, limitedStayAmount } = await vite.ssrLoadModule(
+    "/app/offers/limited-offers.ts",
+  );
+  const { getResortPrice } = await vite.ssrLoadModule("/app/booking/resort-pricing.ts");
+  const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/services/booking-addons.ts");
+  const { selectedStay } = await vite.ssrLoadModule("/app/stays/stays.ts");
+  const { readBookingDraft } = await vite.ssrLoadModule("/app/booking/booking-draft.ts");
+  const { offerCatalog, quoteExtras, serviceBenefits } = await vite.ssrLoadModule(
+    "/app/offers/offer-gifts.ts",
+  );
+  const { isDateKey, jeddahDateKey } = await vite.ssrLoadModule("/app/booking/booking-dates.ts");
+  assert.equal(jeddahDateKey(new Date("2026-12-31T20:59:59.999Z")), "2026-12-31");
+  assert.equal(jeddahDateKey(new Date("2026-12-31T21:00:00.000Z")), "2027-01-01");
   const ids = new Set();
   for (const campaign of LIMITED_OFFERS) {
     assert.ok(campaign.id.startsWith("limited-") && !ids.has(campaign.id), campaign.id);
@@ -165,6 +172,18 @@ try {
     addons: ["water-game"],
   });
   assert.deepEqual(readBookingDraft(draft, "2026-12-21", +now).addons, ["water-game"]);
+  const stale = { ...JSON.parse(draft), selectedKey: "21" };
+  assert.equal(readBookingDraft(JSON.stringify(stale), "2026-12-21", +now), null);
+  const expired = getResortPrice(
+    "2027-01-11",
+    "2027-01-12",
+    [slide],
+    {},
+    { cabinId: "21", offerId: "limited-21", now: new Date("2027-01-12T00:00:00+03:00") },
+  );
+  assert.ok(expired.offerIssue);
+  assert.equal(expired.extrasAmount, 0);
+  assert.deepEqual(expired.selectedServices, []);
   console.log("Passed campaign schedules, gifts, prices, availability, cancellation and paired stays.");
 } finally {
   await vite.close();

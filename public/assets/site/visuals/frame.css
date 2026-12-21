@@ -31,9 +31,7 @@ button {
   border-color: #6dced2 !important;
   color: #fff !important;
 }
-.dt-card,
-.cm-detail-chip,
-.cm-primary-card {
+.dt-card {
   background: #123440 !important;
   border: 1px solid #35636f !important;
   border-radius: 12px !important;

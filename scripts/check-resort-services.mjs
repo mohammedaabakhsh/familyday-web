@@ -10,13 +10,17 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
 });
 try {
-  const { BOOKING_ADDONS, getAllowedAddons } = await vite.ssrLoadModule("/app/booking-addons.ts");
-  const { changeAddon, EMPTY_ADDONS, addonLinePrice, includedUnits } =
-    await vite.ssrLoadModule("/app/addon-selection.ts");
-  const { readBookingDraft, DRAFT_TTL } = await vite.ssrLoadModule("/app/booking-draft.ts");
-  const { getResortPrice, getNightlyRate, calendarNightlyPrice } =
-    await vite.ssrLoadModule("/app/resort-pricing.ts");
-  const { pickNightlyDate, parseDate } = await vite.ssrLoadModule("/app/booking-dates.ts");
+  const { BOOKING_ADDONS, getAllowedAddons, servicePhotos } = await vite.ssrLoadModule(
+    "/app/services/booking-addons.ts",
+  );
+  const { changeAddon, EMPTY_ADDONS, addonLinePrice, includedUnits } = await vite.ssrLoadModule(
+    "/app/services/addon-selection.ts",
+  );
+  const { readBookingDraft, DRAFT_TTL } = await vite.ssrLoadModule("/app/booking/booking-draft.ts");
+  const { getResortPrice, getNightlyRate, calendarNightlyPrice } = await vite.ssrLoadModule(
+    "/app/booking/resort-pricing.ts",
+  );
+  const { pickNightlyDate, parseDate } = await vite.ssrLoadModule("/app/booking/booking-dates.ts");
   const range = { from: parseDate("2026-12-20"), to: parseDate("2026-12-24") };
   const day = (n) => new Date(2026, 11, n);
   assert.deepEqual(pickNightlyDate(range, "arrival", day(21)), { from: day(21), to: range.to });
@@ -40,7 +44,7 @@ try {
     assert.equal(quote.extensionAmount, extensionAmount);
     assert.equal(quote.total, 467.5 + extensionAmount);
   }
-  const { guestFaq, faqCategories } = await vite.ssrLoadModule("/app/guest-faq.ts");
+  const { guestFaq, faqCategories } = await vite.ssrLoadModule("/app/account/guest-faq.ts");
   for (const venue of ["resort", "stay", "chalet"]) {
     const questions = new Set();
     for (const category of faqCategories) {
@@ -70,9 +74,11 @@ try {
   assert.equal(calendarNightlyPrice("1", "2026-02-30"), null);
   assert.equal(calendarNightlyPrice("chalet", "2026-12-06"), 722.5);
   assert.equal(calendarNightlyPrice("12", "2026-12-06"), 850);
-  const { stayQuote, sectionAvailability } = await vite.ssrLoadModule("/app/stay-pricing.ts");
-  const { getStayAvailability } = await vite.ssrLoadModule("/app/availability.ts");
-  const { eligibleCardOffers, getAccommodationCardPrice } = await vite.ssrLoadModule("/app/resort-price.tsx");
+  const { stayQuote, sectionAvailability } = await vite.ssrLoadModule("/app/booking/stay-pricing.ts");
+  const { getStayAvailability } = await vite.ssrLoadModule("/app/booking/availability.ts");
+  const { eligibleCardOffers, getAccommodationCardPrice } = await vite.ssrLoadModule(
+    "/app/booking/resort-price.tsx",
+  );
   for (const [id, amount] of [
     ["1", 467.5],
     ["12", 467.5],
@@ -229,7 +235,9 @@ try {
       expected,
     );
   }
-  const { readRoute, routeHash, isBookingStep } = await vite.ssrLoadModule("/app/booking-navigation.ts");
+  const { readRoute, routeHash, isBookingStep } = await vite.ssrLoadModule(
+    "/app/booking/booking-navigation.ts",
+  );
   for (const resume of [undefined, "review", "cabin"]) {
     assert.deepEqual(readRoute(routeHash("dates", "1", resume), "departure"), {
       screen: "dates",
@@ -246,6 +254,13 @@ try {
   assert.ok(isBookingStep("dates"));
   assert.ok(!isBookingStep("services"));
   const catalog = new Map(BOOKING_ADDONS.map((item) => [item.id, item]));
+  assert.equal(catalog.size, BOOKING_ADDONS.length, "Unique booking addon IDs");
+  for (const item of BOOKING_ADDONS) {
+    for (const [id, quantity] of Object.entries(item.included ?? {})) {
+      assert.equal(catalog.get(id)?.property, item.property, item.id + " includes " + id);
+      assert.ok(Number.isInteger(quantity) && quantity > 0, item.id + " quantity for " + id);
+    }
+  }
   let selection = EMPTY_ADDONS;
   function choose(id, count = 1) {
     assert.ok(catalog.has(id), id);
@@ -420,11 +435,11 @@ try {
   assert.equal(extendedRange.resortOfferId, null);
   assert.equal(extendedRange.resortExtensionHours, 0);
 
-  const units = JSON.parse(readFileSync("app/cabins.json", "utf8"));
+  const units = JSON.parse(readFileSync("app/stays/cabins.json", "utf8"));
   const cabins = units.filter((c) => c.property === "resort");
   const { chalet, chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } =
-    await vite.ssrLoadModule("/app/chalet-data.ts");
-  const { stayHighlights, stayFacts } = await vite.ssrLoadModule("/app/stay-summary.ts");
+    await vite.ssrLoadModule("/app/stays/chalet-data.ts");
+  const { stayHighlights, stayFacts } = await vite.ssrLoadModule("/app/stays/stay-summary.ts");
   const stays = [...units, chalet];
   // Cover each arrival weekday and 1–8 nights for every bookable unit.
   const dateKey = (i) => new Date(Date.UTC(2026, 11, 6 + i)).toISOString().slice(0, 10);
@@ -481,28 +496,31 @@ try {
   }
   assert.deepEqual([chalet.capacity, chalet.rooms, chalet.bathrooms], [15, 2, 3]);
   assert.ok(
-    chalet.images.every((image) => image.startsWith("/assets/imgs/chalet_") && existsSync("public" + image)),
+    chalet.images.every(
+      (image) => image.startsWith("/assets/imgs/chalet/chalet_") && existsSync("public" + image),
+    ),
   );
   assert.ok(existsSync("public" + chalet.tourUrl.split("?")[0]));
   for (const file of [
-    "cabins.json",
-    "chalet-data.ts",
-    "guide-reference.json",
-    "guest-service-guide.json",
-    "resort-service-catalog.json",
+    "stays/cabins.json",
+    "stays/chalet-data.ts",
+    "stays/guide-reference.json",
+    "services/guest-service-guide.json",
+    "services/booking-addons.ts",
+    "services/resort-service-catalog.json",
   ]) {
     const source = readFileSync("app/" + file, "utf8");
     assert.ok(!source.includes("familydaystay.com"), file + " must not load the guide site");
     for (const [, asset] of source.matchAll(/"(\/assets\/[^"?\s]+)(?:\?[^"\s]*)?"/g))
       assert.ok(existsSync("public" + asset), asset);
   }
-  const { map } = JSON.parse(readFileSync("app/guide-reference.json", "utf8"));
+  const { map } = JSON.parse(readFileSync("app/stays/guide-reference.json", "utf8"));
   assert.deepEqual(
     map.locations.map((point) => point.cabinId).sort((a, b) => a - b),
     cabins.map((c) => c.id).sort((a, b) => a - b),
     "One map marker per resort unit",
   );
-  const packages = JSON.parse(readFileSync("app/resort-service-catalog.json", "utf8"));
+  const packages = JSON.parse(readFileSync("app/services/resort-service-catalog.json", "utf8"));
   function checkPhotos(value) {
     if (!value || typeof value !== "object") return;
     if (Array.isArray(value.photos)) assert.ok(value.photos.length <= 2);
@@ -588,7 +606,7 @@ try {
       unit.name,
     );
     assert.ok(
-      unit.images.every((path) => path.startsWith("/assets/imgs/") && existsSync("public" + path)),
+      unit.images.every((path) => path.startsWith("/assets/imgs/resort/") && existsSync("public" + path)),
       unit.name,
     );
     assert.ok(unit.imageLabels.every(Boolean), unit.name);
@@ -625,7 +643,7 @@ try {
     assert.equal(price.extrasAmount, 25);
     assert.equal(price.offer.id, "midweek");
   }
-  const guide = JSON.parse(readFileSync("app/guest-service-guide.json", "utf8"));
+  const guide = JSON.parse(readFileSync("app/services/guest-service-guide.json", "utf8"));
   const essentials = (items) => items.filter((item) => item.group === "essentials").map((item) => item.id);
   assert.deepEqual(essentials(getAllowedAddons("resort")), [
     "towels",
@@ -653,6 +671,11 @@ try {
   assert.equal(slide.price, 450);
   assert.equal(slide.description, undefined);
   assert.equal(slide.image, guide.staySlide.image);
+  assert.equal(servicePhotos.slide.src, slide.image);
+  assert.equal(servicePhotos.dining.src, guide.diningImage);
+  for (const type of ["cinema", "games"]) assert.equal(servicePhotos[type].src, packages.leisure[type].image);
+  assert.equal(catalog.get("chalet-games-box").note, guide.notes.games);
+  assert.deepEqual(catalog.get("resort-water").details, [guide.notes.games]);
   assert.equal(slide.title, guide.staySlide.title);
   assert.equal(slide.price, guide.staySlide.price);
 

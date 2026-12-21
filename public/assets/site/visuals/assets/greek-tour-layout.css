@@ -1,10 +1,6 @@
 /* Match the approved Bohemian presentation while using two columns of room controls.
    Loaded only by the standalone Greek tour; dome-tour.css is shared by other tours. */
-#ov #greek-tour .dt-heading-copy{min-width:0}
 #ov #greek-tour .dt-image-space{display:contents}
-@media(min-width:600px){
- #ov #greek-tour .dt-swipe-hint{display:none}
-}
 @media(max-width:599px){
  body{min-height:100svh;min-height:100dvh}
  .tour-page{padding:0 8px}
@@ -19,8 +15,6 @@
    margin:0;
    padding:8px 0 max(12px,env(safe-area-inset-bottom));
  }
- #ov #greek-tour .dt-heading{margin:0 8px;min-height:44px}
- #ov #greek-tour .dt-title{font-size:21px;margin:0}
  #ov #greek-tour .dt-stage{
    display:grid;
    grid-template-rows:auto minmax(0,1fr) auto;
@@ -63,7 +57,6 @@
  #ov #greek-tour .dt-card svg{width:18px;height:18px}
  #ov #greek-tour .dt-card strong{font-size:11px;line-height:1.35}
  #ov #greek-tour .dt-card span{font-size:10px}
- #ov #greek-tour .dt-note{font-size:11px;line-height:1.45;margin:6px 2px 0}
  #ov #greek-tour .dt-occupancy{margin:0;padding:0;font-size:13px;align-self:end}
  #ov #greek-tour .dt-cards.is-scrollable{
    display:flex;
@@ -82,23 +75,11 @@
    min-width:108px;
    scroll-snap-align:start;
  }
- #ov #greek-tour .dt-swipe-hint{
-   display:flex;
-   align-items:center;
-   justify-content:center;
-   gap:6px;
-   margin:6px 0 0;
-   color:#8fcbd6;
-   font-size:11px;
-   line-height:1.2;
- }
- #ov #greek-tour .dt-swipe-hint span{font:700 15px/1 var(--font-body);color:#5fe3f3}
 }
 
 /* Same adaptive detail-card treatment approved for the Bohemian tour. */
 @media(max-width:599px){
  #ov #greek-tour .dt-details:not(.is-empty){width:max-content;max-width:calc(100% - 20px);justify-self:center;box-sizing:border-box;margin-inline:auto;padding:8px 10px}
- #ov #greek-tour .dt-details.is-empty{visibility:hidden}
  #ov #greek-tour .dt-cards:not(.is-scrollable){display:flex;justify-content:center;align-items:stretch;gap:7px;width:max-content;max-width:100%}
  #ov #greek-tour .dt-cards:not(.is-scrollable) .dt-card{flex:0 0 clamp(98px,calc((100vw - 76px)/3),200px);width:clamp(98px,calc((100vw - 76px)/3),200px);min-width:0;box-sizing:border-box}
  #ov #greek-tour .dt-card strong{overflow-wrap:normal;word-break:normal;text-wrap:balance}

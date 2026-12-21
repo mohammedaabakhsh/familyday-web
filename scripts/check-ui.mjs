@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { preview } from "vite";
 
-const cabins = JSON.parse(readFileSync("app/cabins.json", "utf8"));
+const cabins = JSON.parse(readFileSync("app/stays/cabins.json", "utf8"));
 const units = [...cabins, { id: "chalet", name: "الشاليه", property: "chalet" }];
 const cabinsWithoutHighlights = [4, 5, 6, 7, 8, 13];
 const maps = {
@@ -21,9 +21,9 @@ const base = new URL(server.resolvedUrls.local[0]);
 const errors = [];
 let browser;
 
-async function visit(route, width, check) {
+async function visit(route, width, check, height = 844) {
   const page = await browser.newPage({
-    viewport: { width, height: 844 },
+    viewport: { width, height },
     locale: "ar-SA",
     timezoneId: "Asia/Riyadh",
     reducedMotion: "reduce",
@@ -50,7 +50,7 @@ async function visit(route, width, check) {
     );
     assert.deepEqual(errors, []);
   } catch (err) {
-    console.error("Failed on", page.url(), width, errors);
+    console.error("Failed on", page.url(), width, height, errors);
     throw err;
   } finally {
     await page.close();
@@ -73,6 +73,40 @@ async function checkTypography(scope) {
       .map((el) => el.outerHTML.slice(0, 100));
   });
   assert.deepEqual(mismatches, []);
+}
+
+async function checkDesktopPhoto(photo, maxHeight) {
+  const { height, expectedHeight } = await photo.evaluate(async (image) => {
+    await image.decode();
+    const box = image.getBoundingClientRect();
+    return { height: box.height, expectedHeight: (box.width * image.naturalHeight) / image.naturalWidth };
+  });
+  assert.ok(height > 0 && height <= maxHeight + 1, "Photo exceeds the desktop height limit");
+  assert.ok(Math.abs(height - expectedHeight) <= 1, "Photo must preserve its aspect ratio");
+}
+
+async function checkDesktopPhotos(width, height) {
+  await visit(
+    "cabin/1",
+    width,
+    async (page) => {
+      await checkDesktopPhoto(page.locator(".gallery-photo img"), Math.min(440, height * 0.52));
+      const next = page.getByRole("button", { name: "التالي", exact: true });
+      const button = await next.boundingBox();
+      assert.ok(button.y >= 0 && button.y + button.height <= height, "Next button must fit above the fold");
+      assert.ok(await next.isEnabled());
+    },
+    height,
+  );
+  const slide = "الزحليقة الهوائية الكبيرة";
+  await visit(
+    "services/stay~" + encodeURIComponent(slide),
+    width,
+    async (page) => {
+      await checkDesktopPhoto(page.getByRole("img", { name: slide }), Math.min(390, height * 0.42));
+    },
+    height,
+  );
 }
 
 async function checkDesktopOffers(page, click) {
@@ -748,11 +782,13 @@ try {
   await visit("services/stay", 390, checkStayGuide);
   await visit("services/chalet", 390, checkChaletGuide);
   await visit("availability/resort", 390, checkStorageScope);
+  await checkDesktopPhotos(1366, 768);
+  await checkDesktopPhotos(1920, 1080);
   for (const width of [1024, 1440]) await visit("home", width, checkDesktopOffers);
   for (const width of [320, 390, 1440]) await visit("home", width, checkSearch);
   for (let i = 0; i < units.length; i += 3) await Promise.all(units.slice(i, i + 3).map(checkUnit));
   console.log(
-    "Passed sign-in options, profile, desktop offers, search, sorting, filters, tours, restaurant menu, extras, back navigation and review for",
+    "Passed sign-in options, profile, desktop photos and offers, search, sorting, filters, tours, restaurant menu, extras, back navigation and review for",
     units.length,
     "units.",
   );

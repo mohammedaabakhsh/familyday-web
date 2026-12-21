@@ -31,9 +31,9 @@ export default defineConfig({
           return code.replace(/(["'])\/assets\//g, `$1${base}assets/`);
         }
       },
-      closeBundle() {
+      writeBundle() {
         const filename = path.join(projectRoot, "dist-pages/manifest.webmanifest");
-        const manifest = JSON.parse(readFileSync(filename, "utf8"));
+        const manifest = JSON.parse(readFileSync(path.join(projectRoot, "public/manifest.webmanifest"), "utf8"));
         manifest.start_url = base;
         manifest.scope = base;
         manifest.icons = manifest.icons.map((icon: { src: string }) => ({

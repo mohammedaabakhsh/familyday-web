@@ -1,6 +1,7 @@
 // Fixed Saudi dates keep the 22-day demo reproducible after the campaign ends.
 // By default serve the built static site. CHECK_SITE_URL optionally checks the deployed copy.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { preview } from "vite";
 
@@ -11,6 +12,7 @@ const server = process.env.CHECK_SITE_URL
       preview: { host: "127.0.0.1", port: 4177, open: false },
     });
 const base = new URL(process.env.CHECK_SITE_URL || server.resolvedUrls.local[0]);
+const rates = JSON.parse(readFileSync("app/stay-offer.json", "utf8"));
 const launchDate = "2026-12-21T09:00:00+03:00";
 let browser;
 
@@ -208,9 +210,47 @@ async function checkOffer(scenario) {
   });
 }
 
+// The second section discounts the slide, and the combined offer makes it
+// available on the first. Neither selection may carry over at full price.
+async function checkOpenBookingExpiry(id) {
+  await visit(
+    "offers/limited-" + id,
+    390,
+    async (page) => {
+      await click(page, "اختيار العرض");
+      await page.locator(".pilot-offers-toggle small").waitFor();
+      await date(page, "2027-01-11").click();
+      await date(page, "2027-01-12").click();
+      await click(page, "التالي");
+      await page.locator(".extras-trigger").getByText(slide, { exact: true }).click();
+      await click(page, "إضافة · " + slide);
+      await click(page, "مراجعة الحجز");
+      const extras = page.locator(".view-review .addon-list");
+      assert.match(await extras.innerText(), /الزحليقة/);
+
+      await page.clock.setFixedTime(new Date("2027-01-12T00:01:00+03:00"));
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await page.locator(".view-dates .offer-date-issue").waitFor();
+      await click(page, "استعراض العروض");
+      await page.locator(".pilot-offer-card").filter({ hasText: "بدون عرض" }).click();
+      await date(page, "2027-01-13").click();
+      await date(page, "2027-01-14").click();
+      const base = await amount(page.locator(".date-sticky-action .price-amount"));
+      await click(page, "التالي");
+      await page.locator(".view-addons .selection-summary").waitFor();
+      assert.equal(await page.locator(".view-addons .booking-price-action").count(), 0);
+      await click(page, "متابعة بدون إضافات");
+      assert.equal(await amount(page.locator(".view-review .price-total dd")), base);
+      assert.equal(await extras.count(), 0);
+    },
+    "2027-01-11T23:57:00+03:00",
+  );
+}
+
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   for (const width of [320, 390, 1366]) await visit("home", width, checkRails);
+  await Promise.all([20, 21].map(checkOpenBookingExpiry));
   const scenarios = [
     { id: 2, width: 320, total: 399, benefits: [/399/], gift: /الضيافة السعودية/ },
     { id: 1, total: 850, gift: /جلسة خارجية لشخصين/ },
@@ -224,8 +264,8 @@ try {
     { id: 10, total: 595, benefits: [/30\s*[٪%]/] },
     { id: 12, total: 850, gift: /بوكس شوكولاتة/ },
     { id: 13, total: 700, benefits: [/150/] },
-    { id: 20, total: 850, benefits: [/القسم الثاني/, /مجان/] },
-    { id: 21, total: 1000, extras: 150, benefits: [/الزحليقة/, /150/, /450/] },
+    { id: 20, total: rates.firstSectionNightly, benefits: [/القسم الثاني/, /مجان/] },
+    { id: 21, total: rates.secondSectionNightly + 150, extras: 150, benefits: [/الزحليقة/, /150/, /450/] },
     { id: "chalet", width: 1366, nights: 2, total: 850, benefits: [/الليلة الثانية/, /مجان/] },
   ];
   for (let i = 0; i < scenarios.length; i += 3) await Promise.all(scenarios.slice(i, i + 3).map(checkOffer));

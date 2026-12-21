@@ -1,10 +1,3 @@
-.fd-chalet-map-launcher{margin:16px 0 0;direction:rtl}
-.fd-chalet-map-open{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:74px;padding:12px 18px;border:1px solid #63bfcd52;border-radius:16px;background:linear-gradient(120deg,#0d2b3a,#0a202e);color:#edf5f7;text-align:right;font-family:inherit;cursor:pointer}
-.fd-chalet-map-open>span{display:flex;flex-direction:column;gap:4px}
-.fd-chalet-map-open strong{font-size:18px;line-height:1.4}
-.fd-chalet-map-open small{font-size:13px;line-height:1.5;color:#a9c3ce}
-.fd-chalet-map-open svg{width:17px;height:17px;color:#83c7d2;flex:none}
-.fd-chalet-map-open:hover{border-color:#63bfcd;background:#103142}
 .cm-dialog,.cm-dialog *{box-sizing:border-box}
 .cm-dialog{position:fixed;inset:0;margin:0;padding:0 18px 10px;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:#071a28;color:#f4f8fa;direction:rtl;overflow:hidden}
 .cm-dialog[open]{display:flex;flex-direction:column}
@@ -12,9 +5,7 @@
 .cm-dialog [hidden]{display:none!important}
 .cm-dialog button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cm-dialog button:focus-visible{outline:3px solid #92efff;outline-offset:3px}
-.cm-nav,.cm-header,.cm-workspace{width:100%;max-width:1480px;margin-inline:auto}
-.cm-nav{display:flex;flex:none;border-bottom:1px solid #234353;padding:3px 0}
-.cm-close{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;color:#b4e3eb;font:400 15px/1.5 var(--font-body)}
+.cm-header,.cm-workspace{width:100%;max-width:1480px;margin-inline:auto}
 .cm-header{display:flex;align-items:flex-start;gap:20px;flex:none;padding:22px 0 14px;border-bottom:1px solid #234353}
 .cm-heading{flex:1;min-width:0}
 .cm-header h2{font-size:24px;line-height:1.3;text-align:right;margin:0;color:#f4f8fa;font-weight:700}
@@ -46,7 +37,6 @@
 .cm-card span{display:block;font-size:12px;color:#8ed6e3;line-height:1.4;margin-bottom:2px}
 .cm-card strong{display:block;font-size:13px;font-weight:500;line-height:1.5;color:#f0f7fa}
 .cm-card strong[dir=ltr]{font:700 15px/1.5 var(--font-body);white-space:nowrap}
-.cm-note{font-size:13px;line-height:1.6;color:#b5cbd6;margin:12px 0 0}
 .cm-occupancy{grid-column:1;grid-row:2;align-self:end;direction:rtl;text-align:center;font-size:13px;line-height:1.5;color:#9edce5;margin:0 0 10px}
 .cm-error{position:absolute;inset:auto 15% 40%;padding:14px;background:#062131;border:1px solid #21566b;border-radius:12px;text-align:center;color:#fff;direction:rtl;z-index:5}
 .cm-retry{padding:8px 14px;border:1px solid #2bbed1;border-radius:8px;background:#075b70;color:#fff}
@@ -57,7 +47,6 @@
 }
 @media(max-width:899px){
  .cm-dialog{padding:0 8px 20px;overflow-y:auto;overscroll-behavior:contain}
- .cm-nav{width:calc(100% - 16px);padding:1px 0}
  .cm-header{display:block;padding:20px 0 10px;border:0}
  .cm-header h2{text-align:center;font-size:22px}
  .cm-workspace{display:flex;flex-direction:column;flex:none;gap:0;margin:0 auto;padding-bottom:max(0px,env(safe-area-inset-bottom))}
@@ -76,7 +65,6 @@
  .cm-card svg{width:18px;height:18px}
  .cm-card strong{font-size:11px;line-height:1.4}
  .cm-card strong[dir=ltr]{font-size:14px}
- .cm-note{font-size:12px;margin-top:6px}
  .cm-occupancy{margin:7px 0 0}
 }
 @media(prefers-reduced-motion:reduce){
@@ -88,9 +76,6 @@
 #fd-chalet-map .cm-heading{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
 #fd-chalet-map .cm-heading-copy{min-width:0}
 #fd-chalet-map #cm-title{margin:0;font:700 24px/1.4 var(--font-body);color:#f0f5f7;text-align:start}
-#fd-chalet-map .cm-close{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #29434f;border-radius:50%;background:rgba(255,255,255,.05);color:#d6e9ef}
-#fd-chalet-map .cm-close svg{width:9px;height:15px}
-#fd-chalet-map .cm-close:focus-visible{outline:2px solid #7ecfea;outline-offset:3px}
 #fd-chalet-map .cm-workspace{width:100%;max-width:none;flex:1;min-height:0;margin:0;padding:0;display:grid;grid-template-columns:clamp(300px,32vw,420px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;direction:ltr}
 #fd-chalet-map .cm-map-side{display:block;grid-column:2;grid-row:1;min-height:0;overflow:hidden}
 #fd-chalet-map .cm-viewport{height:100%;margin:0;min-height:0;background:transparent}
@@ -106,7 +91,7 @@
 #fd-chalet-map .cm-panel{grid-column:1;grid-row:1;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:transparent;direction:rtl}
 #fd-chalet-map .cm-details{flex:1;align-self:stretch;min-height:0;max-height:none;width:100%;margin:0;padding:20px;overflow:auto;border:0;border-radius:0;background:transparent}
 #fd-chalet-map .cm-detail-heading h3{font-size:18px;font-weight:700;line-height:1.4}
-#fd-chalet-map .cm-detail-heading p,#fd-chalet-map .cm-note{font-size:15px;line-height:1.6}
+#fd-chalet-map .cm-detail-heading p{font-size:15px;line-height:1.6}
 #fd-chalet-map .cm-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 #fd-chalet-map .cm-card{min-height:76px}
 #fd-chalet-map .cm-card strong{font-size:14px;line-height:1.5}
@@ -123,16 +108,13 @@
  #fd-chalet-map .cm-panel{flex:0 0 min(45dvh,300px);height:min(45dvh,300px);border-top:1px solid #234655}
  #fd-chalet-map .cm-details{padding:12px 14px;overscroll-behavior:contain}
  #fd-chalet-map .cm-detail-heading{margin-bottom:8px}
- #fd-chalet-map .cm-detail-heading p,#fd-chalet-map .cm-note{font-size:14px}
+ #fd-chalet-map .cm-detail-heading p{font-size:14px}
  #fd-chalet-map .cm-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  #fd-chalet-map .cm-card{min-height:65px}
  #fd-chalet-map .cm-card strong{font-size:13px}
  #fd-chalet-map .cm-card strong[dir=ltr]{font-size:14px}
  #fd-chalet-map .cm-marker{min-height:30px;padding:3px 4px;font-size:10.5px}
  #fd-chalet-map .cm-occupancy{padding:7px 14px max(10px,env(safe-area-inset-bottom))}
-}
-@media(hover:hover) and (pointer:fine){
- #fd-chalet-map .cm-close:hover{background:#133343}
 }
 #fd-chalet-map{padding:8px 18px 12px;height:100dvh}
 #fd-chalet-map::after{display:none}
@@ -142,7 +124,6 @@
 #fd-chalet-map .cm-panel{display:contents}
 #fd-chalet-map .cm-details{grid-column:1;grid-row:1;align-self:start;max-height:100%;padding:16px;border:1px solid #315967;border-radius:16px;background:#062131;direction:rtl}
 #fd-chalet-map .cm-occupancy{grid-column:1;grid-row:2;align-self:end;justify-self:stretch;padding:0 0 8px;text-align:center}
-#fd-chalet-map .cm-swipe-hint{display:none}
 #fd-chalet-map .cm-marker{border-radius:24px;min-height:42px;border-color:#2bbed1;background:#042130;color:#ecf8fb;font-size:13px;font-weight:500}
 #fd-chalet-map .cm-marker[aria-pressed=true]{background:#08637b;border-color:#55eaff;box-shadow:0 0 0 2px #20cfe629,0 0 18px #16c4dd26}
 #fd-chalet-map .cm-leaders path{stroke:#c6e3e5;opacity:.55}
@@ -167,9 +148,6 @@
  #fd-chalet-map .cm-cards.is-scrollable::-webkit-scrollbar{display:none}
  #fd-chalet-map .cm-cards.is-scrollable .cm-card{flex:0 0 108px;min-width:108px;scroll-snap-align:start}
  #fd-chalet-map .cm-cards:focus-visible{outline:2px solid #7ecfea;outline-offset:2px}
- #fd-chalet-map .cm-swipe-hint:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0;color:#8fcbd6;font-size:11px;line-height:1.2}
- #fd-chalet-map .cm-swipe-hint span{font:700 15px/1 var(--font-body);color:#5fe3f3}
- #fd-chalet-map .cm-note{font-size:11px;line-height:1.45;margin:6px 2px 0}
  #fd-chalet-map .cm-occupancy{grid-column:1;grid-row:3;padding:0;font-size:13px}
  #fd-chalet-map .cm-marker{min-height:30px;padding:3px 4px;font-size:10.5px}
 }

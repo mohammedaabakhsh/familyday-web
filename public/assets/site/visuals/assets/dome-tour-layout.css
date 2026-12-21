@@ -1,10 +1,6 @@
 /* Match the approved Bohemian presentation while retaining Dome's three-button rows.
    Loaded only by the standalone Dome tour; dome-tour.css is shared by other tours. */
-#ov #dome-tour .dt-heading-copy{min-width:0}
 #ov #dome-tour .dt-image-space{display:contents}
-@media(min-width:600px){
- #ov #dome-tour .dt-swipe-hint{display:none}
-}
 @media(max-width:599px){
  body{min-height:100svh;min-height:100dvh}
  .tour-page{padding:0 8px}
@@ -19,8 +15,6 @@
    margin:0;
    padding:8px 0 max(12px,env(safe-area-inset-bottom));
  }
- #ov #dome-tour .dt-heading{margin:0 8px;min-height:44px}
- #ov #dome-tour .dt-title{font-size:21px;margin:0}
  #ov #dome-tour .dt-stage{
    display:grid;
    grid-template-rows:auto minmax(0,1fr) auto;
@@ -56,14 +50,12 @@
  #ov #dome-tour .dt-card svg{width:18px;height:18px}
  #ov #dome-tour .dt-card strong{font-size:11px;line-height:1.35}
  #ov #dome-tour .dt-card span{font-size:10px}
- #ov #dome-tour .dt-note{font-size:11px;line-height:1.45;margin:6px 2px 0}
  #ov #dome-tour .dt-occupancy{margin:0;padding:0;font-size:13px;align-self:end}
 }
 
 /* Match the approved Bohemian bottom specification cards, without changing the map. */
 @media(max-width:599px){
  #ov #dome-tour .dt-details:not(.is-empty){width:max-content;max-width:calc(100% - 20px);justify-self:center;box-sizing:border-box;margin-inline:auto;padding:8px 10px}
- #ov #dome-tour .dt-details.is-empty{visibility:hidden}
  #ov #dome-tour .dt-cards:not(.is-scrollable){display:flex;justify-content:center;align-items:stretch;gap:7px;width:max-content;max-width:100%}
  #ov #dome-tour .dt-cards:not(.is-scrollable) .dt-card{flex:0 0 clamp(98px,calc((100vw - 76px)/3),200px);width:clamp(98px,calc((100vw - 76px)/3),200px);min-width:0;box-sizing:border-box}
  #ov #dome-tour .dt-cards.is-scrollable{display:flex;grid-template-columns:none;overflow-x:auto;direction:rtl;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px 1px 4px}
