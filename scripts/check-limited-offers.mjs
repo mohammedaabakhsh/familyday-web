@@ -77,6 +77,10 @@ try {
   const { isDateKey, jeddahDateKey } = await vite.ssrLoadModule("/app/booking/booking-dates.ts");
   assert.equal(jeddahDateKey(new Date("2026-12-31T20:59:59.999Z")), "2026-12-31");
   assert.equal(jeddahDateKey(new Date("2026-12-31T21:00:00.000Z")), "2027-01-01");
+  const { REGULAR_OFFERS } = await vite.ssrLoadModule("/app/offers/offer-details.ts");
+  const { offerShare } = await vite.ssrLoadModule("/app/offers/offer-share.ts");
+  const { reviewShareText } = await vite.ssrLoadModule("/app/booking/review-share.ts");
+  const { routeHash, readRoute } = await vite.ssrLoadModule("/app/booking/booking-navigation.ts");
   const ids = new Set();
   for (const campaign of LIMITED_OFFERS) {
     assert.ok(campaign.id.startsWith("limited-") && !ids.has(campaign.id), campaign.id);
@@ -106,6 +110,21 @@ try {
   assert.equal(activeOffers(now).length, 15);
   assert.equal(activeOffers(new Date("2027-01-11T23:59:59.999+03:00")).length, 15);
   assert.equal(activeOffers(new Date("2027-01-12T00:00:00+03:00")).length, 0);
+  // Detail links must be unambiguous across venues, including offers with identical titles.
+  const published = { offers: activeOffers(now), hasDates: () => true, isSoldOut: () => false };
+  const allOffers = [...REGULAR_OFFERS, ...published.offers];
+  assert.equal(new Set(allOffers.map((item) => item.id)).size, allOffers.length);
+  for (const item of allOffers) {
+    const route = readRoute(routeHash("offers", item.id));
+    assert.equal(route.id, item.id);
+    const message = offerShare(route.id, published);
+    assert.ok(message.text.includes(item.title));
+    if ("unitIds" in item) {
+      for (const gift of item.gifts) assert.ok(message.text.includes(gift.title));
+      assert.equal(offerShare(item.id, { ...published, isSoldOut: () => true }), null);
+      assert.equal(offerShare(item.id, { ...published, hasDates: () => false }), null);
+    } else assert.ok(message.text.includes(item.discount + "٪"));
+  }
   const price = (id, to = "2026-12-22", changes = {}) =>
     getResortPrice(
       "2026-12-21",
@@ -142,6 +161,18 @@ try {
     const catalog = offerCatalog([slide, hospitality], offer, quote.granted);
     return { amount: quote.extrasAmount, benefits: serviceBenefits(catalog, quote, quantities) };
   };
+  const reviewSlide = (ids, clock = now) =>
+    reviewShareText({
+      selectedKey: "21",
+      from: "2026-12-21",
+      to: "2026-12-22",
+      extras: { ids, quantities: {} },
+      priceContext: { cabinId: "21", offerId: slideOffer.id, now: clock },
+    });
+  assert.ok(!reviewSlide([]).includes(slide.title));
+  assert.ok(reviewSlide([slide.id]).includes(slide.title));
+  assert.match(reviewSlide([slide.id]), /150.*450/);
+  assert.equal(reviewSlide([slide.id], new Date("2027-01-12T00:00:00+03:00")), null);
   const skipped = serviceQuote(slideOffer, []);
   assert.equal(skipped.amount, 0);
   assert.equal(skipped.benefits[0].selected, false);

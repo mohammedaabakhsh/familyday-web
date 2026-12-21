@@ -138,7 +138,21 @@
   }
 }
 
-/* Homepage discovery */
+/* Balanced, descriptive branch strip on the discovery homepage. */
+
+.home-branches-heading {
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: center;
+  margin: 0 0 4px;
+}
+.home-destination-intro {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 auto;
+}
 .home-destination-intro .destination-intro-item {
   display: flex;
   min-width: 0;
@@ -156,6 +170,50 @@
 .home-destination-intro .branch-intro-pending {
   opacity: 0.8;
 }
+.home-destination-intro .destination-intro-item > svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.home-destination-intro .destination-intro-item span {
+  display: grid;
+  gap: 4px;
+  line-height: 1.25;
+  justify-items: center;
+}
+.home-destination-intro .destination-intro-item small {
+  font-size: clamp(0.62rem, 2.7vw, 0.75rem);
+  color: #d7e8ec;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.destination-intro-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: inherit;
+}
+.destination-intro-name svg {
+  color: #6bdfdf;
+  flex-shrink: 0;
+}
+.home-destination-intro button:active {
+  background: rgba(25, 167, 183, 0.22);
+}
+@media (min-width: 700px) {
+  .home-branches-heading {
+    font-size: 0.88rem;
+  }
+  .home-destination-intro .destination-intro-item {
+    min-height: 80px;
+    font-size: 0.95rem;
+  }
+  .home-destination-intro .destination-intro-item small {
+    font-size: 0.75rem;
+  }
+}
+
+/* Homepage discovery */
 .home-search-card .home-browse-all {
   display: flex;
   align-items: center;
@@ -366,28 +424,6 @@
   color: #fff;
   border-style: solid;
 }
-@media (min-width: 1024px) {
-  .home-offers-list {
-    --offer-gap: 16px;
-    grid-auto-columns: calc((100% - 2 * var(--offer-gap)) / 3);
-  }
-  .home-experience-list {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-columns: auto;
-    overflow: visible;
-    scroll-snap-type: none;
-  }
-  .home-experience-card {
-    grid-column: span 2;
-    aspect-ratio: 2;
-  }
-  .home-experience-card:nth-child(4):nth-last-child(2),
-  .home-experience-card:nth-child(5):last-child {
-    grid-column: span 3;
-    aspect-ratio: 3.05;
-  }
-}
 .home-loyalty-card:focus-visible {
   outline: 2px solid var(--brand-text);
   outline-offset: 2px;
@@ -395,64 +431,6 @@
 @media (min-width: 700px) and (max-width: 1023px) {
   .home-offer-tile {
     min-height: 170px;
-  }
-}
-
-/* Balanced, descriptive branch strip on the discovery homepage. */
-
-.home-branches-heading {
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 500;
-  text-align: center;
-  margin: 0 0 4px;
-}
-.home-destination-intro {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0 auto;
-}
-.home-destination-intro .destination-intro-item > svg {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-}
-.home-destination-intro .destination-intro-item span {
-  display: grid;
-  gap: 4px;
-  line-height: 1.25;
-  justify-items: center;
-}
-.home-destination-intro .destination-intro-item small {
-  font-size: clamp(0.62rem, 2.7vw, 0.75rem);
-  color: #d7e8ec;
-  font-weight: 400;
-  white-space: nowrap;
-}
-.destination-intro-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-weight: inherit;
-}
-.destination-intro-name svg {
-  color: #6bdfdf;
-  flex-shrink: 0;
-}
-.home-destination-intro button:active {
-  background: rgba(25, 167, 183, 0.22);
-}
-@media (min-width: 700px) {
-  .home-branches-heading {
-    font-size: 0.88rem;
-  }
-  .home-destination-intro .destination-intro-item {
-    min-height: 80px;
-    font-size: 0.95rem;
-  }
-  .home-destination-intro .destination-intro-item small {
-    font-size: 0.75rem;
   }
 }
 
@@ -572,9 +550,27 @@
     min-height: 58px;
     padding-block: 7px;
   }
+  .home-offers-list {
+    --offer-gap: 16px;
+    grid-auto-columns: calc((100% - 2 * var(--offer-gap)) / 3);
+  }
   .home-experience-list {
     gap: 16px;
     padding-inline: 0;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .home-experience-card {
+    grid-column: span 2;
+    aspect-ratio: 2;
+  }
+  .home-experience-card:nth-child(4):nth-last-child(2),
+  .home-experience-card:nth-child(5):last-child {
+    grid-column: span 3;
+    aspect-ratio: 3.05;
   }
   .home-offer-tile {
     min-height: 132px;

@@ -473,6 +473,11 @@
   background: white;
 }
 @media (min-width: 1024px) {
+  .view-account,
+  .view-bookings {
+    max-width: 920px;
+    margin-inline: auto;
+  }
   .view-account {
     background: #fff;
   }

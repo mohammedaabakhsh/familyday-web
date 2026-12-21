@@ -367,8 +367,7 @@
 .cabin-neighbors {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: 0 0 14px;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
   gap: 6px;
 }
 .cabin-neighbors button {
@@ -488,12 +487,14 @@
     max-width: 980px;
     margin-inline: auto;
   }
+  .stay-equipment li {
+    font-size: 0.94rem;
+  }
   .cabin-neighbors button {
     min-height: 50px;
     font-size: 0.94rem;
   }
-  .cabin-neighbors small,
-  .booking-price-action > small {
+  .cabin-neighbors small {
     font-size: 0.82rem;
   }
 }

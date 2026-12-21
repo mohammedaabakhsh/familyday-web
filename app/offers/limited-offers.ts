@@ -3,7 +3,7 @@ import { BOOKING_ADDONS } from "../services/booking-addons";
 import { dateKey, parseDate, stayNights } from "../booking/booking-dates";
 import { dateLabel, formatAddonPrice, formatNumber } from "../format";
 import { LIMITED_OFFERS } from "./limited-offer-catalog";
-import type { LimitedOffer } from "./limited-offer-types";
+import type { AccommodationDeal, LimitedOffer, OfferGift } from "./limited-offer-types";
 import { selectionName } from "../stays/stays";
 
 export { LIMITED_OFFERS };
@@ -117,6 +117,33 @@ export function offerBenefit(offer: LimitedOffer) {
   return deal?.type === "amount" ? "من إجمالي الإقامة" : "على سعر الإقامة";
 }
 
+// A fixed discount on the public offer is a maximum. Once dates are selected,
+// show what the quote actually deducts (which cannot exceed the stay amount).
+export function stayBenefit(deal: AccommodationDeal, savings?: number) {
+  switch (deal.type) {
+    case "nightly":
+      return { title: "سعر الليلة", value: formatAddonPrice(deal.amount) };
+    case "amount":
+      return { title: "خصم على إجمالي الإقامة", value: formatAddonPrice(savings ?? deal.amount) };
+    case "percent":
+      return { title: "خصم على الإقامة", value: formatNumber(deal.percent) + "٪" };
+    case "second-night":
+      return {
+        title: "الليلة الثانية",
+        value: deal.percent === 100 ? "مجانًا" : "خصم " + formatNumber(deal.percent) + "٪",
+      };
+  }
+}
+
+export function giftLabel(gift: OfferGift) {
+  return gift.title + (gift.quantity && gift.quantity > 1 ? " × " + formatNumber(gift.quantity) : "");
+}
+
+export function offerDays(days: number[]) {
+  const weekdays = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  return "أيام العرض " + days.map((i) => weekdays[i]).join("، ");
+}
+
 export function offerTerms(offer: LimitedOffer) {
   const terms = [...(offer.terms ?? [])];
   if (offer.deal?.type === "nightly") terms.push("السعر المعروض لليلة الواحدة.");
@@ -139,13 +166,7 @@ export function offerTerms(offer: LimitedOffer) {
           ? "تُضاف الهدية مرة واحدة لكل حجز."
           : "تُضاف الهدايا المشمولة مرة واحدة لكل حجز.",
     );
-  if (offer.days)
-    terms.push(
-      "أيام العرض " +
-        offer.days
-          .map((i) => ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][i])
-          .join("، "),
-    );
+  if (offer.days) terms.push(offerDays(offer.days));
   return [
     ...terms,
     "يجب أن تقع جميع ليالي الإقامة ضمن فترة العرض.",

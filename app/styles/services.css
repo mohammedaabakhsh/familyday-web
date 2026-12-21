@@ -393,54 +393,6 @@
 .service-item .extra-details ul {
   list-style: disc;
 }
-.package-note {
-  margin-block-start: 8px;
-}
-.package-photos {
-  margin: 2px 0 10px;
-  max-width: 36rem;
-}
-.package-photos img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  border-radius: 12px;
-  background: transparent;
-}
-@media (min-width: 1024px) {
-  .view-services,
-  .view-addons {
-    --service-photo-height: clamp(240px, 42svh, 390px);
-  }
-  .package-photos {
-    margin-inline: auto;
-  }
-  .package-photos img,
-  .seating-photo img {
-    width: auto;
-    max-width: 100%;
-    max-height: var(--service-photo-height);
-    margin-inline: auto;
-  }
-}
-.package-photos figcaption {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding-top: 4px;
-  color: var(--primary);
-}
-.package-photos button {
-  display: grid;
-  place-items: center;
-  min-width: 42px;
-  min-height: 42px;
-}
-.package-photos button:disabled {
-  opacity: 0.3;
-}
 @media (min-width: 700px) {
   .service-item .extra-details ul {
     columns: 2;
@@ -465,4 +417,53 @@
 }
 .extra-details[open] > summary > svg {
   transform: rotate(-90deg);
+}
+
+.package-note {
+  margin-block-start: 8px;
+}
+.package-photos {
+  margin: 2px 0 10px;
+  max-width: 36rem;
+}
+.package-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  background: transparent;
+}
+.package-photos figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 4px;
+  color: var(--primary);
+}
+.package-photos button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 42px;
+}
+.package-photos button:disabled {
+  opacity: 0.3;
+}
+@media (min-width: 1024px) {
+  .view-services,
+  .view-addons {
+    --service-photo-height: clamp(240px, 42svh, 390px);
+  }
+  .package-photos {
+    margin-inline: auto;
+  }
+  .package-photos img,
+  .seating-photo img {
+    width: auto;
+    max-width: 100%;
+    max-height: var(--service-photo-height);
+    margin-inline: auto;
+  }
 }

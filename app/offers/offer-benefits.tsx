@@ -1,7 +1,8 @@
 import { Gift } from "lucide-react";
-import { formatAddonPrice, formatNumber } from "../format";
-import type { AccommodationDeal, LimitedOffer, OfferGift } from "./limited-offer-types";
+import { formatAddonPrice } from "../format";
+import type { LimitedOffer, OfferGift } from "./limited-offer-types";
 import type { serviceBenefits } from "./offer-gifts";
+import { giftLabel, stayBenefit } from "./limited-offers";
 import { selectionName } from "../stays/stays";
 
 type Props = {
@@ -12,22 +13,6 @@ type Props = {
   choice?: { selectedId: string; onSelect: (giftId: string) => void };
   reviewing: boolean;
 };
-
-function stayBenefit(deal: AccommodationDeal, savings: number) {
-  switch (deal.type) {
-    case "nightly":
-      return { title: "سعر الليلة", value: formatAddonPrice(deal.amount) };
-    case "amount":
-      return { title: "خصم على إجمالي الإقامة", value: formatAddonPrice(savings) };
-    case "percent":
-      return { title: "خصم على الإقامة", value: formatNumber(deal.percent) + "٪" };
-    case "second-night":
-      return {
-        title: "الليلة الثانية",
-        value: deal.percent === 100 ? "مجانًا" : "خصم " + formatNumber(deal.percent) + "٪",
-      };
-  }
-}
 
 function panelHeading(otherBenefits: number, giftCount: number, choosing: boolean) {
   if (otherBenefits > 0) return otherBenefits + giftCount > 1 ? "مميزات العرض" : "ميزة العرض";
@@ -86,10 +71,7 @@ export function OfferBenefits({ offer, savings, services, gifts, choice, reviewi
           <>
             {gift.image && <img src={gift.image} alt="" loading="lazy" />}
             <span>
-              <strong>
-                {gift.title}
-                {gift.quantity && gift.quantity > 1 ? " × " + formatNumber(gift.quantity) : ""}
-              </strong>
+              <strong>{giftLabel(gift)}</strong>
               {gift.description && <small>{gift.description}</small>}
             </span>
             <b>مجانًا</b>

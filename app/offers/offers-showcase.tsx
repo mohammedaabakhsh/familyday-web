@@ -3,13 +3,11 @@
 import { useState } from "react";
 import { getProperty } from "../stays/property-catalog";
 import { selectionName } from "../stays/stays";
-import { formatNumber } from "../format";
-import { limitedPeriod, offerTerms } from "./limited-offers";
+import { giftLabel, limitedPeriod, offerTerms } from "./limited-offers";
 import type { LimitedOffer } from "./limited-offer-types";
 import { useOfferAvailability } from "./offer-availability";
 import { OfferBanner, OfferCard, LimitedOfferRail, useOfferStatus } from "./offer-cards";
-import { standardOfferTerms, RESORT_OFFERS } from "./resort-offers";
-import { OTHER_OFFERS } from "../booking/stay-pricing";
+import { findOffer, REGULAR_OFFERS } from "./offer-details";
 
 const venues = ["resort", "stay", "chalet"] as const;
 type Venue = (typeof venues)[number];
@@ -19,17 +17,6 @@ type Props = {
   onChoose: (venue: Venue) => void;
   onChooseLimited: (id: string, unitId: string) => void;
 };
-
-const offers = [
-  ...RESORT_OFFERS.map((offer) => ({
-    ...offer,
-    venue: "resort" as const,
-  })),
-  ...OTHER_OFFERS.map((offer) => ({
-    ...offer,
-    terms: standardOfferTerms(offer.daysLabel),
-  })),
-];
 
 function OfferTerms({ terms }: { terms: string[] }) {
   return (
@@ -68,10 +55,7 @@ function LimitedOfferDetails({
           {offer.chooseOne && <li>اختر هدية واحدة في خطوة «الإضافات».</li>}
           {offer.gifts.map((gift) => (
             <li key={gift.id}>
-              <strong>
-                {gift.title}
-                {gift.quantity && gift.quantity > 1 ? " × " + formatNumber(gift.quantity) : ""}
-              </strong>
+              <strong>{giftLabel(gift)}</strong>
               {!offer.chooseOne && " مجانًا"}
               {gift.description && " · " + gift.description}
               {gift.image && <img className="offer-gift-photo" src={gift.image} loading="lazy" alt="" />}
@@ -112,10 +96,10 @@ function LimitedOfferDetails({
 
 export default function OffersShowcase({ selectedId, onDetails, onChoose, onChooseLimited }: Props) {
   const { offers: campaigns } = useOfferAvailability();
-  const limited = campaigns.find((offer) => offer.id === selectedId);
-  const selected = offers.find((offer) => offer.id === selectedId);
-  const [venue, setVenue] = useState<Venue>(limited?.venue ?? selected?.venue ?? "resort");
-  if (limited) return <LimitedOfferDetails key={limited.id} offer={limited} onChoose={onChooseLimited} />;
+  const selected = findOffer(selectedId, campaigns);
+  const [venue, setVenue] = useState<Venue>(selected?.venue ?? "resort");
+  if (selected && "unitIds" in selected)
+    return <LimitedOfferDetails key={selected.id} offer={selected} onChoose={onChooseLimited} />;
   if (selected)
     return (
       <article className="offer-showcase-detail">
@@ -140,9 +124,14 @@ export default function OffersShowcase({ selectedId, onDetails, onChoose, onChoo
       </article>
     );
   const specials = campaigns.filter((offer) => offer.venue === venue);
-  const visible = offers.filter((offer) => offer.venue === venue);
+  const visible = REGULAR_OFFERS.filter((offer) => offer.venue === venue);
   return (
     <>
+      {selectedId && (
+        <p className="page-intro" role="status">
+          هذا العرض غير متاح حاليًا. يمكنك تصفّح العروض الأخرى.
+        </p>
+      )}
       <div className="offer-places" role="group" aria-label="اختر وجهة العروض">
         {venues.map((id) => {
           const place = getProperty(id)!;

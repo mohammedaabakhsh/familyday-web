@@ -1,15 +1,5 @@
-import { useState, useEffect } from "react";
-import {
-  ChevronRight,
-  CircleHelp,
-  Share2,
-  Check,
-  UserRound,
-  Home,
-  Tag,
-  ConciergeBell,
-  MapPin,
-} from "lucide-react";
+import type { ReactNode } from "react";
+import { ChevronRight, CircleHelp, UserRound, Home, Tag, ConciergeBell, MapPin } from "lucide-react";
 import type { Route, Screen } from "./booking/booking-navigation";
 import { isBookingStep, isBookingInProgress } from "./booking/booking-navigation";
 import { HomeHeader } from "./home";
@@ -24,6 +14,7 @@ const NAV = [
 type Props = {
   route: Route;
   title: string;
+  shareAction: ReactNode;
   property: string;
   nestedPage: boolean;
   serviceSection: string | null;
@@ -34,6 +25,7 @@ type Props = {
 export function SiteHeader({
   route,
   title,
+  shareAction,
   property,
   nestedPage,
   serviceSection,
@@ -42,29 +34,6 @@ export function SiteHeader({
   onNotice,
 }: Props) {
   const isSearchHome = route.screen === "home";
-  const [shareFeedback, setShareFeedback] = useState(false);
-  useEffect(() => {
-    if (!shareFeedback) return;
-    const timer = window.setTimeout(() => setShareFeedback(false), 2500);
-    return () => window.clearTimeout(timer);
-  }, [shareFeedback]);
-  async function shareCabin() {
-    const url = window.location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url });
-        return;
-      } catch (e) {
-        if (e instanceof DOMException && e.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setShareFeedback(true);
-    } catch {
-      window.prompt("رابط الإقامة", url);
-    }
-  }
   const desktopNav = (
     <SiteNav route={route} property={property} navigate={navigate} className="desktop-nav" />
   );
@@ -98,15 +67,7 @@ export function SiteHeader({
                 <CircleHelp size={23} />
               </button>
             )}
-            {route.screen === "cabin" && (
-              <button
-                className="icon-button"
-                aria-label={shareFeedback ? "تم نسخ الرابط" : "مشاركة الإقامة"}
-                onClick={shareCabin}
-              >
-                {shareFeedback ? <Check size={21} /> : <Share2 size={21} />}
-              </button>
-            )}
+            {shareAction}
           </div>
         </>
       )}

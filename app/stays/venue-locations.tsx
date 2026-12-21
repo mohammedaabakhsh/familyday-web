@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, Copy, MapPin, Share2 } from "lucide-react";
+import { shareOrCopy } from "../share";
 import { PROPERTIES, type Property } from "./property-catalog";
 export const REVIEW_LINKS: Partial<Record<string, string>> = {
   resort: "https://search.google.com/local/writereview?placeid=ChIJkfXGX69nwRURYJSW6ifyHqY",
@@ -26,27 +27,12 @@ function LocationRow({ place }: { place: Property }) {
   const [feedback, setFeedback] = useState<"copied" | "link" | null>(null);
   async function share() {
     setFeedback(null);
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: place.name,
-          text: place.name + " · " + place.location,
-          url: place.mapUrl,
-        });
-        return;
-      } catch (error) {
-        // Closing the native share sheet is not consent to overwrite the clipboard.
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        setFeedback("link");
-        return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(place.mapUrl);
-      setFeedback("copied");
-    } catch {
-      setFeedback("link");
-    }
+    const result = await shareOrCopy(
+      { title: place.name, text: place.name + " · " + place.location, url: place.mapUrl },
+      place.mapUrl,
+    );
+    if (result === "copied") setFeedback("copied");
+    if (result === "manual") setFeedback("link");
   }
   return (
     <li className="branch-location-row">

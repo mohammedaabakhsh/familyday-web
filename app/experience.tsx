@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } fr
 
 import { AccountMenu, AccountInfo } from "./account/account-pages";
 import { HomeContent, HomeContact } from "./home";
+import { PageShare } from "./page-share";
 import { SiteHeader, SiteNav } from "./site-header";
 import { OfferAvailabilityProvider } from "./offers/offer-availability";
 import { useBooking } from "./booking/use-booking";
@@ -113,12 +114,20 @@ function BookingExperience() {
   const venue = resultPlace && !resultPlace.disabled ? resultPlace.id : "all";
   const cardProps = { from, to, availability, favorites, toggleFavorite, openSelection };
   const menu = { route, property, navigate };
+  const checkout = { selectedKey, from, to, priceContext, extras };
+  const checkoutReady = ready && canSkipDate;
+  let shareAction = null;
+  if (route.screen === "cabin") shareAction = <PageShare kind="cabin" id={selectedKey} />;
+  if (route.screen === "offers" && route.id)
+    shareAction = <PageShare kind="offer" id={route.id} key={route.id} />;
+  if (route.screen === "review" && checkoutReady) shareAction = <PageShare kind="review" input={checkout} />;
   return (
     <div className={"app-shell" + (bookingInProgress ? " booking-in-progress" : "")} dir="rtl">
       <SiteHeader
         key={route.screen === "cabin" ? selectedKey : route.screen}
         {...menu}
         title={title}
+        shareAction={shareAction}
         nestedPage={nestedPage}
         serviceSection={serviceSection}
         back={back}
@@ -206,15 +215,11 @@ function BookingExperience() {
               </>
             )}
 
-            {(route.screen === "addons" || route.screen === "review") && ready && canSkipDate && (
+            {(route.screen === "addons" || route.screen === "review") && checkoutReady && (
               <BookingCheckout
                 screen={route.screen}
-                selectedKey={selectedKey}
-                extras={extras}
+                {...checkout}
                 setExtras={setExtras}
-                from={from}
-                to={to}
-                priceContext={priceContext}
                 onGiftChange={setGiftId}
                 stayPolicy={stayPolicy}
                 onChangeStay={editStay}

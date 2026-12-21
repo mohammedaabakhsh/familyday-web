@@ -311,9 +311,7 @@
   }
 }
 @media (min-width: 1024px) {
-  .view-offers,
-  .view-account,
-  .view-bookings {
+  .view-offers {
     max-width: 920px;
     margin-inline: auto;
   }

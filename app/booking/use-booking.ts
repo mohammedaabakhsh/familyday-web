@@ -33,6 +33,8 @@ export function useBooking() {
   const [property, setProperty] = useState("resort");
   const [nestedPage, setNestedPage] = useState(false);
   const editingCabin = useRef(false);
+  // A shared stay can open in a browser that already has a different booking in progress.
+  const preserveOtherDraft = useRef(false);
   const [selectedKey, setSelectedKey] = useState("1");
   const selectedKeyRef = useRef("1");
 
@@ -260,10 +262,11 @@ export function useBooking() {
         const draft = readBookingDraft(localStorage.getItem(storageKeys.draft), jeddahDateKey());
         if (draft) {
           const { screen, id } = readRoute(location.hash);
-          const differentCabin = isBookingStep(screen) && id && id !== draft.selectedKey;
-          setFrom(draft.from);
-          setTo(draft.to);
-          if (!differentCabin && validSelection(draft.selectedKey)) {
+          if (isBookingStep(screen) && id && id !== draft.selectedKey) {
+            preserveOtherDraft.current = true;
+          } else {
+            setFrom(draft.from);
+            setTo(draft.to);
             selectedKeyRef.current = draft.selectedKey;
             setSelectedKey(draft.selectedKey);
             setExtras({ ids: draft.addons, quantities: draft.addonQuantities });
@@ -318,9 +321,11 @@ export function useBooking() {
     if (!ready) return;
     try {
       if (!from && !to && !addons.length && !planId) {
-        localStorage.removeItem(storageKeys.draft);
+        if (!preserveOtherDraft.current) localStorage.removeItem(storageKeys.draft);
         return;
       }
+      // Saving a new selection replaces the previous draft. Browsing alone never does.
+      preserveOtherDraft.current = false;
       localStorage.setItem(
         storageKeys.draft,
         JSON.stringify({
@@ -446,11 +451,6 @@ export function useBooking() {
   function cancelBooking() {
     clearSearchDates();
     setGallery(0);
-    try {
-      localStorage.removeItem(storageKeys.draft);
-    } catch {
-      /* Optional */
-    }
     navigate("home", selectedPlace.id, { replace: true });
   }
   function chooseLimited(id: string, unitId: string) {

@@ -3,28 +3,20 @@ import type { Dispatch, SetStateAction } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { LoginMethods } from "../account/account-access";
 import type { DateField } from "./booking-navigation";
-import { driverRoom, getAllowedAddons } from "../services/booking-addons";
-import { addonLinePrice, addonQuantity, changeAddon, type AddonSelection } from "../services/addon-selection";
+import { changeAddon, type AddonSelection } from "../services/addon-selection";
 import { OfferBenefits } from "../offers/offer-benefits";
 import { chooseOfferGift, offerCatalog, serviceBenefits } from "../offers/offer-gifts";
-import { getProperty } from "../stays/property-catalog";
-import { selectedStay, selectionName } from "../stays/stays";
 import { capacity } from "../stays/stay-summary";
-import { dateLabel as label, formatNumber as n } from "../format";
+import { dateLabel as label } from "../format";
 import { ServicePrice } from "../services/addon-item";
 import { VenueMapLink } from "../stays/venue-locations";
 import BookingExtras from "../services/booking-extras";
-import { getResortPrice, type ResortPriceContext } from "./resort-pricing";
+import { reviewModel, type ReviewInput } from "./review-model";
 import { BookingAmount, ResortPriceSummary } from "./resort-price";
 
-type Props = {
+type Props = ReviewInput & {
   screen: "addons" | "review";
-  selectedKey: string;
-  extras: AddonSelection;
   setExtras: Dispatch<SetStateAction<AddonSelection>>;
-  from: string;
-  to: string;
-  priceContext: ResortPriceContext;
   onGiftChange: (giftId: string) => void;
   stayPolicy: { question: string; answer: string }[];
   onChangeStay: () => void;
@@ -47,13 +39,9 @@ export function BookingCheckout({
   review,
   openDates,
 }: Props) {
-  const selected = selectedStay(selectedKey);
-  const selectedPlace = getProperty(selected.property)!;
-  const selectedName = selectionName(selectedKey);
-  const { ids: addons, quantities: addonQuantities } = extras;
-  const requested = getAllowedAddons(selectedPlace.id).filter((item) => addons.includes(item.id));
-  const resortTotalPrice = getResortPrice(from, to, requested, addonQuantities, priceContext);
-  if (!resortTotalPrice) return null;
+  const model = reviewModel({ selectedKey, from, to, priceContext, extras });
+  if (!model) return null;
+  const { selected, selectedPlace, selectedName, price: resortTotalPrice, allowed, lines } = model;
   const {
     selectedServices,
     granted,
@@ -63,7 +51,6 @@ export function BookingCheckout({
     extrasAmount: extrasSubtotal,
   } = resortTotalPrice;
   const offer = resortTotalPrice.offer?.limited;
-  const allowed = getAllowedAddons(selectedPlace.id, offer?.companionId ? "both" : selectedKey);
   const catalog = offerCatalog(allowed, offer, granted);
   const reviewPartial = resortTotalPrice.unpriced.length > 0;
   const choice =
@@ -125,7 +112,7 @@ export function BookingCheckout({
           gifts={choice ? offer.gifts : gifts}
           choice={choice}
           savings={resortTotalPrice.savings}
-          services={serviceBenefits(catalog, resortTotalPrice, addonQuantities)}
+          services={serviceBenefits(catalog, resortTotalPrice, extras.quantities)}
           reviewing={screen === "review"}
         />
       )}
@@ -199,41 +186,29 @@ export function BookingCheckout({
           </div>
           {selectedServices.length ? (
             <ul className="addon-list">
-              {selectedServices.map((item) => {
-                const quantity = addonQuantity(item, addonQuantities);
-                const price = addonLinePrice(item, addonQuantities, covered);
-                const isRequest = item.id === driverRoom.id;
-                return (
-                  <li key={item.id}>
-                    {isRequest ? (
-                      <Clock3 size={17} aria-hidden="true" />
-                    ) : (
-                      <Check size={17} aria-hidden="true" />
-                    )}
-                    <span>
-                      {isRequest ? `طلب ${item.title} (حسب التوفر)` : item.title}
-                      {quantity > 1 && " ×\u00a0" + n(quantity)}
+              {lines.map(({ item, isRequest, title, amount, included }) => (
+                <li key={item.id}>
+                  {isRequest ? (
+                    <Clock3 size={17} aria-hidden="true" />
+                  ) : (
+                    <Check size={17} aria-hidden="true" />
+                  )}
+                  <span>{title}</span>
+                  {amount !== undefined && (
+                    <span className="addon-review-price">
+                      {included ? "مشمول في الباقة" : <ServicePrice amount={amount} />}
                     </span>
-                    {price !== undefined && (
-                      <span className="addon-review-price">
-                        {price === 0 && item.price !== 0 ? (
-                          "مشمول في الباقة"
-                        ) : (
-                          <ServicePrice amount={price} />
-                        )}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      className="review-remove"
-                      aria-label={"حذف " + item.title}
-                      onClick={() => setExtras((previous) => changeAddon(previous, item, 0, granted))}
-                    >
-                      حذف
-                    </button>
-                  </li>
-                );
-              })}
+                  )}
+                  <button
+                    type="button"
+                    className="review-remove"
+                    aria-label={"حذف " + item.title}
+                    onClick={() => setExtras((previous) => changeAddon(previous, item, 0, granted))}
+                  >
+                    حذف
+                  </button>
+                </li>
+              ))}
             </ul>
           ) : (
             <p role="status">{gifts.length ? "لا توجد إضافات أخرى" : "دون إضافات"}</p>

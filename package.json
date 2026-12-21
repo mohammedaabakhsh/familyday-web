@@ -18,7 +18,7 @@
     "preview:pages": "vite preview --config vite.pages.config.ts --host 127.0.0.1",
     "format:check": "prettier --check \"app/**/*.{ts,tsx,css}\" scripts/check-*.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm check:services && pnpm build:pages",
-    "check:ui": "node scripts/check-ui.mjs && node scripts/check-limited-ui.mjs"
+    "check:ui": "node scripts/check-ui.mjs && node scripts/check-limited-ui.mjs && node scripts/check-sharing.mjs"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
