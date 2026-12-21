@@ -175,6 +175,7 @@ async function checkDesktopOffers(page, click) {
   await click("استعراض العروض");
   await page.locator(".pilot-offer-card").first().click();
   await page.locator(".pilot-offers-toggle small").waitFor();
+  await checkCalendarHelp(page, click);
 }
 
 async function checkStorageScope(page) {
@@ -732,6 +733,31 @@ async function checkBookingSteps(page) {
   assert.ok(fits, "Booking steps must fit on one line");
 }
 
+async function checkCalendarHelp(page, click) {
+  const calendar = page.locator(".cabin-date-step");
+  const snapshot = () =>
+    calendar.evaluate((root) => ({
+      fields: [...root.querySelectorAll(".cabin-date-fields button")].map((button) => [
+        button.innerText,
+        button.getAttribute("aria-pressed"),
+      ]),
+      month: root.querySelector("button[data-day]").dataset.day,
+      offer: root.querySelector(".pilot-offers-toggle").innerText,
+      price: root.querySelector(".calendar-price-footer").innerText,
+    }));
+  const before = await snapshot();
+  await click("المساعدة والتواصل");
+  await page.locator(".support-faq").waitFor();
+  assert.ok(await calendar.isHidden());
+  await click("الأسئلة الشائعة");
+  await page.locator(".account-faq-section").first().waitFor();
+  await click("رجوع");
+  await page.locator(".support-faq").waitFor();
+  await page.goBack();
+  await calendar.waitFor();
+  assert.deepEqual(await snapshot(), before);
+}
+
 async function checkUnit(unit) {
   await visit("cabin/" + unit.id, unit.id === 2 ? 320 : 390, async (page, click) => {
     const map = page.locator('a[href*="maps.app.goo.gl"]');
@@ -765,7 +791,10 @@ async function checkUnit(unit) {
     const dates = await days.evaluateAll((nodes) =>
       nodes.slice(0, 2).map((n) => n.getAttribute("aria-label")),
     );
-    for (const day of dates) await click(day);
+    for (const day of dates) {
+      await click(day);
+      if (unit.id === 21) await checkCalendarHelp(page, click);
+    }
     await click("التالي");
     assert.equal(await page.locator(".view-addons .selection-summary h2").innerText(), unit.name);
     const sections = await page.locator(".view-addons .extras-trigger strong").allTextContents();

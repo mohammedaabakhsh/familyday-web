@@ -1,5 +1,5 @@
 "use client";
-import { Component, lazy, type ReactNode, Suspense, useState } from "react";
+import { Activity, Component, lazy, type ReactNode, Suspense, useState } from "react";
 import { Bell, X, CalendarDays, Heart } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 
@@ -61,6 +61,7 @@ export default function Experience() {
 function BookingExperience() {
   const {
     route,
+    dateRoute,
     property,
     selectedKey,
     selected,
@@ -155,6 +156,31 @@ function BookingExperience() {
             onSelect={selectResortStep}
           />
         )}
+        {dateRoute && (
+          <Activity mode={route.screen === "dates" ? "visible" : "hidden"}>
+            <PageBoundary key={selectedKey}>
+              <Suspense fallback={<p role="status">جار التحميل…</p>}>
+                <ResortDates
+                  cabinId={selectedKey}
+                  cabinName={selectedName}
+                  from={from}
+                  to={to}
+                  offerId={priceContext.offerId}
+                  extensionHours={priceContext.extensionHours}
+                  initialField={dateRoute.field}
+                  confirmLabel={
+                    dateRoute.resume === "review"
+                      ? "حفظ الموعد والعودة للمراجعة"
+                      : dateRoute.resume === "cabin"
+                        ? "حفظ الموعد"
+                        : "التالي"
+                  }
+                  onConfirm={confirmCabinDates}
+                />
+              </Suspense>
+            </PageBoundary>
+          </Activity>
+        )}
         <PageBoundary key={route.screen}>
           <Suspense fallback={<p role="status">جار التحميل…</p>}>
             {route.screen === "home" && (
@@ -192,29 +218,6 @@ function BookingExperience() {
                 onNext={chooseStay}
               />
             )}
-            {route.screen === "dates" && (
-              <>
-                <ResortDates
-                  key={selectedKey}
-                  cabinId={selectedKey}
-                  cabinName={selectedName}
-                  from={from}
-                  to={to}
-                  offerId={priceContext.offerId}
-                  extensionHours={priceContext.extensionHours}
-                  initialField={route.field}
-                  confirmLabel={
-                    route.resume === "review"
-                      ? "حفظ الموعد والعودة للمراجعة"
-                      : route.resume === "cabin"
-                        ? "حفظ الموعد"
-                        : "التالي"
-                  }
-                  onConfirm={confirmCabinDates}
-                />
-              </>
-            )}
-
             {(route.screen === "addons" || route.screen === "review") && checkoutReady && (
               <BookingCheckout
                 screen={route.screen}

@@ -30,6 +30,7 @@ import reference from "../stays/guide-reference.json";
 
 export function useBooking() {
   const [route, setRoute] = useState<Route>({ screen: "home", id: "resort" });
+  const [dateRoute, setDateRoute] = useState<Route | null>(null);
   const [property, setProperty] = useState("resort");
   const [nestedPage, setNestedPage] = useState(false);
   const editingCabin = useRef(false);
@@ -143,6 +144,10 @@ export function useBooking() {
     if (screen !== "availability") editingCabin.current = false;
     const state = window.history.state;
     setNestedPage(!!state?.familyDayNested);
+
+    // A visit to help or its links pauses the current date editor. All other exits discard it.
+    const inHelp = (screen === "account-info" && (id === "help" || id === "faq")) || screen === "locations";
+    if (!inHelp) setDateRoute(screen === "dates" && id && validSelection(id) ? nextRoute : null);
 
     setDialog(null);
     setCalendar(null);
@@ -541,6 +546,7 @@ export function useBooking() {
   }
   return {
     route,
+    dateRoute,
     property,
     selectedKey,
     selected,
