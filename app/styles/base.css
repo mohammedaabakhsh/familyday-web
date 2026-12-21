@@ -148,6 +148,9 @@ small {
   grid-template-columns: 88px minmax(0, 1fr) 88px;
   gap: 4px;
 }
+.app-header:has(.header-actions:empty) {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
 .app-header:not(.home-header) h1 {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -230,6 +233,39 @@ small {
   text-decoration: underline;
   text-underline-offset: 4px;
   font-weight: 700;
+}
+.contact-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d9e6ea;
+  border-radius: 10px;
+  color: var(--primary);
+  background: #eef5f7;
+}
+.contact-whatsapp {
+  color: #176942;
+  background: #eaf7ef;
+  border-color: #cce9d7;
+}
+.contact-instagram {
+  color: #a22c64;
+  background: #fcf0f5;
+  border-color: #f1d6e4;
+}
+.contact-snapchat {
+  color: #6e5700;
+  background: #fff8d9;
+  border-color: #f1e3a3;
+}
+.contact-icon svg {
+  width: 20px;
+  height: 20px;
+}
+a.contact-icon:hover,
+a:hover > .contact-icon {
+  filter: brightness(0.96);
 }
 .section-heading {
   display: flex;

@@ -446,46 +446,6 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-.home-contact-link {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid currentColor;
-  border-radius: 10px;
-  color: var(--primary);
-  background: #eef5f7;
-}
-.home-contact-link[aria-label="واتساب"] {
-  color: #176942;
-  background: #eaf7ef;
-  border-color: #cce9d7;
-}
-.home-contact-link[aria-label="اتصال"] {
-  color: var(--primary);
-  border-color: #d9e6ea;
-}
-.home-contact-link[aria-label="إنستغرام"] {
-  color: #a22c64;
-  background: #fcf0f5;
-  border-color: #f1d6e4;
-}
-.home-contact-link[aria-label="سناب شات"] {
-  color: #6e5700;
-  background: #fff8d9;
-  border-color: #f1e3a3;
-}
-.home-contact-link svg {
-  width: 20px;
-  height: 20px;
-}
-.home-contact-link:hover {
-  filter: brightness(0.96);
-}
-.home-contact-link:focus-visible {
-  outline: 2px solid #133548;
-  outline-offset: 2px;
-}
 @media (min-width: 1024px) {
   .app-header.home-header {
     display: grid;

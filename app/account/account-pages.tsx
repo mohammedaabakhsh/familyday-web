@@ -17,6 +17,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { PhoneLinks, SocialLinks } from "../contact-links";
 import { LoginMethods, PersonalData } from "./account-access";
 import reference from "../stays/guide-reference.json";
 import { guestFaq } from "./guest-faq";
@@ -514,106 +515,55 @@ function SupportPage({
   return (
     <div className="support-page">
       <section className="support-intro">
+        <svg viewBox="0 0 108 76" aria-hidden="true">
+          <circle cx="54" cy="38" r="37" fill="#edf8f9" />
+          <path
+            d="M53 28h23a15 15 0 0 1 15 15v2a15 15 0 0 1-8 13.3l2.6 8.2a1.4 1.4 0 0 1-2 1.7L70 60H53a16 16 0 0 1 0-32Z"
+            fill="var(--primary)"
+          />
+          <path
+            d="M36 11h19a19 19 0 0 1 0 38H43L26 59a1.6 1.6 0 0 1-2.4-1.7L26 46A19 19 0 0 1 36 11Z"
+            fill="var(--brand-text)"
+            stroke="white"
+            strokeWidth="3"
+          />
+          <g fill="white">
+            <circle cx="34" cy="30" r="2.7" />
+            <circle cx="45" cy="30" r="2.7" />
+            <circle cx="56" cy="30" r="2.7" />
+          </g>
+          <path
+            d="M83 14l2-6m5 11 6-3M11 49l-5 3"
+            stroke="var(--brand-light)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </svg>
         <h2>كيف نقدر نساعدك؟</h2>
         <p>تصفّح الأسئلة الشائعة أو تواصل مع فريق يوم العائلة.</p>
-        <button className="support-faq" onClick={onFaq}>
-          الأسئلة الشائعة
-        </button>
       </section>
       <section className="support-contacts" aria-label="طرق التواصل">
-        <a href={"https://wa.me/" + phone.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer">
-          <svg
-            viewBox="0 0 24 24"
-            width="25"
-            height="25"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <path d="M20.8 11.8a8.8 8.8 0 0 1-13 7.8l-4.5 1.2 1.2-4.3a8.8 8.8 0 1 1 16.3-4.7Z" />
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M8 7.5c-.9.3-1 1.2-.7 2.2 1 3.1 3.4 5.6 6.5 6.5.9.3 2 .1 2.4-.8l.4-1.1-2.6-1.4-.9 1.1c-1.7-.8-2.6-1.7-3.4-3.4l1-1-1.4-2.5Z"
-            />
-          </svg>
-          <span>
-            <strong>واتساب</strong>
-            <small>تواصل معنا عبر واتساب</small>
+        <button className="support-faq" onClick={onFaq}>
+          <CircleHelp size={26} aria-hidden="true" />
+          الأسئلة الشائعة
+          <ChevronLeft size={20} aria-hidden="true" />
+        </button>
+        <PhoneLinks phone={phone} showDetails />
+        <button className="support-locations" onClick={onLocations}>
+          <span className="contact-icon">
+            <MapPin size={23} aria-hidden="true" />
           </span>
-          <ChevronLeft size={19} />
-        </a>
-        <a href={"tel:" + phone}>
-          <Phone size={25} />
-          <span>
-            <strong>اتصل بنا</strong>
-            <small>فريقنا هنا لمساعدتك</small>
-          </span>
-          <ChevronLeft size={19} />
-        </a>
-        <button onClick={onLocations}>
-          <MapPin size={25} />
           <span>
             <strong>مواقعنا</strong>
             <small>تعرف على مواقع جميع وجهات يوم العائلة</small>
           </span>
-          <ChevronLeft size={19} />
+          <ChevronLeft size={20} aria-hidden="true" />
         </button>
       </section>
       <section className="support-social">
         <h2>تابعنا</h2>
         <div>
-          <a
-            href="https://instagram.com/FAMILYDAYRESORT"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="إنستغرام"
-          >
-            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" aria-hidden="true">
-              <defs>
-                <linearGradient
-                  id="instagram-gradient"
-                  x1="0"
-                  y1="24"
-                  x2="24"
-                  y2="0"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop stopColor="#f9ce34" />
-                  <stop offset=".47" stopColor="#ee2a48" />
-                  <stop offset="1" stopColor="#6228d7" />
-                </linearGradient>
-              </defs>
-              <rect
-                x="3"
-                y="3"
-                width="18"
-                height="18"
-                rx="5"
-                stroke="url(#instagram-gradient)"
-                strokeWidth="2.6"
-              />
-              <circle cx="12" cy="12" r="4" stroke="url(#instagram-gradient)" strokeWidth="2.5" />
-              <circle cx="17.5" cy="6.8" r="1.3" fill="#b32a9c" />
-            </svg>
-          </a>
-          <a
-            href="https://www.snapchat.com/add/familyday.ksa"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="سناب شات"
-          >
-            <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
-              <path
-                d="M12 2.4c-3 0-5 2.2-5 5.3v2.2c-.5.5-1.5.3-2.1.4-.9.1-.9 1-.1 1.4 1 .6 1.7 1 1.7 1.7-.3 1.5-1.7 2.5-3.3 3.2-.7.4-.6 1.1.2 1.3l2.1.4.6 1.2c1.1-.2 2.1-.1 3 .5.9.6 1.8 1.2 2.9 1.2s2-.6 2.9-1.2c.9-.6 1.9-.7 3-.5l.6-1.2 2.1-.4c.8-.2.9-.9.2-1.3-1.6-.7-3-1.7-3.3-3.2 0-.7.7-1.1 1.7-1.7.8-.4.8-1.3-.1-1.4-.6-.1-1.6.1-2.1-.4V7.7c0-3.1-2-5.3-5-5.3Z"
-                fill="#FFFC00"
-                stroke="#161616"
-                strokeWidth="1.3"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </a>
+          <SocialLinks />
         </div>
       </section>
     </div>
