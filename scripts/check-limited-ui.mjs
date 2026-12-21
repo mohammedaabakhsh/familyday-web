@@ -66,6 +66,16 @@ const click = (page, name) => page.getByRole("button", { name, exact: true }).cl
 const amount = async (locator) =>
   Number((await locator.innerText()).replaceAll(",", "").match(/[0-9.]+/)?.[0]);
 
+async function checkOfferTerms(page) {
+  const section = page.locator(".offer-showcase-detail .offer-terms");
+  assert.equal(await section.locator("h2").innerText(), "الشروط والأحكام");
+  const terms = await section.locator("ul > li").allInnerTexts();
+  const notice = "تُطبّق الشروط والأحكام.";
+  assert.ok(terms.length > 1, "Keep the conditions specific to this offer");
+  assert.equal(terms.at(-1), notice);
+  assert.equal(terms.filter((term) => term === notice).length, 1);
+}
+
 async function checkRails(page) {
   const cards = page.locator(".limited-offers-list [data-limited-offer]");
   await cards.first().waitFor();
@@ -111,8 +121,15 @@ async function checkRails(page) {
   ]) {
     await page.locator(".offer-places button").filter({ hasText: name }).click();
     assert.equal(await cards.count(), count);
-    assert.equal(await page.locator(".offers-showcase .offer-banner-button").count(), regular);
+    const regularCards = page.locator(".offers-showcase .offer-banner-button");
+    assert.equal(await regularCards.count(), regular);
     await checkWidth(page);
+    for (let i = 0; i < regular; i++) {
+      await regularCards.nth(i).click();
+      await checkOfferTerms(page);
+      await click(page, "رجوع");
+      await page.locator(".offer-places .active").filter({ hasText: name }).waitFor();
+    }
   }
   await page.locator(promo("chalet")).click();
   await page.locator(".limited-offer-detail").waitFor();
@@ -239,6 +256,7 @@ async function checkOffer(scenario) {
     await card.click();
     const detail = page.locator(".limited-offer-detail");
     await detail.waitFor();
+    await checkOfferTerms(page);
     assert.equal(await detail.locator(".offer-steps li").first().innerText(), "فترة الإقامة · " + period);
     if (id === 21) {
       const text = await detail.innerText();

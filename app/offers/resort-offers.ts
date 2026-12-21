@@ -24,16 +24,9 @@ function offerDaysTerm(daysLabel: string) {
 }
 const ADDONS_OFFER_TERM = "لا يشمل الخصم الإضافات.";
 const HOLIDAY_OFFER_TERM = "لا يشمل العرض الإجازات الرسمية والعطلات المدرسية.";
-const GENERAL_OFFER_TERM = "تُطبّق الشروط والأحكام.";
 
 export function standardOfferTerms(daysLabel: string) {
-  return [
-    offerDaysTerm(daysLabel),
-    ADDONS_OFFER_TERM,
-    ACCOMMODATION_OFFER_TERM,
-    HOLIDAY_OFFER_TERM,
-    GENERAL_OFFER_TERM,
-  ];
+  return [offerDaysTerm(daysLabel), ADDONS_OFFER_TERM, ACCOMMODATION_OFFER_TERM, HOLIDAY_OFFER_TERM];
 }
 
 export const RESORT_OFFERS: ResortOffer[] = [
@@ -53,7 +46,6 @@ export const RESORT_OFFERS: ResortOffer[] = [
       "لا يشمل الخصم الإضافات أو ساعات التمديد.",
       ACCOMMODATION_OFFER_TERM,
       HOLIDAY_OFFER_TERM,
-      GENERAL_OFFER_TERM,
     ],
   },
   {

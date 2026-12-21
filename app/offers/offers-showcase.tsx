@@ -26,6 +26,7 @@ function OfferTerms({ terms }: { terms: string[] }) {
         {terms.map((term) => (
           <li key={term}>{term}</li>
         ))}
+        <li>تُطبّق الشروط والأحكام.</li>
       </ul>
     </div>
   );

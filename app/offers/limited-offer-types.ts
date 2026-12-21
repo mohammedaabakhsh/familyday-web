@@ -32,5 +32,6 @@ export type LimitedOffer = {
   // Automatic prices apply once per stay, optional prices only to ordered extras.
   automaticServicePrices?: Record<string, number>;
   servicePrices?: Record<string, number>;
+  // Offer-specific conditions only. OfferTerms adds the closing notice for every offer.
   terms?: string[];
 };
