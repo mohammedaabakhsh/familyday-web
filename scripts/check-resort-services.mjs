@@ -44,11 +44,18 @@ try {
     assert.equal(quote.extensionAmount, extensionAmount);
     assert.equal(quote.total, 467.5 + extensionAmount);
   }
-  const { guestFaq, faqCategories } = await vite.ssrLoadModule("/app/account/guest-faq.ts");
+  const { guestFaq } = await vite.ssrLoadModule("/app/account/guest-faq.ts");
   for (const venue of ["resort", "stay", "chalet"]) {
     const questions = new Set();
-    for (const category of faqCategories) {
-      const entries = guestFaq[venue][category];
+    const sections = Object.entries(guestFaq[venue]);
+    assert.equal(sections.length, 4);
+    assert.equal(sections[0][0], venue === "resort" ? "الحجز والعروض" : "الحجز والدفع");
+    if (venue === "resort")
+      assert.deepEqual(
+        sections.map(([, entries]) => entries.length),
+        [3, 5, 3, 5],
+      );
+    for (const [category, entries] of sections) {
       assert.ok(entries.length > 0, venue + " " + category);
       for (const { question, answer } of entries) {
         assert.ok(question.trim() && answer.trim());

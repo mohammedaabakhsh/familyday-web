@@ -19,7 +19,7 @@ import {
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { LoginMethods, PersonalData } from "./account-access";
 import reference from "../stays/guide-reference.json";
-import { faqCategories, guestFaq, type FaqCategory, type FaqVenue } from "./guest-faq";
+import { guestFaq, type FaqVenue } from "./guest-faq";
 import { PROPERTIES } from "../stays/property-catalog";
 import { REVIEW_LINKS } from "../stays/venue-locations";
 
@@ -466,7 +466,9 @@ const isFaqVenue = (id: string): id is FaqVenue => Object.hasOwn(guestFaq, id);
 
 function GuestFaq({ initialVenue, onHelp }: { initialVenue: string; onHelp: () => void }) {
   const [venue, setVenue] = useState<FaqVenue>(isFaqVenue(initialVenue) ? initialVenue : "resort");
-  const [category, setCategory] = useState<FaqCategory>(faqCategories[0]);
+  const [categoryIndex, setCategoryIndex] = useState(0);
+  const categories = Object.entries(guestFaq[venue]);
+  const [category, questions] = categories[categoryIndex];
 
   return (
     <>
@@ -483,7 +485,7 @@ function GuestFaq({ initialVenue, onHelp }: { initialVenue: string; onHelp: () =
                 onClick={() => {
                   if (id !== venue) {
                     setVenue(id);
-                    setCategory(faqCategories[0]);
+                    setCategoryIndex(0);
                   }
                 }}
               >
@@ -493,20 +495,20 @@ function GuestFaq({ initialVenue, onHelp }: { initialVenue: string; onHelp: () =
         )}
       </div>
       <div className="filter-row account-faq-categories" role="group" aria-label="أقسام الأسئلة الشائعة">
-        {faqCategories.map((title) => (
+        {categories.map(([title], index) => (
           <button
             key={title}
             type="button"
             aria-pressed={category === title}
             className={category === title ? "active" : ""}
-            onClick={() => setCategory(title)}
+            onClick={() => setCategoryIndex(index)}
           >
             {title}
           </button>
         ))}
       </div>
       <Accordion key={venue + category} type="multiple" className="account-faq-list">
-        {guestFaq[venue][category].map(({ question, answer }) => (
+        {questions.map(({ question, answer }) => (
           <AccordionItem key={question} value={question}>
             <AccordionTrigger>{question}</AccordionTrigger>
             <AccordionContent>
