@@ -10,6 +10,13 @@
   display: grid;
   gap: 8px;
 }
+.destination-description .resort-features {
+  list-style: disc;
+  padding-inline-start: 20px;
+}
+.destination-description p + p {
+  margin-top: 12px;
+}
 .destination-description > img {
   width: 100%;
   aspect-ratio: 16/9;
