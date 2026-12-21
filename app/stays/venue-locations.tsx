@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronLeft, Copy, MapPin, Share2 } from "lucide-react";
+import { ChevronLeft, Copy, MapPin, Navigation, Share2, Star } from "lucide-react";
 import { shareOrCopy } from "../share";
 import { PROPERTIES, type Property } from "./property-catalog";
 export const REVIEW_LINKS: Partial<Record<string, string>> = {
@@ -36,45 +36,53 @@ function LocationRow({ place }: { place: Property }) {
   }
   return (
     <li className="branch-location-row">
-      <div className="branch-location-line">
+      <div className="branch-location-cover">
+        {place.locationImage && (
+          <img
+            src={place.locationImage.src}
+            style={{ objectPosition: place.locationImage.position }}
+            alt=""
+          />
+        )}
+        <h2>{place.name}</h2>
+        <span>
+          <MapPin size={16} aria-hidden="true" />
+          جدة · {place.branch}
+        </span>
+      </div>
+      <button
+        type="button"
+        className="branch-location-tool"
+        onClick={share}
+        aria-label={"مشاركة موقع " + place.name}
+        title="مشاركة الموقع"
+      >
+        <Share2 size={19} aria-hidden="true" />
+      </button>
+      <div className="branch-location-actions">
         <a
-          className="branch-location-map"
+          className="primary branch-location-map"
           href={place.mapUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={"فتح خريطة " + place.name}
         >
-          <span className="branch-location-pin">
-            <MapPin size={20} aria-hidden="true" />
-          </span>
-          <span className="branch-location-name">
-            <strong>{place.name}</strong>
-            <small>جدة – {place.branch}</small>
-          </span>
+          <Navigation size={17} aria-hidden="true" />
+          فتح الخريطة
         </a>
-        <div className="branch-location-tools">
-          <button
-            type="button"
-            className="branch-location-tool"
-            onClick={share}
-            aria-label={"مشاركة موقع " + place.name}
-            title="مشاركة الموقع"
+        {REVIEW_LINKS[place.id] && (
+          <a
+            className="branch-location-review"
+            href={REVIEW_LINKS[place.id]}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={"قيّم تجربتك في " + place.name + " على Google"}
           >
-            <Share2 size={17} aria-hidden="true" />
-          </button>
-        </div>
+            <Star size={18} aria-hidden="true" />
+            قيّم تجربتك
+          </a>
+        )}
       </div>
-      {REVIEW_LINKS[place.id] && (
-        <a
-          className="branch-location-review"
-          href={REVIEW_LINKS[place.id]}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={"قيّم تجربتك في " + place.name + " على Google"}
-        >
-          <span>رأيك يهمنا قيّم تجربتك</span>
-        </a>
-      )}
       {feedback === "copied" && (
         <p role="status" className="location-feedback">
           <Copy size={15} />
@@ -106,7 +114,7 @@ export default function VenueLocations({ children }: { children?: ReactNode }) {
           <LocationRow key={place.id} place={place} />
         ))}
       </ul>
-      {children && <div className="branch-location-contact">{children}</div>}
+      {children}
     </section>
   );
 }

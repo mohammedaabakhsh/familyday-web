@@ -6,6 +6,7 @@ export type Property = {
   branch: string;
   disabled?: boolean;
   mapUrl: string;
+  locationImage?: { src: string; position: string };
 };
 
 // Keep these ids stable. They are shared by routes, accommodation data and saved drafts.
@@ -17,6 +18,7 @@ export const PROPERTIES: Property[] = [
     branch: "خليج سلمان",
     location: "جدة · خليج سلمان",
     mapUrl: "https://maps.app.goo.gl/FLmawLadNaa3uYpJ8?g_st=ic",
+    locationImage: { src: "/assets/imgs/resort/dome_1.webp", position: "50% 24%" },
   },
   {
     id: "resort-obhur",
@@ -34,6 +36,7 @@ export const PROPERTIES: Property[] = [
     branch: "خليج سلمان",
     location: "جدة · خليج سلمان",
     mapUrl: "https://maps.app.goo.gl/i7BhZbfkRLyV68eFA?g_st=ic",
+    locationImage: { src: "/assets/imgs/stay/sec1_1.webp", position: "50% 46%" },
   },
   {
     id: "chalet",
@@ -42,6 +45,7 @@ export const PROPERTIES: Property[] = [
     branch: "حي المروج",
     location: "جدة · المروج",
     mapUrl: "https://maps.app.goo.gl/np6uD3XvCQTCr4ff7",
+    locationImage: { src: "/assets/imgs/chalet/chalet_2.webp", position: "50% 58%" },
   },
 ];
 
