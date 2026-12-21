@@ -168,21 +168,19 @@ export function BookingCheckout({
           onChange={setExtras}
         />
         <div className="sticky-action">
-          {plan
-            ? totalAction
-            : selectedServices.length > 0 && (
-                <div className="booking-price-action" role="status" aria-atomic="true">
-                  <small>مجموع الإضافات</small>
-                  {reviewPartial && !extrasSubtotal ? (
-                    <strong>قيد التحديد</strong>
-                  ) : (
-                    <>
-                      <BookingAmount amount={extrasSubtotal} />
-                      {reviewPartial && <small>+ سعر قيد التحديد</small>}
-                    </>
-                  )}
-                </div>
+          {(extrasSubtotal > 0 || reviewPartial) && (
+            <div className="booking-price-action" role="status" aria-atomic="true">
+              <small>مجموع الإضافات</small>
+              {reviewPartial && !extrasSubtotal ? (
+                <strong>قيد التحديد</strong>
+              ) : (
+                <>
+                  <BookingAmount amount={extrasSubtotal} />
+                  {reviewPartial && <small>+ سعر قيد التحديد</small>}
+                </>
               )}
+            </div>
+          )}
           <button className="primary" onClick={continueToReview}>
             مراجعة الحجز
           </button>

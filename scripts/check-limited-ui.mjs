@@ -137,7 +137,7 @@ async function checkRails(page) {
 
 const slide = "الزحليقة الهوائية الكبيرة";
 
-async function checkBenefits(page, step, { id, benefits = [], gift, otherGifts, total }) {
+async function checkBenefits(page, step, { id, benefits = [], gift, otherGifts }) {
   const view = page.locator(".view-" + step);
   await view.locator(".selection-summary").waitFor();
   assert.equal(await view.locator(".offer-benefits").count(), 1);
@@ -147,7 +147,11 @@ async function checkBenefits(page, step, { id, benefits = [], gift, otherGifts, 
   for (const benefit of benefits) assert.match(text, benefit);
   if (step === "addons") {
     assert.match(await view.locator(".sticky-action .primary").innerText(), /مراجعة الحجز/);
-    if (total !== undefined) assert.equal(await amount(view.locator(".sticky-action .price-amount")), total);
+    const subtotal = view.locator(".sticky-action .booking-price-action");
+    if (id === 21) {
+      assert.match(await subtotal.innerText(), /مجموع الإضافات/);
+      assert.equal(await amount(subtotal), 150);
+    } else assert.equal(await subtotal.count(), 0);
   }
   if (gift) {
     assert.match(text, gift);
@@ -231,7 +235,7 @@ async function checkRegularOffer([unit, title, day, discount]) {
     assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
     const dates = await page.locator(".cabin-date-fields").innerText();
     await click(page, "اختيار الإضافات");
-    await checkBenefits(page, "addons", { benefits, total });
+    await checkBenefits(page, "addons", { benefits });
     await page.locator(".view-addons .sticky-action .primary").click();
     await checkBenefits(page, "review", { benefits });
     await checkPriceSummary(page, { total, extension });
@@ -246,7 +250,7 @@ async function checkRegularOffer([unit, title, day, discount]) {
     assert.ok((await page.locator(".pilot-offers-toggle").innerText()).includes(title));
     assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
     await click(page, "اختيار الإضافات");
-    await checkBenefits(page, "addons", { benefits, total });
+    await checkBenefits(page, "addons", { benefits });
   });
 }
 
@@ -298,6 +302,14 @@ async function checkOffer(scenario) {
     assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
     await click(page, "اختيار الإضافات");
     await checkBenefits(page, "addons", scenario);
+    if (id === 2) {
+      const subtotal = page.locator(".view-addons .booking-price-action");
+      await page.locator(".extras-trigger").filter({ hasText: "الطلبات الإضافية" }).click();
+      await click(page, "إضافة · روب ومناشف لشخص واحد");
+      assert.equal(await amount(subtotal), 20);
+      await click(page, "إزالة روب ومناشف لشخص واحد");
+      assert.equal(await subtotal.count(), 0);
+    }
     if (choices) await checkChoices(page, scenario);
     else assert.equal(await page.locator(".offer-gift input").count(), 0);
     const next = page.locator(".view-addons .sticky-action .primary");
