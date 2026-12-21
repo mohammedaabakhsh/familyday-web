@@ -339,7 +339,7 @@ function BookingExperience() {
               <AccountInfo
                 key={route.id}
                 id={route.id}
-                initialVenue={property}
+                supportVenue={property}
                 onInfo={(id) => navigate("account-info", id)}
                 onLocations={() => openDirectory("locations")}
                 onHelp={() => navigate("account-info", "help")}

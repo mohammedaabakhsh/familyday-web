@@ -265,20 +265,20 @@ async function checkAccount(page, click) {
 }
 
 async function checkGuestFaq(page) {
-  const venues = page.getByRole("group", { name: "الوجهة" });
   const sections = page.locator(".account-faq-section");
-  for (const name of ["المنتجع", "الاستراحة", "الشاليه"]) {
-    await venues.getByRole("button", { name, exact: true }).click();
-    assert.equal(await sections.locator("h2").count(), 4);
-    assert.equal(await sections.locator('[aria-expanded="true"]').count(), 0);
-    for (const section of await sections.all()) {
-      const question = section.getByRole("button").first();
-      await question.click();
-      assert.equal(await question.getAttribute("aria-expanded"), "true");
-      assert.ok((await section.getByRole("region").innerText()).trim());
-    }
-    assert.equal(await sections.locator('[aria-expanded="true"]').count(), 4);
+  await sections.first().waitFor();
+  assert.equal(await page.getByRole("group", { name: "الوجهة" }).count(), 0);
+  assert.equal(await sections.locator("h2").count(), 4);
+  assert.equal(await sections.getByRole("button", { expanded: false }).count(), 19);
+  for (const section of await sections.all()) {
+    const question = section.getByRole("button").first();
+    await question.click();
+    assert.equal(await question.getAttribute("aria-expanded"), "true");
+    assert.ok((await section.getByRole("region").innerText()).trim());
   }
+  await sections.getByRole("button", { name: /عدد الضيوف/ }).click();
+  assert.deepEqual(await sections.locator("dt").allTextContents(), ["المنتجع", "الاستراحة", "الشاليه"]);
+  assert.equal(await sections.getByRole("button", { expanded: true }).count(), 5);
 }
 
 async function checkIllustratedTour(page, unit) {

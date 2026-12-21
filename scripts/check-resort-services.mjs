@@ -45,29 +45,31 @@ try {
     assert.equal(quote.total, 467.5 + extensionAmount);
   }
   const { guestFaq } = await vite.ssrLoadModule("/app/account/guest-faq.ts");
-  const faqSizes = { resort: [3, 5, 3, 5], stay: [3, 5, 2, 3], chalet: [3, 4, 2, 3] };
-  for (const [venue, sizes] of Object.entries(faqSizes)) {
-    const questions = new Set();
-    const sections = Object.entries(guestFaq[venue]);
-    assert.deepEqual(Object.keys(guestFaq[venue]), [
-      "الحجز والعروض",
-      "المرافق والتجهيزات",
-      "الخدمات الإضافية",
-      "معلومات الإقامة",
-    ]);
-    assert.deepEqual(
-      sections.map(([, entries]) => entries.length),
-      sizes,
-      venue,
-    );
-    for (const [, entries] of sections) {
-      for (const { question, answer } of entries) {
-        assert.ok(question.trim() && answer.trim());
-        assert.ok(!questions.has(question), question);
-        questions.add(question);
-      }
-    }
+  assert.deepEqual(Object.keys(guestFaq), [
+    "الحجز والعروض",
+    "المرافق والتجهيزات",
+    "الخدمات الإضافية",
+    "معلومات الإقامة",
+  ]);
+  const sections = Object.values(guestFaq);
+  assert.deepEqual(
+    sections.map((entries) => entries.length),
+    [4, 6, 4, 5],
+  );
+  const questions = new Set();
+  for (const { question, answer } of sections.flat()) {
+    assert.ok(question.trim() && !questions.has(question), question);
+    questions.add(question);
+    const lines = typeof answer === "string" ? [answer] : Object.values(answer);
+    assert.ok(lines.length && lines.every((line) => line.trim()), question);
   }
+  const info = guestFaq["معلومات الإقامة"];
+  assert.match(info[0].question, /الدخول والخروج/);
+  assert.deepEqual(Object.keys(info[1].answer), ["المنتجع", "الاستراحة", "الشاليه"]);
+  assert.match(
+    info.find(({ question }) => question.includes("الحيوانات الأليفة")).answer,
+    /يُمنع.*جميع الوجهات الثلاث/,
+  );
   assert.equal(calendarNightlyPrice("1", "2026-12-06"), 850);
   assert.equal(calendarNightlyPrice("1", "2026-12-06", "ten-hours"), 467.5);
   assert.equal(calendarNightlyPrice("1", "2026-12-06", "midweek"), 680);

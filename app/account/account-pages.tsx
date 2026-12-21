@@ -19,7 +19,7 @@ import {
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { LoginMethods, PersonalData } from "./account-access";
 import reference from "../stays/guide-reference.json";
-import { guestFaq, type FaqVenue } from "./guest-faq";
+import { guestFaq } from "./guest-faq";
 import { PROPERTIES } from "../stays/property-catalog";
 import { REVIEW_LINKS } from "../stays/venue-locations";
 
@@ -217,20 +217,24 @@ function Preferences({ privacy = false }: { privacy?: boolean }) {
     </div>
   );
 }
+
+const hasSupportPhone = (id: string): id is keyof typeof reference.phones =>
+  Object.hasOwn(reference.phones, id);
+
 export function AccountInfo({
   id,
   onHelp,
   onFaq,
   onInfo,
   onLocations,
-  initialVenue,
+  supportVenue,
 }: {
   id?: string;
   onHelp: () => void;
   onFaq: () => void;
   onInfo: (id: string) => void;
   onLocations: () => void;
-  initialVenue: string;
+  supportVenue: string;
 }) {
   if (!id || !Object.hasOwn(accountInfoTitles, id))
     return (
@@ -244,14 +248,14 @@ export function AccountInfo({
   if (id === "help")
     return (
       <SupportPage
-        phone={reference.phones[isFaqVenue(initialVenue) ? initialVenue : "resort"]}
+        phone={reference.phones[hasSupportPhone(supportVenue) ? supportVenue : "resort"]}
         onFaq={onFaq}
         onLocations={onLocations}
       />
     );
   return (
     <div className="account-info-page">
-      {id === "faq" && <GuestFaq initialVenue={initialVenue} onHelp={onHelp} />}
+      {id === "faq" && <GuestFaq onHelp={onHelp} />}
       {id === "policies" && (
         <div className="account-info-card">
           {policySections.map((item) => (
@@ -462,39 +466,29 @@ export function AccountInfo({
   );
 }
 
-const isFaqVenue = (id: string): id is FaqVenue => Object.hasOwn(guestFaq, id);
-
-function GuestFaq({ initialVenue, onHelp }: { initialVenue: string; onHelp: () => void }) {
-  const [venue, setVenue] = useState<FaqVenue>(isFaqVenue(initialVenue) ? initialVenue : "resort");
-
+function GuestFaq({ onHelp }: { onHelp: () => void }) {
   return (
     <>
-      <div className="filter-row account-faq-tabs" role="group" aria-label="الوجهة">
-        {PROPERTIES.map(
-          ({ id, disabled, shortName }) =>
-            !disabled &&
-            isFaqVenue(id) && (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={venue === id}
-                className={venue === id ? "active" : ""}
-                onClick={() => setVenue(id)}
-              >
-                {shortName}
-              </button>
-            ),
-        )}
-      </div>
-      {Object.entries(guestFaq[venue]).map(([title, questions], index) => (
-        <section key={venue + title} className="account-faq-section" aria-labelledby={`faq-section-${index}`}>
+      {Object.entries(guestFaq).map(([title, questions], index) => (
+        <section key={title} className="account-faq-section" aria-labelledby={`faq-section-${index}`}>
           <h2 id={`faq-section-${index}`}>{title}</h2>
           <Accordion type="multiple" className="account-faq-list">
             {questions.map(({ question, answer }) => (
               <AccordionItem key={question} value={question}>
                 <AccordionTrigger>{question}</AccordionTrigger>
                 <AccordionContent>
-                  <p>{answer}</p>
+                  {typeof answer === "string" ? (
+                    <p>{answer}</p>
+                  ) : (
+                    <dl>
+                      {Object.entries(answer).map(([venue, description]) => (
+                        <div key={venue}>
+                          <dt>{venue}</dt>
+                          <dd>{description}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                 </AccordionContent>
               </AccordionItem>
             ))}

@@ -94,7 +94,7 @@
   max-width: 630px;
   margin: 18px auto;
 }
-.account-faq-section {
+.account-faq-section + .account-faq-section {
   margin-top: 24px;
 }
 .account-faq-section h2 {
@@ -117,9 +117,18 @@
   box-shadow: none;
   outline-offset: 1px;
 }
-.account-faq-list [data-slot="accordion-content"] p {
+.account-faq-list [data-slot="accordion-content"] {
+  color: var(--muted-foreground);
   font-size: 0.9375rem;
   line-height: 1.8;
+}
+.account-faq-list dl {
+  display: grid;
+  gap: 12px;
+}
+.account-faq-list dt {
+  color: var(--primary);
+  font-weight: 700;
 }
 .account-contact-action {
   margin-top: 18px;
