@@ -257,13 +257,15 @@ export const BOOKING_ADDONS: BookingAddon[] = [
   ...chaletEssentials,
 ];
 
-export function getAllowedAddons(property: string, accommodation?: string) {
+// The directory lists all services. Booking includes the slide only when the upper section is booked.
+export function getAllowedAddons(property: string, accommodation?: string, companionId?: string) {
   return BOOKING_ADDONS.filter((addon) => {
     if (addon.property !== property) return false;
     return (
       addon.id !== staySlide.id ||
       accommodation === undefined ||
       accommodation === sections.second.key ||
+      companionId === sections.second.key ||
       accommodation === "both"
     );
   });

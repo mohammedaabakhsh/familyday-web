@@ -1,3 +1,4 @@
+import { changePolicy } from "../stays/stay-policies";
 import { createContext } from "react";
 
 export type Profile = {
@@ -22,7 +23,6 @@ export type Reservation = {
   invoiceUrl?: string;
   changes: number;
 };
-export const changePolicy = { hours: 72, limit: 1 };
 export function changeAction(booking: Reservation, difference: number, now: number, policy = changePolicy) {
   if (
     booking.status !== "upcoming" ||

@@ -1,5 +1,5 @@
 import { formatNumber } from "../format";
-import { isDateKey, stayNights } from "./booking-dates";
+import { standardHours, isDateKey, stayNights } from "./booking-dates";
 import { getAllowedAddons, type BookingAddon } from "../services/booking-addons";
 import { quoteExtras } from "../offers/offer-gifts";
 import {
@@ -48,7 +48,6 @@ export type BookingPlan = {
   limited?: LimitedOffer;
 };
 
-const timeLabel = "4 عصرًا — 12 ظهرًا";
 const resortPlans = REGULAR_OFFERS.filter((offer) => offer.venue === "resort");
 const standardPlans = new Map(
   stays.map(stayKey).map((id) => [id, isResortCabin(id) ? resortPlans : otherOffersFor(id)]),
@@ -66,7 +65,7 @@ export function plansForUnit(cabinId: string, now?: Date): BookingPlan[] {
       discount: 0,
       days: limited.days ?? [0, 1, 2, 3, 4, 5, 6],
       daysLabel: limitedPeriod(limited),
-      timeLabel,
+      timeLabel: standardHours,
     }));
   return [...limitedPlans, ...(standardPlans.get(cabinId) ?? [])];
 }
@@ -106,9 +105,7 @@ export function getResortPrice(
   // Never reprice selected campaign-only extras at full price while redirecting to dates.
   const eligibleExtras = offerIssue && isLimitedPlanId(planId) ? [] : addons;
   const limited = offer?.limited;
-  const catalog = limited
-    ? getAllowedAddons(limited.venue, limited.companionId ? "both" : cabinId)
-    : eligibleExtras;
+  const catalog = limited ? getAllowedAddons(limited.venue, cabinId, limited.companionId) : eligibleExtras;
   const extras = quoteExtras(limited, giftIds, eligibleExtras, quantities, catalog);
   const nightlyRate = getNightlyRate(cabinId);
   const baseStayAmount = nightlyRate === null ? null : (Math.round(nightlyRate * 100) * nights) / 100;

@@ -18,6 +18,7 @@ import { dateKey as iso, jeddahDateKey, parseDate } from "./booking-dates";
 import { type AddonSelection, EMPTY_ADDONS } from "../services/addon-selection";
 import { getProperty } from "../stays/property-catalog";
 import { getResortPrice, plansForUnit, bookingPlanIssue } from "./resort-pricing";
+import { offerDepartureTime } from "../offers/resort-offers";
 import { changeOfferExtras } from "../offers/offer-gifts";
 import { isLimitedPlanId } from "../offers/limited-offers";
 import { useOfferAvailability } from "../offers/offer-availability";
@@ -27,7 +28,7 @@ import { initialFilters } from "../stays/search-results";
 import { accountInfoTitles } from "../account/account-navigation";
 import { useAvailability } from "./use-availability";
 import cabinData from "../stays/cabins.json";
-import reference from "../stays/guide-reference.json";
+import { policyFor } from "../stays/stay-policies";
 
 export function useBooking() {
   const [route, setRoute] = useState<Route>({ screen: "home", id: "resort" });
@@ -74,10 +75,10 @@ export function useBooking() {
   const availabilityCabinId =
     isBookingStep(route.screen) && selectedOffer && !campaign?.companionId ? selectedKey : undefined;
 
-  const departureTime =
-    resortBasePrice?.offer?.shortStay && isBookingStep(route.screen)
-      ? String(2 + resortBasePrice.extensionHours).padStart(2, "0") + ":00"
-      : "12:00";
+  const departureTime = offerDepartureTime(
+    !!selectedOffer?.shortStay && isBookingStep(route.screen),
+    resortBasePrice?.extensionHours,
+  );
   const availability = useAvailability(from, to, availabilityCabinId, departureTime, inventory);
   const companion = campaign?.companionId;
   function unavailable(id: string) {
@@ -96,10 +97,7 @@ export function useBooking() {
     (!companion || !unavailable(companion)) &&
     !resortBasePrice?.offerIssue &&
     !unavailable(selectedKey);
-  const stayPolicy = reference.policy.map(({ question, answer, resortAnswer }) => ({
-    question,
-    answer: selectedPlace.id === "resort" && resortAnswer ? resortAnswer : answer,
-  }));
+  const stayPolicy = policyFor(selectedPlace.id);
 
   const [serviceVenue, encodedServiceSection] = (
     route.screen === "services" ? (route.id ?? property) : property

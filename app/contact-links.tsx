@@ -1,10 +1,15 @@
 import { Phone } from "lucide-react";
 
+export function whatsappLink(phone: string, message?: string) {
+  const url = `https://wa.me/${phone.replace(/\D/g, "")}`;
+  return message ? url + "?text=" + encodeURIComponent(message) : url;
+}
+
 export function PhoneLinks({ phone, showDetails = false }: { phone: string; showDetails?: boolean }) {
   return (
     <>
       <a
-        href={`https://wa.me/${phone.replace(/\D/g, "")}`}
+        href={whatsappLink(phone)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={showDetails ? undefined : "واتساب"}

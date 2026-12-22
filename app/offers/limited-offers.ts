@@ -82,7 +82,7 @@ export function giftChoiceLabel(count: number) {
 function servicePreview(offer: LimitedOffer, unitId?: string, nights = requiredNights(offer)) {
   if (!offer.automaticServicePrices && !offer.servicePrices) return null;
   const unit = unitId || (offer.unitIds.length === 1 ? offer.unitIds[0] : undefined);
-  const catalog = getAllowedAddons(offer.venue, offer.companionId ? "both" : unit);
+  const catalog = getAllowedAddons(offer.venue, unit, offer.companionId);
   const quote = quoteExtras(offer, undefined, [], {}, catalog);
   const services = serviceBenefits(offerCatalog(catalog, offer, quote.granted), quote, {});
   const first = services[0];

@@ -24,9 +24,10 @@ import {
   nextStayDate,
   normalizeExtensionHours,
   offerCheckoutLabel,
+  offerDepartureTime,
 } from "../offers/resort-offers";
 import { ResortPriceAction } from "./resort-price";
-import { dateKey, parseDate, pickNightlyDate, todayInJeddah } from "./booking-dates";
+import { stayTimes, dateKey, parseDate, pickNightlyDate, todayInJeddah } from "./booking-dates";
 import type { DateField, DateReturn } from "./booking-navigation";
 import { loadAvailability, getStayAvailability, type StayAvailability } from "./availability";
 
@@ -177,7 +178,7 @@ function useRangeAvailability(
     };
     const checkUnit = async (id: string) => {
       const result = await loadAvailability(
-        { arrival, departure, cabinId: id, arrivalTime: "16:00", departureTime },
+        { arrival, departure, cabinId: id, arrivalTime: stayTimes.arrival, departureTime },
         controller.signal,
       );
       return result.connection === "connected" ? getStayAvailability(id, result) : result.connection;
@@ -332,7 +333,7 @@ function DateSelection({
           (complete && departureLimit && departure > departureLimit
             ? "هذا الموعد لم يعد متاحًا بالكامل. اختر موعدًا آخر."
             : null));
-  const departureTime = offer?.shortStay ? `${String(2 + extraHours).padStart(2, "0")}:00` : "12:00";
+  const departureTime = offerDepartureTime(!!offer?.shortStay, extraHours);
   const status = useRangeAvailability(
     cabinId,
     arrival,
@@ -418,7 +419,8 @@ function DateSelection({
             aria-pressed={editing === "arrival"}
             onClick={() => editField("arrival")}
           >
-            الوصول · 4 عصرًا<strong>{arrival ? dateLabel(arrival) : "اختر اليوم"}</strong>
+            الوصول · {stayTimes.arrivalLabel}
+            <strong>{arrival ? dateLabel(arrival) : "اختر اليوم"}</strong>
           </button>
           <button
             type="button"
@@ -489,7 +491,7 @@ function DateSelection({
                 {Array.from({ length: MAX_EXTENSION_HOURS + 1 }, (_, hours) => (
                   <option key={hours} value={hours}>
                     {hours === 0
-                      ? "بدون تمديد — الخروج 2 ليلًا"
+                      ? `بدون تمديد — الخروج ${offerCheckoutLabel(offer)}`
                       : `+ ${formatNumber(hours)} ${hours === 1 ? "ساعة" : "ساعات"} — ${offerCheckoutLabel(offer, hours)} (+${formatNumber(hours * EXTENSION_HOURLY_RATE)} ر.س)`}
                   </option>
                 ))}

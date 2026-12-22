@@ -2,6 +2,15 @@ import { differenceInCalendarDays } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import type { DateField } from "./booking-navigation";
 
+// General stay information stays fixed, even when a short offer is selected.
+export const stayTimes = {
+  arrival: "16:00",
+  departure: "12:00",
+  arrivalLabel: "4 عصرًا",
+  departureLabel: "12 ظهرًا",
+};
+export const standardHours = `${stayTimes.arrivalLabel} — ${stayTimes.departureLabel}`;
+
 export const dateKey = (d: Date) =>
   `${String(d.getFullYear()).padStart(4, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const parseDate = (s: string) => new Date(`${s}T12:00:00`);

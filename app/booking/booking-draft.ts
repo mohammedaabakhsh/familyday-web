@@ -30,7 +30,7 @@ export function readBookingDraft(raw: string | null, today: string, now = Date.n
     if (isLimitedPlanId(planId) && !offer) return null;
     // Earlier drafts saved a single explicit selection, never infer one from the list.
     const giftIds = giftChoiceIds(offer?.limited, Array.isArray(d.giftIds) ? d.giftIds : [d.giftId]);
-    const catalog = getAllowedAddons(property, offer?.limited?.companionId ? "both" : selectedKey);
+    const catalog = getAllowedAddons(property, selectedKey, offer?.limited?.companionId);
     const allowed = new Set(catalog.map((item) => item.id));
     const { ids: addons, quantities } = normalizeAddons(
       dates && Array.isArray(d.addons) ? d.addons.filter((id: string) => allowed.has(id)) : [],

@@ -1,10 +1,24 @@
 import { formatNumber } from "../format";
 import { addDays } from "date-fns";
-import { parseDate, dateKey, stayNights } from "../booking/booking-dates";
+import { standardHours, stayTimes, parseDate, dateKey, stayNights } from "../booking/booking-dates";
 import { regularOfferCatalog, type RegularOfferInput } from "./regular-offer-catalog";
 
 export const EXTENSION_HOURLY_RATE = 40;
 export const MAX_EXTENSION_HOURS = 8;
+export const normalizeExtensionHours = (hours: number) =>
+  Number.isFinite(hours) ? Math.max(0, Math.min(MAX_EXTENSION_HOURS, Math.floor(hours))) : 0;
+function shortStayEnd(hours: number) {
+  return 2 + normalizeExtensionHours(hours);
+}
+export function offerDepartureTime(shortStay: boolean, hours = 0) {
+  return shortStay ? String(shortStayEnd(hours)).padStart(2, "0") + ":00" : stayTimes.departure;
+}
+export function offerCheckoutLabel(offer: { shortStay: boolean } | null, hours = 0) {
+  if (!offer?.shortStay) return stayTimes.departureLabel;
+  const hour = shortStayEnd(hours);
+  return hour === 2 ? "2 ليلًا" : `${formatNumber(hour)} صباحًا`;
+}
+
 const ACCOMMODATION_OFFER_TERM = "الخصم على الإقامة فقط، ولا يُجمع مع عرض آخر.";
 function offerDaysTerm(daysLabel: string) {
   const prefix = daysLabel.includes(" إلى ") ? "من " : daysLabel.includes(" و") ? "يومي " : "يوم ";
@@ -63,7 +77,9 @@ export function buildRegularOffers(entries: RegularOfferInput[]) {
       ...entry,
       shortStay,
       daysLabel,
-      timeLabel: shortStay ? "4 عصرًا — 2 ليلًا" : "4 عصرًا — 12 ظهرًا",
+      timeLabel: shortStay
+        ? `${stayTimes.arrivalLabel} — ${offerCheckoutLabel({ shortStay })}`
+        : standardHours,
       terms: offerTerms(daysLabel, shortStay),
     };
   });
@@ -101,12 +117,4 @@ export function getOfferIssue(
       return `هذا الموعد خارج أيام العرض. ${offerDaysTerm(offer.daysLabel)} غيّر الموعد أو تابع بالسعر الأساسي.`;
   }
   return null;
-}
-
-export const normalizeExtensionHours = (hours: number) =>
-  Number.isFinite(hours) ? Math.max(0, Math.min(MAX_EXTENSION_HOURS, Math.floor(hours))) : 0;
-export function offerCheckoutLabel(offer: Pick<RegularOffer, "shortStay"> | null, hours = 0) {
-  if (!offer?.shortStay) return "12 ظهرًا";
-  const hour = 2 + normalizeExtensionHours(hours);
-  return hour === 2 ? "2 ليلًا" : `${formatNumber(hour)} صباحًا`;
 }

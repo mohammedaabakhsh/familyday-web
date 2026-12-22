@@ -18,6 +18,7 @@ import {
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Exploration } from "./guide-exploration";
 import reference from "./guide-reference.json";
+import { stayTimes } from "../booking/booking-dates";
 import { connectingDoorNote, stayNotes } from "./stay-policies";
 import { sections, stayKey, type Stay as Cabin } from "./stays";
 import { stayFacts, stayHighlights } from "./stay-summary";
@@ -102,10 +103,9 @@ function FeatureList({ items, compact }: { items: string[]; compact?: boolean })
 type Props = {
   cabin: Cabin;
   onPolicy: () => void;
-  checkoutLabel?: string;
 };
 
-export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظهرًا" }: Props) {
+export default function CabinDetails({ cabin, onPolicy }: Props) {
   const isResort = cabin.property === "resort";
   const isChalet = cabin.property === "chalet";
   const isStayGroundFloor = cabin.property === "stay" && stayKey(cabin) === sections.first.key;
@@ -226,7 +226,7 @@ export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظه
                 الدخول<strong>4 مساء</strong>
               </span>
               <span>
-                الخروج<strong>{checkoutLabel}</strong>
+                الخروج<strong>{stayTimes.departureLabel}</strong>
               </span>
             </div>
             {driverRoom && (

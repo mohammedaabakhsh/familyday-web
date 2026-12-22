@@ -28,7 +28,7 @@ export function reviewModel({ selectedKey, from, to, extras, priceContext }: Rev
     ? plansForUnit(selectedKey, priceContext.now).find((entry) => entry.id === offerId)
     : null;
   if (offerId && !plan) return null;
-  const allowed = getAllowedAddons(selectedPlace.id, plan?.limited?.companionId ? "both" : selectedKey);
+  const allowed = getAllowedAddons(selectedPlace.id, selectedKey, plan?.limited?.companionId);
   const requested = allowed.filter((item) => extras.ids.includes(item.id));
   const price = getResortPrice(from, to, requested, extras.quantities, {
     ...priceContext,

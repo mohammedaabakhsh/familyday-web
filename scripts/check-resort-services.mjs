@@ -28,6 +28,8 @@ try {
   assert.deepEqual(pickNightlyDate(range, "departure", day(20)), range);
   assert.equal(pickNightlyDate(range, "arrival", day(24)).to, undefined);
   assert.equal(pickNightlyDate(range, null, day(19)).to, undefined);
+  const { offerDepartureTime } = await vite.ssrLoadModule("/app/offers/resort-offers.ts");
+  assert.equal(offerDepartureTime(false, 3), "12:00");
   for (const [extensionHours, checkoutLabel, extensionAmount] of [
     [0, "2 ليلًا", 0],
     [3, "5 صباحًا", 120],
@@ -40,9 +42,33 @@ try {
       {},
       { cabinId: "1", offerId: "ten-hours", extensionHours },
     );
+    assert.equal(
+      offerDepartureTime(true, extensionHours),
+      String(2 + extensionHours).padStart(2, "0") + ":00",
+    );
     assert.equal(quote.checkoutLabel, checkoutLabel);
     assert.equal(quote.extensionAmount, extensionAmount);
     assert.equal(quote.total, 467.5 + extensionAmount);
+  }
+  const { policyFor, changePolicy } = await vite.ssrLoadModule("/app/stays/stay-policies.ts");
+  const { guestFaq } = await vite.ssrLoadModule("/app/account/guest-faq.ts");
+  const { stampGoal, stamps, loyaltyAnswer } = await vite.ssrLoadModule("/app/account/loyalty-policy.ts");
+  const { whatsappLink } = await vite.ssrLoadModule("/app/contact-links.tsx");
+  const faq = Object.values(guestFaq).flat();
+  assert.deepEqual(stamps, [1, 2, 3]);
+  assert.equal(stamps.length, stampGoal);
+  assert.ok(faq.some((entry) => entry.answer === loyaltyAnswer));
+  const message = "تعديل #12 & 3";
+  assert.equal(whatsappLink("+966 50 123 4567"), "https://wa.me/966501234567");
+  assert.equal(new URL(whatsappLink("+966 50 123 4567", message)).searchParams.get("text"), message);
+  for (const venue of ["resort", "stay", "chalet"]) {
+    const policy = policyFor(venue);
+    const answerFor = (word) => policy.find((p) => p.question.includes(word)).answer;
+    assert.match(answerFor("الدخول"), /12 ظهرًا/);
+    assert.equal(answerFor("سماعات").startsWith("لا"), venue === "resort");
+    assert.ok(answerFor("تعديل").includes(String(changePolicy.hours)));
+    for (const word of ["تعديل", "إلغاء"])
+      assert.equal(faq.find((item) => item.question.includes(word)).answer, answerFor(word));
   }
   const { changeAction } = await vite.ssrLoadModule("/app/account/member.ts");
   const reservation = { status: "upcoming", arrival: "2027-01-04T16:00:00+03:00", changes: 0 };
@@ -54,7 +80,6 @@ try {
   assert.equal(changeAction({ ...reservation, changes: 1 }, 0, cutoff), "contact");
   assert.equal(changeAction({ ...reservation, status: "cancelled" }, 0, cutoff), "contact");
 
-  const { guestFaq } = await vite.ssrLoadModule("/app/account/guest-faq.ts");
   assert.deepEqual(Object.keys(guestFaq), [
     "الحجز والعروض",
     "المرافق والتجهيزات",
@@ -701,6 +726,9 @@ try {
   assert.deepEqual(catalog.get("stay-saudi-hospitality").details, catalog.get("saudi-hospitality").details);
   const upperExtras = getAllowedAddons("stay", "21");
   assert.deepEqual(upperExtras, getAllowedAddons("stay", "both"));
+  assert.deepEqual(upperExtras, getAllowedAddons("stay", "20", "21"));
+  assert.deepEqual(upperExtras, getAllowedAddons("stay", "21", "20"));
+  assert.deepEqual(sharedExtras, getAllowedAddons("stay", "20", "20"));
   for (const row of packages.dining.prices) {
     for (const setup of ["plain", "decorated"]) {
       assert.equal(catalog.get(`dining-${row.capacity}-${setup}`).price, row[setup]);

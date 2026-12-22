@@ -1,7 +1,9 @@
+import { PolicyList } from "../stays/policy-list";
 import { CalendarDays, Check, Clock3, UsersRound, X } from "lucide-react";
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { LoginMethods } from "../account/account-access";
+import { stayTimes } from "./booking-dates";
 import type { DateField } from "./booking-navigation";
 import { changeAddon, type AddonSelection } from "../services/addon-selection";
 import { OfferBenefits } from "../offers/offer-benefits";
@@ -102,14 +104,14 @@ export function BookingCheckout({
       <button onClick={() => openDates("arrival")} aria-label="اختيار تاريخ الوصول">
         <CalendarDays size={21} />
         <span>
-          <small>الدخول · 4 عصرًا</small>
+          <small>الدخول · {stayTimes.arrivalLabel}</small>
           <strong>{label(from)}</strong>
         </span>
       </button>
       <button onClick={() => openDates("departure")} aria-label="اختيار تاريخ المغادرة">
         <CalendarDays size={21} />
         <span>
-          <small>الخروج · 12 ظهرًا</small>
+          <small>الخروج · {stayTimes.departureLabel}</small>
           <strong>{label(to)}</strong>
         </span>
       </button>
@@ -252,12 +254,7 @@ export function BookingCheckout({
       <ResortPriceSummary price={resortTotalPrice} summaryLines={summaryLines} />
       <details className="review-panel policy-preview">
         <summary>معلومات الإقامة والسياسات</summary>
-        {stayPolicy.map((p) => (
-          <div key={p.question}>
-            <strong>{p.question}</strong>
-            <p>{p.answer}</p>
-          </div>
-        ))}
+        <PolicyList items={stayPolicy} />
       </details>
       <Dialog>
         <DialogContent

@@ -1,3 +1,5 @@
+import { whatsappLink } from "../contact-links";
+import { formatAddonPrice, formatNumber } from "../format";
 import { useState } from "react";
 import { getProperty } from "../stays/property-catalog";
 import reference from "../stays/guide-reference.json";
@@ -13,9 +15,7 @@ export function ReservationCard({ booking: b, member }: { booking: Reservation; 
   const [now, setNow] = useState(Date.now);
   const venue = getProperty(b.venue);
   const arrival = date.format(new Date(b.arrival));
-  const message = encodeURIComponent(
-    `أرغب في طلب تعديل أو إلغاء الحجز رقم ${b.id}، ${b.place}، موعد الدخول ${arrival}`,
-  );
+  const message = `أرغب في طلب تعديل أو إلغاء الحجز رقم ${b.id}، ${b.place}، موعد الدخول ${arrival}`;
   const canEdit = (at: number) => changeAction(b, 0, at, member.changePolicy) !== "contact";
   return (
     <article className="account-info-card reservation-card">
@@ -30,7 +30,7 @@ export function ReservationCard({ booking: b, member }: { booking: Reservation; 
         المغادرة {date.format(new Date(b.departure))}
       </p>
       <strong>
-        الإجمالي {b.total} ر.س · {b.paymentStatus}
+        الإجمالي {formatNumber(b.total)} ر.س · {b.paymentStatus}
       </strong>
       <details>
         <summary>تفاصيل الحجز</summary>
@@ -40,7 +40,7 @@ export function ReservationCard({ booking: b, member }: { booking: Reservation; 
         {b.extras.length ? (
           b.extras.map(({ name, amount }, i) => (
             <p key={i}>
-              {name} · {amount ? amount + " ر.س" : "مجانًا"}
+              {name} · {formatAddonPrice(amount)}
             </p>
           ))
         ) : (
@@ -73,7 +73,7 @@ export function ReservationCard({ booking: b, member }: { booking: Reservation; 
           )}
           <a
             className="secondary"
-            href={`https://wa.me/${reference.phones[b.venue].replace(/\D/g, "")}?text=${message}`}
+            href={whatsappLink(reference.phones[b.venue], message)}
             target="_blank"
             rel="noopener noreferrer"
           >

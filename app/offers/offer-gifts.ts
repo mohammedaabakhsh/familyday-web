@@ -87,7 +87,7 @@ export function changeOfferExtras(
 ): AddonSelection {
   const venue = next?.venue ?? previous?.venue;
   if (!venue) return selection;
-  const catalog = getAllowedAddons(venue, next?.companionId ? "both" : unitId);
+  const catalog = getAllowedAddons(venue, unitId, next?.companionId);
   const before = offerGrants(previous, giftIds);
   const after = offerGrants(next, [], catalog);
   const eligible = offerCatalog(catalog, next, after.granted).filter((item) => {

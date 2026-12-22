@@ -10,7 +10,6 @@ type Props = {
   onGallery: (index: number) => void;
   favorite: boolean;
   onFavorite: () => void;
-  checkoutLabel?: string;
   onPolicy: () => void;
   openSelection: (key: string) => void;
   onNext: () => void;
@@ -21,7 +20,6 @@ export function StayDetailView({
   onGallery,
   favorite,
   onFavorite,
-  checkoutLabel,
   onPolicy,
   openSelection,
   onNext,
@@ -95,7 +93,7 @@ export function StayDetailView({
         </div>
       </div>
       <div className="specifications">
-        <CabinDetails key={unit.id} cabin={unit} checkoutLabel={checkoutLabel} onPolicy={onPolicy} />
+        <CabinDetails key={unit.id} cabin={unit} onPolicy={onPolicy} />
         {(previous || next) && (
           <nav className="cabin-neighbors" aria-label={section ? "التنقل بين القسمين" : "التنقل بين الأكواخ"}>
             {previous && (

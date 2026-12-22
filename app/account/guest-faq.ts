@@ -1,14 +1,14 @@
-import { additionalGuestLimits, connectedCapacity } from "../stays/stay-policies";
+import { policyEntries, additionalGuestLimits, connectedCapacity } from "../stays/stay-policies";
 import { staySections } from "../stays/stays";
 import { chalet } from "../stays/chalet-data";
 import { loyaltyAnswer } from "./loyalty-policy";
 import { EXTENSION_HOURLY_RATE } from "../offers/resort-offers";
-import reference from "../stays/guide-reference.json";
+import { stayTimes } from "../booking/booking-dates";
 
 type Answer = string | Record<string, string>;
 const fact = (question: string, answer: Answer, loyaltyTerms = false) => ({ question, answer, loyaltyTerms });
 function policyFact(id: "changes" | "cancellation") {
-  const { question, answer } = reference.policy.find((item) => item.id === id)!;
+  const { question, answer } = policyEntries.find((item) => item.id === id)!;
   return fact(question, answer);
 }
 
@@ -66,7 +66,7 @@ export const guestFaq = {
   "معلومات الإقامة": [
     fact(
       "ما أوقات الدخول والخروج في الوجهات الثلاث؟",
-      "الدخول الساعة 4 عصرًا والخروج الساعة 12 ظهرًا في يوم المغادرة، باستثناء عرض 10 ساعات في المنتجع.",
+      `الدخول الساعة ${stayTimes.arrivalLabel} والخروج الساعة ${stayTimes.departureLabel} في يوم المغادرة، باستثناء عرض 10 ساعات في المنتجع.`,
     ),
     fact("كم عدد الضيوف المسموح باستقبالهم؟", {
       المنتجع: "تختلف سعة الاستقبال حسب الكوخ، ويمكنك الاطلاع عليها في تفاصيل كل كوخ.",

@@ -1,4 +1,5 @@
 "use client";
+import { PolicyList } from "./stays/policy-list";
 import { MemberContext, type Reservation } from "./account/member";
 import { BookingHistory } from "./account/booking-history";
 import {
@@ -253,7 +254,6 @@ function BookingExperience() {
                 onGallery={setGallery}
                 favorite={favorites.includes(selectedKey)}
                 onFavorite={() => toggleFavorite(selectedKey)}
-                checkoutLabel={resortBasePrice?.checkoutLabel}
                 onPolicy={() => setDialog("policy")}
                 openSelection={openSelection}
                 onNext={chooseStay}
@@ -406,12 +406,7 @@ function BookingExperience() {
           )}
           {dialog === "policy" && (
             <div className="policy-content">
-              {stayPolicy.map((p) => (
-                <div key={p.question}>
-                  <strong>{p.question}</strong>
-                  <p>{p.answer}</p>
-                </div>
-              ))}
+              <PolicyList items={stayPolicy} />
             </div>
           )}
         </DialogContent>

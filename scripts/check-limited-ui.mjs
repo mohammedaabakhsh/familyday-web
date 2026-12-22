@@ -219,7 +219,40 @@ async function checkPriceSummary(page, { id, total, gift, otherGifts, giftCount,
   }
 }
 
+// Compare only the invariant parts. Gifts, available services and invoice rows depend on the plan.
+async function commonCheckout(page, step) {
+  const view = page.locator(".view-" + step);
+  await view.locator(".selection-summary").waitFor();
+  const parts =
+    step === "addons"
+      ? ".addons-page-title, .addons-intro"
+      : ".review-grid, .policy-preview, .review-sticky-action .primary";
+  const values = await view.locator(".selection-summary, " + parts).allTextContents();
+  assert.equal(values.length, step === "addons" ? 3 : 4);
+  return { values, photo: await view.locator(".selection-summary img").getAttribute("src") };
+}
+
+async function withoutOffer(unit, width, day, nights) {
+  const result = {};
+  await visit("cabin/" + unit, width, async (page) => {
+    await click(page, "اختيار الموعد والعروض");
+    await date(page, "2026-12-" + day).click();
+    await date(page, "2026-12-" + (day + nights)).click();
+    await click(page, "اختيار الإضافات");
+    result.addons = await commonCheckout(page, "addons");
+    assert.equal(await page.locator(".offer-benefits, .view-addons .booking-price-action").count(), 0);
+    await page.locator(".view-addons .sticky-action .primary").click();
+    result.review = await commonCheckout(page, "review");
+    assert.equal(await page.locator(".offer-benefits").count(), 0);
+    const rate =
+      unit === 20 ? rates.firstSectionNightly : unit === 21 ? rates.secondSectionNightly : rates.demoNightly;
+    assert.equal(await amount(page.locator(".view-review .price-total dd")), rate * nights);
+  });
+  return result;
+}
+
 async function checkRegularOffer([unit, title, day, discount]) {
+  const baseline = await withoutOffer(unit, 390, day, 1);
   await visit("cabin/" + unit, 390, async (page) => {
     await click(page, "اختيار الموعد والعروض");
     await click(page, "استعراض العروض");
@@ -237,14 +270,19 @@ async function checkRegularOffer([unit, title, day, discount]) {
     const dates = await page.locator(".cabin-date-fields").innerText();
     await click(page, "اختيار الإضافات");
     await checkBenefits(page, "addons", { benefits });
+    assert.deepEqual(await commonCheckout(page, "addons"), baseline.addons);
     await page.locator(".view-addons .sticky-action .primary").click();
     await checkBenefits(page, "review", { benefits });
+    assert.deepEqual(await commonCheckout(page, "review"), baseline.review);
     await checkPriceSummary(page, { total, extension });
 
     for (const screen of ["addons", "dates", "cabin"]) {
       await click(page, "رجوع");
       await page.locator(".view-" + screen).waitFor();
     }
+    await click(page, "معلومات الإقامة");
+    await page.locator(".stay-times").waitFor();
+    assert.match(await page.locator(".stay-times").innerText(), /12 ظهرًا/);
     await click(page, "اختيار الموعد والعروض");
     await page.locator(".pilot-offers-toggle small").waitFor();
     assert.equal(await page.locator(".cabin-date-fields").innerText(), dates);
@@ -277,6 +315,7 @@ async function removeSlideOffer(page) {
 
 async function checkOffer(scenario) {
   const { id, width = 390, nights = 1, total, choices } = scenario;
+  const baseline = await withoutOffer(id, width, 23, nights);
   await visit("home", width, async (page) => {
     const card = page.locator(promo(id));
     const period = await card.locator(".offer-period").innerText();
@@ -311,6 +350,7 @@ async function checkOffer(scenario) {
     assert.equal(await amount(page.locator(".date-sticky-action .price-amount")), total);
     await click(page, "اختيار الإضافات");
     await checkBenefits(page, "addons", scenario);
+    assert.deepEqual(await commonCheckout(page, "addons"), baseline.addons);
     if (id === 2) {
       const subtotal = page.locator(".view-addons .booking-price-action");
       await page.locator(".extras-trigger").filter({ hasText: "الطلبات الإضافية" }).click();
@@ -326,6 +366,7 @@ async function checkOffer(scenario) {
     await checkWidth(page);
     await next.click();
     await checkBenefits(page, "review", scenario);
+    assert.deepEqual(await commonCheckout(page, "review"), baseline.review);
     await checkPriceSummary(page, scenario);
     await checkWidth(page);
     assert.doesNotMatch(await review.innerText(), /خصم 0٪|وفّرت 0 /);

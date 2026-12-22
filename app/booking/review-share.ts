@@ -1,5 +1,5 @@
 import { dateLabel, formatAddonPrice, formatNumber } from "../format";
-import { jeddahDateKey } from "./booking-dates";
+import { stayTimes, jeddahDateKey } from "./booking-dates";
 import { lineValue } from "./review-lines";
 import { reviewModel, type ReviewInput } from "./review-model";
 
@@ -18,7 +18,7 @@ export function reviewShareText(input: ReviewInput): string | null {
   if (selectedPlace.id !== "chalet") message.push(selectedName);
   message.push(
     "",
-    `الدخول ${fullDate(input.from)} · 4 عصرًا`,
+    `الدخول ${fullDate(input.from)} · ${stayTimes.arrivalLabel}`,
     `الخروج ${fullDate(input.to)} · ${price.checkoutLabel}`,
   );
 
