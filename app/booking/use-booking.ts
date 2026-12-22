@@ -403,24 +403,25 @@ export function useBooking() {
     return () => life.abort();
   }, [navigate]);
 
-  function retainExtrasForOffer(nextId: string | null) {
+  function retainExtrasForOffer(nextId: string | null, targetKey = selectedKey) {
     const plans = plansForUnit(selectedKey);
     const previous = plans.find((plan) => plan.id === planId)?.limited;
     const next = plans.find((plan) => plan.id === nextId)?.limited;
     // A withdrawn campaign can no longer tell us which items were discounted.
     if (limitedSelection && !previous) setExtras(EMPTY_ADDONS);
-    else setExtras((current) => changeOfferExtras(current, selectedKey, previous, giftIds, next));
+    else setExtras((current) => changeOfferExtras(current, targetKey, previous, giftIds, next));
   }
 
   function openSelection(key: string) {
-    const preserve =
-      editingCabin.current && !limitedSelection && selectedStay(key).property === selectedPlace.id;
+    const keepExtras =
+      key === selectedKey || (editingCabin.current && selectedStay(key).property === selectedPlace.id);
     editingCabin.current = false;
-    if (key !== selectedKey && !preserve) setExtras(EMPTY_ADDONS);
     // Reopening the same result is not a new rate selection.
     const keepRate = key === selectedKey && offerCabinId === key && canSkipDate;
     if (!keepRate) {
-      if (limitedSelection && key === selectedKey) retainExtrasForOffer(null);
+      // Drop the old cabin's benefits without losing independently ordered extras.
+      if (!keepExtras) setExtras(EMPTY_ADDONS);
+      else if (limitedSelection) retainExtrasForOffer(null, key);
       clearBookingOffer();
     }
     selectedKeyRef.current = key;

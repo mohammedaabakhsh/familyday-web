@@ -293,6 +293,47 @@ async function checkRegularOffer([unit, title, day, discount]) {
   });
 }
 
+async function checkCabinChange(limited) {
+  await visit("cabin/2", 390, async (page) => {
+    await click(page, "اختيار الموعد والعروض");
+    if (limited) {
+      await click(page, "استعراض العروض");
+      await page.locator('.pilot-offer-card[data-limited-offer="limited-2"]').click();
+      await page.locator(".pilot-offers-sheet").waitFor({ state: "hidden" });
+    }
+    for (const day of [23, 24]) await date(page, "2026-12-" + day).click();
+    await click(page, "اختيار الإضافات");
+    await page.locator(".extras-trigger").filter({ hasText: "الطلبات الإضافية" }).click();
+    await click(page, "إضافة · روب ومناشف لشخص واحد");
+    await click(page, "مراجعة الحجز");
+    const checkTotal = async (expected) => {
+      await page.locator(".view-review .price-total dd").waitFor();
+      assert.equal(await amount(page.locator(".view-review .price-total dd")), expected);
+    };
+    await checkTotal(limited ? 419 : 870);
+    assert.equal(await page.locator('.view-review [data-kind="gift"]').count(), limited ? 1 : 0);
+    await click(page, "تعديل الكوخ");
+    await page.locator('[data-unit-id="9"] .stay-card-details').click();
+    await click(page, "اختيار الموعد والعروض");
+    await click(page, "اختيار الإضافات");
+    await click(page, "مراجعة الحجز");
+    await checkTotal(870);
+    assert.equal(await page.locator(".view-review .offer-benefits").count(), 0);
+    await page.reload();
+    await checkTotal(870);
+    assert.equal(await page.locator('.view-review [data-kind="gift"]').count(), 0);
+    assert.match(await page.locator('.view-review [data-kind="addon"]').innerText(), /روب ومناشف/);
+    await click(page, "رجوع");
+    await page.locator(".view-addons").waitFor();
+    await click(page, "رجوع");
+    await page.locator(".view-dates").waitFor();
+    await click(page, "رجوع");
+    await page.locator(".view-cabin").waitFor();
+    await click(page, "اختيار الموعد والعروض");
+    await page.locator(".view-dates").waitFor();
+  });
+}
+
 async function removeSlideOffer(page) {
   await click(page, "تعديل الإضافات");
   await page.locator(".extras-trigger").filter({ hasText: "الطلبات الإضافية" }).click();
@@ -422,6 +463,7 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   for (const width of [320, 390, 1366]) await visit("home", width, checkRails);
   await Promise.all([20, 21].map(checkOpenBookingExpiry));
+  await Promise.all([true, false].map(checkCabinChange));
   const scenarios = [
     { id: 2, width: 320, total: 399, benefits: [/399/], gift: /الضيافة السعودية/ },
     { id: 1, total: 850, gift: /جلسة خارجية لشخصين/ },
