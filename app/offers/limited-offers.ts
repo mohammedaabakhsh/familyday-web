@@ -6,7 +6,7 @@ import { dateLabel, formatAddonPrice, formatNumber } from "../format";
 import { LIMITED_OFFERS } from "./limited-offer-catalog";
 import type { AccommodationDeal, LimitedOffer, OfferGift } from "./limited-offer-types";
 import { offerCatalog, quoteExtras, serviceBenefits } from "./offer-gifts";
-import { selectionName } from "../stays/stays";
+import { shortSelectionName } from "../stays/stays";
 
 export { LIMITED_OFFERS };
 export type { LimitedOffer } from "./limited-offer-types";
@@ -69,12 +69,6 @@ export function limitedStayAmount(offer: LimitedOffer, baseNightlyRate: number, 
     case "second-night":
       return nights === 2 ? (base - Math.round((rate * deal.percent) / 100)) / 100 : base / 100;
   }
-}
-
-function companionLabel(id: string) {
-  if (id === "21") return "القسم الثاني";
-  if (id === "20") return "القسم الأول";
-  return selectionName(id);
 }
 
 export function giftChoiceLabel(count: number) {
@@ -162,7 +156,7 @@ export function offerBenefit(
     return gifts.map((gift) => gift.title).join(" و") + " مجانًا";
   }
   if (companionId)
-    return deal ? "القسمان معًا لنفس الموعد" : companionLabel(companionId) + " مجانًا لنفس الموعد";
+    return deal ? "القسمان معًا لنفس الموعد" : shortSelectionName(companionId) + " مجانًا لنفس الموعد";
   if (preview) return "إضافة اختيارية بدلًا من " + formatAddonPrice(preview.first.originalPrice);
   if (deal?.type === "second-night")
     return deal.percent === 100 ? "ليلتان متتاليتان بسعر ليلة" : "على الليلة الثانية من ليلتين متتاليتين";

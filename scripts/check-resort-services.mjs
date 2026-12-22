@@ -463,7 +463,17 @@ try {
   const { chalet, chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } =
     await vite.ssrLoadModule("/app/stays/chalet-data.ts");
   const { stayHighlights, stayFacts } = await vite.ssrLoadModule("/app/stays/stay-summary.ts");
+  const { stayNotes, connectedCapacity } = await vite.ssrLoadModule("/app/stays/stay-policies.ts");
   const stays = [...units, chalet];
+  assert.equal(
+    cabins.filter((c) => c.connectingDoor).reduce((sum, c) => sum + c.capacity, 0),
+    connectedCapacity,
+  );
+  assert.equal(
+    new Set(units.filter((c) => c.property === "stay").map((c) => c.capacity)).size,
+    1,
+    "Shared FAQ capacity for both sections",
+  );
   // Cover each arrival weekday and 1–8 nights for every bookable unit.
   const dateKey = (i) => new Date(Date.UTC(2026, 11, 6 + i)).toISOString().slice(0, 10);
   for (const unit of stays) {
@@ -488,7 +498,9 @@ try {
   }
   assert.deepEqual(Object.keys(stayHighlights).sort(), stays.map((unit) => String(unit.id)).sort());
   for (const unit of stays) {
+    assert.equal(new Set(unit.highlights).size, unit.highlights.length, unit.name);
     const highlights = stayHighlights[unit.id];
+    assert.equal(highlights.length, unit.highlights.length, unit.name);
     if ([4, 13, 5, 6, 7, 8].includes(unit.id)) {
       assert.equal(highlights.length, 0, unit.name);
       assert.equal(unit.stayFeatures[0], "واي فاي مجاني", unit.name);
@@ -500,7 +512,7 @@ try {
       assert.doesNotMatch([label, detail].join(" "), /شواية|جلسة خارجية|غرفة سائق/);
     }
     assert.equal(stayFacts(unit).length, 3, unit.name);
-    assert.equal(unit.stayNotes.join(" ").match(/إشراف/g)?.length, 1, unit.name);
+    assert.equal(stayNotes(unit).join(" ").match(/إشراف/g)?.length, 1, unit.name);
     assert.equal(unit.images.length, 2, unit.name);
     assert.equal(new Set(unit.images).size, 2, unit.name);
     assert.equal(unit.images.length, unit.imageLabels.length, unit.name);
@@ -637,7 +649,7 @@ try {
       unit.tourUrl.startsWith("/assets/site/visuals/") && existsSync("public" + unit.tourUrl.split("?")[0]),
       unit.name,
     );
-    assert.equal(Boolean(unit.combinedNote), [3, 9].includes(unit.id));
+    assert.equal(Boolean(unit.connectingDoor), [3, 9].includes(unit.id));
     if ([1, 12].includes(unit.id)) {
       assert.deepEqual([unit.capacity, unit.rooms, unit.bathrooms], [2, 1, 1], unit.name);
       assert.ok(unit.indoor.includes("صالة داخلية مدمجة مع غرفة النوم"), unit.name);
@@ -689,6 +701,13 @@ try {
   assert.deepEqual(catalog.get("stay-saudi-hospitality").details, catalog.get("saudi-hospitality").details);
   const upperExtras = getAllowedAddons("stay", "21");
   assert.deepEqual(upperExtras, getAllowedAddons("stay", "both"));
+  for (const row of packages.dining.prices) {
+    for (const setup of ["plain", "decorated"]) {
+      assert.equal(catalog.get(`dining-${row.capacity}-${setup}`).price, row[setup]);
+    }
+  }
+  for (const seat of packages.seating) assert.equal(catalog.get(seat.id).price, seat.price);
+  assert.equal(catalog.get("seating-cake").price, packages.seatingCake.price);
   const slide = catalog.get("water-game");
   assert.deepEqual(upperExtras, [sharedExtras[0], slide, ...sharedExtras.slice(1)]);
   assert.equal(slide.price, 450);

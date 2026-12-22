@@ -1,5 +1,5 @@
 import { REGULAR_OFFERS } from "../offers/resort-offers";
-import { resortCabins, stayKey } from "../stays/stays";
+import { sections, resortCabins, stayKey } from "../stays/stays";
 import settings from "../stay-offer.json";
 import { getStayAvailability, type AvailabilityResult } from "./availability";
 
@@ -30,7 +30,8 @@ export function getNightlyRate(cabinId?: string): number | null {
 }
 
 export function otherOffersFor(id: string) {
-  const venue = id === "chalet" ? "chalet" : id === "20" || id === "21" ? "stay" : null;
+  const venue =
+    id === "chalet" ? "chalet" : id === sections.first.key || id === sections.second.key ? "stay" : null;
   return REGULAR_OFFERS.filter((offer) => offer.venue === venue);
 }
 
@@ -48,8 +49,8 @@ function validRate(value: number | null): value is number {
 // Presentation-only rates, pending confirmation before enabling booking.
 export function getOtherNightlyRate(id: string, rates: StayRates = settings): number | null {
   if (id === "chalet") return DEMO_NIGHTLY_RATE;
-  if (id === "20") return rates.firstSectionNightly;
-  if (id === "21") return rates.secondSectionNightly;
+  if (id === sections.first.key) return rates.firstSectionNightly;
+  if (id === sections.second.key) return rates.secondSectionNightly;
   if (id === "both" && validRate(rates.firstSectionNightly) && validRate(rates.secondSectionNightly))
     return Math.round((rates.firstSectionNightly + rates.secondSectionNightly) * 100) / 100;
   return null;
@@ -82,7 +83,7 @@ export function stayQuote(id: string, from: string, to: string, rates: StayRates
 
 export function sectionAvailability(id: string, result: AvailabilityResult) {
   if (id !== "both") return getStayAvailability(id, result);
-  const states = ["20", "21"].map((key) => getStayAvailability(key, result));
+  const states = [sections.first.key, sections.second.key].map((key) => getStayAvailability(key, result));
   if (states.includes("unavailable")) return "unavailable";
   return states.every((state) => state === "available") ? "available" : "unknown";
 }

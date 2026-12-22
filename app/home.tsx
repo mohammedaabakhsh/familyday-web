@@ -1,3 +1,4 @@
+import { loyaltyHeadline, loyaltyReward, stamps } from "./account/loyalty-policy";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   Bell,
@@ -24,7 +25,7 @@ import { REGULAR_OFFERS } from "./offers/offer-details";
 import { OfferBanner, LimitedOfferRail, OfferRail, revealTile } from "./offers/offer-cards";
 import { useOfferAvailability } from "./offers/offer-availability";
 import { getProperty, PROPERTIES } from "./stays/property-catalog";
-import { selectionName } from "./stays/stays";
+import { selectionName, sections } from "./stays/stays";
 import { dateLabel as label } from "./format";
 import type { DateField } from "./booking/booking-navigation";
 import reference from "./stays/guide-reference.json";
@@ -95,11 +96,11 @@ function StayIntro() {
         <h3>مميزات القسمين</h3>
         <ul>
           <li>
-            <strong>{selectionName("20")}</strong> — مسبح للكبار ومسبح مستقل للأطفال
+            <strong>{selectionName(sections.first.key)}</strong> — مسبح للكبار ومسبح مستقل للأطفال
           </li>
           <li>
-            <strong>{selectionName("21")}</strong> — مسبح للكبار وملعب كرة طائرة، مع إمكانية طلب الزحليقة
-            الهوائية الكبيرة برسوم إضافية
+            <strong>{selectionName(sections.second.key)}</strong> — مسبح للكبار وملعب كرة طائرة، مع إمكانية
+            طلب الزحليقة الهوائية الكبيرة برسوم إضافية
           </li>
         </ul>
       </section>
@@ -456,9 +457,9 @@ export function HomeContent({
           <button type="button" className="home-loyalty-card" onClick={onLoyalty}>
             <span className="home-loyalty-copy">
               <strong>
-                اختم 3 حجوزات
+                {loyaltyHeadline}
                 <br />
-                والرابع علينا
+                {loyaltyReward}
               </strong>
               <span>
                 عرض بطاقة الولاء <ChevronLeft size={15} aria-hidden="true" />
@@ -469,9 +470,9 @@ export function HomeContent({
                 FAMILY DAY
               </span>
               <span className="home-loyalty-art-stamps">
-                <i>1</i>
-                <i>2</i>
-                <i>3</i>
+                {stamps.map((n) => (
+                  <i key={n}>{n}</i>
+                ))}
                 <i>
                   <Gift size={13} />
                 </i>

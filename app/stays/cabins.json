@@ -1,6 +1,7 @@
 [
   {
     "id": 1,
+    "highlights": ["indoorBath", "poolJacuzzi"],
     "name": "بيت الدوم 1",
     "property": "resort",
     "suitable": "مناسب للأزواج",
@@ -38,7 +39,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/dome_6.webp",
       "/assets/imgs/resort/dome_1.webp"
@@ -47,13 +47,11 @@
       "غرفة النوم والصالة",
       "الجلسة الخارجية"
     ],
-    "tourUrl": "/assets/site/visuals/dome-tour/index.html?cabin=1",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/dome-tour/index.html?cabin=1"
   },
   {
     "id": 12,
+    "highlights": ["indoorBath", "poolJacuzzi"],
     "name": "بيت الدوم 2",
     "property": "resort",
     "suitable": "مناسب للأزواج",
@@ -91,7 +89,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/dome_7.webp",
       "/assets/imgs/resort/dome_6.webp"
@@ -100,13 +97,11 @@
       "غرفة النوم",
       "غرفة النوم والصالة"
     ],
-    "tourUrl": "/assets/site/visuals/dome-tour/index.html?cabin=12",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/dome-tour/index.html?cabin=12"
   },
   {
     "id": 2,
+    "highlights": ["outdoorBath"],
     "name": "الكوخ الهرمي",
     "property": "resort",
     "suitable": "مناسب للأزواج",
@@ -144,7 +139,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/harami_3.webp",
       "/assets/imgs/resort/harami_1.webp"
@@ -153,13 +147,11 @@
       "المنطقة الخارجية والمسبح",
       "الجلسة الخارجية"
     ],
-    "tourUrl": "/assets/site/visuals/pyramid-tour/index.html?cabin=2",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/pyramid-tour/index.html?cabin=2"
   },
   {
     "id": 3,
+    "highlights": ["spaciousLounge", "royalDoor"],
     "name": "الكوخ الكلاسيكي",
     "property": "resort",
     "suitable": "مناسب للعائلات",
@@ -196,11 +188,7 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "comparisonFeatures": [
-      "صالة واسعة",
-      "باب داخلي للربط مع كوخ رويال"
-    ],
-    "combinedNote": "يمكن فتح باب الربط عند حجز الكوخين معًا، وتصل السعة إلى 35 ضيفًا",
+    "connectingDoor": true,
     "images": [
       "/assets/imgs/resort/classic_5.webp",
       "/assets/imgs/resort/classic_1.webp"
@@ -209,13 +197,11 @@
       "الصالة الداخلية الواسعة",
       "المسبح وكراسي التشميس"
     ],
-    "tourUrl": "/assets/site/visuals/classic-tour/index.html?cabin=3",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/classic-tour/index.html?cabin=3"
   },
   {
     "id": 4,
+    "highlights": [],
     "name": "البيت اليوناني 1",
     "property": "resort",
     "suitable": "مناسب للعائلات",
@@ -253,7 +239,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/greek_2.webp",
       "/assets/imgs/resort/greek_1.webp"
@@ -262,13 +247,11 @@
       "واجهة الكوخ",
       "المسبح"
     ],
-    "tourUrl": "/assets/site/visuals/greek-tour/index.html?cabin=4",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/greek-tour/index.html?cabin=4"
   },
   {
     "id": 13,
+    "highlights": [],
     "name": "البيت اليوناني 2",
     "property": "resort",
     "suitable": "مناسب للعائلات",
@@ -306,7 +289,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/greek_6.webp",
       "/assets/imgs/resort/greek_1.webp"
@@ -315,13 +297,11 @@
       "الصالة الداخلية",
       "المسبح"
     ],
-    "tourUrl": "/assets/site/visuals/greek-tour/index.html?cabin=13",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/greek-tour/index.html?cabin=13"
   },
   {
     "id": 5,
+    "highlights": [],
     "name": "كوخ بالم بيتش",
     "property": "resort",
     "suitable": "مناسب للعائلات",
@@ -359,7 +339,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/palm_3.webp",
       "/assets/imgs/resort/palm_1.webp"
@@ -368,13 +347,11 @@
       "المنطقة الخارجية والمسبح",
       "الجلسة الخارجية والمسبح"
     ],
-    "tourUrl": "/assets/site/visuals/palm-tour/index.html?cabin=5",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/palm-tour/index.html?cabin=5"
   },
   {
     "id": 6,
+    "highlights": [],
     "name": "الكوخ البوهيمي",
     "property": "resort",
     "suitable": "مناسب للعائلات",
@@ -412,7 +389,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/boho_3.webp",
       "/assets/imgs/resort/boho_1.webp"
@@ -421,13 +397,11 @@
       "المنطقة الخارجية والمسبح",
       "الجلسة الخارجية والمسبح"
     ],
-    "tourUrl": "/assets/site/visuals/bohemian-tour/index.html?cabin=6",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/bohemian-tour/index.html?cabin=6"
   },
   {
     "id": 7,
+    "highlights": [],
     "name": "الكوخ الفرنسي",
     "property": "resort",
     "suitable": "مناسب للعائلات",
@@ -465,7 +439,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/french_1.webp",
       "/assets/imgs/resort/french_2.webp"
@@ -474,13 +447,11 @@
       "واجهة الكوخ والحديقة",
       "المنطقة الخارجية والمسبح"
     ],
-    "tourUrl": "/assets/site/visuals/french-tour/index.html?cabin=7",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/french-tour/index.html?cabin=7"
   },
   {
     "id": 8,
+    "highlights": [],
     "name": "الكوخ الريفي",
     "property": "resort",
     "suitable": "مناسب للعائلات",
@@ -518,7 +489,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/rural_1.webp",
       "/assets/imgs/resort/rural_2.webp"
@@ -527,13 +497,11 @@
       "واجهة الكوخ",
       "واجهة الكوخ والمسبح"
     ],
-    "tourUrl": "/assets/site/visuals/rustic-tour/index.html?cabin=8",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/rustic-tour/index.html?cabin=8"
   },
   {
     "id": 10,
+    "highlights": ["panorama", "bedroomJacuzzi"],
     "name": "البيت البانورامي",
     "property": "resort",
     "suitable": "مناسب للعائلات",
@@ -572,7 +540,6 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "combinedNote": "",
     "images": [
       "/assets/imgs/resort/panorama_2.webp",
       "/assets/imgs/resort/panorama_1.webp"
@@ -581,13 +548,11 @@
       "الواجهة الزجاجية والمسبح",
       "المسبح"
     ],
-    "tourUrl": "/assets/site/visuals/panoramic-tour/index.html?cabin=10",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/panoramic-tour/index.html?cabin=10"
   },
   {
     "id": 9,
+    "highlights": ["largestCabin", "classicDoor"],
     "name": "كوخ رويال",
     "property": "resort",
     "suitable": "مناسب للعائلات",
@@ -625,11 +590,7 @@
       "سماعات داخلية (ساوند بار)",
       "غرفة سائق خارجية متاحة حسب التوفر"
     ],
-    "comparisonFeatures": [
-      "أكبر أكواخ المنتجع",
-      "باب داخلي للربط مع الكوخ الكلاسيكي"
-    ],
-    "combinedNote": "يمكن فتح باب الربط عند حجز الكوخين معًا، وتصل السعة إلى 35 ضيفًا",
+    "connectingDoor": true,
     "images": [
       "/assets/imgs/resort/royal_6.webp",
       "/assets/imgs/resort/royal_1.webp"
@@ -638,21 +599,15 @@
       "الصالة الداخلية الواسعة",
       "الجلسة الخارجية"
     ],
-    "tourUrl": "/assets/site/visuals/royal-tour/index.html?cabin=9",
-    "stayNotes": [
-      "يشترط إشراف الأهل على الأطفال طوال استخدام المسبح"
-    ]
+    "tourUrl": "/assets/site/visuals/royal-tour/index.html?cabin=9"
   },
   {
     "id": 20,
+    "highlights": ["adultPool", "childrenPool"],
     "name": "القسم الأول (الدور الأرضي)",
     "property": "stay",
     "suitable": "مناسب للتجمعات",
     "capacity": 25,
-    "stayNotes": [
-      "سعة القسم للتجمعات 25 ضيفًا، ويمكن استقبال حتى 70 ضيفًا برسوم إضافية.",
-      "يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت."
-    ],
     "rooms": 2,
     "indoor": [
       "غرفة النوم الرئيسية بسرير مزدوج",
@@ -694,14 +649,11 @@
   },
   {
     "id": 21,
+    "highlights": ["adultPool", "volleyball"],
     "name": "القسم الثاني (الدور العلوي)",
     "property": "stay",
     "suitable": "مناسب للتجمعات",
     "capacity": 25,
-    "stayNotes": [
-      "سعة القسم للتجمعات 25 ضيفًا، ويمكن استقبال حتى 70 ضيفًا برسوم إضافية.",
-      "يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت."
-    ],
     "rooms": 1,
     "indoor": [
       "غرفة النوم الرئيسية بـ3 أسرّة",

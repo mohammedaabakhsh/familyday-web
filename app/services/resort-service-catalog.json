@@ -281,8 +281,101 @@
       "details": []
     }
   ],
+  "seating": [
+    {
+      "id": "romantic",
+      "title": "جلسة بإطار مثلث",
+      "price": 300,
+      "description": "طاولة وكرسيان داخل إطار مثلث، مع تنسيق بالورد والشموع",
+      "capacity": 2,
+      "image": "/assets/imgs/services/jalsat_1.webp"
+    },
+    {
+      "id": "tent",
+      "title": "الخيمة الهرمية",
+      "price": 300,
+      "description": "خيمة هرمية تضم طاولة صغيرة وجلسة أرضية مع تنسيق بالورد والشموع",
+      "capacity": 2,
+      "image": "/assets/imgs/services/jalsat_2.webp"
+    },
+    {
+      "id": "floor-table",
+      "title": "جلسة أرضية",
+      "price": 200,
+      "description": "جلسة أرضية مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
+      "capacity": 4,
+      "image": "/assets/imgs/services/jalsat_3.webp"
+    },
+    {
+      "id": "seating-4",
+      "title": "جلسة أرضية بإطار خشبي",
+      "price": 300,
+      "description": "جلسة أرضية بإطار خشبي مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
+      "capacity": 4,
+      "image": "/assets/imgs/services/jalsat_4.webp"
+    },
+    {
+      "id": "seating-8",
+      "title": "جلسة أرضية بإطار خشبي",
+      "price": 550,
+      "description": "جلسة أرضية بإطار خشبي مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
+      "capacity": 8,
+      "image": "/assets/imgs/services/jalsat_5.webp"
+    },
+    {
+      "id": "seating-12",
+      "title": "جلسة أرضية بإطار خشبي",
+      "price": 650,
+      "description": "جلسة أرضية بإطار خشبي مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
+      "capacity": 12,
+      "image": "/assets/imgs/services/jalsat_6.webp"
+    }
+  ],
+  "seatingCake": {
+    "title": "كيك وعصير مع الجلسة",
+    "price": 170
+  },
+  "dining": {
+    "prices": [
+      {
+        "capacity": 6,
+        "plain": 199,
+        "decorated": 399
+      },
+      {
+        "capacity": 12,
+        "plain": 399,
+        "decorated": 599
+      },
+      {
+        "capacity": 18,
+        "plain": 599,
+        "decorated": 799
+      },
+      {
+        "capacity": 24,
+        "plain": 799,
+        "decorated": 999
+      },
+      {
+        "capacity": 32,
+        "plain": 999,
+        "decorated": 1199
+      }
+    ],
+    "decor": [
+      "طاولات زجاجية",
+      "كراسي أكريليك شفافة",
+      "أطقم تقديم متكاملة",
+      "مناديل قماش",
+      "تنسيق زهور",
+      "حوامل مع شموع"
+    ]
+  },
   "leisure": {
     "games": {
+      "boxPrice": 50,
+      "tablePrice": 150,
       "contents": [
         "جاكارو",
         "سيكونس",

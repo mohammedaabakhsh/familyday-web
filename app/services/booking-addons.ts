@@ -1,3 +1,4 @@
+import { sections } from "../stays/stays";
 import serviceCatalog from "./resort-service-catalog.json";
 import guide from "./guest-service-guide.json";
 
@@ -26,7 +27,7 @@ export const waterPackage = {
 };
 const gamesBox = {
   title: "بوكس الألعاب",
-  price: 50,
+  price: games.boxPrice,
   details: games.contents,
   note: guide.notes.games,
 };
@@ -64,84 +65,17 @@ export function guestCount(count: number) {
   return count > 10 ? `${count} شخصًا` : `${count} أشخاص`;
 }
 
-const seating = [
-  {
-    id: "romantic",
-    title: "جلسة بإطار مثلث",
-    price: 300,
-    description: "طاولة وكرسيان داخل إطار مثلث، مع تنسيق بالورد والشموع",
-    capacity: 2,
-    image: "/assets/imgs/services/jalsat_1.webp",
-  },
-  {
-    id: "tent",
-    title: "الخيمة الهرمية",
-    price: 300,
-    description: "خيمة هرمية تضم طاولة صغيرة وجلسة أرضية مع تنسيق بالورد والشموع",
-    capacity: 2,
-    image: "/assets/imgs/services/jalsat_2.webp",
-  },
-  {
-    id: "floor-table",
-    title: "جلسة أرضية",
-    price: 200,
-    description: "جلسة أرضية مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
-    capacity: 4,
-    image: "/assets/imgs/services/jalsat_3.webp",
-  },
-  {
-    id: "seating-4",
-    title: "جلسة أرضية بإطار خشبي",
-    price: 300,
-    description: "جلسة أرضية بإطار خشبي مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
-    capacity: 4,
-    image: "/assets/imgs/services/jalsat_4.webp",
-  },
-  {
-    id: "seating-8",
-    title: "جلسة أرضية بإطار خشبي",
-    price: 550,
-    description: "جلسة أرضية بإطار خشبي مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
-    capacity: 8,
-    image: "/assets/imgs/services/jalsat_5.webp",
-  },
-  {
-    id: "seating-12",
-    title: "جلسة أرضية بإطار خشبي",
-    price: 650,
-    description: "جلسة أرضية بإطار خشبي مجهزة بطاولة ووسائد مع تنسيق بالورد والشموع",
-    capacity: 12,
-    image: "/assets/imgs/services/jalsat_6.webp",
-  },
-];
-
 export const seatingExtrasLabel = "إضافات اختيارية";
 export const seatingCake = {
   id: "seating-cake",
   property: "resort",
   group: "seating",
   requiresGroup: "outdoor",
-  title: "كيك وعصير مع الجلسة",
-  price: 170,
+  ...serviceCatalog.seatingCake,
   details: [],
 } satisfies BookingAddon;
 
-export const diningPrices = [
-  { capacity: 6, plain: 199, decorated: 399 },
-  { capacity: 12, plain: 399, decorated: 599 },
-  { capacity: 18, plain: 599, decorated: 799 },
-  { capacity: 24, plain: 799, decorated: 999 },
-  { capacity: 32, plain: 999, decorated: 1199 },
-];
-export const tableDecor = [
-  "طاولات زجاجية",
-  "كراسي أكريليك شفافة",
-  "أطقم تقديم متكاملة",
-  "مناديل قماش",
-  "تنسيق زهور",
-  "حوامل مع شموع",
-];
-
+export const { prices: diningPrices, decor: tableDecor } = serviceCatalog.dining;
 export const diningSetups = [
   { key: "plain" as const, label: "بدون تنسيق", description: "طاولات وكراسي فقط", details: [] },
   {
@@ -275,7 +209,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     }),
   ),
   ...diningOptions,
-  ...seating.map(
+  ...serviceCatalog.seating.map(
     (item): BookingAddon => ({
       ...item,
       variantLabel: item.title,
@@ -302,7 +236,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
     property: "resort",
     group: "games",
     title: "طاولة مع بوكس الألعاب",
-    price: 150,
+    price: games.tablePrice,
     description: "تشمل 4 كراسي",
     details: games.contents,
     variantGroup: "games",
@@ -329,7 +263,7 @@ export function getAllowedAddons(property: string, accommodation?: string) {
     return (
       addon.id !== staySlide.id ||
       accommodation === undefined ||
-      accommodation === "21" ||
+      accommodation === sections.second.key ||
       accommodation === "both"
     );
   });

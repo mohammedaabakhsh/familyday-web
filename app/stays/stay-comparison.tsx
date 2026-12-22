@@ -10,8 +10,8 @@ import {
   DialogDescription,
   DialogClose,
 } from "@/components/ui/dialog";
-import { resortCabins as resort, stays, type Stay as Cabin } from "./stays";
-import { capacity } from "./stay-summary";
+import { resortCabins as resort, staySections, type Stay as Cabin } from "./stays";
+import { capacity, stayHighlights } from "./stay-summary";
 
 function ComparisonDialog({
   title,
@@ -73,7 +73,10 @@ function compareSpecials(c: Cabin) {
     (t) => !t.includes("مسبح خاص") && /بانيو|جاكوزي|سرير تشميس داخل/.test(t),
   );
   if (pool.includes("جاكوزي")) features.push("جاكوزي داخل المسبح");
-  return lines([...features, ...(c.comparisonFeatures ?? [])]);
+  for (const { label, comparison } of stayHighlights[c.id]) {
+    if (comparison) features.push(comparison === true ? label : comparison);
+  }
+  return lines(features);
 }
 
 const lines = (items: string[]) =>
@@ -191,7 +194,6 @@ export function CabinComparison() {
   );
 }
 
-const staySections = stays.filter((c) => c.property === "stay").sort((a, b) => a.id - b.id);
 function stayPoolComparison(c: Cabin, group: "للكبار" | "للأطفال") {
   const pool = c.outdoor.find((item) => item.startsWith(`مسبح خاص ${group}`));
   if (!pool) return "غير متوفر";

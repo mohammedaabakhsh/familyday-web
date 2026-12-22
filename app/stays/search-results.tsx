@@ -6,7 +6,7 @@ import { PROPERTIES, getProperty } from "./property-catalog";
 import { stayNights } from "../booking/booking-dates";
 import { dateLabel as label, formatNumber as n } from "../format";
 import { stayFacts, stayHighlights } from "./stay-summary";
-import { stays, stayKey, type Stay } from "./stays";
+import { sections, stays, stayKey, type Stay } from "./stays";
 import { nightCountLabel } from "../booking/resort-pricing";
 import { useOfferStatus } from "../offers/offer-cards";
 import { offerBenefit, offerHeadline, type LimitedOffer } from "../offers/limited-offers";
@@ -22,10 +22,7 @@ const ROOMS = [
   { id: "one", label: "غرفة" },
   { id: "two", label: "غرفتان" },
 ];
-const SECTIONS = [
-  { id: "first", label: "القسم الأول" },
-  { id: "second", label: "القسم الثاني" },
-];
+const SECTIONS = Object.entries(sections).map(([id, section]) => ({ id, ...section }));
 
 type SearchFilters = { rooms: string; section: string; sort: "recommended" | "asc" | "desc" };
 export const initialFilters: SearchFilters = { rooms: "all", section: "all", sort: "recommended" };
@@ -114,7 +111,7 @@ export function StayCard({
         <img
           src={c.images[0]}
           alt={c.name}
-          loading={c.id === 1 || c.id === 20 || isChalet ? "eager" : "lazy"}
+          loading={c.id === 1 || key === sections.first.key || isChalet ? "eager" : "lazy"}
         />
         {status !== "unknown" && (
           <span className={"availability-badge " + status}>
@@ -199,7 +196,7 @@ export function SearchResults({ venue, filters, onFilters, onDates, onVenue, ...
     if (unit.property !== p.id) return false;
     if (p.id === "resort" && filters.rooms !== "all") return unit.rooms === (filters.rooms === "one" ? 1 : 2);
     if (p.id === "stay" && filters.section !== "all")
-      return unit.id === (filters.section === "first" ? 20 : 21);
+      return stayKey(unit) === SECTIONS.find((section) => section.id === filters.section)?.key;
     return true;
   });
   const offerStatus = useOfferStatus();

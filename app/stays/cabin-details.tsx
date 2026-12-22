@@ -18,7 +18,8 @@ import {
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Exploration } from "./guide-exploration";
 import reference from "./guide-reference.json";
-import type { Stay as Cabin } from "./stays";
+import { connectingDoorNote, stayNotes } from "./stay-policies";
+import { sections, stayKey, type Stay as Cabin } from "./stays";
 import { stayFacts, stayHighlights } from "./stay-summary";
 import { chaletGroundFloor, chaletUpperFloor, chaletIndependentMajlis } from "./chalet-data";
 
@@ -107,7 +108,7 @@ type Props = {
 export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظهرًا" }: Props) {
   const isResort = cabin.property === "resort";
   const isChalet = cabin.property === "chalet";
-  const isStayGroundFloor = cabin.property === "stay" && cabin.id === 20;
+  const isStayGroundFloor = cabin.property === "stay" && stayKey(cabin) === sections.first.key;
   const driverRoom = cabin.stayFeatures.find((feature) => feature.startsWith("غرفة سائق"));
 
   return (
@@ -135,7 +136,7 @@ export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظه
         </div>
       )}
       <StayAmenities cabin={cabin} />
-      {cabin.combinedNote && <aside className="cabin-combined-note">{cabin.combinedNote}</aside>}
+      {cabin.connectingDoor && <aside className="cabin-combined-note">{connectingDoorNote}</aside>}
       <Accordion type="multiple" className="detail-accordion">
         {isChalet ? (
           <>
@@ -234,7 +235,7 @@ export default function CabinDetails({ cabin, onPolicy, checkoutLabel = "12 ظه
                 {driverRoom}
               </p>
             )}
-            {cabin.stayNotes?.map((note) => (
+            {stayNotes(cabin).map((note) => (
               <p key={note} className="detail-note">
                 {note.includes("مسبح") ? <Waves size={17} /> : <Info size={17} />}
                 {note}

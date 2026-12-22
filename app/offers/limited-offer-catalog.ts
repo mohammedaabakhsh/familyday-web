@@ -1,6 +1,6 @@
 import { BOOKING_ADDONS } from "../services/booking-addons";
 import type { LimitedOffer, OfferGift } from "./limited-offer-types";
-import { selectedStay, selectionName } from "../stays/stays";
+import { sections, selectedStay, selectionName } from "../stays/stays";
 
 // Inclusive stay nights, fixed for the entire trial (not a rolling window).
 const trial = {
@@ -42,8 +42,14 @@ export const LIMITED_OFFERS: LimitedOffer[] = [
   trialOffer("2", { deal: { type: "nightly", amount: 399 }, gifts: [hospitality] }),
   trialOffer("1", { gifts: [seating] }),
   trialOffer("chalet", { deal: { type: "second-night", percent: 100 } }),
-  trialOffer("20", { title: "الاستراحة · القسم الأول", companionId: "21" }),
-  trialOffer("21", { title: "الاستراحة · القسم الثاني", automaticServicePrices: { "water-game": 150 } }),
+  trialOffer(sections.first.key, {
+    title: `الاستراحة · ${sections.first.label}`,
+    companionId: sections.second.key,
+  }),
+  trialOffer(sections.second.key, {
+    title: `الاستراحة · ${sections.second.label}`,
+    automaticServicePrices: { "water-game": 150 },
+  }),
   trialOffer("3", {
     giftChoiceCount: 1,
     gifts: [hospitality, service("games-box"), service("cinema-early", "جلسة السينما من 7 إلى 10 مساءً")],

@@ -15,7 +15,11 @@
 | الرئيسية والوجهات وخرائط الفروع | `home.tsx`، `stays/property-catalog.ts`، `stays/venue-locations.tsx` |
 | الوحدات والصور والسعات والمميزات | `stays/cabins.json`، `stays/chalet-data.ts`، `stays/stays.ts`، `stays/stay-summary.ts` |
 | البحث والعرض والتفاصيل والمقارنة | `stays/search-results.tsx`، `stays/stay-detail-view.tsx`، `stays/cabin-details.tsx`، `stays/guide-exploration.tsx`، `stays/stay-comparison.tsx` |
-| المميزات الخاصة في المقارنة | `comparisonFeatures` داخل سجل الكوخ في `stays/cabins.json` |
+| مميزات البطاقة والتفاصيل والمقارنة | تحدد `highlights` في سجل كل وحدة ترتيب المميزات. في `stays/stay-summary.ts` تستخدم `comparison: true` عنوان البطاقة، أو اكتب نصًا مخصصًا للمقارنة. |
+| ملاحظات الإقامة والسعة الإضافية | `stays/stay-policies.ts`، وتحدد `connectingDoor` الوحدتين المتصلتين. يفترض جواب الأسئلة الشائعة تساوي سعة القسمين ويتحقق الاختبار من ذلك. |
+| قسما الاستراحة | `sections` في `stays/stays.ts` يربط مفاتيح القسمين بالبحث والتسعير والعروض وأهلية الزحليقة |
+| الجلسات وطاولات الطعام والألعاب | الأسعار في `services/resort-service-catalog.json` ومنها تُبنى خيارات الحجز ودليل الخدمات |
+| الولاء | `account/loyalty-policy.ts` لعدد الأختام والشروط والنصوص، و`account/loyalty.tsx` للعرض. عند تعديل العدد راجع الصياغة الترتيبية «الرابع» وقاعدة الاستحقاق في الخادم. |
 | التواريخ والتوفر | `booking/search-calendar.tsx`، `booking/resort-dates.tsx`، `booking/booking-dates.ts`، `booking/availability.ts`، `booking/use-availability.ts` |
 | الأسعار والعروض | `booking/resort-pricing.ts`، `booking/resort-price.tsx`، `offers/resort-offers.ts`، `booking/stay-pricing.ts`، `stay-offer.json`، `offers/offers-showcase.tsx` |
 | إعداد العروض المحدودة والهدايا | `offers/limited-offer-catalog.ts`، `offers/limited-offer-types.ts`، `offers/limited-offers.ts`، `offers/offer-gifts.ts` |

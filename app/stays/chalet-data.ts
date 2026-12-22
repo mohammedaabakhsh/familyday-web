@@ -27,6 +27,7 @@ export const chaletIndependentMajlis = [
 // Details and photo order from the approved Family Day guide.
 export const chalet: (typeof cabins)[number] = {
   id: 30,
+  highlights: ["playroom", "slidePool"],
   property: "chalet",
   name: "شاليه يوم العائلة",
   suitable: "مناسب للعائلات",
@@ -38,12 +39,7 @@ export const chalet: (typeof cabins)[number] = {
   kitchen: ["موقد كهربائي", "موقد غاز", "فرن", "ميكروويف", "ثلاجة", "غلاية", "أدوات مطبخ أساسية"],
   kitchenNote: "",
   stayFeatures: ["تلفزيون ذكي"],
-  combinedNote: "",
   images: ["/assets/imgs/chalet/chalet_2.webp", "/assets/imgs/chalet/chalet_1.webp"],
   imageLabels: ["مسبح الأطفال", "المسبح والمنطقة الخارجية"],
   tourUrl: "/assets/site/visuals/chalet-map/index.html",
-  stayNotes: [
-    "الشاليه يتسع لـ15 ضيفًا، ويمكن استقبال حتى 25 ضيفًا برسوم إضافية.",
-    "يُرجى إشراف الأهل على الأطفال في المسبح طوال الوقت.",
-  ],
 };
