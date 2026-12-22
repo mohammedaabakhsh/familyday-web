@@ -293,6 +293,39 @@ async function checkRegularOffer([unit, title, day, discount]) {
   });
 }
 
+async function checkNewRegularJourney() {
+  await visit("offers/limited-2", 390, async (page) => {
+    const hit = (name) => click(page, name);
+    await hit("اختيار العرض");
+    await page.locator(".pilot-offers-toggle small").waitFor();
+    await date(page, "2026-12-23").click();
+    await date(page, "2026-12-24").click();
+    await hit("اختيار الإضافات");
+    await page.locator(".view-addons .offer-benefits").waitFor();
+    await page.locator(".extras-trigger").filter({ hasText: "الطلبات الإضافية" }).click();
+    await hit("إضافة · روب ومناشف لشخص واحد");
+    await hit("مراجعة الحجز");
+    assert.equal(await amount(page.locator(".view-review .price-total dd")), 419);
+    await page.goto(base + "#offers/midweek");
+    await hit("اختيار العرض");
+    await page.locator('[data-unit-id="2"] .stay-card-details').click();
+    await hit("اختيار الموعد والعروض");
+    await page.locator(".pilot-offers-toggle").waitFor();
+    assert.equal(
+      await page.locator(".pilot-offers-toggle small").count(),
+      0,
+      "A new regular offer journey must not preselect an old campaign",
+    );
+    await hit("استعراض العروض");
+    await page.locator(".pilot-offer-card").filter({ hasText: "عرض وسط الأسبوع" }).click();
+    await page.locator(".pilot-offers-sheet").waitFor({ state: "hidden" });
+    await hit("اختيار الإضافات");
+    await hit("مراجعة الحجز");
+    assert.equal(await amount(page.locator(".view-review .price-total dd")), 700);
+    assert.equal(await page.locator('.view-review [data-kind="gift"]').count(), 0);
+  });
+}
+
 async function checkCabinChange(limited) {
   await visit("cabin/2", 390, async (page) => {
     await click(page, "اختيار الموعد والعروض");
@@ -463,6 +496,7 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   for (const width of [320, 390, 1366]) await visit("home", width, checkRails);
   await Promise.all([20, 21].map(checkOpenBookingExpiry));
+  await checkNewRegularJourney();
   await Promise.all([true, false].map(checkCabinChange));
   const scenarios = [
     { id: 2, width: 320, total: 399, benefits: [/399/], gift: /الضيافة السعودية/ },

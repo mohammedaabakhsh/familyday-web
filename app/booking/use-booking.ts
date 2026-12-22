@@ -455,8 +455,7 @@ export function useBooking() {
       offerCabinId === selectedKey &&
       getResortPrice(arrival, departure, [], {}, priceContext)?.offerIssue
     ) {
-      if (limitedSelection) retainExtrasForOffer(null);
-      clearBookingOffer();
+      leaveOffer();
     }
     setFrom(arrival);
     setTo(departure);
@@ -468,6 +467,17 @@ export function useBooking() {
     setGallery(0);
     navigate("home", selectedPlace.id, { replace: true });
   }
+  function leaveOffer() {
+    if (limitedSelection) retainExtrasForOffer(null);
+    clearBookingOffer();
+  }
+
+  function chooseRegular(venue: string) {
+    // Selecting a regular promotion starts a manual rate choice, even for the same unit.
+    leaveOffer();
+    navigate("availability", venue);
+  }
+
   function chooseLimited(id: string, unitId: string) {
     const plan = plansForUnit(unitId).find((item) => item.id === id);
     if (!plan?.limited || isSoldOut(plan.limited, unitId)) return;
@@ -593,6 +603,7 @@ export function useBooking() {
     startSearch,
     cancelBooking,
     chooseStay,
+    chooseRegular,
     chooseLimited,
     setGiftIds,
     review,

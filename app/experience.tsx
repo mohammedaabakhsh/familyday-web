@@ -113,6 +113,7 @@ function BookingExperience() {
     cancelBooking,
     chooseStay,
     dateDestination,
+    chooseRegular,
     chooseLimited,
     setGiftIds,
     review,
@@ -332,7 +333,7 @@ function BookingExperience() {
                 selectedId={route.id}
                 onDetails={(id) => navigate("offers", id)}
                 onChooseLimited={chooseLimited}
-                onChoose={(id) => navigate("availability", id)}
+                onChoose={chooseRegular}
               />
             )}
             {route.screen === "bookings" && (
